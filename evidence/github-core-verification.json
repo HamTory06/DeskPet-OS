@@ -1,0 +1,56 @@
+{
+  "DeskPet-OS-1.0-arm64.img.xz": {
+    "bytes": 817402444,
+    "seconds": 81.98,
+    "sha256": "1e8f3a5a9b84cf59776d37297914b0cc081eaace0e75ec6c9c415cfb9f4be6e7",
+    "utc": "2026-12-28T06:50:01+00:00"
+  },
+  "DeskPet-OS-1.0-arm64.img.xz.sha256": {
+    "bytes": 94,
+    "seconds": 0.72,
+    "sha256": "12da7a2a48c87d741cf3d62dcc26ba148736a6c8819d96574d49a49d7e8f4e29",
+    "utc": "2026-12-28T06:50:02+00:00"
+  },
+  "DeskPet-OS-1.0-builder-offline.zip": {
+    "bytes": 748032365,
+    "seconds": 67.11,
+    "sha256": "59b5e8054b6dcc808c7014928a735b0b92c3dca12c28947d06a8d3f7dff0f3e4",
+    "utc": "2026-12-28T06:53:15+00:00"
+  },
+  "DeskPet-OS-1.0-builder.zip": {
+    "bytes": 544614,
+    "seconds": 0.79,
+    "sha256": "316a63ba4b15739a9fe27fb2200f4e9c458fe441a5a4b2a55de73adea4b6a785",
+    "utc": "2026-12-28T06:53:16+00:00"
+  },
+  "DeskPet-OS-1.0-install.tar.gz": {
+    "bytes": 392991,
+    "seconds": 1.65,
+    "sha256": "85564859c398d1bfff7afacae13a689fa69bb404d02f2f276bc6ffce9f27db9f",
+    "utc": "2026-12-28T06:53:17+00:00"
+  },
+  "DeskPet-OS-1.0.rpi-imager-manifest": {
+    "bytes": 936,
+    "seconds": 0.64,
+    "sha256": "0815502457ff9502a14564eac773af379e25dadc618ce4f6fba3e98928f4255b",
+    "utc": "2026-12-28T06:50:03+00:00"
+  },
+  "DeskPet-Simulator.zip": {
+    "bytes": 30586419,
+    "seconds": 4.07,
+    "sha256": "968b0ea3c05d654b4990c8b57be22bc4b779619de3aaa28d7c00e77dea45ff0c",
+    "utc": "2026-12-28T06:50:07+00:00"
+  },
+  "DeskPet-VM-Windows.zip": {
+    "bytes": 117613446,
+    "seconds": 10.53,
+    "sha256": "78722a747812c9436c548d9f344dd32ac41b2f8684b24261edff8465155dfc48",
+    "utc": "2026-12-28T06:53:28+00:00"
+  },
+  "New-LocalManifest.ps1": {
+    "bytes": 1088,
+    "seconds": 1.16,
+    "sha256": "fdba6f2f23322ffd08fe453c2547cebec13c5692138b6b28ef55d733c02e206f",
+    "utc": "2026-12-28T06:50:08+00:00"
+  }
+}

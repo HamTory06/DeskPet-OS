@@ -1,0 +1,43 @@
+{
+  "launcher": "Start-DeskPet-VM.cmd",
+  "arguments": "--check",
+  "started_utc": "2026-12-28T06:41:01.8525113Z",
+  "ended_utc": "2026-12-28T06:41:46.5626910Z",
+  "duration_s": 44.71,
+  "window_style": "Non-interactive cmd via PowerShell",
+  "exit_code": 0,
+  "before": {
+    "available": 16640212992,
+    "free": 16511598592,
+    "tmpfs_free": 16825290752,
+    "tmpfs_used": 0,
+    "uid": 1000,
+    "momo_folders": 0
+  },
+  "after": {
+    "available": 18010968064,
+    "free": 17877897216,
+    "tmpfs_free": 16825290752,
+    "tmpfs_used": 0,
+    "uid": 1000,
+    "momo_folders": 0
+  },
+  "image_hash_after": "1e8f3a5a9b84cf59776d37297914b0cc081eaace0e75ec6c9c415cfb9f4be6e7",
+  "status_codes": [
+    1,
+    5,
+    12,
+    20,
+    23,
+    26,
+    29,
+    32,
+    35,
+    38,
+    41,
+    44,
+    47,
+    50,
+    100
+  ]
+}

@@ -55,14 +55,28 @@ def run(root, strict=False):
     sensitive=re.compile(rb"(?i)(?:sk-proj-|sk-svcacct-|tvly-(?:dev|prod)-)[A-Za-z0-9_-]{16,}|"
                          rb"AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/]{32,}|"
                          rb"(?:[a-z]:[\\/]+users[\\/]+[^\\/ ]+[\\/]|/mnt/[a-z]/Users/)")
+    # Some official Qt DLLs retain the Qt build host's generic directory.
+    # Exempt only that exact byte sequence in hash-pinned upstream binaries.
+    cfg=Path(__file__).resolve().parents[1]/"simulator"
+    qt=json.loads((cfg/"qt-components.json").read_text(encoding="utf8"))
+    libraries={}
+    for entry in json.loads((cfg/"qt-windows-lock.json").read_text(encoding="utf8")):
+        pkg=qt[entry["name"]]
+        require(pkg["source_sha256"]==entry["sha256"],"Qt source lock mismatch")
+        libraries.update(pkg["files"])
     def content(name,data):
         part=safe(name)
         require(part.name not in ("device.keys","settings.json","entry.html","credentials","process.lock")
                 and not any(x in name.lower() for x in (".sqlite3",".env.",".wav",".pem",".avif",".pfx")),
                 "State in package "+name)
-        if not name.startswith("runtime/"):
-            require(not sensitive.search(data),"Inspect sensitive material "+name)
-        return hashlib.sha256(data).hexdigest()
+        h=hashlib.sha256(data).hexdigest()
+        if name in libraries:
+            require(h==libraries[name],"Upstream Qt library differs "+name)
+            data=data.replace(b"C:"+b"\\Users"+b"\\qt\\",b"UPSTREAM_QT/")
+        require(not sensitive.search(data),"Inspect sensitive material "+name)
+        require(part.suffix.lower() not in {".html",".htm",".css",".js",".mjs",".cjs"},
+                "Unexpected browser asset "+name)
+        return h
     for stem in (n+"-source",n+"-builder","DeskPet-Simulator"):
         records={}
         with zipfile.ZipFile(root/(stem+".zip")) as z:
@@ -87,6 +101,13 @@ def run(root, strict=False):
     components[stem]=records
     print("Verified archive members",{k:len(v) for k,v in components.items()})
     reference=components[n+"-source"]
+    desktop=components["DeskPet-Simulator"]
+    for name,h in libraries.items():
+        require(desktop.get(name)==h,"Missing native library "+name)
+    require(not any(re.search("WebEngine|WebView|Chromium|WebKit|libcef",p,re.I) for p in desktop),
+            "Unexpected browser component")
+    require("DeskPet-Simulator.exe" in desktop and "deskpet/native_dock.py" in desktop,
+            "Missing native launcher or dock")
     for k in ("deskpet/","vendor/","install/"):
         expected={p:v for p,v in reference.items() if p.startswith(k)}
         for component,items in components.items():
@@ -105,7 +126,20 @@ def run(root, strict=False):
         require(index[n+"-builder/cache/"+spec["name"]]==spec["sha256"],"Input cache mismatch")
     for spec in json.loads((b/"host-noble.json").read_text()):
         require(index[n+"-builder/cache/host-noble/"+spec["name"]]==spec["sha256"],"Host input mismatch")
-    print("PASS local links, payloads, path and credential-pattern scan, image and pinned inputs")
+    viewer=json.loads((root/"vm-viewer/packages.json").read_text(encoding="utf8"))
+    require(len(viewer)==43,"VM package count")
+    for item in viewer:
+        require(index["vm-viewer/packages/"+item["name"]]==item["sha256"],"VM input mismatch")
+    for extra,folder in ((n+"-builder-offline.zip",n+"-builder/"),("DeskPet-VM-Windows.zip","vm-viewer/")):
+        expected={k for k in index if k.startswith(folder)}
+        if folder=="vm-viewer/":expected.add("docs/VM.md")
+        with zipfile.ZipFile(root/extra) as z:
+            require(len(z.namelist())==len(expected) and set(z.namelist())==expected,"Wrong entries in "+extra)
+            for name in expected:
+                safe(name)
+                with z.open(name) as f:
+                    require(hashlib.file_digest(f,"sha256").hexdigest()==index[name],"Bundled copy differs "+name)
+    print("PASS local links, native binaries, both offline packages, credential-pattern scan and pinned inputs")
 
 
 if __name__=="__main__":

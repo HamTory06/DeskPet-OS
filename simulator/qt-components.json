@@ -1,0 +1,43 @@
+{
+  "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl": {
+    "files": {
+      "PySide6/Qt6Core.dll": "2ddd0de52a60683fb8ae000e81755334a2892eb75e3b7a720a5cf721e6539835",
+      "PySide6/Qt6Gui.dll": "a03a55835fc415136c6853b3606dbf2bfb54869deffefb7b9529a2c56a8ca62e",
+      "PySide6/Qt6Svg.dll": "503533ea63d81c49a75edbb792bc05ca95184f7cc7dc1b957652ebe261633b72",
+      "PySide6/Qt6Widgets.dll": "2cc6d2221d25d95c2571baabf6afbf7f014f2831e38939f1a206883db264ac76",
+      "PySide6/QtCore.pyd": "ecc4112cb22e01739b93020a0a6ffb2e518abb8e743fa32aacc4b8ca0205e1ea",
+      "PySide6/QtGui.pyd": "e777a631975e6b0af4cab322ac8b36a9cc635c6935d158e208c1888cdadc2653",
+      "PySide6/QtSvg.pyd": "dbfe9c354b2e94e8933335d9c0e6ddf9734dec148375ee2599052fee42118ad4",
+      "PySide6/QtWidgets.pyd": "1421084e9bd8423ba39b218ad7c5666515b517ec322580fc6dd94959dbe5581b",
+      "PySide6/concrt140.dll": "821547c2e9a83693e27884cce4107a1c19a2249a81201069f3f0ab4d9b309c9d",
+      "PySide6/msvcp140.dll": "2869f84e6de14c91502fddde24b2e5922bffa7fc5bcf15148f062bd689c5bc78",
+      "PySide6/msvcp140_1.dll": "bda93874952535bd1e6a0d681f0858a1876c5eccd5734b0b3ad6558a0009e682",
+      "PySide6/msvcp140_2.dll": "ce032ef5f4b479dce9ec5535660957b77ddd17087038c8074a2cce376ca34334",
+      "PySide6/msvcp140_codecvt_ids.dll": "45009bceaf65a02302565a46e35d44a3888972a85f4cb251cf18f3ad3c7bf2b6",
+      "PySide6/plugins/iconengines/qsvgicon.dll": "a6e0966c300aff1be7c24c3e15d0147b6c6febab4b04e6496d5a795b7398bcf7",
+      "PySide6/plugins/imageformats/qjpeg.dll": "7ba4675b056c0ffe6bc71d64287fd84a85bf5cf806f7c2f3263af092d1b661cf",
+      "PySide6/plugins/imageformats/qsvg.dll": "77ac199821d7f4d458c266bdddf39e1df61d41215dd2bd8134a7d41769e6a452",
+      "PySide6/plugins/platforms/qoffscreen.dll": "a5db827c70745f2c48f100a2077374fb0e7bdecb94d18c4abd19297810cfe070",
+      "PySide6/plugins/platforms/qwindows.dll": "876b67dfb5157bd3193c4a7827d71bb5a80a1d9ebf9ac6b81347a17a2a3eecdc",
+      "PySide6/plugins/styles/qmodernwindowsstyle.dll": "34c07709cdf0cbfd2192d02a2fcc4b0e1a298cfb77f2ae6cbd5611e2ac902358",
+      "PySide6/pyside6.abi3.dll": "13b84605e0f3f40d63d628040430d0417a8e5482a07b463acbdd93df23a85773",
+      "PySide6/vcruntime140.dll": "656637d48fd0a54d07dbde30db0a0c95fd78b6f5f14f152608e98fc437d5b4bf",
+      "PySide6/vcruntime140_1.dll": "8340fe33fa8de1a3173676bdaec686746affb8e6082d3b7201b2dc7492c0d552"
+    },
+    "source_sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea"
+  },
+  "shiboken6-6.12.1-cp310-abi3-win_amd64.whl": {
+    "files": {
+      "shiboken6/Shiboken.pyd": "b2b93e18a3f2ffe36dba31a3449de30fe49cd9daafe308eaa84afe75a06c6394",
+      "shiboken6/concrt140.dll": "4998ec35da28fcf2f4669159f5cc528fad0e8f5a73105f438c84eff91ee3d149",
+      "shiboken6/msvcp140.dll": "2fb24e1c0f24b4f151a9b1675438050f5c7e5e7c136d00405b49e94f1deead8a",
+      "shiboken6/msvcp140_1.dll": "9be10e9f6e97e16a0d8ab85dce76fa27e46ddb3a841eb01f9ad6314c8fe01a01",
+      "shiboken6/msvcp140_2.dll": "29b06a2034f90bc236a05b035852ed7e94adad9b3c049cb7e2a1e3201b541f2e",
+      "shiboken6/msvcp140_codecvt_ids.dll": "45cc272e12a20ad04dab75d68aeb8c8d00d5a0db7200c18ab92453846feee01b",
+      "shiboken6/shiboken6.abi3.dll": "64634a0f9591481a8ff4ec218d6fa42c1d9712906a8cf6bdd5a419d42469885b",
+      "shiboken6/vcruntime140.dll": "4e58698afb96bdb81a954f55861238577331da333c0bcfdbb0b8b5d5bd722f7b",
+      "shiboken6/vcruntime140_1.dll": "55261fe7c673bcbe4e0623f798bac4e45f2187f44387a8c2bf3208a3402e99e6"
+    },
+    "source_sha256": "2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff"
+  }
+}

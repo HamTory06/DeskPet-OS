@@ -9,6 +9,7 @@ oldtarget="$(readlink /etc/systemd/system/default.target || true)"
 test ! -e /etc/systemd/system/ssh.service
 /bin/bash install/install.sh --skip-apt
 test -x /opt/deskpet/current/momo
+test ! -e /opt/deskpet-openbot && test ! -e /opt/deskpet-model
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -L /etc/systemd/system/deskpet.target.wants/deskpet.service
 test -f /var/backups/deskpet-pre-install/index.json
@@ -20,6 +21,9 @@ echo EXISTING_INSTALL_OK
 /usr/local/lib/deskpet/deskpet-admin restore-boot
 test "$oldtarget" = "$(readlink /etc/systemd/system/default.target || true)"
 test ! -e /etc/systemd/system/deskpet.service
+test ! -e /etc/systemd/system/deskpet-openbot.service
+test ! -e /etc/systemd/system/deskpet-model.service
+test ! -L /etc/systemd/system/sockets.target.wants/deskpet-openbot.socket
 test ! -e /etc/systemd/system/deskpet-apply@.service
 test ! -e /etc/systemd/system/deskpet-rollback@.service
 test ! -L /etc/systemd/system/deskpet.target.wants/deskpet.service

@@ -76,6 +76,11 @@ pub fn dispatch(app: &Arc<Assistant>, mut request: Value, display: bool) -> Resu
             Ok(answer)
         }
         (Some("health"), 1) => Ok(app.status()),
+        (Some("display_config"), 1) if display => Ok(app.display_config()),
+        (Some("display_info"), 2) if display && request["body"].is_object() => {
+            app.display_notice(&request["body"])?;
+            Ok(json!({"ok":true}))
+        }
         (Some("navigated"), 2) if display && request["body"].is_object() => {
             app.finish_navigation(&request["body"])?;
             Ok(json!({"ok":true}))

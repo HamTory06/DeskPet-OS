@@ -1,9 +1,9 @@
 //! Native Windows and Wayland host. All drawing is software rendered, no display server of our own.
-use crate::draw::{H, W};
 use crate::engine::Engine;
 use crate::input::Key as EditKey;
 use crate::model::Page;
-use serde_json::Value;
+use crate::viewport::Viewport;
+use serde_json::{json, Value};
 use softbuffer::{Context, Surface};
 use std::num::NonZeroU32;
 use std::sync::{
@@ -26,31 +26,87 @@ struct Display {
     window: Arc<Window>,
     size: (u32, u32),
 }
-#[derive(Clone, Copy)]
-pub struct Bounds {
-    left: i32,
-    top: i32,
-    width: u32,
-    height: u32,
+fn mode_size(s: &str) -> Option<PhysicalSize<u32>> {
+    if !deskpet_system::valid_mode(s) {
+        return None;
+    }
+    let (a, b) = s.split_once('x')?;
+    Some(PhysicalSize::new(a.parse().ok()?, b.parse().ok()?))
 }
-impl Bounds {
-    pub fn new(width: u32, height: u32) -> Self {
-        let scale = (width as f64 / W as f64).min(height as f64 / H as f64);
-        let w = (W as f64 * scale).round().max(1.) as u32;
-        let h = (H as f64 * scale).round().max(1.) as u32;
-        Self {
-            left: (width as i32 - w as i32) / 2,
-            top: (height as i32 - h as i32) / 2,
-            width: w,
-            height: h,
+
+fn window_modes(w: u32, h: u32) -> Vec<String> {
+    let mut list = Vec::new();
+    for (x, y) in [
+        (640, 384),
+        (640, 480),
+        (800, 480),
+        (800, 600),
+        (960, 540),
+        (1024, 600),
+        (1024, 768),
+        (1280, 720),
+        (1280, 800),
+        (1366, 768),
+        (1440, 900),
+        (1600, 900),
+        (1920, 1080),
+        (1920, 1200),
+        (2560, 1440),
+        (2560, 1600),
+        (3440, 1440),
+        (3840, 2160),
+        (960, 640),
+        (1024, 1024),
+        (1152, 864),
+        (1280, 960),
+        (1280, 1024),
+        (1440, 960),
+        (1600, 1200),
+        (1920, 800),
+        (2048, 864),
+        (2560, 1080),
+        (3840, 1600),
+        (3840, 1080),
+        (480, 800),
+        (600, 800),
+        (800, 1280),
+        (720, 1280),
+        (1080, 1920),
+        (w, h),
+    ] {
+        let name = format!("{x}x{y}");
+        if ((x + 16 <= w && y + 65 <= h) || (w, h) == (x, y))
+            && deskpet_system::valid_mode(&name)
+            && !list.contains(&name)
+        {
+            list.push(name);
         }
     }
-    pub fn point(self, x: f64, y: f64) -> (f32, f32) {
-        (
-            ((x - self.left as f64) * W as f64 / self.width as f64) as f32,
-            ((y - self.top as f64) * H as f64 / self.height as f64) as f32,
-        )
-    }
+    list
+}
+
+fn default_size(w: u32, h: u32, dpi: f64) -> PhysicalSize<u32> {
+    let s = dpi
+        .min((w.saturating_sub(24) as f64 / 800.).max(0.4))
+        .min((h.saturating_sub(80) as f64 / 480.).max(0.4));
+    PhysicalSize::new(
+        (800. * s).round() as u32,
+        ((480. * s).round() as u32).max(240),
+    )
+}
+
+fn mode_list_for(window: &Window) -> PhysicalSize<u32> {
+    window
+        .current_monitor()
+        .or_else(|| window.primary_monitor())
+        .map(|m| m.size())
+        .unwrap_or(PhysicalSize::new(1920, 1080))
+}
+fn preset_from_environment() -> Option<PhysicalSize<u32>> {
+    std::env::var("DESKPET_WINDOW_SIZE")
+        .ok()
+        .as_deref()
+        .and_then(mode_size)
 }
 
 fn display_frame(display: &mut Display, engine: &mut Engine) -> Result<(), String> {
@@ -63,7 +119,13 @@ fn display_frame(display: &mut Display, engine: &mut Engine) -> Result<(), Strin
             .surface
             .resize(w, h)
             .map_err(|_| "화면 크기를 설정하지 못했어요.")?;
-        display.size = (width, height)
+        display.size = (width, height);
+        if engine.canvas.resize(width, height)? {
+            if engine.model.page == Page::Check {
+                engine.model.touches.clear();
+            }
+            engine.model.needs_redraw = true;
+        }
     }
     if engine.model.needs_redraw {
         engine.draw()
@@ -73,20 +135,22 @@ fn display_frame(display: &mut Display, engine: &mut Engine) -> Result<(), Strin
         .surface
         .buffer_mut()
         .map_err(|_| "화면 메모리에 연결하지 못했어요.")?;
-    if width == W as u32 && height == H as u32 {
+    let drawing = engine.canvas.viewport;
+    if (width, height) == (drawing.width, drawing.height) {
+        // Every path and glyph has already been drawn at the physical pixel
+        // density. The common path only converts RGBA into softbuffer XRGB.
         for (out, rgba) in buffer.iter_mut().zip(source.as_chunks::<4>().0) {
             *out = u32::from_le_bytes([rgba[2], rgba[1], rgba[0], 0]);
         }
     } else {
-        let area = Bounds::new(width, height);
-        buffer.fill(0);
-        for y in 0..area.height as usize {
-            let row = (y * H as usize / area.height as usize) * W as usize;
-            let offset = (area.top as usize + y) * width as usize + area.left as usize;
-            for x in 0..area.width as usize {
-                let p = (row + x * W as usize / area.width as usize) * 4;
-                buffer[offset + x] =
-                    u32::from_le_bytes([source[p + 2], source[p + 1], source[p], 0])
+        // A very large, manually resized desktop window may exceed the 4K
+        // raster budget. Retain the same geometry, even at these extremes.
+        for y in 0..height as usize {
+            let row = y * drawing.height as usize / height as usize * drawing.width as usize;
+            let dest = y * width as usize;
+            for x in 0..width as usize {
+                let p = (row + x * drawing.width as usize / width as usize) * 4;
+                buffer[dest + x] = u32::from_le_bytes([source[p + 2], source[p + 1], source[p], 0]);
             }
         }
     }
@@ -110,14 +174,150 @@ struct Native {
     occluded: bool,
     stopped: bool,
     failure: Option<String>,
+    selected: Option<String>,
+    selected_revision: u64,
+    reporting: Option<Value>,
+    report_at: u64,
+    override_size: bool,
+    last_monitor: Option<PhysicalSize<u32>>,
 }
 impl Native {
     fn now(&self) -> u64 {
         self.start.elapsed().as_millis() as u64
     }
-    fn bounds(&self) -> Bounds {
+    fn bounds(&self) -> Viewport {
         let size = self.display.as_ref().unwrap().window.inner_size();
-        Bounds::new(size.width, size.height)
+        Viewport::fit(size.width, size.height)
+    }
+    fn accepts(&self, p: (f32, f32)) -> bool {
+        Viewport::inside(p)
+            || (p.0.is_finite()
+                && p.1.is_finite()
+                && self
+                    .bounds()
+                    .desktop()
+                    .has(p.0.floor() as i32, p.1.floor() as i32))
+            || (p.0.is_finite()
+                && p.1.is_finite()
+                && self
+                    .engine
+                    .layout
+                    .at(p.0.floor() as i32, p.1.floor() as i32)
+                    .is_some())
+    }
+    fn apply_size(&mut self) {
+        if !self.engine.model.simulator || !self.engine.model.connected {
+            return;
+        }
+        let Some(display) = self.display.as_ref() else {
+            return;
+        };
+        let w = &display.window;
+        let Some(mode) = self.engine.model.state["config"]["displayMode"].as_str() else {
+            return;
+        };
+        let revision = self.engine.model.state["displayRevision"]
+            .as_u64()
+            .unwrap_or(0);
+        let explicit = self.selected_revision != revision;
+        if !explicit && self.selected.as_deref() == Some(mode) && self.last_monitor.is_some() {
+            return;
+        }
+        self.selected_revision = revision;
+        let previous = self.selected.replace(mode.to_string());
+        let initial = previous.is_none();
+        let monitor = mode_list_for(w);
+        let moved = self
+            .last_monitor
+            .replace(monitor)
+            .is_some_and(|old| old != monitor);
+        if moved {
+            self.reporting = None;
+            self.report_at = self.now() + 125;
+            self.engine.model.needs_redraw = true;
+        }
+        if !explicit && previous.as_deref() == Some(mode) {
+            return;
+        }
+        if initial && (self.override_size || mode == "auto") {
+            return;
+        }
+        self.override_size = false;
+        let allowed = window_modes(monitor.width, monitor.height);
+        let target = if allowed.iter().any(|p| p == mode) {
+            mode_size(mode)
+        } else {
+            None
+        };
+        let size =
+            target.unwrap_or_else(|| default_size(monitor.width, monitor.height, w.scale_factor()));
+        if size == monitor && target.is_some() {
+            w.set_fullscreen(Some(Fullscreen::Borderless(w.current_monitor())));
+        } else {
+            if w.fullscreen().is_some() {
+                w.set_fullscreen(None);
+            }
+            if w.is_maximized() {
+                w.set_maximized(false);
+            }
+            let _ = w.request_inner_size(size);
+            if let Some(display) = w.current_monitor() {
+                let pos = display.position();
+                let outer = w.outer_size();
+                let x = pos.x + monitor.width.saturating_sub(outer.width) as i32 / 2;
+                let y = pos.y + monitor.height.saturating_sub(outer.height) as i32 / 2;
+                w.set_outer_position(winit::dpi::PhysicalPosition::new(x, y));
+            }
+        }
+        self.report_at = self.now() + 90;
+        self.engine.model.needs_redraw = true;
+        w.request_redraw();
+    }
+    fn report_size(&mut self) {
+        if self.now() < self.report_at {
+            return;
+        }
+        let Some(display) = self.display.as_ref() else {
+            return;
+        };
+        let size = display.window.inner_size();
+        if size.width == 0 || size.height == 0 || display.size != (size.width, size.height) {
+            return;
+        }
+        let mut info = if self.engine.model.simulator {
+            let monitor = mode_list_for(&display.window);
+            let modes = window_modes(monitor.width, monitor.height);
+            let fallback = !self.override_size
+                && self
+                    .selected
+                    .as_ref()
+                    .is_some_and(|v| v != "auto" && !modes.contains(v));
+            json!({"output":"Window","kind":"window","modes":modes,"outputs":[],"fallback":fallback,"rotation":0})
+        } else {
+            std::env::var("DESKPET_DISPLAY_INFO")
+                .ok()
+                .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                .filter(|v| v.is_object())
+                .unwrap_or_else(
+                    || json!({"output":"Wayland","kind":"virtual","modes":[],"fallback":false}),
+                )
+        };
+        info["width"] = json!(size.width);
+        info["height"] = json!(size.height);
+        if self.reporting.as_ref() != Some(&info) {
+            self.reporting = Some(info.clone());
+            self.engine
+                .model
+                .outgoing
+                .push_back(json!({"op":"display_info","body":info}));
+        }
+        self.report_at = u64::MAX;
+    }
+    fn reset_pointer(&mut self) {
+        self.engine.pointer_end(None);
+        self.engine.model.hover = None;
+        self.mouse = (-1., -1.);
+        self.touch = None;
     }
     fn pump(&mut self, ev: &ActiveEventLoop) {
         while let Some(req) = self.engine.model.outgoing.pop_front() {
@@ -155,6 +355,31 @@ impl Native {
         let ctrl = self.mods.control_key() || self.mods.super_key();
         let shift = self.mods.shift_key();
         let key = match event.logical_key.as_ref() {
+            Key::Named(NamedKey::F11) if self.engine.model.simulator => {
+                if !event.repeat {
+                    if let Some(display) = self.display.as_ref() {
+                        let window = &display.window;
+                        let next = window
+                            .fullscreen()
+                            .is_none()
+                            .then(|| Fullscreen::Borderless(window.current_monitor()));
+                        window.set_fullscreen(next);
+                    }
+                }
+                return;
+            }
+            Key::Named(NamedKey::Escape)
+                if self.engine.model.simulator
+                    && self
+                        .display
+                        .as_ref()
+                        .is_some_and(|d| d.window.fullscreen().is_some()) =>
+            {
+                if !event.repeat {
+                    self.display.as_ref().unwrap().window.set_fullscreen(None);
+                }
+                return;
+            }
             Key::Named(NamedKey::Escape) => {
                 if !event.repeat {
                     self.engine.model.back()
@@ -223,11 +448,29 @@ impl Native {
                 "DeskPet OS 1.0"
             })
             .with_inner_size(LogicalSize::new(800., 480.))
-            .with_min_inner_size(LogicalSize::new(640., 384.))
+            .with_min_inner_size(PhysicalSize::new(320, 240))
+            .with_resizable(desktop)
             .with_decorations(desktop);
         if !desktop {
             attrs = attrs.with_fullscreen(Some(Fullscreen::Borderless(None)))
+        } else if let Some(screen) = ev.primary_monitor() {
+            let max = screen.size();
+            let preset = preset_from_environment().filter(|size| {
+                *size == max || (size.width + 16 <= max.width && size.height + 65 <= max.height)
+            });
+            self.override_size = preset.is_some();
+            if preset == Some(max) {
+                attrs = attrs.with_fullscreen(Some(Fullscreen::Borderless(Some(screen))));
+            } else {
+                attrs =
+                    attrs.with_inner_size(preset.unwrap_or_else(|| {
+                        default_size(max.width, max.height, screen.scale_factor())
+                    }));
+            }
         }
+        self.reporting = None;
+        self.report_at = 0;
+        self.selected = None;
         let window = Arc::new(
             ev.create_window(attrs)
                 .map_err(|_| "모모 화면을 시작하지 못했어요.")?,
@@ -282,7 +525,22 @@ impl ApplicationHandler for Native {
                 self.touch = None;
                 self.engine.pointer_end(None)
             }
+            WindowEvent::Moved(_) if self.engine.model.simulator => {
+                let monitor = mode_list_for(&self.display.as_ref().unwrap().window);
+                if self.last_monitor != Some(monitor) {
+                    self.last_monitor = Some(monitor);
+                    self.reporting = None;
+                    self.report_at = now + 130;
+                    self.engine.model.needs_redraw = true;
+                }
+            }
             WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+                self.reset_pointer();
+                self.report_at = if self.reporting.is_none() {
+                    0
+                } else {
+                    now + 95
+                };
                 self.visible();
                 self.engine.model.needs_redraw = true
             }
@@ -307,6 +565,9 @@ impl ApplicationHandler for Native {
                 );
             }
             WindowEvent::CursorLeft { .. } => {
+                if self.touch.is_none() {
+                    self.reset_pointer();
+                }
                 self.engine.model.hover = None;
                 self.engine.model.needs_redraw = true
             }
@@ -316,10 +577,14 @@ impl ApplicationHandler for Native {
                 ..
             } if self.touch.is_none() && now >= self.ignore_mouse_until => {
                 if state == ElementState::Pressed {
+                    if !self.accepts(self.mouse) {
+                        return;
+                    }
                     self.engine
                         .pointer_down(self.mouse.0.floor() as i32, self.mouse.1.floor() as i32)
                 } else {
-                    self.engine.pointer_end(Some(self.mouse))
+                    self.engine
+                        .pointer_end(self.accepts(self.mouse).then_some(self.mouse))
                 }
             }
             WindowEvent::Touch(t) => {
@@ -327,7 +592,7 @@ impl ApplicationHandler for Native {
                 self.engine.model.hover = None;
                 let (x, y) = self.bounds().point(t.location.x, t.location.y);
                 match t.phase {
-                    TouchPhase::Started if self.touch.is_none() => {
+                    TouchPhase::Started if self.touch.is_none() && self.accepts((x, y)) => {
                         self.touch = Some(t.id);
                         self.engine.pointer_down(x.floor() as i32, y.floor() as i32)
                     }
@@ -338,7 +603,8 @@ impl ApplicationHandler for Native {
                     }
                     TouchPhase::Ended if self.touch == Some(t.id) => {
                         self.touch = None;
-                        self.engine.pointer_end(Some((x, y)))
+                        self.engine
+                            .pointer_end(self.accepts((x, y)).then_some((x, y)))
                     }
                     TouchPhase::Cancelled => {
                         self.touch = None;
@@ -347,13 +613,15 @@ impl ApplicationHandler for Native {
                     _ => {}
                 }
             }
-            WindowEvent::MouseWheel { delta, .. } => {
+            WindowEvent::MouseWheel { delta, .. } if self.accepts(self.mouse) => {
                 let dy = match delta {
                     MouseScrollDelta::LineDelta(_, v) => (v * 55.).round() as i32,
-                    MouseScrollDelta::PixelDelta(px) => px.y.round() as i32,
+                    MouseScrollDelta::PixelDelta(px) => {
+                        (px.y / self.bounds().scale as f64).round() as i32
+                    }
                 };
                 self.engine
-                    .wheel(self.mouse.0 as i32, self.mouse.1 as i32, dy)
+                    .wheel(self.mouse.0.floor() as i32, self.mouse.1.floor() as i32, dy)
             }
             WindowEvent::ModifiersChanged(mods) => self.mods = mods.state(),
             WindowEvent::KeyboardInput {
@@ -388,6 +656,8 @@ impl ApplicationHandler for Native {
             }
         }
         self.visible();
+        self.apply_size();
+        self.report_size();
         self.pump(ev);
         let m = &self.engine.model;
         if let Some(view) = &self.display {
@@ -441,6 +711,12 @@ pub fn run(simulator: bool, input: Receiver<Value>, output: Sender<Value>) -> Re
         occluded: false,
         stopped: false,
         failure: None,
+        selected: None,
+        selected_revision: 0,
+        reporting: None,
+        report_at: 0,
+        override_size: false,
+        last_monitor: None,
     };
     let event_loop = EventLoop::new().map_err(|_| "화면 이벤트 처리기를 시작하지 못했어요.")?;
     event_loop

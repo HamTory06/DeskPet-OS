@@ -61,7 +61,7 @@ fn profiles_are_independent_and_redacted() {
     let db = Manager::open(temp.path(), &json!({}));
     let mut cfg = json!({});
     db.display(&mut cfg);
-    assert_eq!(cfg["profiles"].as_array().unwrap().len(), 6);
+    assert_eq!(cfg["profiles"].as_array().unwrap().len(), NAMES.len());
     let p=db.candidate(&json!({"provider":"gateway","base_url":"https://gateway.example/v1","model":"local",
         "auth":"api_key","secret":"test-credential-never-print","headers":[{"name":"X-Project","value":"synthetic-secret"}]})).unwrap();
     db.store(p).unwrap();

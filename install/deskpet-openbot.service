@@ -1,0 +1,44 @@
+[Unit]
+Description=Momo OpenBot agent for local conversations
+Requires=deskpet-model.service
+After=deskpet-model.service
+ConditionPathExists=/var/lib/deskpet/openbot.token
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=exec
+User=deskpet-openbot
+Group=deskpet-openbot
+WorkingDirectory=/opt/deskpet-openbot
+ExecStart=/opt/deskpet-openbot/node --no-warnings --max-old-space-size=240 /opt/deskpet-openbot/server.mjs
+LoadCredential=engine.token:/var/lib/deskpet/openbot.token
+Environment=DESKPET_OPENBOT_APPLIANCE=1 DESKPET_OPENBOT_TOKEN_FILE=%d/engine.token DESKPET_OPENBOT_MODEL=qwen3-momo
+Environment=NODE_DISABLE_COMPILE_CACHE=1 LANG=C.UTF-8 TZ=Asia/Seoul
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectClock=yes
+ProtectProc=invisible
+InaccessiblePaths=-/var/lib/deskpet -/var/lib/deskpet-display -/var/lib/deskpet-updates
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077
+MemoryMax=410M
+TasksMax=32
+Nice=8
+TimeoutStopSec=6

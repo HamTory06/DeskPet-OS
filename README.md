@@ -1,12 +1,24 @@
 # DeskPet OS 1.0
 
-**모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.1 · 800×480 · 한국어 / English / 日本語 / 简体中文
+**모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.2 · 내장 OpenBot · DSI 및 HDMI · 한국어 / English / 日本語 / 简体中文
 
-[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.1) · [화면 사용법](docs/UI.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
+[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
 
 ![DeskPet OS 1.0 첫 설정 화면](evidence/rust-welcome.png)
 
 전원을 켜면 모모가 전체 화면으로 시작합니다. 키보드와 마우스 없이 언어를 고르고, 오프라인으로 바로 쓸 수 있습니다. 얼굴을 누르면 독이 열립니다. 오른쪽 위 제어 센터에서 밝기·음량·기기 설정을 바꾸거나 모모에게 할 일을 부탁하세요.
+
+## 기기에서 바로 시작하기
+
+**계정 없이 대화하려면** 첫 설정에서 **내장 AI**를 누르고 적용한 뒤 **내장 AI와 대화**를 켜세요. 이미 설정을 마쳤다면 **설정 → AI 연결 → OpenBot → 이 기기**에서 선택할 수 있습니다. 내장 모델은 CPU에서 구동하는 Qwen3 0.6B입니다. 처음 답할 때는 모델을 불러오는 시간이 필요합니다. 연결을 바꾸면 마이크와 대화 전송이 꺼지므로 다시 확인하세요.
+
+**다른 모니터를 쓰려면** **설정 → 화면과 소리**를 여세요. 맨 위에는 실제 크기와 화면 비율이 표시됩니다. **비율**을 누르면 해당 화면에서 사용할 수 있는 비율과 추천 해상도가 함께 보입니다. 넓은 화면에서는 창을 좌우로 넓히고 세로 화면에서는 설정과 수첩 메뉴를 아래로 옮깁니다. PC에서는 창을 드래그해 조정하거나 F11로 전체 화면을 사용할 수 있습니다.
+
+| 내장 모델 선택 | 지원 해상도와 비율 |
+|---|---|
+| ![모모와 기기에서 대화](evidence/screens/800x480-ai-local-ready.png) | ![비율별 추천 해상도](evidence/screens/800x480-aspect.png) |
+
+실제 ARM64 가상 기기의 [4:3 비율 선택](evidence/vm/vm-1024x768-08d-aspect.png), [16:9 첫 설정](evidence/vm/vm-1280x720-01-welcome.png), [세로 모니터](evidence/display/09-welcome-portrait-720x1280.png), [울트라와이드](evidence/display/10-welcome-ultrawide-2560x1080.png) 화면도 볼 수 있습니다.
 
 ## 시작 방법
 
@@ -14,12 +26,13 @@
 |---|---|
 | microSD에 DeskPet OS 설치 | `DeskPet-OS-1.0-arm64.img.xz`, 같은 이름의 `.sha256` |
 | PC에서 빠르게 체험 | `DeskPet-Simulator.zip` |
+| Windows에서 OpenBot과 내 로컬 모델 연결 | `DeskPet-OpenBot-1.0-win-x64.zip` 및 로컬 모델 서버 |
 | Windows에서 ARM64 이미지 자체 부팅 | 위 이미지와 `.sha256`, `DeskPet-VM-Windows.zip` |
-| 기존 Pi OS Lite에 전용 세션 추가 | `DeskPet-OS-1.0-install.tar.gz` |
+| 기존 Pi OS Lite에 전용 세션 추가 | `DeskPet-OS-1.0-install.tar.gz` 및 필요 시 [ARM64 AI 팩 두 개](install/README.md) |
 | 소스 확인 및 수정 | `DeskPet-OS-1.0-source.zip` |
 | 이미지 재빌드 | `DeskPet-OS-1.0-builder.zip` 또는 캐시 포함 `DeskPet-OS-1.0-builder-offline.zip` |
 
-같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.1**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.1)은 저장소 접근 권한이 있는 사용자에게 제공됩니다.
+같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.2**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2)은 저장소 접근 권한이 있는 사용자에게 제공됩니다.
 
 ### Windows에서 먼저 써 보기
 
@@ -46,19 +59,21 @@ Imager에서 DeskPet 전용 목록과 초기 설정을 사용하려면 이미지
 |---|---|
 | 기기 상태 알려줘 | 현재 온도·메모리·저장 공간과 팬 정보를 확인합니다. 읽을 수 없는 값은 비워 둡니다. |
 | 화면 밝기 60%로 바꿔줘 | 변경할 값을 보여 주고 승인을 요청합니다. 하드웨어 적용이 확인되지 않으면 따로 알려 줍니다. |
+| 화면 비율을 16:9로 바꿔줘 | 적용할 해상도를 먼저 보여 주고 승인을 기다립니다. |
+| 현재 화면 비율 알려줘 | 현재 표시 중인 해상도와 비율을 읽습니다. |
 | 설정 열어줘 | 실제 설정 화면을 엽니다. |
 | 내일 오후 3시에 거래처 미팅 등록해줘 | 수첩에 일정을 저장합니다. |
 | 그거 30분 전에 알려줘 | 앞서 등록한 일정을 찾아 14시 30분 알림을 설정합니다. |
 | 오늘 일정이랑 주요 뉴스 브리핑해줘 | 수첩 공유와 공개 검색을 각각 확인한 뒤 출처와 일정을 묶습니다. |
 
-[모모가 할 수 있는 일](docs/AGENT.md)에 표시되는 기기·화면·수첩·검색의 [86개 항목과 권한](docs/COMMANDS.md) 중 보호된 다섯 입력은 해당 설정으로 안내합니다. 키·암호·인증은 기기에서 직접 입력합니다. 모모에게 임의 셸 명령이나 관리자 권한을 부여하지 않습니다.
+[모모가 할 수 있는 일](docs/AGENT.md)에 표시되는 기기·화면·수첩·검색의 [89개 항목과 권한](docs/COMMANDS.md) 중 보호된 다섯 입력은 해당 설정으로 안내합니다. 키·암호·인증은 기기에서 직접 입력합니다. 모모에게 임의 셸 명령이나 관리자 권한을 부여하지 않습니다.
 
 ## AI와 오프라인 기능
 
 - **기본 기능**으로 일정·할 일·메모·기억·타이머·알람·반복·선알림을 기기에 저장합니다. [수첩 사용법](docs/PLANNER.md)에서 로컬 명령과 복합 요청의 차이를 확인하세요.
-- **설정 → AI 연결**에서 OpenAI Realtime, Claude, Gemini, Gateway, LM Studio, Ollama를 선택합니다. 기기 코드 방식 OAuth는 이를 제공하는 호환 서버가 필요합니다. [계정·모델 설정](docs/CONNECTIONS.md)을 참고하세요.
+- **설정 → AI 연결**에서 OpenAI Realtime, Claude, Gemini, Gateway, LM Studio, Ollama, OpenBot을 선택합니다. 기기 코드 방식 OAuth는 이를 제공하는 호환 서버가 필요합니다. [계정·모델 설정](docs/CONNECTIONS.md)을 참고하세요.
 - **음성 대화**는 OpenAI Realtime 연결, 전송 동의와 마이크 권한이 필요합니다. 다른 연결은 글로 대화하고 모델이 지원하는 도구를 사용할 수 있습니다. 상시 호출어 감지는 기본 제공하지 않습니다. [오디오](docs/AUDIO.md)와 [호출어 검토](docs/WAKE_WORD.md)에 근거가 있습니다.
-- **공개 검색**은 [MCP 연결](docs/MCP.md)을 사용합니다. 알림에 필요한 근거가 부족한 경우 조건을 사실로 단정하지 않습니다. 모모가 API 비용을 추정·기록하거나 월별로 사용을 제한하지 않습니다. 실제 외부 연결에는 제공자의 요금과 정책이 적용됩니다.
+- **공개 검색**은 [MCP 연결](docs/MCP.md)을 사용합니다. 알림에 필요한 근거가 부족한 경우 조건을 사실로 단정하지 않습니다. 실제 외부 연결에는 제공자의 요금과 정책이 적용됩니다.
 
 ## 검증 범위와 개발
 

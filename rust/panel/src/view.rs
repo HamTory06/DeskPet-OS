@@ -57,7 +57,7 @@ impl View<'_> {
     }
 
     pub fn hit(&mut self, b: R, label: &str, act: Action) {
-        let area = b.clip(FULL).clip(self.c.current_clip());
+        let area = b.clip(self.c.layout_clip());
         if area.w < 1 || area.h < 1 {
             return;
         }
@@ -181,6 +181,8 @@ impl View<'_> {
         }
         let y = if down && !self.m.reduce() { 1 } else { 0 };
         let nominal = match style {
+            "entry" if b.h >= 62 => 28,
+            "menu" | "ghost" if b.h >= 58 => 24,
             "entry" => 19,
             "key" => 21,
             "primary" | "danger" => 17,
@@ -296,9 +298,16 @@ impl View<'_> {
     pub fn window(&mut self, title: &str, rail: bool) -> R {
         let m = self.m;
         let zoom = m.zoom();
-        let frame = if zoom { FULL } else { FULL.inset(10) };
-        if !zoom {
+        let vp = self.c.viewport;
+        let stage = vp.desktop();
+        let frame = if zoom { stage } else { stage.inset(10) };
+        let bottom_tabs = rail && !zoom && vp.upright();
+        if !zoom || stage != vp.surface() {
             art::wallpaper(self.c, m.solid());
+        } else {
+            self.c.begin(BG);
+        }
+        if !zoom {
             self.c.shadow(frame, 20);
             self.c.clip(frame, 20);
         }
@@ -307,7 +316,11 @@ impl View<'_> {
             .gradient(r(frame.x, frame.y, frame.w, 60), 0, 0xffffff, 0xf8f9fb);
         self.c
             .tint(r(frame.x, frame.y + 59, frame.w, 1), 0, 0x52617f, 37);
-        if rail && !zoom {
+        if bottom_tabs {
+            let nav = r(frame.x, frame.bottom() - 126, frame.w, 126);
+            self.c.gradient(nav, 0, 0xf0f3fa, 0xe8edf6);
+            self.c.tint(r(nav.x, nav.y, nav.w, 1), 0, 0x52617f, 37);
+        } else if rail && !zoom {
             let left = r(frame.x, frame.y + 60, 184, frame.h - 60);
             self.c.gradient(left, 0, 0xedf0f7, 0xe8eaf1);
             self.c
@@ -331,8 +344,17 @@ impl View<'_> {
         }
         self.c
             .left(title, r(frame.x + 182, frame.y, 233, 59), 22, true, INK);
-        let side = if rail && !zoom { 184 } else { 0 };
-        r(frame.x + side, frame.y + 60, frame.w - side, frame.h - 60)
+        let side = if rail && !zoom && !bottom_tabs {
+            184
+        } else {
+            0
+        };
+        r(
+            frame.x + side,
+            frame.y + 60,
+            frame.w - side,
+            frame.h - 60 - if bottom_tabs { 126 } else { 0 },
+        )
     }
     pub fn traffic(
         &mut self,
@@ -380,11 +402,28 @@ impl View<'_> {
         if self.m.zoom() {
             return;
         }
+        let stage = self.c.viewport.desktop();
+        let tabs = self.c.viewport.upright();
         let n = rows.len() as i32;
-        let h = if n >= 8 { 46 } else { 50 };
+        let extra = ((stage.h - H) / n.max(1)).clamp(0, 8);
+        let h = if n >= 8 { 46 } else { 50 } + extra;
         let gap = if n >= 8 { 2 } else { 5 };
         for (i, &(id, title, icon, ink)) in rows.iter().enumerate() {
-            let b = r(20, 77 + i as i32 * (h + gap), 164, h);
+            let b = if tabs {
+                let columns = 4;
+                let row = i as i32 / columns;
+                let col = i as i32 % columns;
+                let row_len = (n - row * columns).min(columns);
+                let span = (stage.w - 44) / columns;
+                r(
+                    stage.cx() - (span * row_len) / 2 + col * span,
+                    stage.bottom() - 128 + row * 56,
+                    span - 3,
+                    54,
+                )
+            } else {
+                r(stage.x + 20, stage.y + 77 + i as i32 * (h + gap), 164, h)
+            };
             let act = S(action, id.into());
             let active = id == current;
             if active {
@@ -424,7 +463,113 @@ impl View<'_> {
             self.hit(b, title, act);
         }
     }
+    fn portrait_welcome(&mut self, stage: R) {
+        let m = self.m;
+        let solid = m.solid();
+        let card_h = (stage.h * 43 / 100).clamp(395, 530);
+        let bottom = stage.bottom() - 44;
+        let card = r(48, bottom - card_h, 704, card_h);
+        let header = stage.y + 38;
+        if let Some((_, cached)) = self
+            .c
+            .welcome_base
+            .as_ref()
+            .filter(|(flat, _)| *flat == solid)
+        {
+            self.c.image.data_mut().copy_from_slice(cached.data());
+        } else {
+            art::wallpaper(self.c, solid);
+            if !solid {
+                self.c.radial(
+                    &rounded(-40., stage.y as f32 - 60., 880., stage.h as f32 + 120., 0.),
+                    400.,
+                    (header + card.y) as f32 * 0.5,
+                    430.,
+                    &[(0., 0xe5f8ff, 115), (1., 0xe2ebff, 0)],
+                    Transform::identity(),
+                );
+            }
+            self.frost(card, 36);
+            self.c.welcome_base = Some((solid, self.c.image.clone()));
+        }
+        self.c.tint(r(48, header + 6, 54, 54), 16, WHITE, 235);
+        self.c.icon("robot", 57, header + 15, 36, 0x294886);
+        self.c
+            .left("DeskPet OS 1.0", r(120, header, 350, 66), 28, true, WHITE);
+        self.btn(
+            r(512, header, 240, 66),
+            m.locale().name(),
+            "caret-down",
+            "menu",
+            Do("language"),
+        );
+        let pet = r(121, header + 81, 558, card.y - header - 97);
+        art::enclosure(self.c, pet, &m.motion, m.reduce(), false);
+        self.hit(pet, "모모", Do("greet"));
+        let title = m.tr("안녕, 저는 모모예요.");
+        let font = (27..=44)
+            .rev()
+            .find(|&v| self.c.width(title, v, true) <= 628)
+            .unwrap_or(26);
+        let at = |pct: i32| card.y + card.h * pct / 100;
+        self.c
+            .center(title, r(84, at(5), 632, card.h * 15 / 100), font, true, INK);
+        let intro = [
+            m.tr("일정과 할 일을 챙겨 드릴게요."),
+            m.tr("수첩과 알림은 오프라인에서도 쓸 수 있어요."),
+        ];
+        let fs = (18..=26)
+            .rev()
+            .find(|&v| intro.iter().all(|s| self.c.width(s, v, false) < 640))
+            .unwrap_or(17);
+        for (i, text) in intro.iter().enumerate() {
+            self.c.center(
+                text,
+                r(74, at(21 + 8 * i as i32), 652, card.h * 8 / 100),
+                fs,
+                false,
+                HINT,
+            );
+        }
+        self.btn(
+            r(94, at(43), 612, card.h * 17 / 100),
+            "설정 시작",
+            "arrow-right",
+            "entry",
+            Do("start"),
+        );
+        self.enabled(
+            r(94, at(63), 612, card.h * 15 / 100),
+            "오프라인으로 시작",
+            "",
+            "ghost",
+            Do("offline"),
+            !m.waiting("setup"),
+        );
+        self.c.tint(r(91, at(82), 618, 1), 0, 0x596784, 40);
+        let zone = m
+            .tr("한국어   ·   서울 시간")
+            .rsplit('·')
+            .next()
+            .unwrap_or("KST")
+            .trim();
+        let w = self.c.width(zone, 21, false);
+        self.c
+            .icon("clock", 400 - w / 2 - 19, at(90) - 12, 24, HINT);
+        self.c.left(
+            zone,
+            r(400 - w / 2 + 13, at(90) - 23, w + 5, 46),
+            21,
+            false,
+            HINT,
+        );
+    }
+
     fn welcome(&mut self) {
+        if let Some(stage) = self.c.viewport.portrait() {
+            self.portrait_welcome(stage);
+            return;
+        }
         let m = self.m;
         let solid = m.solid();
         let card = r(340, 46, 414, 388);
@@ -438,7 +583,7 @@ impl View<'_> {
         } else {
             art::wallpaper(self.c, solid);
             if !solid {
-                let light = rounded(0., 0., 460., 480., 0.);
+                let light = rounded(-120., -42., 585., 602., 0.);
                 self.c.radial(
                     &light,
                     174.,
@@ -525,17 +670,18 @@ impl View<'_> {
     fn home(&mut self) {
         let m = self.m;
         let dock = m.dock() && m.page == Page::Face;
+        let stage = self.c.viewport.desktop();
         art::face(
             self.c,
             &m.motion,
             m.reduce(),
             Transform::from_translate(0., if dock { -18. } else { 0. }),
         );
-        self.hit(FULL, "모모 얼굴", Do("face"));
+        self.hit(stage, "모모 얼굴", Do("face"));
         if m.page == Page::Preview {
             let title = m.fill("{0} 미리 보기", &[m.tr(art::MOODS[m.preview].1)]);
             self.btn(
-                r(275, 411, 250, 52),
+                r(275, stage.bottom() - 69, 250, 52),
                 &title,
                 "x",
                 "quiet",
@@ -581,12 +727,18 @@ impl View<'_> {
                 } else {
                     "wifi-slash"
                 },
-                30,
-                20,
+                stage.x + 30,
+                stage.y + 20,
                 23,
                 status,
             );
-            self.c.left(&caption, r(61, 10, 632, 44), 16, true, status);
+            self.c.left(
+                &caption,
+                r(stage.x + 61, stage.y + 10, stage.w - 168, 44),
+                16,
+                true,
+                status,
+            );
         }
         if dock {
             self.control_button()
@@ -595,7 +747,7 @@ impl View<'_> {
             let count = if busy && mic { 3 } else { 2 };
             let x = (800 - (count * 165 + (count - 1) * 10)) / 2;
             self.btn(
-                r(x, 411, 165, 54),
+                r(x, stage.bottom() - 69, 165, 54),
                 "대화 보기",
                 "chat-circle-text",
                 "",
@@ -603,7 +755,7 @@ impl View<'_> {
             );
             if busy {
                 self.btn(
-                    r(x + 175, 411, 165, 54),
+                    r(x + 175, stage.bottom() - 69, 165, 54),
                     "답변 중지",
                     "stop",
                     "",
@@ -612,7 +764,7 @@ impl View<'_> {
             }
             if mic {
                 self.btn(
-                    r(x + 175 * (count - 1), 411, 165, 54),
+                    r(x + 175 * (count - 1), stage.bottom() - 69, 165, 54),
                     "마이크 끄기",
                     "microphone-slash",
                     "recording",
@@ -620,8 +772,13 @@ impl View<'_> {
                 )
             }
             if !m.partial.is_empty() {
-                self.c
-                    .center(&m.partial, r(24, 361, 752, 37), 18, true, WHITE)
+                self.c.center(
+                    &m.partial,
+                    r(24, stage.bottom() - 119, 752, 37),
+                    18,
+                    true,
+                    WHITE,
+                )
             }
         } else if dock
             || m.dock_closed
@@ -639,7 +796,9 @@ impl View<'_> {
         } else {
             1. - ease(m.now.saturating_sub(m.dock_closed.unwrap_or(0)) as f32 / 150.)
         };
-        let y = 361 + ((1. - lift) * 12.).round() as i32;
+        let stage = self.c.viewport.desktop();
+        let y = stage.bottom() - if self.c.viewport.upright() { 141 } else { 119 }
+            + ((1. - lift) * 12.).round() as i32;
         let tray = r(126, y, 548, 106);
         self.c.gradient(
             tray,

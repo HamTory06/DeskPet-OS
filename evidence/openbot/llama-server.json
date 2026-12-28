@@ -1,0 +1,65 @@
+{
+  "sha256": "163f86a8aeced2c5b2e702de5aaa91f8308adc0159aa48c9c86e23fb1aaa0185",
+  "size": 14230728,
+  "machine": "AArch64",
+  "interp": "/lib/ld-linux-aarch64.so.1",
+  "needed": [
+    "ld-linux-aarch64.so.1",
+    "libc.so.6",
+    "libgcc_s.so.1",
+    "libgomp.so.1",
+    "libm.so.6",
+    "libstdc++.so.6"
+  ],
+  "load_segments": [
+    {
+      "offset": 0,
+      "address": 0,
+      "bytes": 14067080,
+      "align": 65536,
+      "flags": 5
+    },
+    {
+      "offset": 14077792,
+      "address": 14143328,
+      "bytes": 150768,
+      "align": 65536,
+      "flags": 6
+    }
+  ],
+  "page_alignment_checked_bytes": [
+    4096,
+    16384,
+    65536
+  ],
+  "option_strings_checked": [
+    "--model",
+    "--alias",
+    "--host",
+    "--offline",
+    "--no-webui",
+    "--no-ui-mcp-proxy",
+    "--no-slots",
+    "--no-warmup",
+    "--device",
+    "--gpu-layers",
+    "--parallel",
+    "--threads",
+    "--threads-batch",
+    "--threads-http",
+    "--ctx-size",
+    "--no-repack",
+    "--flash-attn",
+    "--cache-type-k",
+    "--cache-type-v",
+    "--batch-size",
+    "--ubatch-size",
+    "--cache-ram",
+    "--n-predict",
+    "--reasoning",
+    "--temp",
+    "--seed",
+    "--jinja",
+    "--log-disable"
+  ]
+}

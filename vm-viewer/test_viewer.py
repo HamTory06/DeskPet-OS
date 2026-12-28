@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import viewer
+import qa_input
 import vm_runtime as runtime
 
 
@@ -116,16 +117,150 @@ class Checks(unittest.TestCase):
         probe=(runtime.HERE/"viewer-qa").read_text()
         self.assertIn('DESKPET_VIRTUAL_OUTPUT=1',source)
         self.assertIn('linux,dummy-virt',source)
-        self.assertIn('releases/1.0.1',source)
+        self.assertIn('releases/1.0.2',source)
         self.assertIn('MOMO_VIEWER_RELEASE_MISMATCH',source)
         self.assertNotIn('ExecStart=/opt/deskpet/',source)
-        for label in ('MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
+        for label in ('MOMO_QA_NATIVE Rust 1.0.2 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
             self.assertIn(label,probe)
         self.assertFalse(any(line.strip().startswith(('python','/usr/bin/python')) for line in (source+probe).splitlines()))
 
     def test_published_artifact_names(self):
         self.assertEqual(viewer.RELEASE,"DeskPet-OS-1.0-arm64.img.xz")
         self.assertEqual(viewer.MANIFEST,"DeskPet-OS-1.0.rpi-imager-manifest")
+
+    def test_virtual_mode_limits_and_command_injection_rejected(self):
+        self.assertEqual(runtime.DEFAULT_DISPLAY,"800x480")
+        for mode,want in [("800x480",(800,480)),("320x240",(320,240)),
+                          ("1366 × 768",(1366,768)),("1280X720",(1280,720)),
+                          ("2160x4096",(2160,4096)),("4096x2160",(4096,2160))]:
+            self.assertEqual(runtime.dimensions(mode),want)
+        for mode in ("319x240","320x239","4096x2161","4097x240","320x4097","0x0",
+                     "1280x720,edid=off","1024x768 root=/dev/sda","800x480;cmd",
+                     "abc", "1920x1080@60","0800x0480","1 280x720","４００x３００"):
+            with self.assertRaises(ValueError):
+                runtime.dimensions(mode)
+
+    def test_scale_and_extended_wallpaper_match_the_rust_panel(self):
+        for mode,expected in [("800x480",(0,0,800,480)),("1280x720",(40,0,1200,720)),
+                             ("1024x768",(0,77,1024,614)),("1920x1080",(60,0,1800,1080)),
+                             ("1280x800",(0,16,1280,768)),("480x800",(0,256,480,288))]:
+            frame=qa_input.Viewport(mode)
+            self.assertEqual((frame.left,frame.top,frame.content_width,frame.content_height),expected)
+            self.assertEqual(bool(frame.wallpaper_points()),mode!="800x480")
+            for x,y in frame.wallpaper_points():
+                self.assertTrue(0<=x<frame.width and 0<=y<frame.height)
+                self.assertTrue(x<frame.left or y<frame.top or x>=frame.left+frame.content_width
+                                or y>=frame.top+frame.content_height)
+            for x,y in [(0,0),(799,479),(744,33),(54,40),(706,40),(245,291),(710,429)]:
+                mx,my=frame.axis(x,y)
+                self.assertTrue(0<=mx<=32767 and 0<=my<=32767)
+                gx=mx*(frame.width-1)/32767
+                gy=my*(frame.height-1)/32767
+                self.assertLess(abs((gx-frame.offset_x)/frame.scale-x),2)
+                self.assertLess(abs((gy-frame.offset_y)/frame.scale-y),2)
+            with self.assertRaises(ValueError):
+                frame.point(-frame.dx-1,0)
+            with self.assertRaises(ValueError):
+                frame.point(0,frame.bottom)
+
+    def test_desktop_keyboard_and_tabs_follow_the_actual_panel(self):
+        for mode,desktop,keys,note,display,power in [
+            ("800x480",[0,0,800,480],[0,0,800,480],(80,292),(80,267),(80,432)),
+            ("1280x720",[1,0,1278,720],[1,0,1278,720],(54,292),(54,267),(54,432)),
+            ("1024x768",[0,0,1024,768],[0,0,1024,768],(80,268),(80,235),(80,424)),
+            ("480x800",[0,0,480,800],[0,428,480,372],(115,861),(682,805),(588,861)),
+            ("1024x1024",[0,0,1024,1024],[0,230,1024,794],(115,595),(682,539),(588,595)),
+            ("3840x1080",[615,0,2610,1080],[615,0,2610,1080],(-100,292),(-100,267),(-100,432)),
+        ]:
+            frame=qa_input.Viewport(mode)
+            journey=qa_input.Journey(frame)
+            self.assertEqual(frame.desktop,desktop,mode)
+            self.assertEqual(frame.keyboard,keys,mode)
+            self.assertEqual((journey.note_tab,journey.display_tab,journey.system_tab),
+                             (note,display,power),mode)
+            if frame.portrait:
+                self.assertGreater(journey.note_tab[1],frame.bottom-126)
+                self.assertLess(journey.display_tab[1],journey.system_tab[1])
+            else:
+                self.assertLess(journey.note_tab[0],194-frame.dx)
+        self.assertEqual(qa_input.Viewport("320x4096").dy,476)
+
+    def test_projected_tablet_and_probes_stay_in_bounds(self):
+        for mode in ["800x480","1280x720","1024x768","1366x768","320x240","480x800",
+                     "720x1280","1024x1024","2160x4096","4096x240","320x4096","4096x2160"]:
+            view=qa_input.Viewport(mode)
+            path=qa_input.Journey(view)
+            targets=[p for p in vars(path).values() if isinstance(p,tuple) and len(p)==2]
+            for patches in path.probes.values():
+                for x,y,_ in patches:
+                    targets.extend([(x-7,y-7),(x+7,y+7)])
+            for x,y in targets:
+                px,py=view.point(x,y)
+                self.assertTrue(0<=px<view.width and 0<=py<view.height,(mode,x,y))
+                tx,ty=view.axis(x,y)
+                self.assertTrue(0<=tx<=32767 and 0<=ty<=32767)
+                self.assertAlmostEqual(tx*(view.width-1)/32767,px,delta=.07)
+                self.assertAlmostEqual(ty*(view.height-1)/32767,py,delta=.07)
+            left,top,width,height=view.keyboard
+            for x,y in [path.letter_m,path.letter_o,path.done]:
+                px,py=view.point(x,y)
+                self.assertTrue(left<=px<left+width and top<=py<top+height)
+
+    def test_power_review_targets_the_centered_enabled_confirm_button(self):
+        for size in ("320x240","800x480","1280x720","720x1280","2560x1080","3840x2160"):
+            view = qa_input.Viewport(size)
+            before = qa_input.Journey(view).probes["power-review"]
+            colors = [rgb for _,_,rgb in before]
+            self.assertEqual(colors, ["c73841", "c73841", "fbfcfd"])
+            # Sample both red edges, outside the white lettering.
+            self.assertLess(before[0][0] + 7, 624)
+            self.assertGreater(before[1][0] - 7, 679)
+            for x, y, _ in before:
+                self.assertTrue(370 < y < 410)
+                view.point(x, y)
+
+    def test_picker_shade_sample_tracks_the_header_outside_the_centered_sheet(self):
+        for size in ("320x240", "800x480", "1024x768", "720x1280", "2560x1080", "2160x4096"):
+            view = qa_input.Viewport(size)
+            patches = qa_input.Journey(view).probes["aspect"]
+            # The light interior probes stay on the sheet. Its dimmed surround
+            # follows the blank part of the language selector in the header.
+            x, y, shade = patches[0]
+            self.assertGreater(x - 7, 711)
+            self.assertEqual(x - view.dx, 727)
+            self.assertEqual(y + view.dy, 35)
+            self.assertEqual(shade, "a1a5af")
+            self.assertEqual(patches[1:], ((103, 236, "fbfbfd"), (697, 236, "fbfbfd")))
+
+    def test_openbot_probe_reads_fixed_state_without_starting_an_engine(self):
+        code=(runtime.HERE/"viewer-qa").read_text(encoding="utf-8")
+        self.assertIn('test "$count" = 89',code)
+        self.assertIn('"id":"os_control.displayAspect"',code)
+        self.assertIn('"embeddedAssistant":true',code)
+        self.assertIn('"provider":"openbot"',code)
+        self.assertIn('MOMO_QA_MODEL_FILES',code)
+        self.assertNotIn("x-openbot-agent-token",code)
+        self.assertNotIn("systemctl start",code)
+        self.assertNotIn("http://",code)
+        self.assertNotIn("https://",code)
+
+    def test_selected_dimensions_reach_only_the_disposable_gpu_and_session(self):
+        with patch.object(runtime,"verify_raw"),patch.object(runtime,"initramfs",return_value=(self.work/"vmlinuz",self.work/"initrd")), \
+             patch("subprocess.run"),patch("subprocess.check_output") as info,patch("subprocess.Popen") as create:
+            info.return_value=json.dumps({"format":"qcow2","full-backing-filename":str(self.image.resolve()),
+                                           "backing-filename-format":"raw","virtual-size":runtime.IMAGE_BYTES})
+            runtime.boot(self.work,self.image,resolution="1024x768",hidden=True,fullscreen=True)
+            args=create.call_args.args[0]
+            self.assertIn("virtio-gpu-pci,xres=1024,yres=768,max_outputs=1",args)
+            self.assertIn("deskpet.viewport=1024x768",args[args.index("-append")+1])
+            self.assertNotIn("full-screen=on",args[args.index("-display")+1])
+            self.assertEqual(args[args.index("-nic")+1],"none")
+            self.assertEqual(create.call_args.kwargs["env"]["SDL_VIDEODRIVER"],"dummy")
+            runtime.boot(self.work,self.image,resolution="1280x720",fullscreen=True)
+            args=create.call_args.args[0]
+            self.assertIn("full-screen=on",args[args.index("-display")+1])
+            self.assertNotIn("-qmp",args)
+        self.assertIn("DESKPET_VIRTUAL_MODE=",(runtime.HERE/"guest-init").read_text())
 
 
 if __name__=="__main__":

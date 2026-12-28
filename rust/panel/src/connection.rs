@@ -6,13 +6,16 @@ use crate::model::{coord_id, Action::*, Json, Model, Reply};
 use crate::view::View;
 use serde_json::{json, Value};
 
-pub const PROFILES: [(&str, &str); 6] = [
+pub(crate) mod openbot;
+
+pub const PROFILES: [(&str, &str); 7] = [
     ("openai", "OpenAI Realtime"),
     ("claude", "Claude"),
     ("gemini", "Gemini"),
     ("gateway", "Gateway"),
     ("lmstudio", "LM Studio"),
     ("ollama", "Ollama"),
+    ("openbot", "OpenBot"),
 ];
 const METHODS: [(&str, &str); 3] = [
     ("api_key", "API 키"),
@@ -46,6 +49,9 @@ pub struct Connection {
     pub profile: Value,
     pub secret: String,
     pub forget: bool,
+    // An explicit, unsaved choice only. The token itself stays in the service.
+    pub local_pair: bool,
+    pub details: bool,
     pub reveal_until: u64,
     pub headers: Vec<CustomHeader>,
     pub dirty: bool,
@@ -55,6 +61,13 @@ pub struct Connection {
     pub consent: Option<(String, &'static str, u64)>,
 }
 impl Connection {
+    fn openbot(&self) -> bool {
+        self.profile.txt("provider") == "openbot"
+    }
+    fn address_editable(&self) -> bool {
+        self.writable() || self.openbot()
+    }
+    /// These profiles allow selection of an authentication scheme and header.
     pub fn writable(&self) -> bool {
         matches!(
             self.profile.txt("provider"),
@@ -89,10 +102,24 @@ impl Connection {
             "scope",
             "oauth_connected",
             "key_set",
+            "on_device",
         ] {
             if let Some(v) = profile.get(field) {
                 clean.profile[field] = v.clone()
             }
+        }
+        if clean.openbot() {
+            if profile.txt("auth") != "api_key" || profile.txt("header") != openbot::HEADER {
+                clean.profile["key_set"] = json!(false);
+            }
+            clean.profile["auth"] = json!("api_key");
+            clean.profile["header"] = json!(openbot::HEADER);
+            for private in ["client_id", "device_url", "token_url", "scope"] {
+                clean.profile[private] = json!("");
+            }
+            clean.profile["oauth_connected"] = json!(false);
+            *self = clean;
+            return;
         }
         clean.headers = profile
             .list("headers")
@@ -118,6 +145,8 @@ impl Connection {
     fn rebind(&mut self) {
         self.secret.clear();
         self.forget = false;
+        self.local_pair = false;
+        self.profile["on_device"] = json!(false);
         self.profile["key_set"] = json!(false);
         self.profile["oauth_connected"] = json!(false);
         for h in &mut self.headers {
@@ -149,12 +178,13 @@ impl Connection {
                 || v.txt("base_url") != self.profile.txt("base_url")
                 || v.yes("key_set") != self.profile.yes("key_set")
                 || v.yes("oauth_connected") != self.profile.yes("oauth_connected")
+                || v.yes("on_device") != self.profile.yes("on_device")
             {
                 self.set(v)
             }
         }
     }
-    fn body(&self) -> Result<Value, &'static str> {
+    fn body(&self, command: &str) -> Result<Value, &'static str> {
         let mut profile = self.profile.clone();
         let auth = profile.txt("auth");
         let keyed = auth == "api_key";
@@ -163,8 +193,12 @@ impl Connection {
         {
             return Err("AI 연결 설정을 먼저 확인하세요.");
         }
-        if self.writable() && profile.txt("base_url").trim().is_empty() {
+        if self.address_editable() && profile.txt("base_url").trim().is_empty() {
             return Err("서버 주소를 입력하세요.");
+        }
+        if self.openbot() {
+            openbot::verify(self, command)?;
+            profile["local_pair"] = json!(self.local_pair);
         }
         let mut headers = Vec::new();
         if self.allows_headers() {
@@ -226,6 +260,13 @@ impl Model {
         }
         let ai = &self.ai;
         let (title, value, limit, private) = match target {
+            Target::Ai("model") if ai.openbot() => ("모델 ID", ai.profile.txt("model"), 128, false),
+            Target::Ai("base_url") if ai.openbot() => {
+                ("엔진 주소", ai.profile.txt("base_url"), 768, false)
+            }
+            Target::Ai("secret") if ai.openbot() => {
+                ("엔진 토큰 입력", ai.secret.as_str(), 256, true)
+            }
             Target::Ai("model") if ai.profile.txt("provider") != "openai" => {
                 ("모델 ID", ai.profile.txt("model"), 196, false)
             }
@@ -266,12 +307,35 @@ impl Model {
     }
     pub fn write_ai_field(&mut self, target: Target, mut value: String) {
         let ai = &mut self.ai;
+        if ai.openbot() {
+            match target {
+                Target::Ai("secret" | "base_url" | "model") => {}
+                _ => return,
+            }
+        }
         match target {
             Target::Ai("secret") => {
-                ai.secret = value.trim().into();
+                ai.local_pair = false;
+                ai.secret = if ai.openbot() {
+                    value
+                } else {
+                    value.trim().into()
+                };
                 ai.forget = false
             }
             Target::Ai(key) => {
+                if ai.includes_engine_token(&value) {
+                    self.warning("주소에는 로그인 정보나 키를 넣지 마세요.");
+                    return;
+                }
+                if ai.openbot() && key == "model" {
+                    if value.trim().is_empty() {
+                        value = "auto".into();
+                    } else if !openbot::valid_id(value.trim()) {
+                        self.warning(openbot::MODEL);
+                        return;
+                    }
+                }
                 if key == "base_url" || key == "device_url" || key == "token_url" {
                     value = value.trim().into();
                     if value.contains(['?', '#', '@']) || value.chars().any(char::is_whitespace) {
@@ -326,7 +390,7 @@ impl Model {
         if self.connection_busy() || self.ai.login.is_some() {
             return;
         }
-        let ai = match self.ai.body() {
+        let ai = match self.ai.body(command) {
             Ok(data) => data,
             Err(e) => {
                 self.warning(e);
@@ -348,6 +412,18 @@ impl Model {
             return;
         }
         match key {
+            "ai-embedded" if self.config().yes("embeddedAssistant") && !self.ai.edited => {
+                self.select_profile("openbot");
+                if self.ai.can_pair() {
+                    self.ai.profile["model"] = json!("auto");
+                    self.ai.local_pair = true;
+                    self.ai.changed();
+                }
+            }
+            "ai-details" if self.ai.openbot() => {
+                self.ai.details = !self.ai.details;
+                self.scroll.remove("ai");
+            }
             "ai-provider" => {
                 let rows = self
                     .config()
@@ -355,7 +431,16 @@ impl Model {
                     .iter()
                     .map(|row| row.txt("provider"))
                     .filter(|name| PROFILES.iter().any(|p| p.0 == *name))
-                    .map(|s| (s.to_string(), display_provider(s).to_string()))
+                    .map(|s| {
+                        (
+                            s.to_string(),
+                            if s == "openbot" && self.config().yes("embeddedAssistant") {
+                                self.tr("OpenBot · 내장 AI").to_owned()
+                            } else {
+                                display_provider(s).to_string()
+                            },
+                        )
+                    })
                     .collect();
                 let selected = self.ai.profile.txt("provider").to_string();
                 self.choose("AI 연결", "ai-select", rows, &selected)
@@ -384,7 +469,16 @@ impl Model {
                     &selected,
                 );
             }
-            "ai-eye" if !self.ai.secret.is_empty() => {
+            "ai-local-pair" if self.ai.can_pair() => {
+                self.toast = None;
+                self.ai.secret.clear();
+                self.ai.forget = false;
+                self.ai.local_pair = !self.ai.local_pair;
+                self.ai.details = false;
+                self.scroll.remove("ai");
+                self.ai.changed();
+            }
+            "ai-eye" if !self.ai.openbot() && !self.ai.secret.is_empty() => {
                 self.ai.reveal_until = if self.ai.reveal_until <= self.now {
                     self.now + 8000
                 } else {
@@ -393,13 +487,18 @@ impl Model {
             }
             "ai-forget" => {
                 if !self.ai.forget {
-                    self.ask(
-                        "저장된 키 삭제",
-                        "변경 사항을 적용할 때 기존 키를 삭제해요.",
-                        "삭제",
-                        Do("ai-clear"),
-                        true,
-                    )
+                    let (title, note) = if self.ai.openbot() {
+                        (
+                            "저장된 엔진 토큰 삭제",
+                            "변경 사항을 적용하면 저장된 엔진 토큰을 지워요.",
+                        )
+                    } else {
+                        (
+                            "저장된 키 삭제",
+                            "변경 사항을 적용할 때 기존 키를 삭제해요.",
+                        )
+                    };
+                    self.ask(title, note, "삭제", Do("ai-clear"), true)
                 } else {
                     self.ai.forget = false;
                     self.ai.changed()
@@ -407,6 +506,7 @@ impl Model {
             }
             "ai-clear" => {
                 self.ai.secret.clear();
+                self.ai.local_pair = false;
                 self.ai.forget = true;
                 self.ai.changed()
             }
@@ -500,16 +600,33 @@ impl Model {
             self.ai.consent = Some((coord_id(&data["pending"]["id"]), op, stamp));
             return;
         }
-        let message = data.txt("message");
+        let message = self.ai.guarded_message(data.txt("message"));
         match op {
             "ai_models" => {
+                if self.ai.openbot()
+                    && (!openbot::valid_choices(data.list("models"))
+                        || data
+                            .list("models")
+                            .iter()
+                            .any(|v| v.as_str().is_some_and(|s| self.ai.includes_engine_token(s))))
+                {
+                    self.warning("모델 목록을 가져오지 못했어요.");
+                    return;
+                }
                 let list = data
                     .list("models")
                     .iter()
                     .filter_map(Value::as_str)
                     .filter(|s| !s.is_empty() && s.len() <= 320)
                     .take(512)
-                    .map(|s| (s.to_owned(), s.to_owned()))
+                    .map(|s| {
+                        let label = if self.ai.openbot() && s == "auto" {
+                            self.tr("auto · 서버 모델")
+                        } else {
+                            s
+                        };
+                        (s.to_owned(), label.to_owned())
+                    })
                     .collect::<Vec<_>>();
                 if list.is_empty() {
                     self.warning("모델 목록을 가져오지 못했어요.");
@@ -707,15 +824,193 @@ impl View<'_> {
         );
         self.hit(box_, label, if editable { active } else { Do("ai-locked") });
     }
+    fn engine_token(&mut self, b: R, busy: bool) {
+        let ai = &self.m.ai;
+        let saved = ai.profile.yes("key_set");
+        let can_pair = ai.can_pair();
+        let prompt = "엔진 토큰 입력";
+        let value = if ai.forget {
+            "토큰 삭제 예정"
+        } else if ai.local_pair {
+            "기기 토큰 사용"
+        } else if !ai.secret.is_empty() {
+            "••••••••"
+        } else if saved {
+            "저장된 토큰 유지"
+        } else {
+            prompt
+        };
+        let field = r(
+            b.x + 161,
+            b.y + 4,
+            b.w - 172 - 53 * i32::from(saved) - 120 * i32::from(can_pair),
+            44,
+        );
+        self.c
+            .left("엔진 토큰", r(b.x + 14, b.y, 142, b.h), 16, true, INK);
+        self.c.rect(field, 11, 0xf1f4f9);
+        self.c.outline(field, 11, LINE, 255);
+        let ink = if ai.forget {
+            RED
+        } else if ai.secret.is_empty() {
+            HINT
+        } else {
+            INK
+        };
+        self.c.left(
+            value,
+            r(field.x + 10, field.y, field.w - 44, field.h),
+            15,
+            false,
+            ink,
+        );
+        self.c.icon(
+            "keyboard",
+            field.right() - 29,
+            field.cy() - 10,
+            20,
+            if busy { HINT } else { LINK },
+        );
+        if !busy {
+            self.hit(field, prompt, Entry(Target::Ai("secret")));
+        }
+        if can_pair {
+            self.enabled(
+                r(field.right() + 6, field.y, 114, field.h),
+                "이 기기",
+                if ai.local_pair { "check" } else { "cpu" },
+                if ai.local_pair { "primary" } else { "quiet" },
+                Do("ai-local-pair"),
+                !busy,
+            );
+        }
+        if saved {
+            self.enabled(
+                r(b.right() - 59, field.y, 48, field.h),
+                "",
+                if ai.forget { "arrow-arc-left" } else { "trash" },
+                "warn",
+                Do("ai-forget"),
+                !busy,
+            );
+        }
+    }
+    // On an appliance the private engine has no URL or API key to type.
+    // Selecting it only prepares a draft. The service still requires Apply
+    // and a separate conversation permission.
+    fn embedded_connection(&mut self, b: R, busy: bool) {
+        let m = self.m;
+        let ai = &m.ai;
+        let saved = ai.profile.yes("on_device") && ai.profile.yes("key_set");
+        let selected = ai.local_pair || saved;
+        let ready = saved && !ai.dirty && m.active_ai() == "openbot";
+        let x = b.x + 14;
+        let y = b.y + 7;
+        let w = b.w - 34;
+        let first = r(x, y, w, 58);
+        self.group(first);
+        self.select_control(
+            r(x, y + 3, w, 52),
+            "제공자",
+            "OpenBot",
+            "ai-provider",
+            !busy,
+        );
+        let card = r(x, y + 67, w, 112);
+        self.group(card);
+        let mark = r(x + 15, card.y + 16, 44, 44);
+        self.c.gradient(mark, 13, 0x50aafa, 0x1367dd);
+        self.c.icon("cpu", mark.x + 8, mark.y + 8, 28, WHITE);
+        self.c.left(
+            "Qwen3 · 0.6B",
+            r(x + 73, card.y + 10, w - 245, 31),
+            19,
+            true,
+            INK,
+        );
+        self.c.left(
+            "이 기기에서만 실행",
+            r(x + 73, card.y + 38, w - 221, 29),
+            15,
+            false,
+            HINT,
+        );
+        if ready {
+            self.c.right(
+                "선택됨",
+                r(card.right() - 155, card.y + 14, 136, 40),
+                16,
+                true,
+                0x08754d,
+            );
+        } else {
+            self.enabled(
+                r(card.right() - 146, card.y + 14, 131, 44),
+                "이 기기",
+                if selected { "check" } else { "cpu" },
+                if selected { "primary" } else { "quiet" },
+                Do("ai-local-pair"),
+                !busy,
+            );
+        }
+        self.enabled(
+            r(card.right() - 178, card.y + 63, 168, 45),
+            "고급 연결 설정",
+            "caret-right",
+            "ghost",
+            Do("ai-details"),
+            !busy,
+        );
+        self.c.left(
+            "인터넷 없이 대화할 수 있어요.",
+            r(x + 16, card.y + 66, w - 198, 41),
+            15,
+            false,
+            HINT,
+        );
+        let status = r(x, y + 188, w, 78);
+        self.group(status);
+        if ready {
+            self.switch(
+                status,
+                3,
+                "내장 AI와 대화",
+                "일정과 기기 명령은 모모가 먼저 처리해요.",
+                "share",
+            );
+        } else {
+            self.c.lines(
+                if selected {
+                    "변경 사항을 적용한 뒤 내장 AI와 대화를 허용하세요."
+                } else {
+                    "이 기기를 선택하면 계정 없이 내장 AI를 사용할 수 있어요."
+                },
+                r(x + 16, status.y + 13, w - 32, 54),
+                16,
+                23,
+                false,
+                HINT,
+            );
+        }
+        self.ai_footer(b, busy || !selected, selected && !ready);
+    }
     pub fn ai_screen(&mut self, b: R) {
         let m = self.m;
         let ai = &m.ai;
         let p = &ai.profile;
         let local = ai.writable();
         let openai = p.txt("provider") == "openai";
+        let engine = ai.openbot();
         let method = p.txt("auth");
         let login = method == "oauth";
         let busy = m.connection_busy();
+        let built_in = m.config().yes("embeddedAssistant")
+            && ai.can_pair()
+            && ai.secret.is_empty()
+            && !ai.forget;
+        if built_in && !ai.details && (ai.local_pair || p.yes("on_device") || !p.yes("key_set")) {
+            return self.embedded_connection(b, busy);
+        }
         let key = method == "api_key";
         let count = 4 + 2 * i32::from(key) + if login { 5 } else { 0 };
         let extra = if ai.allows_headers() {
@@ -746,13 +1041,23 @@ impl View<'_> {
             .find(|v| v.0 == method)
             .map(|v| v.1)
             .unwrap_or("인증 없음");
-        self.select_control(row(1), "인증 방식", auth, "ai-auth", local && !busy);
+        self.select_control(
+            row(1),
+            "인증 방식",
+            if engine { "엔진 토큰" } else { auth },
+            "ai-auth",
+            local && !busy,
+        );
         self.ai_input(
             row(2),
-            "기본 주소",
+            if engine {
+                "엔진 주소"
+            } else {
+                "기본 주소"
+            },
             p.txt("base_url"),
             Target::Ai("base_url"),
-            local && !busy,
+            ai.address_editable() && !busy,
         );
         let mut model = row(3);
         if !openai {
@@ -774,11 +1079,18 @@ impl View<'_> {
         self.ai_input(
             model,
             "모델",
-            p.txt("model"),
+            if engine && p.txt("model") == "auto" {
+                m.tr("auto · 서버 모델")
+            } else {
+                p.txt("model")
+            },
             Target::Ai("model"),
             !openai && !busy,
         );
-        if key {
+        if engine {
+            self.engine_token(row(4), busy);
+            self.select_control(row(5), "인증 헤더", openbot::HEADER, "ai-header", false);
+        } else if key {
             let b = row(4);
             self.c
                 .left("API 키", r(x + 14, b.y, 129, b.h), 16, true, INK);
@@ -968,7 +1280,9 @@ impl View<'_> {
             "기기에서 처리하지 못한 요청을 선택한 AI로 보내요.",
             "share",
         );
-        let note = if ai.dirty {
+        let note = if engine {
+            "연결 테스트와 모델 목록은 /capabilities를 확인해요. 다른 기기의 엔진은 HTTPS로 연결하세요."
+        } else if ai.dirty {
             "연결 대상이 바뀌면 대화 전송이 꺼져요."
         } else if openai {
             "음성은 마이크 사용을 허용한 뒤에만 전송돼요."
@@ -978,6 +1292,11 @@ impl View<'_> {
         self.c
             .lines(note, r(x + 1, y + 77, w - 2, 55), 15, 23, false, HINT);
         self.end_scroll();
+        self.ai_footer(b, busy, true);
+    }
+    fn ai_footer(&mut self, b: R, busy: bool, allow_apply: bool) {
+        let m = self.m;
+        let x = b.x + 14;
         let fy = b.bottom() - 71;
         self.c.rect(r(b.x, fy, b.w, 1), 0, LINE);
         let width = (b.w - 39) / 2;
@@ -1003,7 +1322,7 @@ impl View<'_> {
             "check",
             "primary",
             Do("ai-apply"),
-            !busy,
+            !busy && allow_apply,
         );
     }
 

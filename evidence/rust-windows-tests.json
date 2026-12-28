@@ -4,109 +4,116 @@
   "profile": "release",
   "suites": [
     {
-      "suite": "device-deskpet_device-lib",
-      "sha256": "cb6f63294e5d32788e286adf5f731db35c0f6573b059760240abbe2b13217450",
-      "passed": 8,
-      "ignored": 0,
-      "seconds": 0.572
-    },
-    {
       "suite": "device-deskpet-control-bin",
-      "sha256": "4483f8aab7b318337c9650e41d719ba1b6b0a5d4770a047a5bf1f74767e4d087",
+      "sha256": "cd3ee2c7e30eb72bd6cc6872dc3d30dda7c6c0c35762610203afb0bf8fc5f25e",
       "passed": 0,
       "ignored": 0,
-      "seconds": 0.019
+      "seconds": 0.052
     },
     {
       "suite": "device-deskpet-admin-bin",
-      "sha256": "a7ba6fd986475ed5b93bd3b8c0d64268ce9534dcb1d5c81521cf7f32e9a69305",
+      "sha256": "118c4e807bc55086ba34f687959bb5bb1eefec4ec1ed8fc18cd1a6572fe0920e",
       "passed": 0,
       "ignored": 0,
-      "seconds": 0.019
+      "seconds": 0.049
+    },
+    {
+      "suite": "device-deskpet_device-lib",
+      "sha256": "06e1356f47f1e0c43dc7190c95e207ecd2c42d0979af3ac2e2033528c42a295e",
+      "passed": 9,
+      "ignored": 0,
+      "seconds": 0.612
     },
     {
       "suite": "planner-deskpet_planner-lib",
-      "sha256": "1c1256356b53855f147380f7cced8ee4c42a3f768b921d1386fa5bfeae05bedb",
+      "sha256": "3bc3ae141b54772427608fbbd7670b687de9a469a56b25b2f81f1c2274a40686",
       "passed": 40,
       "ignored": 0,
-      "seconds": 0.379
+      "seconds": 0.372
     },
     {
       "suite": "system-deskpet_system-lib",
-      "sha256": "6091459a8d03400ef39491633dddfddc1e03558ee67f9b3eed40c4f18bfc0ce0",
-      "passed": 21,
+      "sha256": "ea57ca8ec830f5b47788e32b91992d8ad10b41a716bdbe8b28cba2a65bb5b805",
+      "passed": 29,
       "ignored": 0,
-      "seconds": 0.066
+      "seconds": 0.627
     },
     {
       "suite": "providers-deskpet_providers-lib",
-      "sha256": "2e493142409f8add23732cedb0e021393763c0ba2f6c37df628d1867f2bdcdc9",
-      "passed": 7,
+      "sha256": "22a08bd3b06e3aa497749bfaaf4e6c8280e63e83d1f3a2ea78f7ec33756bb449",
+      "passed": 13,
       "ignored": 0,
-      "seconds": 0.043
+      "seconds": 0.141
     },
     {
       "suite": "update-deskpet-update-bin",
-      "sha256": "846695f538f8097d5638f8550fe835a5dd30f8d728afa0fb18ff068a35cfd1e5",
+      "sha256": "8edfce5f2aedc916255347778f729724803c11223dec6b05e163d9a59b7d11ac",
       "passed": 24,
       "ignored": 0,
-      "seconds": 5.906
+      "seconds": 5.663
     },
     {
       "suite": "agent-public_mcp-test",
-      "sha256": "834bda6170fee446cfe8d9ef3368877cee64559a33dd9d3bd42f81dfab89b412",
+      "sha256": "521e8b2f637c6984dc5a2cec0340e2e1b40d2f331e8cd8b9046e9168f6229367",
       "passed": 0,
       "ignored": 1,
-      "seconds": 0.02
+      "seconds": 0.103
     },
     {
       "suite": "agent-deskpet_agent-lib",
-      "sha256": "0f7ef90173b5fa13429689c8f6d06a4471e2e68f2a81a3ff7df83007e8a90b4f",
-      "passed": 67,
+      "sha256": "001bf8228b81357bbf10d675166ec53151df49f4ed61556f73e46011fb8725b3",
+      "passed": 90,
       "ignored": 0,
-      "seconds": 1.058
+      "seconds": 1.5
     },
     {
       "suite": "panel-deskpet_panel-lib",
-      "sha256": "0b7a4a85d928a2c490750920afd67abb554c12152ad5da27ab24135fe242c0ac",
-      "passed": 36,
+      "sha256": "532edb11c26d579e30a58214a696dca17c1db0250147eee0c314c6f0f8c2b5dc",
+      "passed": 57,
       "ignored": 0,
-      "seconds": 2.789
+      "seconds": 5.054
     },
     {
       "suite": "runtime-momo-lib",
-      "sha256": "7e18295b3c16df3875fda9b34f5c078d293e8fe3cb5204654e9878123a58c78f",
-      "passed": 1,
+      "sha256": "81a4a3f9dc0fda183f184f657e2a8f567daf32e90cd7c07a7736990eacd8159d",
+      "passed": 3,
       "ignored": 0,
-      "seconds": 0.054
-    },
-    {
-      "suite": "runtime-device_flow-test",
-      "sha256": "fdc5ff8400e9c3c346835083b5e4c19418a91302f5f3474c3eccf58d0a38b830",
-      "passed": 8,
-      "ignored": 0,
-      "seconds": 1.516
+      "seconds": 0.184
     },
     {
       "suite": "runtime-os_agent-test",
-      "sha256": "c5f91dacef454488f1668fd894e10b5feef2fd75f76f97f322afa41eba6fc6dc",
+      "sha256": "c5f0f3e34d0229e5ba223b76e5450663fd32026edb92d9dd262bc4fa62426838",
       "passed": 14,
       "ignored": 0,
-      "seconds": 2.84
+      "seconds": 2.814
+    },
+    {
+      "suite": "runtime-display-test",
+      "sha256": "f4705d6eab41ae6f6ef1c146074dc53726fbeeaaad5ac898ced50a50c7343523",
+      "passed": 8,
+      "ignored": 0,
+      "seconds": 0.859
     },
     {
       "suite": "runtime-momo-bin",
-      "sha256": "2b389c7f12807aa7f666aa79777451e8e2e94aafb1886c8c5d009f41934f52e8",
+      "sha256": "fc8afd0f84778b4bc969d6f12e2c9f834cfd0ec17432281483ed21717d71d789",
       "passed": 0,
       "ignored": 0,
-      "seconds": 0.06
+      "seconds": 0.051
     },
     {
       "suite": "runtime-panel_bridge-test",
-      "sha256": "c4e57b819063e00b1508eeea3c7150f5870a1f837bf2c79baea7e323c5161d48",
+      "sha256": "c29e868b55f4af4f4dfb4574a24e70b0fd169898aceb0d04d1c26bc2f5604aab",
       "passed": 8,
       "ignored": 0,
-      "seconds": 6.264
+      "seconds": 5.754
+    },
+    {
+      "suite": "runtime-device_flow-test",
+      "sha256": "d00bb84e7c0c15cee43c91c883138fe037410f86f2657cbc4fa2be12b1de0f61",
+      "passed": 8,
+      "ignored": 0,
+      "seconds": 1.538
     }
   ]
 }

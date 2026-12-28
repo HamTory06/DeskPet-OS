@@ -6,10 +6,12 @@ use crate::{
     input::{Key as K, Target},
     model::{Action, Action::*, Layout, Page},
     view::View,
-    window::Bounds,
+    viewport::Viewport,
 };
 use serde_json::{json, Value};
 use std::path::PathBuf;
+
+mod openbot;
 
 struct Rig {
     e: Engine,
@@ -319,6 +321,7 @@ fn all_shipped_scenes_have_localized_labels() {
             "gemini",
             "lmstudio",
             "ollama",
+            "ai-openbot",
             "oauth",
         ] {
             let mut m = demo::scene(&format!("{name}-{lang}"), false).unwrap();
@@ -350,6 +353,9 @@ fn gestures_offsets_and_rounded_panel_coordinates() {
     s.tap("설정");
     s.tap("화면과 소리");
     s.step(400);
+    s.e.wheel(448, 353, -240);
+    s.step(35);
+    assert_eq!(s.e.model.position("settings"), 240);
     let b = s.e.layout.find("음량").unwrap().area;
     let start = b.x + 14 + ((b.w - 28) as f32 * 0.28).round() as i32 + 8;
     s.e.pointer_down(start, b.cy());
@@ -364,6 +370,8 @@ fn gestures_offsets_and_rounded_panel_coordinates() {
     let q = s.request("settings");
     assert_eq!(q["body"]["values"]["volume"], 78);
     s.reply(&q, json!({"ok":true}));
+    s.e.wheel(448, 353, 240);
+    s.step(35);
     let b = s.e.layout.find("밝기").unwrap().area;
     s.e.pointer_down(b.cx(), b.cy());
     s.e.pointer_move(b.cx(), b.cy() - 55, false);
@@ -393,9 +401,9 @@ fn gestures_offsets_and_rounded_panel_coordinates() {
     let p = s.e.model.touches[2];
     let err = (p.0 - 400.).hypot(p.1 - 240.);
     assert!(err < 1.78 && err > 1.76);
-    assert_eq!(Bounds::new(1600, 960).point(190., 124.), (95., 62.));
-    assert_eq!(Bounds::new(1280, 720).point(640., 360.), (400., 240.));
-    assert!(Bounds::new(1280, 720).point(1., 1.).0 < 0.);
+    assert_eq!(Viewport::fit(1600, 960).point(190., 124.), (95., 62.));
+    assert_eq!(Viewport::fit(1280, 720).point(640., 360.), (400., 240.));
+    assert!(Viewport::fit(1280, 720).point(1., 1.).0 < 0.);
 }
 
 #[test]
@@ -430,7 +438,7 @@ fn providers_lock_domains_require_intent_and_keep_credentials_private() {
     s.capture("ai");
     for (name, _) in crate::connection::PROFILES {
         s.activate(name);
-        let custom = matches!(name, "gateway" | "lmstudio" | "ollama");
+        let custom = matches!(name, "gateway" | "lmstudio" | "ollama" | "openbot");
         assert_eq!(s.e.model.ai.profile["provider"], name);
         assert_eq!(s.e.model.ai_edit(Target::Ai("base_url")).is_some(), custom);
         assert_eq!(
@@ -439,12 +447,9 @@ fn providers_lock_domains_require_intent_and_keep_credentials_private() {
         );
         assert!(s.e.layout.find("연결 테스트").is_some());
         assert!(s.e.layout.find("변경 사항 적용").is_some());
-        assert!(!s
-            .e
-            .canvas
-            .labels
-            .iter()
-            .any(|v| v.contains('$') || v.contains("토큰")));
+        assert!(!s.e.canvas.labels.iter().any(|v| v.contains('$')
+            || v.contains("요금")
+            || (name != "openbot" && v.contains("토큰"))));
         s.shot(name);
     }
     s.activate("gateway");
@@ -1035,6 +1040,7 @@ fn agent_ai_oauth_and_mood_reveal_the_target_without_submitting() {
     for (name, provider, mood, page) in [
         ("ai", "claude", "", Page::Settings),
         ("ai", "gemini", "", Page::Settings),
+        ("ai", "openbot", "", Page::Settings),
         ("models", "lmstudio", "", Page::Settings),
         ("oauth", "gateway", "", Page::Settings),
         ("mood", "", "happy", Page::Preview),
@@ -1206,7 +1212,7 @@ fn catalog_search_and_group_scroll_work_for_all_languages_and_full_live_catalog(
         s.e.model.show(Page::Abilities);
         s.step(240);
         let total = s.e.model.ability_rows().len();
-        assert_eq!(total, 86);
+        assert_eq!(total, 89);
         assert!(s
             .e
             .model
@@ -1355,4 +1361,199 @@ fn every_voice_destination_has_a_stop_control_and_secret_entry_stops_capture() {
     s.request("voice_stop");
     assert!(!s.e.model.mic());
     s.no_action("ai_apply");
+}
+
+fn monitor_rig(simulator: bool) -> Rig {
+    let mut s = Rig::new(simulator, true);
+    s.e.model.state["displayInfo"] = json!({
+        "kind": if simulator {"window"} else {"dsi"},
+        "output": if simulator {"Window"} else {"DSI-1"},
+        "width":800,"height":480,"rotation":90,"fallback":false,
+        "modes":["800x480","1366x768","1920x1080"],
+        "outputs":["dsi","hdmi"]
+    });
+    s.e.model.state["config"]["displayMode"] = json!("auto");
+    s.e.model.state["config"]["displayOutput"] = json!("auto");
+    s.e.model.dispatch(S("control-tab", "display".into()));
+    s.step(480);
+    s
+}
+
+#[test]
+fn monitor_picker_rechecks_hotplug_and_resets_resolution_in_one_request() {
+    let mut s = monitor_rig(false);
+    s.e.model.state["displayInfo"]["modes"] = json!([
+        "800x480",
+        "1366x768",
+        "1920x1080",
+        "800x480",
+        "auto",
+        "1366X768",
+        42,
+        null,
+        {},
+        "4096x2161",
+        "0192x1080",
+        "1280x720@60Hz"
+    ]);
+    s.e.model.state["displayInfo"]["outputs"] = json!(["dsi", "hdmi", "hdmi", "other", "HDMI-A-1"]);
+    let ids = |key| {
+        s.e.model
+            .display_options(key)
+            .into_iter()
+            .map(|row| row.0)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        ids("displayMode"),
+        ["auto", "800x480", "1366x768", "1920x1080"]
+    );
+    assert_eq!(ids("displayOutput"), ["auto", "dsi", "hdmi"]);
+    s.fire(Do("displayMode"));
+    s.fire(S("displayMode", "1366x768".into()));
+    let mode = s.request("settings");
+    assert_eq!(mode["body"]["values"], json!({"displayMode":"1366x768"}));
+    assert_eq!(s.e.model.display_choice("displayMode"), "auto");
+    s.reply(&mode, json!({"ok":true}));
+    assert_eq!(s.e.model.display_choice("displayMode"), "1366x768");
+    assert_eq!(s.e.model.state["displayInfo"]["width"], 800);
+    s.fire(Do("displayOutput"));
+    s.fire(S("displayOutput", "hdmi".into()));
+    let output = s.request("settings");
+    assert_eq!(
+        output["body"]["values"],
+        json!({"displayOutput":"hdmi","displayMode":"auto"})
+    );
+    s.no_action("settings");
+    assert_eq!(s.e.model.display_choice("displayMode"), "1366x768");
+    s.reply(&output, json!({"ok":true}));
+    assert_eq!(s.e.model.display_choice("displayOutput"), "hdmi");
+    assert_eq!(s.e.model.display_choice("displayMode"), "auto");
+
+    // An option previously shown by the open dialog is no longer available.
+    s.fire(Do("displayOutput"));
+    s.e.model.state["displayInfo"]["outputs"] = json!(["hdmi"]);
+    s.state();
+    s.fire(S("displayOutput", "dsi".into()));
+    s.no_action("settings");
+    assert!(s.e.model.toast.as_ref().unwrap().error);
+    s.fire(Do("displayMode"));
+    s.e.model.state["displayInfo"]["modes"] = json!(["800x480"]);
+    s.state();
+    s.fire(S("displayMode", "1920x1080".into()));
+    s.no_action("settings");
+    assert!(s.e.model.toast.as_ref().unwrap().error);
+    s.e.model.state["displayInfo"] = Value::Null;
+    s.state();
+    s.fire(Do("displayOutput"));
+    s.fire(S("displayOutput", "auto".into()));
+    let reset = s.request("settings");
+    assert_eq!(
+        reset["body"]["values"],
+        json!({"displayOutput":"auto","displayMode":"auto"})
+    );
+    s.reply(
+        &reset,
+        json!({"ok":false,"message":"화면 연결 정보가 올바르지 않아요."}),
+    );
+    assert_eq!(s.e.model.display_choice("displayOutput"), "hdmi");
+}
+
+#[test]
+fn monitor_layout_matches_touch_and_locales_without_external_dsi_controls() {
+    let mut s = monitor_rig(false);
+    s.capture("display");
+    for lang in ["ko", "en", "ja", "zh-CN"] {
+        s.e.model.state["config"]["language"] = json!(lang);
+        s.e.model.state["displayInfo"] = json!({
+            "output":"DSI-1","kind":"dsi","width":800,"height":480,"rotation":270,
+            "outputs":["dsi","hdmi"],"modes":["800x480","1024x600","1280x720"],
+            "fallback":false
+        });
+        s.e.model.state["config"]["rotation"] = json!(270);
+        s.e.model.state["config"]["displayOutput"] = json!("auto");
+        s.e.model.state["config"]["displayMode"] = json!("auto");
+        s.e.model.dispatch(S("control-tab", "display".into()));
+        s.shot(&format!("dsi-{lang}"));
+        for (x, y, act) in [
+            (694, 170, Do("displayMode")),
+            (694, 233, Do("displayOutput")),
+            (694, 427, Do("calibrate")),
+        ] {
+            assert_eq!(s.e.layout.at(x, y).map(|hit| &hit.act), Some(&act));
+        }
+        assert!(s.e.layout.hits.iter().any(|h| h.act == Slide("brightness")));
+        s.e.model.state["displayInfo"] = json!({
+            "output":"HDMI-A-1","kind":"hdmi","width":1920,"height":1080,"rotation":0,
+            "outputs":["dsi","hdmi"],"modes":["1920x1080","1280x720","800x480"],
+            "fallback":false
+        });
+        s.e.model.state["config"]["displayOutput"] = json!("hdmi");
+        s.e.model.state["config"]["displayMode"] = json!("1920x1080");
+        s.shot(&format!("hdmi-{lang}"));
+        assert!(!s
+            .e
+            .layout
+            .hits
+            .iter()
+            .any(|h| matches!(h.act, Slide("brightness") | Do("rotate"))));
+        s.e.model.change("brightness", json!(60));
+        s.e.model.dispatch(S("rotation", "90".into()));
+        s.no_action("settings");
+        s.e.model.state["displayInfo"]["fallback"] = json!(true);
+        s.e.model.state["displayInfo"]["width"] = json!(1280);
+        s.e.model.state["displayInfo"]["height"] = json!(720);
+        s.shot(&format!("fallback-{lang}"));
+        if lang != "ko" {
+            for label in &s.e.canvas.labels {
+                assert!(
+                    !label.chars().any(|ch| matches!(ch, '가'..='힣')),
+                    "{lang} {label}"
+                );
+            }
+            for message in [
+                "화면 연결 정보가 올바르지 않아요.",
+                "현재 화면에서 지원하는 해상도를 선택해 주세요.",
+                "연결된 화면을 선택하거나 자동을 사용하세요.",
+                "화면 연결 정보를 확인할 수 없어 자동 설정을 사용해요.",
+            ] {
+                assert_ne!(s.e.model.tr(message), message);
+            }
+        }
+        s.e.model.show(Page::Control);
+        s.shot(&format!("control-external-{lang}"));
+        assert!(!s.e.layout.hits.iter().any(|h| h.act == Slide("brightness")));
+        assert!(s.e.layout.hits.iter().any(|h| h.act == Slide("volume")));
+    }
+}
+
+#[test]
+fn monitor_window_picker_has_no_connector_and_scrolls_real_mode_list() {
+    let mut s = monitor_rig(true);
+    s.capture("window-resize");
+    let values = (0..64)
+        .map(|i| format!("{}x720", 1200 + i))
+        .collect::<Vec<_>>();
+    s.e.model.state["displayInfo"]["modes"] = json!(values);
+    for lang in ["ko", "en", "ja", "zh-CN"] {
+        s.e.model.state["config"]["language"] = json!(lang);
+        s.shot(&format!("window-{lang}"));
+        assert!(!s.e.layout.hits.iter().any(|h| h.act == Do("displayOutput")));
+        assert!(s.e.model.display_options("displayOutput").is_empty());
+    }
+    s.e.model.dispatch(S("displayOutput", "hdmi".into()));
+    s.no_action("settings");
+    s.fire(Do("displayMode"));
+    s.shot("choice");
+    s.e.wheel(350, 340, -3000);
+    s.shot("choice-bottom");
+    s.fire(S("displayMode", "1263x720".into()));
+    let q = s.request("settings");
+    assert_eq!(q["body"]["values"], json!({"displayMode":"1263x720"}));
+    s.reply(&q, json!({"ok":true}));
+    assert_eq!(s.e.model.display_choice("displayMode"), "1263x720");
+    s.e.model.state["displayInfo"]["width"] = json!(1263);
+    s.e.model.state["displayInfo"]["height"] = json!(720);
+    s.state();
+    s.shot("window-after");
 }

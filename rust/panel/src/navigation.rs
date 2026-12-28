@@ -90,6 +90,8 @@ impl Model {
             if !usable
                 || provider.is_empty()
                 || provider == "openai"
+                || (provider == "openbot"
+                    && !crate::connection::openbot::valid_choices(msg.list("models")))
                 || provider != self.config()["ai"].txt("provider")
                 || self.ai.dirty
                 || self.ai.consent.is_some()
@@ -266,6 +268,9 @@ impl Model {
             }
             "settings" | "ai" | "models" | "oauth" | "privacy" | "wifi" | "display" | "search"
             | "health" | "system" | "language" => {
+                if provider == "openbot" && dest == "oauth" {
+                    return false;
+                }
                 let key = match dest {
                     "settings" | "ai" | "models" | "oauth" | "language" => "voice",
                     s => s,

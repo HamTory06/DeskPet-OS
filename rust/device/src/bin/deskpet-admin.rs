@@ -94,7 +94,11 @@ mod linux {
             .flatten()
             .flatten()
         {
-            if d.file_name().to_string_lossy().contains("-DSI-")
+            let connector = d.file_name();
+            let label = connector.to_string_lossy();
+            if ["-DSI-", "-HDMI-A-", "-DP-", "-eDP-"]
+                .iter()
+                .any(|prefix| label.contains(prefix))
                 && read(d.path().join("status")) == "connected"
             {
                 displays.insert(
@@ -258,7 +262,7 @@ mod linux {
     }
     fn brand() -> Result<()> {
         let path = Path::new("/etc/os-release");
-        let mut text=String::from("PRETTY_NAME=\"DeskPet OS 1.0\"\nNAME=\"DeskPet OS\"\nVARIANT=\"Momo for Raspberry Pi 5\"\nVARIANT_ID=deskpet\nIMAGE_ID=deskpet\nIMAGE_VERSION=\"1.0.1\"\n");
+        let mut text=String::from("PRETTY_NAME=\"DeskPet OS 1.0\"\nNAME=\"DeskPet OS\"\nVARIANT=\"Momo for Raspberry Pi 5\"\nVARIANT_ID=deskpet\nIMAGE_ID=deskpet\nIMAGE_VERSION=\"1.0.2\"\n");
         for s in fs::read_to_string(path)?.lines() {
             let name = s.split('=').next().unwrap_or("");
             if !matches!(
@@ -299,6 +303,10 @@ mod linux {
             "deskpet-control.socket",
             "deskpet-control@.service",
             "sockets.target.wants/deskpet-control.socket",
+            "deskpet-openbot.socket",
+            "deskpet-openbot.service",
+            "deskpet-model.service",
+            "sockets.target.wants/deskpet-openbot.socket",
             "deskpet-recover.service",
             "deskpet-apply@.service",
             "deskpet-rollback@.service",

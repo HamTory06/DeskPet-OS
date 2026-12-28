@@ -37,7 +37,7 @@ pub fn wallpaper(c: &mut Canvas, solid: bool) {
         return;
     }
     let whole = rounded(0., 0., 800., 480., 0.);
-    let origin = Transform::identity();
+    let origin = c.viewport.wallpaper();
     c.gradient_path(
         &whole,
         (42., -36.),
@@ -267,29 +267,42 @@ impl Pen<'_> {
         {
             return false;
         }
-        let (w, h) = if shape == 0 { (128, 220) } else { (152, 104) };
-        let xx = ((x + t.tx) * 8.).round() as i32;
-        let yy = ((y + t.ty) * 8.).round() as i32;
-        let left = xx / 8 - w / 2;
-        let top = yy / 8 - h / 2;
-        if left < 0 || top < 0 || left + w > W || top + h > H {
+        let v = self.c.viewport;
+        let s = v.scale;
+        let (half_w, half_h) = if shape == 0 { (64., 110.) } else { (76., 52.) };
+        let (w, h) = (
+            2 * (half_w * s).ceil() as i32,
+            2 * (half_h * s).ceil() as i32,
+        );
+        let phases = if s > 3. {
+            2
+        } else if s > 1.5 {
+            4
+        } else {
+            8
+        };
+        let xx = ((v.left + (x + t.tx) * s) * phases as f32).round() as i32;
+        let yy = ((v.top + (y + t.ty) * s) * phases as f32).round() as i32;
+        let left = xx / phases - w / 2;
+        let top = yy / phases - h / 2;
+        if left < 0 || top < 0 || left + w > v.width as i32 || top + h > v.height as i32 {
             return false;
         }
-        let key = (shape, (xx % 8) as u8, (yy % 8) as u8);
+        let key = (shape, (xx % phases) as u8, (yy % phases) as u8);
         let tile = self.c.face_parts.entry(key).or_insert_with(|| {
             use tiny_skia::{LineCap, LineJoin, Paint, Pixmap, Stroke};
             let mut tile = Pixmap::new(w as u32, h as u32).unwrap();
             tile.fill(color(BLACK, 255));
-            let cx = (w / 2) as f32 + key.1 as f32 / 8.;
-            let cy = (h / 2) as f32 + key.2 as f32 / 8.;
+            let cx = (w / 2) as f32 + key.1 as f32 / phases as f32;
+            let cy = (h / 2) as f32 + key.2 as f32 / phases as f32;
             let mut path = PathBuilder::new();
             let width = if shape == 0 {
-                path.move_to(cx, cy - 46.5);
-                path.line_to(cx, cy + 46.5);
+                path.move_to(cx, cy - 46.5 * s);
+                path.line_to(cx, cy + 46.5 * s);
                 82.
             } else {
-                path.move_to(cx - 49., cy);
-                path.quad_to(cx, cy + 48., cx + 49., cy);
+                path.move_to(cx - 49. * s, cy);
+                path.quad_to(cx, cy + 48. * s, cx + 49. * s, cy);
                 13.
             };
             let path = path.finish().unwrap();
@@ -300,7 +313,7 @@ impl Pen<'_> {
                 };
                 pen.set_color(color(0x61f8e7, a));
                 let size = Stroke {
-                    width: width + extra,
+                    width: (width + extra) * s,
                     line_cap: LineCap::Round,
                     line_join: LineJoin::Round,
                     ..Default::default()
@@ -309,11 +322,11 @@ impl Pen<'_> {
             }
             tile
         });
-        let start = (top * W + left) as usize * 4;
+        let start = (top * v.width as i32 + left) as usize * 4;
         let width = w as usize * 4;
         let target = &mut self.c.image.data_mut()[start..];
         for (dst, src) in target
-            .chunks_mut(W as usize * 4)
+            .chunks_mut(v.width as usize * 4)
             .zip(tile.data().chunks_exact(width))
         {
             dst[..width].copy_from_slice(src);
@@ -602,6 +615,10 @@ pub fn enclosure(c: &mut Canvas, b: R, m: &Motion, still: bool, card: bool) {
 }
 
 pub fn tile(c: &mut Canvas, key: usize, x: i32, y: i32) {
+    if !c.viewport.original() {
+        draw_tile(c, key, x, y);
+        return;
+    }
     if !c.tiles.contains_key(&key) {
         let tile = tiny_skia::Pixmap::new(66, 66).expect("dock tile");
         let base = std::mem::replace(&mut c.image, tile);

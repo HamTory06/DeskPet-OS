@@ -1,0 +1,287 @@
+{
+  "at_utc": "2026-12-28T15:17:20+00:00",
+  "upstream": "CopilotKit/OpenBot",
+  "upstream_commit": "3fb50d6596a6653005b478826d34a9babacee55a",
+  "copyright": "Copyright (c) 2026 CopilotKit",
+  "license": "MIT",
+  "license_unchanged": true,
+  "commands": [
+    "cargo fmt --manifest-path rust/agent/Cargo.toml -- --check",
+    "cargo test --offline --locked --manifest-path rust/agent/Cargo.toml --lib -- --test-threads=1",
+    "cargo clippy --offline --locked --manifest-path rust/agent/Cargo.toml --lib --tests --no-deps -- -D warnings"
+  ],
+  "cargo_tests_passed": 87,
+  "failed": 0,
+  "new_regression_tests": 20,
+  "new_tests": [
+    "openbot::compact::tests::address_words_preserve_one_requested_level_or_status_in_all_four_languages",
+    "openbot::compact::tests::schema_narrowing_never_introduces_new_types_or_unavailable_tools",
+    "openbot::compact::tests::the_device_still_rejects_wrong_values_and_requires_confirmation",
+    "openbot::compact::tests::unrelated_models_and_mixed_ambiguous_or_sensitive_requests_keep_the_menu",
+    "openbot::tests::a_duplicate_trailer_after_a_real_block_is_removed_without_damaging_literal_examples",
+    "openbot::tests::a_polite_public_lookup_still_requires_an_approved_mcp_result",
+    "openbot::tests::a_verified_notebook_receipt_survives_a_bad_tool_shaped_final_caption",
+    "openbot::tests::all_connections_keep_localized_momo_and_the_device_boundaries",
+    "openbot::tests::approved_search_only_carries_a_verified_tool_call_and_the_public_answer",
+    "openbot::tests::device_requests_do_not_promote_or_remember_text_that_looks_like_a_call",
+    "openbot::tests::hidden_prefix_does_not_reach_ui_followup_audio_or_model_memory",
+    "openbot::tests::malformed_blocks_fail_closed_and_literal_examples_are_preserved",
+    "openbot::tests::namespaced_models_select_openbot_profiles_without_sending_model_names",
+    "openbot::tests::pinned_reasoning_families_match_model_leaf_case_insensitively",
+    "openbot::tests::profile_scope_isolation_includes_openbot_endpoint_model_and_language",
+    "openbot::tests::protected_headers_and_forged_done_claims_do_not_escape_the_guard",
+    "openbot::tests::questions_never_offer_or_execute_tools_but_explicit_requests_still_work",
+    "openbot::tests::requested_examples_remain_text_and_do_not_invoke_the_device",
+    "openbot::tests::the_personal_assistant_rule_does_not_turn_live_queries_into_capability_questions",
+    "system_tests::openbot_is_a_named_ai_target_and_never_a_substitute_for_other_providers"
+  ],
+  "strict_clippy": true,
+  "format_check": true,
+  "locales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN"
+  ],
+  "providers": [
+    "openai",
+    "claude",
+    "gemini",
+    "gateway",
+    "lmstudio",
+    "ollama",
+    "openbot"
+  ],
+  "profile_forms": [
+    "claude",
+    "gpt",
+    "shared"
+  ],
+  "upstream_families": [
+    "gemma-4",
+    "deepseek-r1",
+    "qwq",
+    "qwen3",
+    "glm-4.5",
+    "minimax-m2"
+  ],
+  "raw_tool_proposal_variants": 10,
+  "raw_proposal_cases": 40,
+  "raw_proposal_host_calls": 0,
+  "boundaries_ko": "Windows x64, 임시 SQLite와 모의 AI·MCP, 로컬 루프백 WebSocket을 사용했다. OpenAI Realtime은 역할 지침만 적용하며 기존 음성·전사 경로를 유지한다. 승인·실행·저장은 기기 서비스의 책임이다.",
+  "fixtures_ko": "OpenBot의 기존 녹화 8개에서 일반 답변 조각을 합쳐 완성된 메시지로 Rust 필터에 전달했다. 원본 표의 6개 모델 계열과 대소문자·네임스페이스를 포함한 입력 39개를 별도 대조했다. 도구 결과 녹화 한 건의 끝에 붙은 불필요한 닫기 태그는 앞 블록을 분리한 뒤 한 번만 제거했다.",
+  "limits_ko": "원격 공급자·실계정·실물 음성 장치에 접속하지 않았다. 사용자의 원문이나 다른 모델의 일반 예시를 무조건 제거하지 않는다. 모호한 자연어 질문은 분류에 한계가 있어 판정이 승인이나 영수증을 대신하지 않는다.",
+  "source_checksums": {
+    "Cargo.lock": "6037eea41e2549c65150abb94d677a8f547c26197a65a97607dbe40939f1b1c5",
+    "Cargo.toml": "b40185bbe522445ad150caeb2c7e5122a5319f1b4b63a661422c357fc3f4ef78",
+    "src/turn.rs": "5901c5bcb955aef21fe1b4d2a51194a60a71c2c81792c369537db676dbba279d",
+    "src/lib.rs": "965e9d3a40b5512257c7789154785b4edca4f627cb6d057f198048aafe676c6b",
+    "src/chat.rs": "ea66fd4d5e56ef47a3403a8083e7eb8381cfecc39645200c97eec320ae65a46b",
+    "src/language.rs": "368662b536a37944be03feeeb68b66db0e063e2f83ace9e30dc9bd74d16fa79c",
+    "src/sources.rs": "93151fec79a7c4918e6b6c9055d462cf43a653f303a9d5c168478f914b597fda",
+    "src/openbot.rs": "0f32b5c98cc11141c28bf9a4dda234e94a9f057cc886c1fd8669ce9840b70edc",
+    "src/openbot/tags.rs": "68cee5877b213b110cc528093e5cfc38c047f99e830b472dfdfffb1c0eb4fca1",
+    "src/openbot/tests.rs": "b54e31d59715672bd454c012e6f5fcbe3a84962c4adf7d2b8e7b585ff9c8de0a",
+    "src/realtime.rs": "d0d0fc797dca8a95889fd3835e521fdec1e7711db7a3700813f9c4fdea5bc9a1",
+    "src/chat_tests.rs": "7bc7fc84b0811a13c282986eb91701d49bb80adc0fb925c84a7aed9544b2f21b",
+    "src/system_tools.rs": "493f21458ca2810b0c68e1227a033e32f95c2dc15ca6f45e918be8a2d4b81313",
+    "src/system_tests.rs": "dcf41a7586e4592d16cca7ae397a23f57559ec3fb54ca0da37fd5d5e222bccc0",
+    "README.md": "460788cdf5b37ca48a5da1c03851b132f11c14037b8733628fc131795f3cb7f6",
+    "OPENBOT.md": "e8600a9bc23c891a58dc0b1ae5e01474e23f989a3162d23425b128b1c0c3b897",
+    "OPENBOT-LICENSE.txt": "6d35a6bb107ae508da34636387f6208e75a6938e797bc0d5bfa9489d2ca95bad",
+    "src/openbot/compact.rs": "08fb9902735cd5bbf7d7c56ea90a512e03754f5b2055610a0eb90e29133162cf"
+  },
+  "upstream_checksums": {
+    "examples/personal/agents.yaml": "b8cb945cf2a4041a38eb5986d17120a1357192589b8b2f6df4eb914a772e7704",
+    "shared/bot-prompt/asking.ts": "b615f65302972c276e7a3a58cbd17166d3a22a6b94e26396154dc8252b387ea0",
+    "shared/bot-prompt/replies.ts": "c8f537dcfe1f4ded814d1e787e366123cd2cc0d83fb1bf58bc743e6ba996671a",
+    "shared/bot-prompt/grounding.ts": "295bcb6e24119ee8658635c1986e456e5a495db38d8863587034aebfa52da7e4",
+    "shared/bot-prompt/how-to-work.ts": "eaf3170132259d77666eb2d51e0f805c4397b3716d6fcb4a017e61711110e8ec",
+    "shared/harness-profile/index.ts": "cae31b0f494a4a6d7971896bee916d69b45ad3a0606eb51007f04d18c4bdbb53",
+    "shared/harness-profile/claude-rules.ts": "bc5efa9c94f1a1002509a96b0de50aad1d354a96a6915925ac171f06e79d0d6a",
+    "shared/harness-profile/gpt-rules.ts": "b5cdbbacbaeed5abab0022109fcd8af17a1daf48a2f10331d0460e15a4bd4fb5",
+    "shared/model-call-policy.json": "d0727e84e775660873d634c4aaba1a0c31a0ae4ba612b63abac8dbe18032229b",
+    "shared/reasoning-tags.json": "e22d63b06e8d075623f7d3598ac8fc897626c6975ad5e737c187403e5043fe1d",
+    "shared/reasoning-tags.ts": "15de2de94306d27ef324491ba783224b54ff2e0f4882c60e90cc587c114f072a",
+    "shared/reasoning-tags.test.ts": "3f82a93d0c569e19c88aa0ce5f3516d0c897817b5deaff2a0a515accc92ebf08",
+    "LICENSE": "6d35a6bb107ae508da34636387f6208e75a6938e797bc0d5bfa9489d2ca95bad"
+  },
+  "fixture_summary": {
+    "cases": [
+      {
+        "answer_chars": 2,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-26b-a4b-it.stream.sse",
+        "leading_block": true,
+        "normalized_tool_frames": 0,
+        "parts": 5,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "3ddccd8c3469da32697b8f1f55c3a5839b25013d5413871e12df330ae0e47197"
+      },
+      {
+        "answer_chars": 67,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-26b-a4b-it.tool-result.stream.sse",
+        "leading_block": true,
+        "normalized_tool_frames": 0,
+        "parts": 6,
+        "private_prefix_absent": true,
+        "reference_answer_matches": false,
+        "source_finish_reason": "malformed_response",
+        "sse": true,
+        "stray_tail_was_removed": true,
+        "source_sha256": "567f47495f0a6ef3c256395b981240cc876c21f42566250a10833763d69d470c"
+      },
+      {
+        "answer_chars": 2,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.json",
+        "leading_block": true,
+        "normalized_tool_frames": 0,
+        "parts": 1,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": false,
+        "stray_tail_was_removed": false,
+        "source_sha256": "7faf7ded6e0baffc6b68d375882a7419a103746be43ddfd1795678b6cf1c5d80"
+      },
+      {
+        "answer_chars": 2,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.minimal.stream.sse",
+        "leading_block": false,
+        "normalized_tool_frames": 0,
+        "parts": 3,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "62ad4b627e962ff1e788c7af9caff980904533bdcb1a979b13f853377261b5e9"
+      },
+      {
+        "answer_chars": 0,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.minimal.tool-call.stream.sse",
+        "leading_block": false,
+        "normalized_tool_frames": 1,
+        "parts": 3,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "3e0371075f04be252682f638d69077b2fa2111fde1a0037c1335fdc15955464a"
+      },
+      {
+        "answer_chars": 49,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.minimal.tool-result.stream.sse",
+        "leading_block": false,
+        "normalized_tool_frames": 0,
+        "parts": 4,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "edc4f8bf72aa36c5c9dd94fb0dca2bc8c98e63e77ee5389d8d18cec8570dd51e"
+      },
+      {
+        "answer_chars": 2,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.stream.sse",
+        "leading_block": true,
+        "normalized_tool_frames": 0,
+        "parts": 4,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "646bdd67d625869bae6eb65705119e94044eb4fad7bed9a4f217c32e66dc2f69"
+      },
+      {
+        "answer_chars": 0,
+        "ends_with_orphan_tag": false,
+        "fixture": "gemma-4-31b-it.tool-call.stream.sse",
+        "leading_block": true,
+        "normalized_tool_frames": 1,
+        "parts": 5,
+        "private_prefix_absent": true,
+        "reference_answer_matches": true,
+        "source_finish_reason": "stop",
+        "sse": true,
+        "stray_tail_was_removed": false,
+        "source_sha256": "2d796266506c0df735f6d18312867b398e75fc50802bbcd069e582e4fb5e8b8c"
+      }
+    ],
+    "name": "OpenBot recorded assistant-text compatibility",
+    "tag_family_comparisons": 39
+  },
+  "compact_tools": {
+    "scope_ko": "OpenBot의 auto, qwen3-momo, Qwen3-0.6B 계열에서 단일 기기 요청을 판별한 경우만 적용한다. 혼합 요청, 사용자 문서와 비밀 값, 별도 규격 또는 도구를 사용할 수 없는 경우 기존 도구를 유지한다. 승인과 검증은 기존 기기 경로를 따른다.",
+    "method_ko": "Rust의 실제 수첩·시스템 스키마에 모의 MCP 도구를 더한 11개 함수 목록과 음량 39% 또는 화면 상태만 요청한 경우를 JSON 직렬화 길이로 비교했다. 본문·역할과 네트워크 프레임은 제외한 값이다. 속도나 모델 정확도 측정과 구분한다.",
+    "tool_bytes": {
+      "ko": {
+        "tools_before": 11,
+        "tools_after": 1,
+        "catalog_bytes": 7946,
+        "level_bytes": 346,
+        "status_bytes": 269,
+        "level_reduction_pct": 95.65,
+        "status_reduction_pct": 96.61
+      },
+      "en": {
+        "tools_before": 11,
+        "tools_after": 1,
+        "catalog_bytes": 7241,
+        "level_bytes": 336,
+        "status_bytes": 256,
+        "level_reduction_pct": 95.36,
+        "status_reduction_pct": 96.46
+      },
+      "ja": {
+        "tools_before": 11,
+        "tools_after": 1,
+        "catalog_bytes": 7534,
+        "level_bytes": 335,
+        "status_bytes": 272,
+        "level_reduction_pct": 95.55,
+        "status_reduction_pct": 96.39
+      },
+      "zh-CN": {
+        "tools_before": 11,
+        "tools_after": 1,
+        "catalog_bytes": 7081,
+        "level_bytes": 317,
+        "status_bytes": 248,
+        "level_reduction_pct": 95.52,
+        "status_reduction_pct": 96.5
+      }
+    },
+    "checks": {
+      "mismatched_value": {
+        "attempt": 90,
+        "requested": 39,
+        "device_calls": 0,
+        "delivered": 0
+      },
+      "declined": {
+        "requested": 39,
+        "decisions": 1,
+        "delivered": 0
+      },
+      "approved": {
+        "requested": 39,
+        "decisions": 1,
+        "delivered": 1
+      }
+    }
+  }
+}

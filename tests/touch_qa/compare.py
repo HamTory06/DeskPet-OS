@@ -46,6 +46,8 @@ def read(folder):
     common={k:data[k] for k in ("kernel","native_sha256","raw_sha256","rotation","control","matrix",
                                  "controls","packages")}
     common["units_per_pixel"]=data.get("input_units_per_pixel",1)
+    common["preview_sha256"]=data.get("preview_sha256")
+    common["display_info"]=data.get("display_info")
     common["contact_px"]=expected
     return common,observation
 

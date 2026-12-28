@@ -1,10 +1,10 @@
 {
-  "measured_utc": "2026-12-28T09:50:07.868366+00:00",
+  "measured_utc": "2026-12-28T16:31:50.038404+00:00",
   "fixture": "Synthetic AF_UNIX state, no VM",
   "guest_started": false,
   "real_control_requests": 0,
   "brokers_called": 0,
-  "catalogue_rows": 86,
+  "catalogue_rows": 89,
   "ids": [
     "os_status.overview",
     "os_status.capabilities",
@@ -23,6 +23,9 @@
     "os_control.volume",
     "os_control.brightness",
     "os_control.rotation",
+    "os_control.displayMode",
+    "os_control.displayAspect",
+    "os_control.displayOutput",
     "os_control.audio",
     "os_control.alerts",
     "os_control.mic",
@@ -94,14 +97,16 @@
     "search.web_search"
   ],
   "frame_count": 10,
-  "max_frame_bytes": 16073,
+  "max_frame_bytes": 16859,
   "markers": [
-    "MOMO_QA_CATALOG 86",
+    "MOMO_QA_OPENBOT_PROFILE",
+    "MOMO_QA_CATALOG 89",
     "MOMO_QA_STATE 0 0 none",
     "MOMO_QA_LANGUAGE ko",
     "MOMO_QA_LANGUAGE en",
     "MOMO_QA_LANGUAGE ja",
     "MOMO_QA_LANGUAGE zh-CN",
+    "MOMO_QA_DISPLAY 1280x720",
     "MOMO_QA_LANGUAGE ko",
     "MOMO_QA_STATE 1 0 none",
     "MOMO_QA_IDLE_NO_REQUEST",
@@ -113,5 +118,5 @@
   ],
   "temporary_socket_removed": true,
   "exit_code": 0,
-  "source_sha256": "9178c05fea2c0aa0a223e274da7487c2809690f8c840db3d57847c6905987bae"
+  "source_sha256": "e59f1cfe3ed790ef0f47464d8b9505dbf353bb2073b5e7bff17e3416f38a3280"
 }

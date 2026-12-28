@@ -111,6 +111,7 @@ def run(img,source,work):
     print("\n".join(shown))
     if (result.returncode or "PI_KERNEL_AND_CARD_OK" not in raw or
         "PI_KERNEL_FIRMWARE_HASH "+spec["files"]["kernel_2712.img"] not in raw or
+        "PI_OPENBOT_CHAT_OK" not in raw or
         "reboot: Power down" not in raw or build.sha(img)!=spec["image"]):
         raise RuntimeError("Inspect the QA console log")
     capture=re.search(r"PI_KERNEL_SCREEN_BEGIN\s*(.*?)\s*PI_KERNEL_SCREEN_END",raw,re.S)

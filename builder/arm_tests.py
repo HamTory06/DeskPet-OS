@@ -10,6 +10,8 @@ import tempfile
 import build
 import vm
 
+VIEWS = ("welcome","control","abilities","settings","gateway","book","ai-local","ai-openbot")
+
 GUEST = """#!/bin/bash
 set -Eeuo pipefail
 grep -qw 'deskpet.mode=check' /proc/cmdline
@@ -20,11 +22,11 @@ export LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Seoul RUST_BACKTRACE=0
 export HOME=/run/deskpet-qa TMPDIR=/run/deskpet-qa
 install -d -m 0700 "$HOME"
 momo=/opt/deskpet/current/momo
-test "$("$momo" --version)" = "1.0.1"
+test "$("$momo" --version)" = "1.0.2"
 test -x /usr/local/lib/deskpet/deskpet-control
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -x /usr/local/lib/deskpet/deskpet-update
-for view in welcome control abilities settings gateway book; do
+for view in @VIEWS@; do
   "$momo" --render "$view" "$HOME/$view.png"
   test -s "$HOME/$view.png"
 done
@@ -32,9 +34,10 @@ echo ARM_RUST_VIEWS_OK
 if [ -f ./rebuilt ]; then
     chmod 0700 ./rebuilt
     test "$(./rebuilt --version)" = "$("$momo" --version)"
-    for view in welcome control abilities settings gateway book; do
+    for view in @VIEWS@; do
         ./rebuilt --render "$view" "$HOME/clean-$view.png"
         cmp "$HOME/$view.png" "$HOME/clean-$view.png"
+        echo "ARM_VIEW_MATCH $view $(sha256sum "$HOME/$view.png" |cut -d\' \' -f1)"
     done
     echo ARM_CLEAN_BUILD_VIEWS_OK
 fi
@@ -51,7 +54,7 @@ echo ARM_RUST_TESTS_OK
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--work", required=True, type=Path)
-    ap.add_argument("--tests", type=Path, help="test_rust.py --arm output. If omitted, validate deployed executables and six views only.")
+    ap.add_argument("--tests", type=Path, help="test_rust.py --arm output. If omitted, validate deployed executables and eight views only.")
     ap.add_argument("--compare", type=Path, help="A trusted local ARM64 build to render against the packaged executable")
     args=ap.parse_args()
     work=args.work.resolve()
@@ -62,7 +65,7 @@ def main():
         tmp=Path(temp)
         os.link(image,tmp/"test.img")
         (tmp/"kernel").symlink_to(work/"kernel",target_is_directory=True)
-        (tmp/"check.sh").write_text(GUEST)
+        (tmp/"check.sh").write_text(GUEST.replace("@VIEWS@", " ".join(VIEWS)))
         payload={"guest.sh":build.HERE/"guest.sh","check.sh":tmp/"check.sh"}
         if args.compare:
             if not args.compare.is_file() or args.compare.is_symlink():
@@ -97,11 +100,15 @@ def main():
         if args.tests and len(counts)!=len(suites["suites"]):
             raise RuntimeError("Incomplete tests")
         report={"arch":"aarch64","kernel":"QEMU Cloud","network":"loopback only",
-                "nativeViews":6,"suites":counts,"totalPassed":sum(s["passed"] for s in counts.values()),
+                "nativeViews":len(VIEWS),"suites":counts,"totalPassed":sum(s["passed"] for s in counts.values()),
                 "totalIgnored":sum(s["ignored"] for s in counts.values()),"imageSha256":build.sha(image)}
         if args.compare:
             if "ARM_CLEAN_BUILD_VIEWS_OK" not in log:raise RuntimeError("No comparison result")
-            report["compared"]={"imageCount":6,"equalPng":6,"version":"1.0.1","binary":build.sha(args.compare)}
+            matches=re.findall(r"^ARM_VIEW_MATCH ([a-z-]+) ([0-9a-f]{64})\s*$",log,re.M)
+            if [n for n,_ in matches]!=list(VIEWS):
+                raise RuntimeError("Missing an independent render comparison")
+            report["compared"]={"imageCount":len(VIEWS),"equalPng":len(matches),"views":dict(matches),
+                                "version":"1.0.2","binary":build.sha(args.compare)}
         (work/"arm-tests.json").write_text(json.dumps(report,indent=2)+"\n")
         print("ARM_TEST_OK",report["totalPassed"],report["totalIgnored"])
 

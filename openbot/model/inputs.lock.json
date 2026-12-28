@@ -1,0 +1,217 @@
+{
+  "format": 1,
+  "gguf": {
+    "commit": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "license": "Apache-2.0",
+    "name": "Qwen3-0.6B-Q8_0.gguf",
+    "original": true,
+    "repo": "Qwen/Qwen3-0.6B-GGUF",
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "size": 639446688,
+    "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf"
+  },
+  "licenses": {
+    "Qwen3-0.6B-GGUF-Apache-2.0.txt": {
+      "git_blob": "6f9739bb281a3d2ade8fb5f6dd6dde597a739c80",
+      "sha256": "5de36594c10839788a8c589443a8ef9d8b8d17c65a1b5807206ae037fc36c6bd",
+      "size": 11544,
+      "source": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/LICENSE"
+    },
+    "YaRN-MIT.txt": {
+      "git_blob": "bf8c87304a63657d159dabdf69d029d035c6b639",
+      "sha256": "c3ec00ded224ebaaa673373961babc2d79f3081914897f3325cb7927a76234c1",
+      "size": 1088,
+      "source": "https://api.github.com/repos/jquesnelle/yarn/git/blobs/bf8c87304a63657d159dabdf69d029d035c6b639"
+    },
+    "ggllm.cpp-MIT.txt": {
+      "git_blob": "68f6a806a02f1e46d23c4dddc779eb01f0882766",
+      "sha256": "03871befb92d000a22dd5d5fe89381afe4ae461a219d2d4f79912dfdb5e56a23",
+      "size": 1158,
+      "source": "https://api.github.com/repos/cmp-nct/ggllm.cpp/git/blobs/68f6a806a02f1e46d23c4dddc779eb01f0882766"
+    }
+  },
+  "llama": {
+    "blobs": 5349,
+    "commit": "7635c1fd4ea1183536bbefe7bf1f2d5aafafdad9",
+    "license": "MIT",
+    "name": "llama.cpp-7635c1fd4ea1183536bbefe7bf1f2d5aafafdad9.tar.gz",
+    "sha256": "d8a956f315a190fd25b1f11103a8394b1009d05fa18d63715731d25c4039fd92",
+    "size": 41933580,
+    "tree": "b9ff0c23fce9c176eb6b81abe88bfce8fdc335e7",
+    "url": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/7635c1fd4ea1183536bbefe7bf1f2d5aafafdad9",
+    "version": "b13743"
+  },
+  "server": {
+    "name": "llama-server",
+    "sha256": "163f86a8aeced2c5b2e702de5aaa91f8308adc0159aa48c9c86e23fb1aaa0185",
+    "size": 14230728
+  },
+  "source_date_epoch": 1798437963,
+  "toolchain": {
+    "indices": {
+      "main/binary-amd64/Packages": "8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5",
+      "universe/binary-amd64/Packages": "687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a"
+    },
+    "inrelease_sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+    "mirror": "https://archive.ubuntu.com/ubuntu/",
+    "packages": [
+      {
+        "file": "pool/main/b/binutils/binutils-aarch64-linux-gnu_2.42-4ubuntu2_amd64.deb",
+        "package": "binutils-aarch64-linux-gnu",
+        "sha256": "2628d4f91d41da925add56392e1dd5289929db70413d29115b81c74397b5f16f",
+        "size": 3737884,
+        "version": "2.42-4ubuntu2"
+      },
+      {
+        "file": "pool/main/c/cmake/cmake_3.28.3-1build7_amd64.deb",
+        "package": "cmake",
+        "sha256": "4b0a7f8c0daf27b26b46997d994ae5d1ee7a3d11dfcda9f7627bb1462c162295",
+        "size": 11190006,
+        "version": "3.28.3-1build7"
+      },
+      {
+        "file": "pool/main/c/cmake/cmake-data_3.28.3-1build7_all.deb",
+        "package": "cmake-data",
+        "sha256": "20a3b644211ce82f35c24f1f5052199adeb0ac159978a8740fd6c0959611557f",
+        "size": 2154936,
+        "version": "3.28.3-1build7"
+      },
+      {
+        "file": "pool/main/g/gcc-13-cross/cpp-13-aarch64-linux-gnu_13.2.0-23ubuntu4cross1_amd64.deb",
+        "package": "cpp-13-aarch64-linux-gnu",
+        "sha256": "c5712899bcb4b81e26532f2717c1148aa89fbbd2862dae8f022306dec885c662",
+        "size": 10746724,
+        "version": "13.2.0-23ubuntu4cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-13-cross/g++-13-aarch64-linux-gnu_13.2.0-23ubuntu4cross1_amd64.deb",
+        "package": "g++-13-aarch64-linux-gnu",
+        "sha256": "aaddcb271fe50a6bd300425633dbb003f2251f9cf3ba65cbfe0ed3a48a3f4095",
+        "size": 12151342,
+        "version": "13.2.0-23ubuntu4cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-13-cross/gcc-13-aarch64-linux-gnu_13.2.0-23ubuntu4cross1_amd64.deb",
+        "package": "gcc-13-aarch64-linux-gnu",
+        "sha256": "4b51c73c765a663d24302f9548180c28c8ba129b43c139cbdd2d42fef3025545",
+        "size": 21021914,
+        "version": "13.2.0-23ubuntu4cross1"
+      },
+      {
+        "file": "pool/main/liba/libarchive/libarchive13t64_3.7.2-2_amd64.deb",
+        "package": "libarchive13t64",
+        "sha256": "90f7f4692ac6b2ce1755c0f2e67f9655e288d764ef9d70dba7c3f7ae8b8a5b4b",
+        "size": 381452,
+        "version": "3.7.2-2"
+      },
+      {
+        "file": "pool/main/g/gcc-14-cross/libatomic1-arm64-cross_14-20240412-0ubuntu1cross1_all.deb",
+        "package": "libatomic1-arm64-cross",
+        "sha256": "23e8901e410e640cbbd94fd15ab709242fbc836d0d384702582288aa2ce153b2",
+        "size": 11034,
+        "version": "14-20240412-0ubuntu1cross1"
+      },
+      {
+        "file": "pool/main/c/cross-toolchain-base/libc6-arm64-cross_2.39-0ubuntu8cross1_all.deb",
+        "package": "libc6-arm64-cross",
+        "sha256": "76547cb8a4d7f057e23dcade45a17fc0f3d5c2fa0d3ff125bca56f7c4ecd7a07",
+        "size": 1197434,
+        "version": "2.39-0ubuntu8cross1"
+      },
+      {
+        "file": "pool/main/c/cross-toolchain-base/libc6-dev-arm64-cross_2.39-0ubuntu8cross1_all.deb",
+        "package": "libc6-dev-arm64-cross",
+        "sha256": "04c6956de42669a53e620ad04a32475ea0bd4325808c227bf5ba52498f0d3f90",
+        "size": 1628660,
+        "version": "2.39-0ubuntu8cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-13-cross/libgcc-13-dev-arm64-cross_13.2.0-23ubuntu4cross1_all.deb",
+        "package": "libgcc-13-dev-arm64-cross",
+        "sha256": "281d290622cc9cb33ef5e2eeb5f80a8c372abcbbd68d42c2455e39e9606741a2",
+        "size": 2472344,
+        "version": "13.2.0-23ubuntu4cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-14-cross/libgcc-s1-arm64-cross_14-20240412-0ubuntu1cross1_all.deb",
+        "package": "libgcc-s1-arm64-cross",
+        "sha256": "8429020abee5e84eadb5ff40e3b4c0b122134998b6c4c9bb392abf7b43daa058",
+        "size": 61734,
+        "version": "14-20240412-0ubuntu1cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-14-cross/libgomp1-arm64-cross_14-20240412-0ubuntu1cross1_all.deb",
+        "package": "libgomp1-arm64-cross",
+        "sha256": "a790d8f02b3f353807cf9aea9575b7e055989105fc9743e8f53c2fa5f6ce7b85",
+        "size": 136644,
+        "version": "14-20240412-0ubuntu1cross1"
+      },
+      {
+        "file": "pool/main/i/isl/libisl23_0.26-3build1_amd64.deb",
+        "package": "libisl23",
+        "sha256": "24b1aa0e1772080fd23df7bed10aadcbbe16b3181b77d3a013c14dfaf9848541",
+        "size": 679596,
+        "version": "0.26-3build1"
+      },
+      {
+        "file": "pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb",
+        "package": "libjsoncpp25",
+        "sha256": "8efea5b75952f3ad1c40e6b5b31de687c297ea29f87f8b63efebb55e13467211",
+        "size": 82754,
+        "version": "1.9.5-6build1"
+      },
+      {
+        "file": "pool/main/m/mpclib3/libmpc3_1.3.1-1build1_amd64.deb",
+        "package": "libmpc3",
+        "sha256": "34af1193734f40723c7fc03d855d98c107d8b62bd2fa17dae8b09d2369cdd45e",
+        "size": 54520,
+        "version": "1.3.1-1build1"
+      },
+      {
+        "file": "pool/main/r/rhash/librhash0_1.4.3-3build1_amd64.deb",
+        "package": "librhash0",
+        "sha256": "e9ee69963ff1a56378b9c5ffdd21ea0feaec9647c522349b7612b25103490528",
+        "size": 128748,
+        "version": "1.4.3-3build1"
+      },
+      {
+        "file": "pool/main/g/gcc-13-cross/libstdc++-13-dev-arm64-cross_13.2.0-23ubuntu4cross1_all.deb",
+        "package": "libstdc++-13-dev-arm64-cross",
+        "sha256": "b84702770d493c63728ac151e45dcd6a82e5d065b1e3935a8406c4891a01d327",
+        "size": 2379528,
+        "version": "13.2.0-23ubuntu4cross1"
+      },
+      {
+        "file": "pool/main/g/gcc-14-cross/libstdc++6-arm64-cross_14-20240412-0ubuntu1cross1_all.deb",
+        "package": "libstdc++6-arm64-cross",
+        "sha256": "b057ba7b09c39dec1bfdf232cd6e93601928fea7aa21accea35621a28f8b06e3",
+        "size": 699110,
+        "version": "14-20240412-0ubuntu1cross1"
+      },
+      {
+        "file": "pool/main/libu/libuv1/libuv1t64_1.48.0-1.1build1_amd64.deb",
+        "package": "libuv1t64",
+        "sha256": "72a1856b30af1e533494ab90742a2446f4491b15ddebcade6661a6e8d61b4359",
+        "size": 97288,
+        "version": "1.48.0-1.1build1"
+      },
+      {
+        "file": "pool/main/c/cross-toolchain-base/linux-libc-dev-arm64-cross_6.8.0-25.25cross1_all.deb",
+        "package": "linux-libc-dev-arm64-cross",
+        "sha256": "6a5a00b8ba8de66862e05493def87a5cbbb23b949601e45a5e3cbde56505cb6b",
+        "size": 1374680,
+        "version": "6.8.0-25.25cross1"
+      },
+      {
+        "file": "pool/universe/n/ninja-build/ninja-build_1.11.1-2_amd64.deb",
+        "package": "ninja-build",
+        "sha256": "6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a",
+        "size": 128926,
+        "version": "1.11.1-2"
+      }
+    ],
+    "release": "noble",
+    "signature": "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+  },
+  "version": "1.0"
+}

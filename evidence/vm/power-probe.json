@@ -1,0 +1,66 @@
+{
+  "scope": "2560x1080 VM shutdown and reboot consent, read-only target sampling",
+  "minimum_matching_pixels": 60,
+  "pixels_tested_per_patch": 225,
+  "max_rgb_difference": 17,
+  "delay_based_trial": [
+    {
+      "resolution": "2560x1080",
+      "frame": "10-confirm",
+      "left_red": 0,
+      "right_red": 0,
+      "cancel_fill": 210,
+      "enabled_red": false,
+      "sha256": "8a62a241d0dfa7587fccf4a5691557f57415f1f897052370cd284608a4bcb9a5"
+    },
+    {
+      "resolution": "2560x1080",
+      "frame": "11-restart",
+      "left_red": 0,
+      "right_red": 0,
+      "cancel_fill": 210,
+      "enabled_red": false,
+      "sha256": "56e7ed5b4e8b3121ef3d62455732756a9e7ea9be68e26dd3bff74a91222efb52"
+    }
+  ],
+  "render_based_trial": [
+    {
+      "resolution": "2560x1080",
+      "frame": "09-power",
+      "left_red": 0,
+      "right_red": 0,
+      "cancel_fill": 210,
+      "enabled_red": false,
+      "sha256": "8a62a241d0dfa7587fccf4a5691557f57415f1f897052370cd284608a4bcb9a5"
+    },
+    {
+      "resolution": "2560x1080",
+      "frame": "10-confirm",
+      "left_red": 225,
+      "right_red": 225,
+      "cancel_fill": 225,
+      "enabled_red": true,
+      "sha256": "f2378b57251d5b995c72993ed39e77e42e4f285e637f5191eb546d15b984272b"
+    },
+    {
+      "resolution": "2560x1080",
+      "frame": "11-restart",
+      "left_red": 225,
+      "right_red": 225,
+      "cancel_fill": 225,
+      "enabled_red": true,
+      "sha256": "2d9b9e2fb73d6bfac5e07542887574fde031c15ab3c30c4e7bdab5ed136e31b7"
+    },
+    {
+      "resolution": "2560x1080",
+      "frame": "14-shutdown",
+      "left_red": 225,
+      "right_red": 225,
+      "cancel_fill": 225,
+      "enabled_red": true,
+      "sha256": "f2378b57251d5b995c72993ed39e77e42e4f285e637f5191eb546d15b984272b"
+    }
+  ],
+  "first_attempt": "Restored note on second boot. No final guest shutdown confirmation before timeout.",
+  "physical_power_changes": 0
+}

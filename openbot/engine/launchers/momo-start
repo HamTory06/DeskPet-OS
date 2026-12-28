@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+unset NODE_OPTIONS NODE_PATH NODE_DEBUG NODE_V8_COVERAGE NODE_EXTRA_CA_CERTS NODE_TLS_REJECT_UNAUTHORIZED
+cd -P -- "$(dirname -- "$0")"
+exec ./node --no-warnings ./launch.mjs start

@@ -1,0 +1,16 @@
+[Unit]
+Description=Private Momo OpenBot activation socket
+ConditionPathExists=/opt/deskpet-openbot/server.mjs
+ConditionPathExists=/opt/deskpet-model/llama-server
+
+[Socket]
+ListenStream=/run/deskpet-openbot.sock
+SocketUser=deskpet
+SocketGroup=deskpet
+SocketMode=0600
+RemoveOnStop=yes
+Accept=no
+Backlog=8
+
+[Install]
+WantedBy=sockets.target

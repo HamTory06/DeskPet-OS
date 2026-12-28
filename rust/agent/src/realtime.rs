@@ -3,6 +3,7 @@
 use crate::{
     clip,
     clock::{MAX_OUTPUT, MODEL, TRANSCRIBE, VOICE_SECONDS},
+    openbot::Profile,
     privacy,
     search::Search,
     socket::{self, Channel},
@@ -38,7 +39,7 @@ fn session(
         input["transcription"] = json!({"model":TRANSCRIBE,"languages":[lang.asr()]});
     }
     Ok(json!({
-        "type":"realtime","instructions":turn::instructions(lang), "tools":turn::tools(host,search,lang)?, "tool_choice":"auto",
+        "type":"realtime","instructions":turn::instructions(lang,Profile::realtime(),false), "tools":turn::tools(host,search,lang)?, "tool_choice":"auto",
         "max_output_tokens":MAX_OUTPUT,"output_modalities":[if speak{"audio"}else{"text"}],
         "audio":{"input":input,"output":{"format":pcm,"voice":"marin"}}
     }))
@@ -273,7 +274,7 @@ impl<'a> Session<'a> {
         self.discard = false;
         phase(self.host, "thinking");
         self.responding = true;
-        ws.send(json!({"type":"response.create","response":{"instructions":turn::instructions(self.audience.lang),
+        ws.send(json!({"type":"response.create","response":{"instructions":turn::instructions(self.audience.lang,Profile::realtime(),false),
             "tool_choice":choice,"output_modalities":[if self.speak{"audio"}else{"text"}]}}))?;
         self.deadline = Instant::now() + Duration::from_secs(50);
         Ok(())

@@ -1,0 +1,228 @@
+{
+  "product": "DeskPet OS",
+  "version": "1.0.2",
+  "runtime": "Rust, Wayland",
+  "status": "passed",
+  "scope": "Final compressed release image in three sequential QEMU virt AArch64 runs with a fresh overlay for each resolution.",
+  "image": {
+    "xz_bytes": 1442687264,
+    "xz_sha256": "853e73f3fa2bb04145737acecc0874600302ea338600635923b486c2224c0b7c",
+    "raw_bytes": 4831838208,
+    "raw_sha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+    "momo_sha256": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd"
+  },
+  "viewer": {
+    "package_count": 43,
+    "verified_distribution_entries": 55,
+    "viewer_hash_list_sha256": "837c92d1b896b924ec1aa19a39b177efde84a212366e4ceeea7ace68d3c0ca49",
+    "windows_launcher_sha256": "166cbda6d8195eeedef1b68c1eba8b56f28c7d491c604ce579e12291adcf89d1",
+    "launcher_checks": [
+      {
+        "launcher": "Start-DeskPet-VM.exe",
+        "arguments": "--check",
+        "duration_s": 89.81,
+        "exit_code": 0,
+        "guest_started": false
+      },
+      {
+        "launcher": "Start-DeskPet-VM.cmd",
+        "arguments": "--check --resolution 1280x720",
+        "duration_s": 79.37,
+        "exit_code": 0,
+        "guest_started": false
+      }
+    ],
+    "host_unit_tests": 18
+  },
+  "environment": {
+    "architecture": "AArch64",
+    "guest_kernel": "6.12.122+deb13-arm64",
+    "framebuffer": "virtio-gpu",
+    "display_backend": "SDL dummy",
+    "input": "Virtio Tablet",
+    "network_interfaces": [
+      "lo"
+    ],
+    "physical_devices_passed": false
+  },
+  "validated_for_every_run": {
+    "languages": [
+      "ko",
+      "en",
+      "ja",
+      "zh-CN",
+      "ko"
+    ],
+    "capability_count": 89,
+    "panel_size_matched_on_both_boots": true,
+    "openbot_profile_and_model_files_present": true,
+    "command_draft_did_not_send": true,
+    "read_only_device_health_response": true,
+    "window_close_minimize_restore_zoom": true,
+    "korean_keyboard": true,
+    "note_after_reboot": "모모",
+    "resolution_and_aspect_lists_opened_and_closed": true,
+    "cancelled_shutdown_before_restart": true,
+    "guest_shutdown": true,
+    "consistent_overlay": true,
+    "original_image_sha256_unchanged": true,
+    "temporary_guest_storage_released": true
+  },
+  "totals": {
+    "guest_runs": 3,
+    "boots": 6,
+    "reboots": 3,
+    "clean_shutdowns": 3,
+    "verified_frames": 92,
+    "published_screenshots": 13,
+    "tablet_taps": 138,
+    "escape_keys": 12
+  },
+  "cases": [
+    {
+      "resolution": "800x480",
+      "aspect_ratio": "5:3",
+      "started_utc": "2026-12-28T17:03:28.251451+00:00",
+      "finished_utc": "2026-12-28T17:08:48.031039+00:00",
+      "desktop_xywh": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "keyboard_xywh": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "first_ready_s": 84.43,
+      "guest_duration_s": 250.97,
+      "boot_count": 2,
+      "guest_reboots": 1,
+      "guest_shutdown": true,
+      "tablet_taps": 46,
+      "escape_keys": 4,
+      "verified_frames": 31,
+      "plymouth_frame_captured": true,
+      "selected_frames": [
+        {
+          "filename": "vm-800x480-00-splash.png",
+          "sha256": "5739319027b94f2e1fa2c47c4a1e27b4fe97c1ed9357e7d36e3a9fd2a2ae0e1d"
+        },
+        {
+          "filename": "vm-800x480-04b-capabilities.png",
+          "sha256": "6b507e9ddd29625f67abfedc196ae5580b43b6eccdb73dd1d83c7c3edd686165"
+        },
+        {
+          "filename": "vm-800x480-08b-display.png",
+          "sha256": "8dde065db01f6eda860ec6269b59e90e35b13d926282c2f68ee7e0be7894e4ab"
+        },
+        {
+          "filename": "vm-800x480-08d-aspect.png",
+          "sha256": "24492b84fd7d843466a0fea9df44ce576044f9b4917a7b7e8daa1ccafd250b3b"
+        },
+        {
+          "filename": "vm-800x480-13-restored.png",
+          "sha256": "4e6bfb1b0e2701bf8dc04d09eaad480567d88b099a1e85f001280deaee4341ca"
+        }
+      ]
+    },
+    {
+      "resolution": "1280x720",
+      "aspect_ratio": "16:9",
+      "started_utc": "2026-12-28T17:09:14.510962+00:00",
+      "finished_utc": "2026-12-28T17:14:33.202351+00:00",
+      "desktop_xywh": [
+        1,
+        0,
+        1278,
+        720
+      ],
+      "keyboard_xywh": [
+        1,
+        0,
+        1278,
+        720
+      ],
+      "first_ready_s": 85.99,
+      "guest_duration_s": 248.41,
+      "boot_count": 2,
+      "guest_reboots": 1,
+      "guest_shutdown": true,
+      "tablet_taps": 46,
+      "escape_keys": 4,
+      "verified_frames": 30,
+      "plymouth_frame_captured": false,
+      "selected_frames": [
+        {
+          "filename": "vm-1280x720-01-welcome.png",
+          "sha256": "9ec6d4c844f6b283e1463064a5070396c5820aad1474f64703e02a5ac1dd060d"
+        },
+        {
+          "filename": "vm-1280x720-08b-display.png",
+          "sha256": "66443e1835d99dab9697926c39eddb96d3dbdc64bb01cedac1a19c87fd3ada5e"
+        },
+        {
+          "filename": "vm-1280x720-08d-aspect.png",
+          "sha256": "9b796638205a78b4f19565c6ea83c22b1d7967e7cd3ed187deb0fc661eeaf373"
+        },
+        {
+          "filename": "vm-1280x720-13-restored.png",
+          "sha256": "619732b29917b50ab0363f3388f3ac77cbc2abd1d106d5275cdc887642d65e34"
+        }
+      ]
+    },
+    {
+      "resolution": "1024x768",
+      "aspect_ratio": "4:3",
+      "started_utc": "2026-12-28T17:14:57.306124+00:00",
+      "finished_utc": "2026-12-28T17:20:39.587044+00:00",
+      "desktop_xywh": [
+        0,
+        0,
+        1024,
+        768
+      ],
+      "keyboard_xywh": [
+        0,
+        0,
+        1024,
+        768
+      ],
+      "first_ready_s": 87.83,
+      "guest_duration_s": 274.34,
+      "boot_count": 2,
+      "guest_reboots": 1,
+      "guest_shutdown": true,
+      "tablet_taps": 46,
+      "escape_keys": 4,
+      "verified_frames": 31,
+      "plymouth_frame_captured": true,
+      "selected_frames": [
+        {
+          "filename": "vm-1024x768-06-keyboard.png",
+          "sha256": "0110528616d96e6e2a578d0b791b51277436dbcea262ce9eb4b3085a4f045169"
+        },
+        {
+          "filename": "vm-1024x768-08b-display.png",
+          "sha256": "03d93fdc59cee65dbb536c49647b979363fb9efdcbdcc03f6445ec11d90479a8"
+        },
+        {
+          "filename": "vm-1024x768-08d-aspect.png",
+          "sha256": "2ddd62de1f02cf5f788f630374dfb30902b2251957b6e5668e8a174c67b432c5"
+        },
+        {
+          "filename": "vm-1024x768-13-restored.png",
+          "sha256": "d12eba4d6f9e9bfae4e793f83da40e0741f3a0a29f0230c3e79d270cb008b9bd"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "The viewer selected a different virtual output before each run. The guest opened both display pickers without changing their values.",
+    "The splash detector is optional. A missing splash screenshot does not establish whether the logo was displayed.",
+    "The viewer checked the embedded profile and installed files. It did not request model inference.",
+    "This test did not assess Raspberry Pi hardware, monitor negotiation on physical connections or real touch accuracy."
+  ]
+}

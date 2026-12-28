@@ -16,11 +16,12 @@ mod controls;
 mod settings;
 mod view;
 
-pub use demo::render_png;
+pub use demo::{render_png, render_sized};
 mod controller;
 mod engine;
 mod platform;
 mod state;
+mod viewport;
 mod window;
 
 pub use window::run;

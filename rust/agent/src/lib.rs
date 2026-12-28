@@ -19,6 +19,7 @@ mod clock;
 mod language;
 use language::{Audience, Lang};
 mod network;
+mod openbot;
 mod privacy;
 mod schema;
 mod search;

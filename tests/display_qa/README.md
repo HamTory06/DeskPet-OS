@@ -1,0 +1,73 @@
+# ARM64 화면과 해상도 전환 검사
+
+`momo --session`에서 Wayland 출력을 고르고, 설정을 바꾼 뒤 실제 화면과 서비스가 보고하는 값이 일치하는지 확인한다. OS 이미지와 같은 ARM64 실행 파일을 QEMU에서 구동한다. 호스트의 모니터나 터치 장치, 네트워크, 음향 장치는 연결하지 않는다.
+
+## 준비
+
+- Ubuntu x86-64 일반 계정, Python 3.11 이상, `dpkg-deb`, QEMU 8.2.2의 `qemu-system-aarch64`, `qemu-img`, VirtIO GPU 모듈이 필요하다. 남은 메모리가 10 GiB를 초과할 때 한 번에 한 대씩 2 GiB로 실행한다.
+- 이미지와 함께 배포된 매니페스트의 압축 해제 SHA-256을 사용한다. 초기 설정 전의 일반 파일만 사용한다. USB 저장 장치와 실제 시스템 파티션은 지원하지 않는다.
+- `vm-viewer/packages.json`에 고정된 게스트용 커널과 BusyBox 패키지 두 개를 미리 준비한다. 검사는 이 파일의 크기와 해시를 확인하고 읽기 전용 QA 자료와 임시 initramfs를 만든다.
+- WSL에서는 일반 사용자가 소유한 0700 Linux 폴더를 임시 경로로 선택한다. `QEMU_MODULE_DIR`를 사용하는 경우 해당 QEMU 설치의 `usr/lib/x86_64-linux-gnu/qemu`를 지정한다.
+
+## 재현
+
+소스 폴더에서 아래 명령을 실행한다. `IMAGE`, `MANIFEST`, `PACKAGES`는 검증할 파일 위치로 지정한다.
+
+~~~bash
+WORK="$(mktemp -d)"
+IMAGE=/path/to/DeskPet-OS-arm64.img
+MANIFEST=/path/to/DeskPet-OS.rpi-imager-manifest
+PACKAGES=/path/to/vm-viewer/packages
+DIGEST="$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["os_list"][0]["extract_sha256"])' "$MANIFEST")"
+
+display_check() {
+    name="$1"
+    shift
+    nice -n 19 python3 -IBu tests/display_qa/run.py --work "$WORK" \
+        --image "$IMAGE" --packages "$PACKAGES" --sha256 "$DIGEST" \
+        --report "$WORK/$name.json" "$@"
+}
+display_check kms --check kms --viewport 1280x720 --capture
+display_check fallback --check kms --viewport 1234x678 --kms-native 1280x800 --capture
+display_check vertical --check kms --viewport 720x1280 --capture
+display_check ultrawide --check kms --viewport 2560x1080 --capture
+display_check portrait --check headless
+display_check connectors --check routes
+display_check menu --check tap --capture
+display_check ratios --check aspect --capture
+display_check command --check aspect-agent --capture
+~~~
+
+각 호출은 새 qcow2에서만 설정을 바꾼다. 게스트가 종료된 뒤 qcow2와 원본 이미지 SHA-256을 다시 검사한다. 보고서에는 연결 이름, 모드, 회전, 보정 행렬, 프레임 크기와 해시 등 판정에 필요한 값만 담는다. 기존 보고서를 덮어쓰지 않는다.
+
+브라우저와 가상 머신 없이 검사 코드의 면적 계산, 비율 분류, 팝업 좌표, PPM 판독과 확인창 거절 규칙만 확인하려면 `python3 -IB tests/display_qa/test_logic.py`를 실행한다. 이 검사 결과는 실제 화면 검증과 별도로 기록한다.
+
+## 판정 범위
+
+| 검사 | 확인하는 동작 |
+|---|---|
+| `--check kms` | 가상 GPU가 제시한 실제 타이밍에서 수동 선택과 자동 복귀를 시험한다. 표시 장치, 실행 중인 패널의 `DESKPET_DISPLAY_INFO`, 서비스의 `displayInfo`, `grim` 캡처 크기를 대조한다. 지원하지 않는 설정은 거부해야 한다. HDMI처럼 사용하는 KMS 출력에서 DSI 회전 변경은 패널을 재시작하지 않아야 한다. |
+| `--kms-native` | 초기 요청과 가상 EDID를 다르게 지정한다. 요청한 크기가 목록에 없으면 실제 선호 모드를 사용하고 `fallback`이 참이어야 한다. |
+| `--check headless` | 합성 출력을 원시 480×800, 논리 800×480으로 시작하고 90°→270°→90° 회전과 터치 보정 설정을 확인한다. `--viewport`를 주면 다른 논리 크기로 시험할 수 있다. |
+| `--check routes` | `connectors.py`가 하나의 실제 가상 GPU 위에서 DSI-1과 HDMI-A-2, 선호 순서, 케이블 상태 및 모드 거절을 모의한다. 실제 KMS 타이밍만 사용하고, 자동 외부 전환과 분리·재연결, 한 번 거절된 모드의 선호 해상도 복귀, DSI 강제 선택, 회전 변경을 확인한다. |
+| `--check tap` | 입력 장치가 없는 격리 게스트 내부에서만 가상 손가락 한 개를 만든다. 800×480으로 시작해 오프라인 시작, Dock 설정, 화면과 소리, 화면 해상도, 1920×1080 항목을 차례대로 누른다. 설정 작성 API를 직접 호출하지 않고 실제 모드, 화면 크기와 패널 재실행을 대조한다. |
+| `--check aspect` | 화면과 소리의 비율 버튼을 눌러 4:3을 고른다. 처음 800×480에서 지원하는 4:3 모드 중 픽셀 수가 가장 가까운 크기를 독립 계산하고, 저장된 해상도와 실제 출력·패널·서비스·캡처를 비교한다. |
+| `--check aspect-agent` | ‘화면 비율을 16:9로 바꿔줘’를 로컬 채팅에 전송한다. 확인창에서 가상 손가락으로 취소하고 같은 요청을 다시 한 뒤 승인한다. 승인 전 미변경, 실제 전환, 화면 상태의 해상도·비율, 자동 복귀와 지원하지 않는 9:16 거절을 점검한다. |
+| `--check unit --device-tests 파일` | ARM64용 `cargo test --release --target aarch64-unknown-linux-gnu --lib --no-run`으로 만든 `deskpet-device` 검사 실행 파일에서 `session::` 항목을 실행한다. 이미지 파티션은 읽기 전용으로 사용한다. |
+| `--inventory-only` | 기존 이미지의 `wlr-randr --json` 형식과 캡처 크기만 확인한다. 설정 변경을 시험하지 않는다. |
+| `--preview 파일` | 개발 중인 ARM64 `momo`를 임시 쓰기 계층에만 넣어 시험한다. `--preview-sha256`으로 신뢰하는 빌드 해시를 함께 지정한다. 보고서의 `preview` 및 `momo_sha256`으로 구별한다. 출시본 최종 검사는 이 옵션을 생략한다. |
+| `--capture` | 초기 설정과 사용 이력이 비어 있는 시험용 게스트의 해상도별 환영 화면을 PNG로 보관한다. `tap`은 직접 오프라인 설정을 끝낸 직후의 선택 메뉴와 전환 결과도 저장한다. `kms.json` 옆의 `kms.frames`처럼 보고서별 새 폴더에 저장하고 크기와 SHA-256을 대조한다. |
+
+비율 검사는 가로세로 방향을 반영한 `displayInfo.aspectRatio`와 `supportedRatios`를 실제 출력의 해상도 목록에서 독립 계산한 결과와 비교한다. 같은 그룹에서는 현재 화면과 픽셀 수 차이가 가장 작은 모드를 선택하며 동률이면 먼저 나온 크기를 선택한다. 1360×768은 16:9, 1280×800은 16:10, 2560×1080은 21:9로 분류한다. 비율 선택 후 별도 설정 키 없이 `displayMode` 한 개만 저장되는지 확인한다.
+
+채팅 검사는 모모의 명시적인 로컬 OS 명령 경로를 사용한다. 언어 모델 추론이나 외부 API 호출을 입증하는 시험은 아니다. 승인 대상이 화면 비율과 일치하지 않으면 접촉을 보내지 않는다. 촬영 옵션은 초기 시험 화면과 메뉴만 담고, 채팅 경로에서는 시험 문장 한 건만 있는 첫 번째 화면 비율 승인창까지 허용한다. 인증 정보, 모델 입력 내역과 서비스 인스턴스 번호는 보고서에 쓰지 않는다.
+
+실제 출력에서 같은 해상도의 여러 주사율은 한 항목으로 합치고, 방향을 반영한 뒤 320~4096 × 240~4096 범위에서 4096×2160 화소를 넘지 않는 모드만 비교한다. 지원 모드는 중복 없이 현재 크기가 첫 항목이며 최대 256개다. 환영 화면의 색상 변화와 설정 완료 후 어두운 홈 화면의 양쪽 눈 위치를 각각 확인해 빈 초기 프레임을 구분한다. 이 픽셀 기준은 시험 화면에 한정한다.
+
+화면 기록이 바뀌어야 할 때만 패널 프로세스가 교체되어야 한다. 변경 전후 비서 서비스, `--present` 감독 프로세스, labwc의 프로세스 번호와 서비스 인스턴스는 유지되어야 한다. 실제 기기의 DSI 배선, HDMI 핫플러그 신호, EDID의 전기적 특성, 드라이버별 모드 적용 가능성, 전력과 발열은 이 검사에서 확인할 수 없다. 가상 손가락의 실제 Wayland 좌표 검사는 [touch_qa](../touch_qa/README.md)에서 별도로 실행한다.
+
+## 내장 OpenBot을 켠 상태에서 비율 바꾸기
+
+`--check aspect-agent --with-openbot`은 내장 AI를 설치한 최종 이미지와 3,584MiB의 게스트 RAM을 사용합니다. 별도 실행 파일을 주입하는 `--preview`와 캡처 옵션은 함께 쓸 수 없습니다. 외부 네트워크, 실물 마이크, 사용자 계정과 기본 키가 없는 기존 게스트 검사를 먼저 통과해야 합니다.
+
+같은 가상 기기에서 모모가 내장 OpenBot과 연결하고 비율 변경을 취소한 뒤 다시 승인합니다. 로컬 화면 명령에는 모델을 깨우지 않아야 합니다. 16:9 적용 후 모모 계정으로 대화 전송에 동의하고 내장 Qwen에 짧은 한국어 인사를 보냅니다. 모델이 구동되는 동안 선택한 해상도와 패널 프로세스가 유지되는지 확인합니다. 시험 결과에는 전체 대화 대신 글자 수와 응답 해시, 인사말 포함 여부만 남깁니다. 대화 전송을 다시 끈 후 자동 비율로 복귀하고 미지원 모드도 점검합니다.

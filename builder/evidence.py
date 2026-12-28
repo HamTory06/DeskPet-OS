@@ -37,7 +37,7 @@ def collect(work, out, snapshots=True):
                         r"ARM_SUITE |test result: ok|OK$|DOCTOR_OK|POWER_|IMAGER_|UNITS_OK|REMOTE_SERVICE|"
                         r"ActiveState=|SubState=|MainPID=|NRestarts=|MemoryCurrent=|CPUUsageNSec=|"
                         r"status: |extended_status:|errors: \[\]|recoverable_errors: \{\}|0 loaded units|"
-                        r"NO_BROWSER_|NATIVE_RUST_|RUST_CONNECTIONS|NATIVE_BASE|QA |SOAK_BEGIN |SOAK_SAMPLE |SOAK_SUMMARY |  Transform:|    480x800 |"
+                        r"OPENBOT_|NO_BROWSER_|NATIVE_RUST_|RUST_CONNECTIONS|NATIVE_BASE|QA |SOAK_BEGIN |SOAK_SAMPLE |SOAK_SUMMARY |  Transform:|    480x800 |"
                         r"/boot/firmware/.*: OK$|/etc/.*: OK$|Noto Sans CJK KR|"
                         r"imagerfixture:1000:|\[ *[0-9.]+\] reboot: Power down)",line):
                 reports.append(line.strip())

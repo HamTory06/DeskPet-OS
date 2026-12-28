@@ -8,9 +8,11 @@ use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
 mod catalog;
+mod display;
 mod intent;
 mod schema;
 pub use catalog::catalog;
+pub use display::{aspect_choices, aspect_ratio, valid_aspect, valid_mode};
 pub use schema::tools;
 
 const MAX_ID: u64 = 9_007_199_254_740_991;
@@ -33,8 +35,8 @@ pub const MOODS: [&str; 14] = [
     "offline",
 ];
 pub const LANGUAGES: [&str; 4] = ["ko", "en", "ja", "zh-CN"];
-pub const AI_PROVIDERS: [&str; 6] = [
-    "openai", "claude", "gemini", "gateway", "lmstudio", "ollama",
+pub const AI_PROVIDERS: [&str; 7] = [
+    "openai", "claude", "gemini", "gateway", "lmstudio", "ollama", "openbot",
 ];
 const BUILTIN_SEARCH: [&str; 4] = ["auto", "tavily", "exa", "firecrawl"];
 pub type Proposal = (String, Value);
@@ -115,6 +117,12 @@ fn provider(name: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'_' | b'-'))
 }
 
+/// A public model ID exposed by a managed engine follows the same rules as
+/// the ID in a device-initiated model switch. It must never be a credential.
+pub fn public_model_id(value: &str) -> bool {
+    model_id(value) && !model_credential(value) && !confidential(value)
+}
+
 fn model_id(value: &str) -> bool {
     (1..=128).contains(&value.len())
         && value.as_bytes()[0].is_ascii_alphanumeric()
@@ -190,6 +198,9 @@ pub fn validate(name: &str, args: &Value) -> Result<Value, String> {
                 (Bool, Some(v)) => v.is_boolean(),
                 (Level(min), Some(v)) => v.as_u64().is_some_and(|n| (min..=100).contains(&n)),
                 (Rotation, Some(v)) => matches!(v.as_u64(), Some(90 | 270)),
+                (DisplayMode, Some(v)) => v.as_str().is_some_and(valid_mode),
+                (DisplayAspect, Some(v)) => v.as_str().is_some_and(valid_aspect),
+                (DisplayOutput, Some(v)) => matches!(v.as_str(), Some("auto" | "dsi" | "hdmi")),
                 (Identifier, Some(v)) => v.as_u64().is_some_and(|n| (1..=MAX_ID).contains(&n)),
                 (Locale, Some(v)) => v.as_str().is_some_and(|s| LANGUAGES.contains(&s)),
                 (Search, Some(v)) => v.as_str().is_some_and(provider),

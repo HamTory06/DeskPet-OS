@@ -30,7 +30,8 @@ done
 bash /usr/local/share/deskpet-probe/check.sh
 systemd-analyze verify --man=no deskpet.target deskpet.service deskpet-control.socket deskpet-control@sample.service \
    deskpet-recover.service deskpet-radio.service deskpet-kiosk.service \
-   deskpet-apply@sample.service deskpet-rollback@1.0.1.service
+   deskpet-apply@sample.service deskpet-rollback@1.0.2.service \
+   deskpet-model.service deskpet-openbot.service deskpet-openbot.socket
 echo 'UNITS_OK'
 if [ "$mode" = imager ]; then
     cloud-init status --long
@@ -77,9 +78,9 @@ test "$(stat -c %a /run/deskpet-session/momo.sock)" = 660
 test "$(stat -c %U /run/deskpet-session/momo.sock)" = deskpet
 panel=$(pgrep -u "$display_id" -f '^/opt/deskpet/current/momo --panel$' | head -1)
 test -n "$panel"
-test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.1/momo
+test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.2/momo
 server=$(systemctl show --value -p MainPID deskpet.service)
-test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.1/momo
+test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.2/momo
 for process in "$panel" "$server"; do
     if grep -iE 'libpython|libQt|libwebkit|chromium|firefox' "/proc/$process/maps"; then exit 3; fi
 done
@@ -125,7 +126,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 h=json.loads(Path("/run/qa-hardware.json").read_text())
-assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.1"
+assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.2"
 assert h["services"]["ssh"]!="active" and h["services"]["ssh.socket"]!="active"
 print("DOCTOR_OK",h["version"],h["configured_degrees"])
 PY
@@ -144,9 +145,20 @@ def action(op,**args):
 s=client.request("state")
 assert not s["simulator"] and not s["config"]["openai"] and not s["config"]["mic"] and not s["config"]["camera"]
 assert "budget" not in s and "usage" not in s and s["notebookAvailable"]
-assert s["native"]=="rust" and s["version"]=="1.0.1"
+assert s["native"]=="rust" and s["version"]=="1.0.2"
 assert s["config"]["language"]=="ko"
-assert {p["provider"] for p in s["config"]["profiles"]}=={"openai","claude","gemini","gateway","lmstudio","ollama"}
+# Do not infer the pixel dimensions from the saved preference.
+for _ in range(80):
+    if s.get("displayInfo"):
+        break
+    time.sleep(.25)
+    s=client.request("state")
+disp=s["displayInfo"]
+assert disp and disp["kind"]=="virtual" and (disp["width"],disp["height"])==(800,480)
+assert disp["rotation"]==(270 if mode=="reboot" else 90) and "800x480" in disp["modes"]
+assert s["config"]["displayOutput"]==s["config"]["displayMode"]=="auto"
+print("ARM_LIVE_DISPLAY_OK",disp["width"],disp["height"],disp["rotation"],flush=True)
+assert {p["provider"] for p in s["config"]["profiles"]}=={"openai","claude","gemini","gateway","lmstudio","ollama","openbot"}
 assert not Path("/var/lib/deskpet/usage.sqlite3").exists()
 print("RUST_CONNECTIONS_AND_NATIVE_STATE_OK",flush=True)
 if mode=="reboot":
@@ -160,7 +172,7 @@ if mode=="reboot":
 else:
     assert not s["setup"] and not s["items"]
     action("setup")
-    assert len({r["id"] for r in s["capabilities"]})==86
+    assert len({r["id"] for r in s["capabilities"]})==89
     def task(query,accept=None):
         action("chat",text=query)
         limit=time.monotonic()+40
@@ -193,6 +205,10 @@ else:
     assert "36%" in task("음량 36%로 설정해줘",True)
     assert client.request("state")["config"]["volume"]==36
     task("재부팅해줘",False)
+    assert "800 × 480" in task("현재 해상도 알려줘")
+    task("화면 해상도를 자동으로 설정해줘",False)
+    assert client.request("state")["displayRevision"]==0
+    print("ARM_DISPLAY_READ_AND_DENIAL_OK",flush=True)
     for language, query in [("en","Show device status"),("ja","端末の状態を教えて"),("zh-CN","查看设备状态"),("ko","기기 상태 알려줘")]:
         action("settings",values={"language":language})
         assert "CPU" in task(query)
@@ -229,19 +245,19 @@ if [ "$mode" = probe ];then
     cd update-test
     openssl genpkey -algorithm ED25519 -out fixture.key
     openssl pkey -in fixture.key -pubout -out /etc/deskpet/update-public.pem
-    cp -a /opt/deskpet/releases/1.0.1 candidate
-    printf '1.0.2\n' > candidate/VERSION
+    cp -a /opt/deskpet/releases/1.0.2 candidate
+    printf '1.0.3\n' > candidate/VERSION
     ota=/usr/local/lib/deskpet/deskpet-update
     next=/usr/local/share/deskpet-probe/next-momo
     if [ -e "$next" ]; then
         install -m 0755 "$next" candidate/momo
     fi
-    "$ota" build candidate 1.0.2 sample.zip --key fixture.key
+    "$ota" build candidate 1.0.3 sample.zip --key fixture.key
     "$ota" verify sample.zip
     cp sample.zip changed.zip
     printf 'test' >> changed.zip
     if "$ota" verify changed.zip --signature sample.zip.sig; then exit 9; fi
-    test "$(readlink /opt/deskpet/current)" = releases/1.0.1
+    test "$(readlink /opt/deskpet/current)" = releases/1.0.2
     echo ARM_REJECT_TAMPERED_OK
     if [ -e "$next" ]; then
         # No key or staging area survives outside this disposable overlay.
@@ -292,16 +308,16 @@ def request(text, target, accept, label):
         except (OSError,subprocess.CalledProcessError,KeyError):pass
         time.sleep(.55)
     raise RuntimeError("Version not healthy")
-request("서명된 업데이트 적용해줘","1.0.2",False,"refuse")
-request("서명된 업데이트 적용해줘","1.0.2",True,"ARM_STAGED_UPDATE_OK")
-request("이전 버전으로 돌려줘","1.0.1",True,"ARM_STAGED_ROLLBACK_OK")
+request("서명된 업데이트 적용해줘","1.0.3",False,"refuse")
+request("서명된 업데이트 적용해줘","1.0.3",True,"ARM_STAGED_UPDATE_OK")
+request("이전 버전으로 돌려줘","1.0.2",True,"ARM_STAGED_ROLLBACK_OK")
 PY
         echo ARM_SIGNED_UPDATE_ROLLBACK_OK
     else
         # A test-signed package with intentionally inconsistent VERSION.
-        # A manifest alone cannot turn the 1.0.1 binary into version 1.0.2.
+        # A manifest alone cannot turn the 1.0.2 binary into version 1.0.3.
         if "$ota" apply sample.zip; then exit 10; fi
-        test "$(readlink /opt/deskpet/current)" = releases/1.0.1
+        test "$(readlink /opt/deskpet/current)" = releases/1.0.2
         ready
         echo ARM_BAD_VERSION_RECOVERY_OK
     fi

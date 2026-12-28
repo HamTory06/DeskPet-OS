@@ -14,6 +14,26 @@ pub const SECTIONS: [(&str, &str, &str, Ink); 7] = [
     ("system", "관리와 전원", "power", 0xee3f45),
 ];
 pub const MARKS: [(i32, i32); 5] = [(58, 58), (742, 58), (400, 240), (58, 422), (742, 422)];
+pub fn target_positions(area: R) -> [(i32, i32); 5] {
+    MARKS.map(|(x, y)| {
+        (
+            if x < W / 2 {
+                area.x + x
+            } else if x > W / 2 {
+                area.right() - (W - x)
+            } else {
+                area.cx()
+            },
+            if y < H / 2 {
+                area.y + y
+            } else if y > H / 2 {
+                area.bottom() - (H - y)
+            } else {
+                area.cy()
+            },
+        )
+    })
+}
 pub const PROVIDERS: [(&str, &str); 4] = [
     ("auto", "자동"),
     ("tavily", "Tavily"),
@@ -39,7 +59,25 @@ impl View<'_> {
         let wifi = m.page == Page::Wifi;
         let title = if wifi { "Wi-Fi 연결" } else { "AI 연결" };
         self.symbol(r(34, 30, 52, 50), "뒤로", "caret-left", "ghost", Do("back"));
-        self.c.left(title, r(92, 30, 338, 50), 23, true, INK);
+        self.c.left(title, r(92, 30, 210, 50), 23, true, INK);
+        if !wifi
+            && m.config().yes("embeddedAssistant")
+            && !m.ai.edited
+            && m.ai.profile.txt("provider") != "openbot"
+            && m.config().list("profiles").iter().any(|p| {
+                p.txt("provider") == "openbot"
+                    && p.txt("base_url") == crate::connection::openbot::LOCAL
+            })
+        {
+            self.enabled(
+                r(267, 31, 164, 48),
+                "내장 AI",
+                "cpu",
+                "quiet",
+                Do("ai-embedded"),
+                !m.connection_busy(),
+            );
+        }
         self.btn(
             r(448, 31, 147, 48),
             m.locale().name(),
@@ -153,7 +191,11 @@ impl View<'_> {
             .find(|v| v.0 == m.tab)
             .map(|v| v.1)
             .unwrap_or("설정");
-        let x = (if m.zoom() { 0 } else { 10 }) + 182 + self.c.width("설정", 22, true) + 13;
+        let x = self.c.viewport.desktop().x
+            + (if m.zoom() { 0 } else { 10 })
+            + 182
+            + self.c.width("설정", 22, true)
+            + 13;
         self.c.icon("caret-right", x, body.y - 39, 17, HINT);
         self.c
             .left(section, r(x + 24, body.y - 57, 230, 53), 17, false, HINT);
@@ -182,9 +224,9 @@ impl View<'_> {
         let height = match m.tab {
             "display" => {
                 if m.simulator {
-                    700
+                    898
                 } else {
-                    637
+                    835
                 }
             }
             "search" => 400 + 84 * m.config().list("servers").len() as i32,
@@ -410,30 +452,158 @@ impl View<'_> {
         self.c.lines("수첩 내용과 검색어는 보내기 전에 확인할 수 있어요. API 키와 비밀번호를 대화나 수첩에 넣지 마세요.",
                      r(g.x,g.bottom()+12,g.w,63),16,24,false,HINT);
     }
+    fn display_picker(&mut self, g: R, y: i32, key: &'static str, title: &str, note: &str) {
+        let saved = self.m.display_choice(key);
+        let value = match saved {
+            "auto" => "자동".to_owned(),
+            "dsi" | "hdmi" => saved.to_ascii_uppercase(),
+            _ => saved.replace('x', " × "),
+        };
+        self.caption(g, y, title, note, 171);
+        self.enabled(
+            r(g.right() - 171, g.y + y + 7, 159, 48),
+            &value,
+            "caret-down",
+            "menu",
+            Do(key),
+            saved != "auto" || self.m.display_ids(key).next().is_some(),
+        );
+    }
+    fn monitor(&mut self, g: R) {
+        let m = self.m;
+        let info = &m.state["displayInfo"];
+        let window = m.window_display();
+        self.group(g);
+        // Keep the live client size separate from the saved preference.
+        let (w, h) = (info.num("width"), info.num("height"));
+        let dimensions = if w > 0 && h > 0 {
+            format!("{w} × {h}")
+        } else {
+            m.tr("확인 불가").to_owned()
+        };
+        let name = info.txt("output");
+        let rotation = info.num("rotation");
+        let mut heading = if window {
+            m.tr("현재 창 크기").to_owned()
+        } else if !name.is_empty()
+            && name.len() <= 28
+            && name
+                .bytes()
+                .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_'))
+        {
+            name.to_owned()
+        } else {
+            m.tr("현재 화면").to_owned()
+        };
+        if !window && matches!(rotation, 90 | 270) {
+            heading.push_str(&format!("  ·  {rotation}°"));
+        }
+        let fallback = info.yes("fallback");
+        let (ink, shade) = if fallback {
+            (0x914600, 0xffefd6)
+        } else {
+            (0x06665e, 0xe2f6f2)
+        };
+        let icon = r(g.x + 14, g.y + 10, 36, 36);
+        self.c.rect(icon, 11, shade);
+        self.c.rect(r(icon.x + 7, icon.y + 8, 22, 16), 3, ink);
+        self.c.rect(r(icon.x + 9, icon.y + 10, 18, 12), 1, shade);
+        self.c.rect(r(icon.x + 17, icon.y + 23, 2, 5), 1, ink);
+        self.c.rect(r(icon.x + 12, icon.y + 27, 12, 2), 1, ink);
+        let area = r(g.x + 62, g.y, g.w - 407, 56);
+        if fallback {
+            self.c
+                .left(&heading, r(area.x, area.y + 1, area.w, 28), 17, true, INK);
+            self.c.left(
+                "자동 설정으로 표시 중",
+                r(area.x, area.y + 26, area.w, 26),
+                14,
+                false,
+                ink,
+            );
+        } else {
+            self.c.left(&heading, area, 17, true, INK);
+        }
+        self.c
+            .right(&dimensions, r(g.right() - 337, g.y, 151, 56), 19, true, ink);
+        let ratio = deskpet_system::aspect_ratio(w.max(0) as u32, h.max(0) as u32);
+        let caption = if ratio.is_empty() {
+            m.tr("화면 비율").to_string()
+        } else {
+            let full = m.fill("비율 {0}", &[&ratio]);
+            if self.c.width(&full, 16, true) < 115 {
+                full
+            } else {
+                ratio
+            }
+        };
+        self.enabled(
+            r(g.right() - 171, g.y + 5, 159, 46),
+            &caption,
+            "caret-down",
+            "menu",
+            Do("displayAspect"),
+            m.display_ids("displayMode").next().is_some(),
+        );
+        self.sep(g, 56);
+        if window {
+            self.display_picker(g, 57, "displayMode", "창 크기", "창 크기를 바로 바꿔요.");
+        } else {
+            self.display_picker(
+                g,
+                57,
+                "displayMode",
+                "화면 해상도",
+                "연결된 화면의 지원 목록에서 선택하세요.",
+            );
+        }
+        self.sep(g, 119);
+        if window {
+            self.caption(g, 120, "전체 화면", "F11로 전환하고 Esc로 돌아와요.", 155);
+            for (x, key) in [(g.right() - 148, "F11"), (g.right() - 78, "Esc")] {
+                let cap = r(x, g.y + 135, 60, 33);
+                self.c.rect(cap, 8, 0xeff3f8);
+                self.c.outline(cap, 8, 0x1c385a, 35);
+                self.c.center(key, cap, 15, true, HINT);
+            }
+        } else {
+            self.display_picker(
+                g,
+                120,
+                "displayOutput",
+                "화면 출력",
+                "출력을 바꾸면 해상도는 자동으로 맞춰져요.",
+            );
+        }
+    }
     fn display(&mut self, b: R) {
         let m = self.m;
         let g = r(b.x, b.y, b.w, 186);
-        self.group(g);
-        self.slider(g, "음량", "volume", 0);
-        self.sep(g, 56);
-        self.switch(g, 57, "음성 답변", "모모가 소리 내어 답해요.", "audio");
-        self.sep(g, 119);
-        self.switch(g, 120, "알림 소리", "알림이 올 때 짧게 울려요.", "alerts");
+        self.monitor(g);
         let g = g.shift(0, 198);
         self.group(g);
-        self.slider(g, "밝기", "brightness", 10);
-        self.sep(g, 56);
-        self.control(
-            g,
-            57,
-            "가로 방향",
-            "다시 시작하면 적용돼요.",
-            (
-                &format!("{}°", m.config().num("rotation")),
-                "arrow-clockwise",
-            ),
-            Do("rotate"),
-        );
+        if m.external_monitor() {
+            self.caption(g, 0, "밝기", "모니터에서 조절하세요.", 60);
+            self.c.icon("sun", g.right() - 51, g.y + 17, 24, HINT);
+            self.sep(g, 56);
+            self.caption(g, 57, "가로 방향", "DSI 화면에서만 회전할 수 있어요.", 60);
+            self.c
+                .icon("arrow-clockwise", g.right() - 51, g.y + 77, 24, HINT);
+        } else {
+            self.slider(g, "밝기", "brightness", 10);
+            self.sep(g, 56);
+            self.control(
+                g,
+                57,
+                "가로 방향",
+                "DSI 화면의 방향을 선택하세요.",
+                (
+                    &format!("{}°", m.config().num("rotation")),
+                    "arrow-clockwise",
+                ),
+                Do("rotate"),
+            );
+        }
         self.sep(g, 119);
         self.control(
             g,
@@ -443,7 +613,14 @@ impl View<'_> {
             ("검사", "hand-tap"),
             Do("calibrate"),
         );
-        let g = r(b.x, b.y + 396, b.w, 133);
+        let g = g.shift(0, 198);
+        self.group(g);
+        self.slider(g, "음량", "volume", 0);
+        self.sep(g, 56);
+        self.switch(g, 57, "음성 답변", "모모가 소리 내어 답해요.", "audio");
+        self.sep(g, 119);
+        self.switch(g, 120, "알림 소리", "알림이 올 때 짧게 울려요.", "alerts");
+        let g = r(b.x, b.y + 594, b.w, 133);
         self.group(g);
         self.switch(
             g,
@@ -460,7 +637,7 @@ impl View<'_> {
             "배경을 더 선명하게 구분해요.",
             "reduceTransparency",
         );
-        let g = r(b.x, b.y + 541, b.w, if m.simulator { 133 } else { 70 });
+        let g = r(b.x, b.y + 739, b.w, if m.simulator { 133 } else { 70 });
         self.group(g);
         self.control(
             g,
@@ -789,7 +966,10 @@ impl View<'_> {
         let n = samples.len();
         let mut sum = 0.;
         let mut peak = 0.0f32;
-        for (i, &(x, y)) in MARKS.iter().enumerate() {
+        let view = self.c.viewport;
+        let stage = view.surface();
+        let targets = target_positions(stage);
+        for (i, &(x, y)) in targets.iter().enumerate() {
             let a = x as f32;
             let b = y as f32;
             if i == n {
@@ -807,7 +987,7 @@ impl View<'_> {
                 self.c.circle(a, b, 3., 0x8490a6, 255);
             }
             if let Some(&(u, v)) = samples.get(i) {
-                let dist = (u - a).hypot(v - b);
+                let dist = (u - a).hypot(v - b) * view.scale;
                 sum += dist;
                 peak = peak.max(dist);
                 self.c.circle(u, v, 7., AMBER, 255);
@@ -815,28 +995,33 @@ impl View<'_> {
             }
         }
         if n == 5 {
-            self.c
-                .center("터치 검사 결과", r(96, 34, 608, 40), 23, true, INK);
+            self.c.center(
+                "터치 검사 결과",
+                r(96, stage.y + 34, 608, 40),
+                23,
+                true,
+                INK,
+            );
             self.c.center(
                 &self.m.fill(
                     "평균 오차 {0} px · 최대 {1} px",
                     &[&format!("{:.1}", sum / 5.), &format!("{peak:.1}")],
                 ),
-                r(96, 106, 608, 40),
+                r(96, stage.y + 106, 608, 40),
                 21,
                 true,
                 BLUE,
             );
             self.c.center(
                 "주황색 점이 실제로 누른 위치예요.",
-                r(96, 292, 608, 40),
+                r(96, stage.bottom() - 188, 608, 40),
                 18,
                 true,
                 INK,
             );
             self.c.center(
                 "방향이 맞지 않으면 화면 회전을 확인하세요.",
-                r(96, 325, 608, 40),
+                r(96, stage.bottom() - 155, 608, 40),
                 17,
                 false,
                 HINT,
@@ -846,36 +1031,39 @@ impl View<'_> {
                 &self
                     .m
                     .fill("터치 위치 확인    {0} / 5", &[&(n + 1).to_string()]),
-                r(96, 34, 608, 40),
+                r(96, stage.y + 34, 608, 40),
                 22,
                 true,
                 INK,
             );
             self.c.center(
                 "파란 원의 가운데를 눌러 주세요.",
-                r(96, 97, 608, 40),
+                r(96, stage.y + 97, 608, 40),
                 20,
                 true,
                 BLUE,
             );
             self.c.center(
-                "800 × 480 화면 기준 · 설정은 바뀌지 않아요.",
-                r(96, 332, 608, 40),
+                &self.m.fill(
+                    "{0} × {1} 화면 기준 · 설정은 바뀌지 않아요.",
+                    &[&view.width.to_string(), &view.height.to_string()],
+                ),
+                r(96, stage.bottom() - 148, 608, 40),
                 17,
                 false,
                 HINT,
             );
-            self.hit(FULL, "터치 위치", Do("point"));
+            self.hit(stage, "터치 위치", Do("point"));
         }
         self.btn(
-            r(268, 398, 150, 48),
+            r(268, stage.bottom() - 82, 150, 48),
             "다시 검사",
             "arrows-clockwise",
             "",
             Do("calibrate"),
         );
         self.btn(
-            r(426, 398, 105, 48),
+            r(426, stage.bottom() - 82, 105, 48),
             "닫기",
             "x",
             "primary",

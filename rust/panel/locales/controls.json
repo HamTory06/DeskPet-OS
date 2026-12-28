@@ -358,5 +358,240 @@
     "Tap the field above to open the keyboard.",
     "上の入力欄を押すとキーボードが開きます。",
     "轻点上方输入框打开键盘。"
+  ],
+  "현재 창 크기": [
+    "Current window",
+    "現在のウィンドウ",
+    "当前窗口"
+  ],
+  "현재 화면": [
+    "Current display",
+    "現在の画面",
+    "当前屏幕"
+  ],
+  "자동 설정으로 표시 중": [
+    "Using automatic settings",
+    "自動設定で表示中",
+    "正在使用自动设置"
+  ],
+  "창 크기": [
+    "Window size",
+    "ウィンドウサイズ",
+    "窗口大小"
+  ],
+  "창 크기를 바로 바꿔요.": [
+    "Resize the window immediately.",
+    "すぐにウィンドウの大きさを変更します。",
+    "立即调整窗口大小。"
+  ],
+  "화면 해상도": [
+    "Resolution",
+    "画面の解像度",
+    "屏幕分辨率"
+  ],
+  "연결된 화면의 지원 목록에서 선택하세요.": [
+    "Choose a size supported by this display.",
+    "接続中の画面が対応する解像度を選びます。",
+    "请选择当前屏幕支持的分辨率。"
+  ],
+  "전체 화면": [
+    "Full screen",
+    "全画面表示",
+    "全屏"
+  ],
+  "F11로 전환하고 Esc로 돌아와요.": [
+    "Press F11 to toggle, Esc to exit.",
+    "F11で切り替え、Escで戻ります。",
+    "按 F11 切换，按 Esc 退出。"
+  ],
+  "화면 출력": [
+    "Display output",
+    "映像出力",
+    "显示输出"
+  ],
+  "출력을 바꾸면 해상도는 자동으로 맞춰져요.": [
+    "Switching displays resets resolution to Auto.",
+    "出力を変えると解像度は自動に戻ります。",
+    "切换屏幕后，分辨率会恢复为自动。"
+  ],
+  "모니터에서 조절하세요.": [
+    "Use the monitor’s controls.",
+    "モニター側で調整してください。",
+    "请使用显示器上的按钮调节。"
+  ],
+  "DSI 화면에서만 회전할 수 있어요.": [
+    "Rotation is available only on DSI displays.",
+    "回転はDSI画面でのみ使用できます。",
+    "只有 DSI 屏幕支持旋转。"
+  ],
+  "DSI 화면의 방향을 선택하세요.": [
+    "Choose the orientation of the DSI display.",
+    "DSI画面の向きを選びます。",
+    "选择 DSI 屏幕的方向。"
+  ],
+  "잠시 후 화면 설정이 적용돼요.": [
+    "Display settings will take effect shortly.",
+    "画面設定はまもなく反映されます。",
+    "显示设置即将生效。"
+  ],
+  "엔진 토큰": [
+    "Engine token",
+    "エンジントークン",
+    "引擎令牌"
+  ],
+  "엔진 토큰 입력": [
+    "Enter engine token",
+    "エンジントークンを入力",
+    "输入引擎令牌"
+  ],
+  "엔진 주소": [
+    "Engine URL",
+    "エンジンのURL",
+    "引擎地址"
+  ],
+  "저장된 엔진 토큰 삭제": [
+    "Delete saved engine token",
+    "保存したトークンを削除",
+    "删除保存的引擎令牌"
+  ],
+  "변경 사항을 적용하면 저장된 엔진 토큰을 지워요.": [
+    "Applying changes will delete the saved engine token.",
+    "変更を適用すると保存済みのエンジントークンが削除されます。",
+    "应用更改会删除已保存的引擎令牌。"
+  ],
+  "저장된 토큰 유지": [
+    "Keep saved token",
+    "保存済みトークンを使用",
+    "保留已保存的令牌"
+  ],
+  "auto · 서버 모델": [
+    "auto · Server model",
+    "auto · サーバーのモデル",
+    "auto · 服务器模型"
+  ],
+  "연결 테스트와 모델 목록은 /capabilities를 확인해요. 다른 기기의 엔진은 HTTPS로 연결하세요.": [
+    "Tests and model lists use /capabilities. Use HTTPS for engines on other devices.",
+    "接続テストとモデル一覧は /capabilities を使用します。別の端末のエンジンには HTTPS で接続してください。",
+    "连接测试和模型列表使用 /capabilities。连接其他设备的引擎时请使用 HTTPS。"
+  ],
+  "OpenBot으로 전송할까요?": [
+    "Send to OpenBot?",
+    "OpenBotに送信しますか？",
+    "要发送到 OpenBot 吗？"
+  ],
+  "선택한 OpenBot 엔진에 대화와 필요한 문맥을 보내요. 기기 제어에는 기존 승인 절차가 적용돼요.": [
+    "Send messages and context to the selected OpenBot engine. Device actions still require the usual approvals.",
+    "選択したOpenBotエンジンに会話と必要な文脈を送ります。端末の操作にはこれまでと同じ承認が必要です。",
+    "向所选 OpenBot 引擎发送对话和必要的上下文。设备操作仍需按原有流程确认。"
+  ],
+  "이 기기": [
+    "This device",
+    "この端末",
+    "本设备"
+  ],
+  "기기 토큰 사용": [
+    "Use device token",
+    "端末トークンを使用",
+    "使用设备令牌"
+  ],
+  "토큰 삭제 예정": [
+    "Pending deletion",
+    "削除予定",
+    "将删除令牌"
+  ],
+  "내장 AI": [
+    "On-device AI",
+    "内蔵AI",
+    "本地 AI"
+  ],
+  "OpenBot · 내장 AI": [
+    "OpenBot · On-device",
+    "OpenBot · 内蔵AI",
+    "OpenBot · 本地 AI"
+  ],
+  "이 기기에서만 실행": [
+    "Runs on this device",
+    "この端末内で実行",
+    "仅在本机运行"
+  ],
+  "내장 AI와 대화할까요?": [
+    "Allow on-device chat?",
+    "内蔵AIと会話しますか？",
+    "允许与本地 AI 对话吗？"
+  ],
+  "모모가 이 기기에서 대화와 문맥을 처리해요. 외부 검색은 따로 확인해요.": [
+    "Momo processes this chat on your device. Web searches require separate confirmation.",
+    "モモがこの端末内で会話を処理します。外部検索は別途確認します。",
+    "莫莫在本机处理对话和上下文。联网搜索需要另行确认。"
+  ],
+  "대화 허용": [
+    "Allow chat",
+    "会話を許可",
+    "允许对话"
+  ],
+  "고급 연결 설정": [
+    "Advanced",
+    "詳細設定",
+    "高级连接设置"
+  ],
+  "선택됨": [
+    "Selected",
+    "選択中",
+    "已选择"
+  ],
+  "인터넷 없이 대화할 수 있어요.": [
+    "No internet needed for chat.",
+    "オフラインで会話できます。",
+    "无需联网即可对话。"
+  ],
+  "내장 AI와 대화": [
+    "On-device chat",
+    "内蔵AIとの会話",
+    "与本地 AI 对话"
+  ],
+  "일정과 기기 명령은 모모가 먼저 처리해요.": [
+    "Momo handles plans and controls first.",
+    "予定や端末操作は先にモモが処理します。",
+    "莫莫优先处理日程和设备指令。"
+  ],
+  "변경 사항을 적용한 뒤 내장 AI와 대화를 허용하세요.": [
+    "Apply changes, then allow on-device chat.",
+    "変更を適用してから内蔵AIとの会話を許可してください。",
+    "请先应用更改，再允许与本地 AI 对话。"
+  ],
+  "이 기기를 선택하면 계정 없이 내장 AI를 사용할 수 있어요.": [
+    "Choose This device to chat without an account.",
+    "「この端末」を選ぶとアカウントなしで利用できます。",
+    "选择“本机”，无需账号即可使用本地 AI。"
+  ],
+  "내장 AI를 사용할까요?": [
+    "Use on-device AI?",
+    "内蔵AIを使いますか？",
+    "使用本地 AI 吗？"
+  ],
+  "이 기기에서만 대화해요. 적용하면 마이크와 대화 전송이 꺼져요.": [
+    "Chat stays on this device. Applying turns off the mic and sharing.",
+    "会話はこの端末内で処理します。適用するとマイクと会話の送信がオフになります。",
+    "对话只在本机处理。应用后会关闭麦克风和对话发送。"
+  ],
+  "내장 AI를 선택했어요. 대화하려면 허용을 켜 주세요.": [
+    "On-device AI selected. Enable chat when ready.",
+    "内蔵AIを選択しました。会話を許可してください。",
+    "已选择本地 AI，请打开对话权限。"
+  ],
+  "화면 비율": [
+    "Aspect ratio",
+    "画面比率",
+    "屏幕比例"
+  ],
+  "비율 {0}": [
+    "Ratio {0}",
+    "比率 {0}",
+    "比例 {0}"
+  ],
+  "{0} × {1} 화면 기준 · 설정은 바뀌지 않아요.": [
+    "{0} × {1} pixels · Your settings stay the same.",
+    "{0} × {1} 画面 · 設定は変わりません。",
+    "当前屏幕 {0} × {1} · 不更改设置。"
   ]
 }

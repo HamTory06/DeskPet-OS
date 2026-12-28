@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 from build import HERE, fetch, LOCK
+import embedded
 
 DEPENDENCIES=("python3","xz","curl","dpkg-deb","sfdisk","e2fsck","depmod","tar")
 
@@ -52,7 +53,8 @@ def main():
         if a.check:
             for item in [LOCK["image"],*LOCK["packages"]]:
                 fetch(a.cache,item)
-            print("Verified 27 host packages, base OS and",len(LOCK["packages"]),"target/VM packages")
+            embedded.inputs(a.cache, inspect=True)
+            print("Verified 27 host packages, base OS, two AI packs and",len(LOCK["packages"]),"target/VM packages")
             return
         cmd=[sys.executable,"-B","-u",str(HERE/"build.py"),"--cache",str(a.cache),
              "--work",str(a.work),"--output",str(a.output),"--threads",str(a.threads)]

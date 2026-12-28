@@ -8,6 +8,7 @@ import shutil
 from zipfile import ZIP_DEFLATED,ZIP_STORED,ZipFile,ZipInfo
 from hashlib import file_digest
 from distribute import NAME,digest
+import embedded
 
 
 def payload(folder,metadata,sub=""):
@@ -40,7 +41,7 @@ def archive(base,stem,entries):
             entry.create_system=3
             executable=name.endswith((".sh",".exe","builder/init","guest-init","viewer-qa"))
             entry.external_attr=(0o100755 if executable else 0o100644)<<16
-            entry.compress_type=ZIP_STORED if name.endswith((".deb",".xz",".zip")) else ZIP_DEFLATED
+            entry.compress_type=ZIP_STORED if name.endswith((".deb",".xz",".zip",".gz")) else ZIP_DEFLATED
             with source.open("rb") as f,z.open(entry,"w") as out:
                 shutil.copyfileobj(f,out,1<<20)
     with ZipFile(temp) as z:
@@ -65,7 +66,7 @@ def create(folder):
     review=json.loads((release/"evidence/vm-host.json").read_text(encoding="utf8"))
     approved={"vm-viewer/"+n:h for n,h in review["scripts"].items()}
     approved["vm-viewer/Start-DeskPet-VM.exe"]=review["launcher"]["sha256"]
-    for doc in ("VM.md","AGENT.md","COMMANDS.md","PLANNER.md","MCP.md","OTA.md"):
+    for doc in ("VM.md","AGENT.md","COMMANDS.md","PLANNER.md","MCP.md","OTA.md","OPENBOT.md"):
         approved["docs/"+doc]=digest(release/"docs"/doc)
     approved["evidence/os-catalog.json"]=digest(release/"evidence/os-catalog.json")
     packages=json.loads((vm/"packages.json").read_text(encoding="utf8"))
@@ -77,6 +78,9 @@ def create(folder):
     files=payload(release,[lock["image"],*lock["packages"]],prefix+"cache/")
     files.update(payload(release,json.loads((pinned/"host-noble.json").read_text(encoding="utf8")),
                          prefix+"cache/host-noble/"))
+    for path in embedded.inputs(release/prefix/"cache",inspect=True).values():
+        name=prefix+"cache/"+path.name
+        files[name]=digest(path)
     with ZipFile(release/(NAME+"-builder.zip")) as z:
         for name in z.namelist():
             if not name.startswith(prefix) or name in files or ".." in Path(name).parts:

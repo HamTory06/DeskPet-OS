@@ -1,15 +1,18 @@
-//! Dedicated, unprivileged Wayland session for the Pi. Never display a desktop.
+//! Dedicated, unprivileged Wayland seat. A single verified connector owns the
+//! application, and hotplug never relaunches the underlying assistant service.
+mod outputs;
+use outputs::{Inventory, Preferences, Route, SessionKind};
 use serde_json::Value;
 use std::{
     env, fs,
     io::{BufRead, BufReader, Read, Write},
     os::unix::{
-        fs::{MetadataExt, PermissionsExt},
+        fs::{MetadataExt, OpenOptionsExt},
         net::UnixStream,
         process::CommandExt,
     },
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, Command, Stdio},
     thread,
     time::{Duration, Instant},
 };
@@ -17,42 +20,152 @@ use std::{
 type Result<T> = std::result::Result<T, String>;
 const MOMO: &str = "/opt/deskpet/current/momo";
 pub const SOCKET: &str = "/run/deskpet-session/momo.sock";
+const CONFIG_STABLE: Duration = Duration::from_millis(1600);
 
-fn status() -> Option<(String, u64, bool)> {
+fn request(op: &str) -> Option<Value> {
     let mut socket = UnixStream::connect(SOCKET).ok()?;
+    if crate::control::peer(&socket).ok()? != crate::control::uid("deskpet")? {
+        return None;
+    }
     socket
         .set_read_timeout(Some(Duration::from_millis(2400)))
         .ok()?;
     socket
         .set_write_timeout(Some(Duration::from_millis(2400)))
         .ok()?;
-    socket.write_all(b"{\"op\":\"health\"}\n").ok()?;
+    let frame = match op {
+        "health" => b"{\"op\":\"health\"}\n".as_slice(),
+        "display_config" => b"{\"op\":\"display_config\"}\n".as_slice(),
+        _ => return None,
+    };
+    socket.write_all(frame).ok()?;
     let mut raw = String::new();
     BufReader::new(socket).take(4097).read_line(&mut raw).ok()?;
     if raw.len() > 4096 || !raw.ends_with('\n') {
         return None;
     }
-    let state: Value = serde_json::from_str(&raw).ok()?;
-    let degrees = state["rotation"].as_u64()?;
-    if state["ok"] != true || !matches!(degrees, 90 | 270) {
+    let v: Value = serde_json::from_str(&raw).ok()?;
+    (v["ok"] == true).then_some(v)
+}
+fn status() -> Option<(String, u64, bool)> {
+    let v = request("health")?;
+    let rotation = v["rotation"].as_u64()?;
+    if !matches!(rotation, 90 | 270) {
         return None;
     }
     Some((
-        state["instance"].as_str()?.to_owned(),
-        degrees,
-        state["display"].as_bool()?,
+        v["instance"].as_str()?.to_owned(),
+        rotation,
+        v["display"].as_bool()?,
     ))
+}
+fn preferences() -> Option<Preferences> {
+    Preferences::parse(&request("display_config")?)
 }
 
 pub fn matrix(degrees: u64) -> Result<&'static str> {
     match degrees {
+        0 => Ok("1 0 0 0 1 0"),
         90 => Ok("0 -1 1 1 0 0"),
         270 => Ok("0 1 0 -1 0 1"),
         _ => Err("화면 회전 설정을 확인하세요.".into()),
     }
 }
-
 pub fn configuration(angle: u64) -> Result<String> {
+    seat_xml(angle, "", &[])
+}
+
+fn xml_name(v: &str) -> String {
+    v.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('\'', "&apos;")
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+struct TouchDevice {
+    name: String,
+    internal: bool,
+}
+fn touch_devices(kind: SessionKind) -> Vec<TouchDevice> {
+    let mut found = Vec::new();
+    if kind != SessionKind::Physical {
+        return found;
+    }
+    let Ok(entries) = fs::read_dir("/sys/class/input") else {
+        return found;
+    };
+    for entry in entries.flatten().take(128) {
+        if !entry.file_name().to_string_lossy().starts_with("event") {
+            continue;
+        }
+        let path = entry.path().join("device");
+        let read = |file: &str| {
+            fs::read_to_string(path.join(file))
+                .ok()
+                .map(|v| v.trim().to_owned())
+        };
+        let Some(name) = read("name") else {
+            continue;
+        };
+        let Some(bus) = read("id/bustype") else {
+            continue;
+        };
+        let Some(props) = read("properties").and_then(|value| {
+            value
+                .split_ascii_whitespace()
+                .last()
+                .and_then(|v| u64::from_str_radix(v, 16).ok())
+        }) else {
+            continue;
+        };
+        // INPUT_PROP_DIRECT. Never change the mouse, a touchpad, or a keyboard.
+        if props & 2 == 0
+            || name.is_empty()
+            || name.len() > 160
+            || name.chars().any(char::is_control)
+            || matches!(
+                name.as_str(),
+                "default" | "touch" | "non-touch" | "touchpad"
+            )
+        {
+            continue;
+        }
+        if !matches!(bus.as_str(), "0018" | "0003") {
+            continue;
+        }
+        found.push(TouchDevice {
+            name,
+            internal: bus == "0018",
+        });
+    }
+    found.sort_by(|a, b| a.name.cmp(&b.name).then(a.internal.cmp(&b.internal)));
+    found.dedup();
+    found
+}
+
+fn seat_xml(angle: u64, output: &str, devices: &[TouchDevice]) -> Result<String> {
+    if !output.is_empty() && !outputs::safe_name(output) {
+        return Err("잘못된 화면 이름입니다.".into());
+    }
+    let cal = matrix(angle)?;
+    let mut profiles = String::new();
+    if !output.is_empty() {
+        let dsi = output.starts_with("DSI-");
+        for device in devices {
+            // If two direct devices have the same name, a name-only rule must
+            // not choose one arbitrarily. Leave that pair to the compositor.
+            if devices
+                .iter()
+                .any(|x| x.name == device.name && x.internal != device.internal)
+            {
+                continue;
+            }
+            let enable = if device.internal == dsi { "yes" } else { "no" };
+            profiles.push_str(&format!(r#"<device category="{}"><sendEventsMode>{enable}</sendEventsMode><calibrationMatrix>{cal}</calibrationMatrix></device>"#,xml_name(&device.name)));
+        }
+    }
     Ok(format!(
         r#"<?xml version="1.0"?>
 <labwc_config>
@@ -60,11 +173,10 @@ pub fn configuration(angle: u64) -> Result<String> {
   <theme><dropShadows>no</dropShadows></theme>
   <keyboard><keybind key="W-F12"><action name="None"/></keybind></keyboard>
   <mouse><context name="Root"><mousebind button="Right" action="Press"><action name="None"/></mousebind></context></mouse>
-  <touch deviceName="" mapToOutput="" mouseEmulation="no"/>
-  <libinput><device category="touch"><calibrationMatrix>{}</calibrationMatrix></device></libinput>
+  <touch deviceName="" mapToOutput="{output}" mouseEmulation="no"/>
+  <libinput><device category="touch"><calibrationMatrix>{cal}</calibrationMatrix></device>{profiles}</libinput>
 </labwc_config>
-"#,
-        matrix(angle)?
+"#
     ))
 }
 
@@ -81,20 +193,48 @@ fn private_seat() -> Result<PathBuf> {
     Ok(rt)
 }
 
+fn store_file(folder: &Path, name: &str, body: &str) -> Result<()> {
+    let target = folder.join(name);
+    if target.is_symlink() {
+        return Err("세션 파일을 확인하세요.".into());
+    }
+    let staged = folder.join(format!(".{name}.{}", std::process::id()));
+    let mut out = fs::OpenOptions::new()
+        .mode(0o600)
+        .create_new(true)
+        .write(true)
+        .open(&staged)
+        .map_err(|_| "임시 화면 설정을 만들 수 없어요.")?;
+    if out
+        .write_all(body.as_bytes())
+        .and_then(|_| fs::rename(&staged, &target))
+        .is_err()
+    {
+        let _ = fs::remove_file(staged);
+        return Err("화면 설정을 적용할 수 없어요.".into());
+    }
+    Ok(())
+}
+
 pub fn compositor() -> Result<()> {
     let rt = private_seat()?;
     let (id, angle, _) = (0..80)
         .find_map(|_| {
             let h = status();
             if h.is_none() {
-                thread::sleep(Duration::from_millis(450))
+                thread::sleep(Duration::from_millis(450));
             }
             h
         })
         .ok_or("비서 서비스를 기다리고 있어요.")?;
     let folder = rt.join("deskpet-labwc");
     super::settings::private_dir(&folder)?;
-    let config = configuration(angle)?;
+    let initial = match SessionKind::detect() {
+        SessionKind::Headless(_) => angle,
+        SessionKind::Physical if preferences().is_some_and(|p| p.output == "dsi") => angle,
+        _ => 0,
+    };
+    let config = configuration(initial)?;
     for (name, text) in [
         ("rc.xml", config.as_str()),
         ("autostart", "# DeskPet\n"),
@@ -102,13 +242,7 @@ pub fn compositor() -> Result<()> {
         ("shutdown", "# DeskPet\n"),
         ("menu.xml", "<openbox_menu/>\n"),
     ] {
-        let f = folder.join(name);
-        if f.is_symlink() {
-            return Err("세션 파일을 확인하세요.".into());
-        }
-        fs::write(&f, text).map_err(|_| "화면 설정 파일을 쓸 수 없어요.")?;
-        fs::set_permissions(f, fs::Permissions::from_mode(0o600))
-            .map_err(|_| "화면 권한을 확인하세요.")?;
+        store_file(&folder, name, text)?;
     }
     let problem = Command::new("/usr/bin/labwc")
         .arg("-C")
@@ -124,154 +258,255 @@ pub fn compositor() -> Result<()> {
         .env("XDG_SESSION_TYPE", "wayland")
         .env("XDG_CURRENT_DESKTOP", "labwc")
         .env("XKB_DEFAULT_LAYOUT", "us")
-        .env("DESKPET_TRANSFORM", angle.to_string())
+        .env("DESKPET_COMPOSITOR_PID", std::process::id().to_string())
         .env("DESKPET_INSTANCE", id)
         .exec();
     Err(format!("labwc를 시작하지 못했어요. {}", problem.kind()))
 }
 
-fn outputs(raw: &[u8]) -> Vec<String> {
-    String::from_utf8_lossy(raw)
-        .lines()
-        .filter_map(|line| {
-            if line.starts_with(char::is_whitespace) {
-                return None;
-            }
-            let token = line.split_ascii_whitespace().next()?;
-            if token.len() > 100
-                || token.starts_with('-')
-                || !token
-                    .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || b"_.-".contains(&c))
-            {
-                return None;
-            }
-            Some(token.to_owned())
-        })
-        .collect()
-}
-
-fn configure(angle: &str) -> bool {
-    if !matches!(angle, "90" | "270") {
-        return false;
+/// Apply a fresh calibration to this seat only, including on an HDMI → DSI
+/// return. No global udev rule or host display settings are touched.
+fn reload_input(folder: &Path, xml: &str) -> Result<()> {
+    if fs::read_to_string(folder.join("rc.xml")).is_ok_and(|s| s == xml) {
+        return Ok(());
     }
-    let virtual_board = fs::read("/sys/firmware/devicetree/base/compatible")
+    let expected = env::var("DESKPET_COMPOSITOR_PID")
         .ok()
-        .is_some_and(|b| b.split(|v| *v == 0).any(|p| p == b"linux,dummy-virt"));
-    let virtual_viewer = virtual_board && env::var("DESKPET_VIRTUAL_OUTPUT").as_deref() == Ok("1");
-    let headless = virtual_board && env::var("WLR_BACKENDS").as_deref() == Ok("headless");
-    for _ in 0..18 {
-        if let Some(out) = crate::hardware::run("/usr/bin/wlr-randr", &[], 5, 65536, false) {
-            let names = outputs(&out);
-            let choice = names.iter().find(|n| {
-                n.starts_with("DSI-")
-                    || (headless && n.starts_with("HEADLESS-"))
-                    || (virtual_viewer && (n.starts_with("Virtual-") || n.starts_with("Unknown-")))
-            });
-            if let Some(name) = choice {
-                let transform = if virtual_viewer { "normal" } else { angle };
-                let mut args = vec![
-                    "--output",
-                    name.as_str(),
-                    "--on",
-                    "--scale",
-                    "1",
-                    "--transform",
-                    transform,
-                ];
-                if headless {
-                    args.extend(["--custom-mode", "480x800"])
-                }
-                if virtual_viewer {
-                    args.extend(["--mode", "800x480"])
-                }
-                for n in &names {
-                    if n != name && !n.starts_with("NOOP-") {
-                        args.extend(["--output", n, "--off"])
-                    }
-                }
-                if crate::hardware::run("/usr/bin/wlr-randr", &args, 6, 65536, false).is_some() {
-                    eprintln!("DeskPet output configured ({transform})");
-                    return true;
-                }
-            }
-        }
-        thread::sleep(Duration::from_millis(440));
+        .and_then(|s| s.parse::<i32>().ok())
+        .filter(|p| *p > 1)
+        .ok_or("화면 세션 번호를 확인할 수 없어요.")?;
+    let exe =
+        fs::read_link(format!("/proc/{expected}/exe")).map_err(|_| "화면 세션이 종료됐어요.")?;
+    if exe != Path::new("/usr/bin/labwc") {
+        return Err("전용 화면 세션을 확인하세요.".into());
     }
-    false
+    store_file(folder, "rc.xml", xml)?;
+    // labwc -r sends SIGHUP. Here the target is the PID of the exact labwc
+    // instance created by our own exec, rather than any ambient desktop session.
+    if unsafe { libc::kill(expected, libc::SIGHUP) } != 0 {
+        return Err("터치 보정을 적용할 수 없어요.".into());
+    }
+    thread::sleep(Duration::from_millis(110));
+    Ok(())
 }
 
-pub fn present() -> Result<()> {
-    let _seat = private_seat()?;
-    let expected = env::var("DESKPET_INSTANCE").map_err(|_| "전용 세션이 필요해요.")?;
-    let angle = env::var("DESKPET_TRANSFORM").map_err(|_| "회전 설정이 없어요.")?;
-    if !configure(&angle) {
-        return Err("DSI 연결을 기다리고 있어요.".into());
+fn set_route(route: &Route, all: &Inventory, kind: SessionKind) -> Option<Inventory> {
+    if route.matches(all) {
+        return Some(all.clone());
     }
-    let mut child = Command::new(MOMO)
-        .arg("--panel")
-        .current_dir(Path::new(MOMO).parent().unwrap())
-        .stdin(Stdio::null())
-        .env("WINIT_UNIX_BACKEND", "wayland")
-        .spawn()
-        .map_err(|_| "화면을 시작할 수 없어요.")?;
-    let started = Instant::now();
-    let mut failures = 0;
-    let mut ready = false;
-    loop {
-        if child
+    let command = route.command(all);
+    let args: Vec<&str> = command.iter().map(String::as_str).collect();
+    crate::hardware::run("/usr/bin/wlr-randr", &args, 6, 65536, false)?;
+    for _ in 0..6 {
+        if let Some(actual) = outputs::inventory(kind).filter(|a| route.matches(a)) {
+            return Some(actual);
+        }
+        thread::sleep(Duration::from_millis(80));
+    }
+    None
+}
+
+struct Panel {
+    child: Child,
+    info: Value,
+    rotation: u64,
+    ready: bool,
+    started: Instant,
+}
+impl Panel {
+    fn start(route: &Route, info: Value) -> Result<Self> {
+        let child = Command::new(MOMO)
+            .arg("--panel")
+            .current_dir(Path::new(MOMO).parent().unwrap())
+            .stdin(Stdio::null())
+            .env("WINIT_UNIX_BACKEND", "wayland")
+            .env("DESKPET_TRANSFORM", route.angle.to_string())
+            .env("DESKPET_DISPLAY_INFO", info.to_string())
+            .spawn()
+            .map_err(|_| "화면을 시작할 수 없어요.")?;
+        eprintln!(
+            "DeskPet output configured {} {} transform={} fallback={}",
+            route.name, route.size, route.angle, route.fallback
+        );
+        Ok(Self {
+            child,
+            info,
+            rotation: route.angle,
+            ready: false,
+            started: Instant::now(),
+        })
+    }
+    fn alive(&mut self, painted: bool) -> Result<bool> {
+        if self
+            .child
             .try_wait()
             .map_err(|_| "화면을 확인할 수 없어요.")?
             .is_some()
         {
-            return Ok(());
+            return Ok(false);
         }
-        thread::sleep(Duration::from_secs(3));
-        match status() {
-            None => {
-                failures += 1;
-                if failures >= 5 {
-                    break;
-                }
-            }
-            Some((id, _, painted)) => {
-                if id != expected {
-                    break;
-                }
-                failures = 0;
-                if painted {
-                    ready = true
-                } else if ready || started.elapsed() > Duration::from_secs(150) {
-                    break;
-                }
-            }
-        }
+        self.ready |= painted;
+        Ok(painted
+            || (self.started.elapsed() < Duration::from_secs(150)
+                && (!self.ready || self.started.elapsed() < Duration::from_secs(8))))
     }
-    if child.try_wait().ok().flatten().is_none() {
+}
+impl Drop for Panel {
+    fn drop(&mut self) {
+        if self.child.try_wait().ok().flatten().is_some() {
+            return;
+        }
         unsafe {
-            libc::kill(child.id() as i32, libc::SIGTERM);
+            libc::kill(self.child.id() as i32, libc::SIGTERM);
         }
         for _ in 0..20 {
-            if child.try_wait().ok().flatten().is_some() {
+            if self.child.try_wait().ok().flatten().is_some() {
+                return;
+            }
+            thread::sleep(Duration::from_millis(80));
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+struct Pending {
+    selected: Preferences,
+    next: Option<(Preferences, Instant)>,
+}
+impl Pending {
+    fn update(&mut self, new: Preferences, now: Instant) -> bool {
+        if self.selected == new {
+            self.next = None;
+            return false;
+        }
+        if let Some((previous, since)) = &self.next {
+            if new == *previous {
+                if now.saturating_duration_since(*since) >= CONFIG_STABLE {
+                    self.selected = new;
+                    self.next = None;
+                    return true;
+                }
+                return false;
+            }
+        }
+        self.next = Some((new, now));
+        false
+    }
+}
+
+pub fn present() -> Result<()> {
+    let folder = private_seat()?.join("deskpet-labwc");
+    let expected = env::var("DESKPET_INSTANCE").map_err(|_| "전용 세션이 필요해요.")?;
+    let (_, angle, _) = status().ok_or("비서 서비스를 기다리고 있어요.")?;
+    let kind = SessionKind::detect();
+    let mut pending = Pending {
+        selected: preferences().unwrap_or_else(|| Preferences::defaults(angle)),
+        next: None,
+    };
+    let mut last: Option<Inventory> = None;
+    let mut devices = Vec::new();
+    let mut panel: Option<Panel> = None;
+    let mut failures = 0;
+    let mut probes = 0;
+    let mut first = true;
+    loop {
+        if !first {
+            thread::sleep(Duration::from_millis(1700));
+        }
+        first = false;
+        let Some((id, _, painted)) = status() else {
+            failures += 1;
+            if failures >= 5 {
+                return Err("비서 서비스가 응답하지 않아요.".into());
+            }
+            continue;
+        };
+        if id != expected {
+            return Ok(());
+        }
+        failures = 0;
+        if let Some(child) = panel.as_mut() {
+            if !child.alive(painted)? {
                 return Ok(());
             }
-            thread::sleep(Duration::from_millis(80))
         }
-        let _ = child.kill();
-        let _ = child.wait();
+        let changed = preferences().is_some_and(|v| pending.update(v, Instant::now()));
+        // Keep a committed preference dirty across a failed transient probe.
+        if changed {
+            last = None;
+        }
+        let Some(mut all) = outputs::inventory(kind) else {
+            probes += 1;
+            if probes >= 6 {
+                return Err("화면 연결을 확인할 수 없어요.".into());
+            }
+            continue;
+        };
+        probes = 0;
+        let touches = touch_devices(kind);
+        if last.as_ref() == Some(&all) {
+            if let Some(current) = panel.as_ref() {
+                // A USB touch event alone must never retry a rejected video mode.
+                if touches != devices {
+                    let name = current.info["output"]
+                        .as_str()
+                        .ok_or("화면을 확인하세요.")?;
+                    reload_input(&folder, &seat_xml(current.rotation, name, &touches)?)?;
+                    devices = touches;
+                }
+                continue;
+            }
+        }
+        let routes = outputs::routes(&all, &pending.selected, kind);
+        // A setting irrelevant to the current connector (e.g. DSI orientation
+        // while viewing HDMI) must not interrupt an existing session.
+        if let (Some(current), Some(first_choice)) = (&panel, routes.first()) {
+            if first_choice.matches(&all)
+                && first_choice.angle == current.rotation
+                && first_choice.metadata(&all) == current.info
+            {
+                reload_input(
+                    &folder,
+                    &seat_xml(first_choice.angle, &first_choice.name, &touches)?,
+                )?;
+                last = Some(all);
+                devices = touches;
+                continue;
+            }
+        }
+        drop(panel.take());
+        last = None;
+        for (attempt, route) in routes.into_iter().enumerate() {
+            if attempt > 0 {
+                // A rejected or partially applied modeset can already have changed
+                // the active heads. Never decide a retry from the stale snapshot.
+                let Some(fresh) = outputs::inventory(kind) else {
+                    break;
+                };
+                all = fresh;
+                if !outputs::routes(&all, &pending.selected, kind).contains(&route) {
+                    continue;
+                }
+            }
+            let Some(actual) = set_route(&route, &all, kind) else {
+                continue;
+            };
+            reload_input(&folder, &seat_xml(route.angle, &route.name, &touches)?)?;
+            let Some(verified) = outputs::inventory(kind).filter(|a| route.matches(a)) else {
+                continue;
+            };
+            if actual != verified && route.metadata(&actual) != route.metadata(&verified) {
+                continue;
+            }
+            let info = route.metadata(&verified);
+            panel = Some(Panel::start(&route, info)?);
+            last = Some(verified);
+            devices = touches;
+            break;
+        }
     }
-    Ok(())
 }
 
 #[cfg(test)]
-mod test {
-    use super::*;
-    #[test]
-    fn display_list_and_matrix() {
-        let r = outputs(b"DSI-2 \"Waveshare\"\n   Enabled: true\nHDMI-A-1 \"TV\"\n");
-        assert_eq!(r, ["DSI-2", "HDMI-A-1"]);
-        assert!(matrix(180).is_err());
-        assert!(configuration(90).unwrap().contains("0 -1 1 1 0 0"));
-        assert!(configuration(270).unwrap().contains("0 1 0 -1 0 1"));
-    }
-}
+mod tests;

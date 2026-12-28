@@ -61,8 +61,8 @@ def members(archive,folder=None):
             name=name[len(folder)+1:]
         require(name not in seen,"Duplicate member "+name)
         seen[name]=digest(file)
-    if archive.name.endswith(".tar.gz"):
-        with tarfile.open(archive,"r:gz") as tar:
+    if archive.name.endswith((".tar.gz",".tar.xz")):
+        with tarfile.open(archive,"r:*") as tar:
             for item in tar:
                 require(item.isfile() and not item.islnk() and not item.issym(),"Non-regular tar member")
                 add(item.name,tar.extractfile(item))
@@ -131,7 +131,9 @@ def run(root,strict=False,expand=False,assets_only=False):
     require({k:v for k,v in offline.items() if not k.startswith("cache/")}==builder,"Offline builder differs")
     require("fixtures/next-momo" in builder and "fixtures/next-momo" not in installer,"Unwanted QA firmware")
     for path in ["README.md","TEST_REPORT.md","ARCHITECTURE.md","builder/build.py","install/install.sh",
-                 "rust/runtime/src/app/system.rs","tests/verify_release.py"]:
+                 "rust/runtime/src/app/system.rs","tests/verify_release.py","rust/agent/OPENBOT-LICENSE.txt",
+                 "openbot/engine/vendor/LICENSE","openbot/engine/server.mjs","openbot/model/bundle.py",
+                 "rust/providers/src/openbot/stream.rs","rust/agent/src/openbot.rs","rust/runtime/examples/openbot-check.rs"]:
         require(path in source,"Source incomplete "+path)
     for key in ("runtime","device","providers","planner","update","system","panel","agent"):
         require("rust/"+key+"/Cargo.lock" in source and "rust/"+key+"/Cargo.toml" in source,"Lock not found "+key)
@@ -150,12 +152,28 @@ def run(root,strict=False,expand=False,assets_only=False):
         for app in PROGRAMS:
             buf=z.read(prefix+"payload/"+app)[:20]
             require(buf[:6]==b"\x7fELF\x02\x01" and int.from_bytes(buf[18:],"little")==183,"Wrong target "+app)
-        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.1","Bad version")
+        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.2","Bad version")
         lock=json.loads(z.read(prefix+"builder/lock.json"))
         hosts=json.loads(z.read(prefix+"builder/host-noble.json"))
         pinned([lock["image"],*lock["packages"]],offline,"cache/")
         pinned(hosts,offline,"cache/host-noble/")
-        require(len(offline)==len(builder)+1+len(lock["packages"])+len(hosts),"Unexpected builder cache")
+        packs={}
+        for line in z.read(prefix+"install/embedded-ai.txt").decode("ascii").splitlines():
+            h,filename=line.split("  ",1)
+            require(offline.get("cache/"+filename)==h==downloads.get(filename),"Unverified embedded component")
+            packs[filename]=h
+        a="DeskPet-OpenBot-1.0-linux-arm64.tar.xz"
+        m="DeskPet-Model-1.0-linux-arm64.tar.gz"
+        require(set(packs)=={a,m},"Incomplete engine or model")
+        require(len(offline)==len(builder)+1+len(lock["packages"])+len(hosts)+2,"Unexpected builder cache")
+        require(sim.get("licenses/OPENBOT-LICENSE.txt")==source["rust/agent/OPENBOT-LICENSE.txt"]==source["openbot/engine/vendor/LICENSE"], "OpenBot notice")
+    arm=members(root/a,"DeskPet-OpenBot")
+    win=members(root/"DeskPet-OpenBot-1.0-win-x64.zip","DeskPet-OpenBot")
+    model=members(root/m,"DeskPet-Model")
+    require(all(arm.get(n)==win.get(n) and arm.get(n) for n in ("server.mjs","vendor/LICENSE","upstream.lock.json")),"Agent versions differ")
+    require("node" in arm and "node.exe" in win and "llama-server" in model,"Missing local inference runtime")
+    require(model.get("Qwen3-0.6B-Q8_0.gguf")=="9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031","Model weights")
+    require(not any(PurePosixPath(p).name in ("engine.token","openbot.token",".env") for p in [*arm,*win,*model]),"Pre-paired package")
     with zipfile.ZipFile(root/"DeskPet-VM-Windows.zip") as z:
         pkgs=json.loads(z.read("vm-viewer/packages.json"))
         require(len(pkgs)==43,"Viewer cache size")

@@ -1,0 +1,42 @@
+{
+  "@bufbuild/protobuf": {
+    "bufbuild-protobuf-google.txt": {
+      "sha256": "182a1bc8985a586e8e0ca3b5a3af1ff3c28bd3475833a07f50b42b53dd7ac889",
+      "source": "node_modules/@bufbuild/protobuf/dist/esm/wire/varint.js"
+    },
+    "bufbuild-protobuf.txt": {
+      "sha256": "2684781d9df88b9a560ab6e5a12459172d4b9b65507feebecc58307380a51a31",
+      "source": "https://raw.githubusercontent.com/bufbuild/protobuf-es/01a8c3b7c95d17758c641b2b9e8ee2f14a3ee9d7/LICENSE"
+    }
+  },
+  "@cfworker/json-schema": {
+    "cfworker-json-schema.txt": {
+      "sha256": "376944252ab78ca6b41aee44ddea8894927ee67891e77e61eb9d59af63e35094",
+      "source": "https://raw.githubusercontent.com/cfworker/cfworker/1a0aa37471850c28a4673e12e871e010ea6c26e0/LICENSE.md"
+    }
+  },
+  "@protobuf-ts/protoc": {
+    "protobuf-ts-protoc.txt": {
+      "sha256": "81932e77fef4cec306da54caf7d4d221dfd0f6fb6da214c712e36cb95ac47906",
+      "source": "https://raw.githubusercontent.com/timostamm/protobuf-ts/199f3a74347916250a834ace51ff28fbad18655b/LICENSE"
+    }
+  },
+  "data-uri-to-buffer": {
+    "data-uri-to-buffer.txt": {
+      "sha256": "819021ebdb731965692b2f38206ed1c96a956469827173dc668a1c6ba3e97097",
+      "source": "node_modules/data-uri-to-buffer/README.md"
+    }
+  },
+  "js-tiktoken": {
+    "js-tiktoken.txt": {
+      "sha256": "418cb499b436128d653d79941333a5437b7be2ea9213dcc2f04d15d5d2c51d86",
+      "source": "https://raw.githubusercontent.com/dqbd/tiktoken/4c8b748e07992c00386f3180af5c574b27b65139/LICENSE"
+    }
+  },
+  "standardwebhooks": {
+    "standardwebhooks.txt": {
+      "sha256": "5ec8c7b26b64d881a6706617bed25c049f97f2f35de034c756de8546fd6dbe27",
+      "source": "https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/daee8284cfe9d4e435ec16e3e68a8f30084d6aaf/libraries/LICENSE"
+    }
+  }
+}

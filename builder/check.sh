@@ -21,8 +21,8 @@ grep -q 'systemd.unit=deskpet.target' /boot/firmware/cmdline.txt
 grep -qx 'PRETTY_NAME="DeskPet OS 1.0"' /etc/os-release
 test -f /etc/systemd/system/deskpet.target
 test -x /opt/deskpet/current/momo
-test "$(cat /opt/deskpet/current/VERSION)" = 1.0.1
-test "$(runuser -u deskpet -- /opt/deskpet/current/momo --version)" = 1.0.1
+test "$(cat /opt/deskpet/current/VERSION)" = 1.0.2
+test "$(runuser -u deskpet -- /opt/deskpet/current/momo --version)" = 1.0.2
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -x /usr/local/lib/deskpet/deskpet-update
 test -x /usr/local/lib/deskpet/deskpet-control
@@ -52,4 +52,14 @@ for f in /opt/deskpet/current/momo /usr/local/lib/deskpet/{deskpet-admin,deskpet
     if ldd "$f" 2>&1 |grep -E 'not found|libpython|libQt|libwebkit'; then exit 8; fi
 done
 echo NATIVE_RUST_EXECUTABLES_OK
+test -x /opt/deskpet-openbot/node && test -s /opt/deskpet-openbot/server.mjs
+test -x /opt/deskpet-model/llama-server && test -s /opt/deskpet-model/Qwen3-0.6B-Q8_0.gguf
+test "$(id -u deskpet-openbot)" != 0 && test "$(id -u deskpet-model)" != 0
+test -S /run/deskpet-openbot.sock
+test "$(stat -c %a /run/deskpet-openbot.sock)" = 600
+test "$(stat -c %U /run/deskpet-openbot.sock)" = deskpet
+test ! -e /var/lib/deskpet/openbot.token
+test "$(systemctl show -p ActiveState --value deskpet-model.service)" = inactive
+test "$(systemctl show -p ActiveState --value deskpet-openbot.service)" = inactive
+echo OPENBOT_PRIVATE_DORMANT_OK
 echo ARM_STATIC_OK

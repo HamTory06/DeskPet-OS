@@ -31,3 +31,11 @@ ZIP CRC와 PC ZIP 내부 pyz 원본의 동일성, 5개 Python 모듈과 PC 작�
 공식 이미지 목록은 점검 시 Imager 2.0.12를 가리켰고 GitHub에는 [Imager 2.1.0](https://github.com/raspberrypi/rpi-imager/releases/tag/v2.1.0)이 공개돼 있었다. 두 버전의 [선택 항목 변환 코드](https://github.com/raspberrypi/rpi-imager/blob/v2.1.0/src/customization_generator.cpp)와 [NoCloud 명령행 처리](https://github.com/raspberrypi/rpi-imager/blob/v2.1.0/src/cmdline_params.h)를 대조했다. 시험에서는 계정 암호 없이 잠긴 가짜 계정, 개방형 가상 SSID와 동일한 instance-id를 사용했다. 실제 비밀번호 설정과 무선 연결은 확인하지 않았다.
 
 일반 사용자용 ARM64 Imager 2.1.0은 공식 릴리스의 SHA-256 8556e8d9b2f1699752c36d6e97fa1f66ad171aacdc80583befc867ad99c299e3과 대조했다. 가상화된 로컬 NIC는 외부 접근을 차단했다. 네트워크 인터페이스를 모두 없앤 비교 시험에서는 로컬 저장소를 지정해도 Imager에 오프라인 배너가 뜨고 목록이 표시되지 않았다. Imager의 [네트워크 감지와 목록 처리](https://github.com/raspberrypi/rpi-imager/blob/v2.1.0/src/imagewriter.cpp)와 일치한다. 인터넷에 게시하거나 파일을 원격으로 보낼 필요는 없다.
+
+### 1.0.2의 모모 에이전트와 모델
+
+[CopilotKit OpenBot 3fb50d6](https://github.com/CopilotKit/OpenBot/tree/3fb50d6596a6653005b478826d34a9babacee55a)에서 가져온 MIT 공개 소스 파일 59개와 사용 조건을 [엔진 소스](../openbot/engine/README.md)와 함께 보존했습니다. [Rust 이식 안내](../rust/agent/OPENBOT.md)에 개인 비서 지침과 모델 응답 처리의 범위를 기록했습니다. 비공개 구성 요소와 범용 터미널 도구는 배포하지 않습니다.
+
+[Qwen3 0.6B GGUF](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF)의 Q8_0 파일과 llama.cpp의 ARM64용 CPU 빌드를 함께 사용합니다. 고정 버전, 원본과 실행 파일의 SHA-256, 라이선스 사본, 다시 만드는 과정은 [모델 패키지 안내](../openbot/model/README.md)에서 확인할 수 있습니다.
+
+ARM64용 엔진과 모델은 [설치 시 대조하는 검증 목록](../install/embedded-ai.txt)에 고정했습니다. [실행 엔진 점검](../evidence/openbot/engine.json)과 [설치된 이미지에서의 추론](../evidence/openbot/arm64-installed.json)은 서로 다른 시험입니다. 전자는 소스와 번들을, 후자는 실제 가상 기기의 권한·추론·기기 조작 결과를 확인합니다.

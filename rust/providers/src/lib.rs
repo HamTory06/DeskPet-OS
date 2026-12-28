@@ -2,8 +2,10 @@
 //! Secrets are stored separately from visible settings. Profiles are bound to an
 //! exact destination; editing a base URL never forwards the old credentials.
 mod oauth;
+mod openbot;
 mod protocol;
 use deskpet_device::settings::{load_connections, save_connections};
+pub use openbot::Conversation;
 use reqwest::{
     blocking::{Client, RequestBuilder, Response},
     header::{HeaderName, HeaderValue},
@@ -21,9 +23,7 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, String>;
-pub const NAMES: [&str; 6] = [
-    "openai", "claude", "gemini", "gateway", "lmstudio", "ollama",
-];
+pub use deskpet_system::AI_PROVIDERS as NAMES;
 pub const REALTIME: &str = "gpt-realtime-2.1-mini";
 const INVALID: &str = "AI 연결 설정을 확인해 주세요.";
 const AUTH: &str = "인증 정보를 확인해 주세요.";
@@ -48,6 +48,7 @@ pub fn label(provider: &str) -> &'static str {
         "lmstudio" => "LM Studio",
         "ollama" => "Ollama",
         "gateway" => "Gateway",
+        "openbot" => "OpenBot",
         _ => "AI",
     }
 }
@@ -77,10 +78,9 @@ fn read_json(response: Response, limit: u64) -> Result<Value> {
     }
     serde_json::from_slice(&data).map_err(|_| UNKNOWN.into())
 }
-fn checked_request(req: RequestBuilder, max: u64) -> Result<Value> {
-    let r = req.send().map_err(|_| FAILED)?;
-    if !r.status().is_success() {
-        return Err(match r.status().as_u16() {
+fn check_status(status: reqwest::StatusCode) -> Result<()> {
+    if !status.is_success() {
+        return Err(match status.as_u16() {
             401 | 403 => AUTH,
             404 => "주소와 모델 ID를 확인해 주세요.",
             429 => "제공자의 한도에 도달했어요. 나중에 다시 시도해 주세요.",
@@ -90,6 +90,11 @@ fn checked_request(req: RequestBuilder, max: u64) -> Result<Value> {
         }
         .into());
     }
+    Ok(())
+}
+fn checked_request(req: RequestBuilder, max: u64) -> Result<Value> {
+    let r = req.send().map_err(|_| FAILED)?;
+    check_status(r.status())?;
     read_json(r, max)
 }
 
@@ -219,6 +224,8 @@ pub struct Profile {
     client_id: String,
     scope: String,
     token: Option<Token>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    on_device: bool,
 }
 
 impl Profile {
@@ -240,6 +247,7 @@ impl Profile {
             "lmstudio" => ("http://127.0.0.1:1234/v1", "", "none", "bearer"),
             "ollama" => ("http://127.0.0.1:11434/v1", "", "none", "bearer"),
             "gateway" => ("", "", "api_key", "bearer"),
+            "openbot" => (openbot::LOCAL, "auto", "api_key", openbot::HEADER),
             _ => return Err(INVALID.into()),
         };
         Ok(Self {
@@ -255,7 +263,11 @@ impl Profile {
             token_url: String::new(),
             device_url: String::new(),
             token: None,
+            on_device: false,
         })
+    }
+    pub fn on_device(&self) -> bool {
+        self.on_device
     }
     pub fn provider(&self) -> &str {
         &self.provider
@@ -283,7 +295,7 @@ impl Profile {
     }
     pub fn public(&self) -> Value {
         json!({"provider":self.provider,"label":self.name(),"base_url":self.base_url,"model":self.model,
-               "auth":self.auth,"header":self.header,"key_set":!self.secret.is_empty(),
+               "auth":self.auth,"header":self.header,"key_set":!self.secret.is_empty(),"on_device":self.on_device,
                "headers":self.headers.keys().map(|name|json!({"name":name,"saved":true})).collect::<Vec<_>>(),
                "client_id":self.client_id,"device_url":self.device_url,"token_url":self.token_url,
                "scope":self.scope,"oauth_connected":self.token.as_ref().is_some_and(|t|t.until>epoch()||!t.refresh.is_empty())})
@@ -306,7 +318,11 @@ impl Profile {
         let mut base = value(raw, "base_url", &self.base_url, 768)?
             .trim_end_matches('/')
             .to_owned();
-        if !standard {
+        if self.provider == "openbot" {
+            // This root is an AG-UI endpoint. Do not strip OpenAI suffixes from
+            // an operator's reverse proxy path or append "/v1" to the URL.
+            openbot::check_origin(&base)?;
+        } else if !standard {
             for suffix in ["/chat/completions", "/models"] {
                 if let Some(start) = base.strip_suffix(suffix) {
                     base = start.trim_end_matches('/').to_owned();
@@ -336,8 +352,21 @@ impl Profile {
             return Err("음성 대화 모델을 확인해 주세요.".into());
         }
         p.auth = value(raw, "auth", &self.auth, 20)?;
-        p.header = value(raw, "header", &self.header, 16)?;
-        if !matches!(p.header.as_str(), "bearer" | "x-api-key")
+        p.header = value(raw, "header", &self.header, 32)?;
+        if p.provider == "openbot" {
+            if p.auth != "api_key"
+                || p.header != openbot::HEADER
+                || !deskpet_system::public_model_id(&p.model)
+                || raw
+                    .get("headers")
+                    .is_some_and(|v| v.as_array().is_none_or(|a| !a.is_empty()))
+                || ["client_id", "scope", "device_url", "token_url"]
+                    .iter()
+                    .any(|key| raw.get(key).is_some_and(|v| v != ""))
+            {
+                return Err(INVALID.into());
+            }
+        } else if !matches!(p.header.as_str(), "bearer" | "x-api-key")
             || !matches!(p.auth.as_str(), "none" | "api_key" | "oauth")
             || (standard && p.auth != "api_key")
             || (matches!(p.provider.as_str(), "gemini" | "openai") && p.header != "bearer")
@@ -363,9 +392,19 @@ impl Profile {
             if !key.is_empty() && !valid_secret(&key, 2048) {
                 return Err(AUTH.into());
             }
+            if p.provider == "openbot" && !key.is_empty() && (!openbot::valid_token(&key) || forget)
+            {
+                return Err(openbot::BAD_TOKEN.into());
+            }
             if p.provider == "openai" && !key.is_empty() {
                 deskpet_device::settings::validate_key("openai", &key)?
             }
+            p.on_device = self.on_device
+                && same
+                && !forget
+                && key.is_empty()
+                && self.provider == "openbot"
+                && p.base_url == openbot::LOCAL;
             p.secret = if !key.is_empty() {
                 key
             } else if same && !forget {
@@ -403,6 +442,13 @@ impl Profile {
         } else if same {
             p.headers = self.headers.clone()
         }
+        if p.provider == "openbot"
+            && (!p.headers.is_empty()
+                || p.contains_secret(&p.model)
+                || p.contains_secret(&p.base_url))
+        {
+            return Err(INVALID.into());
+        }
         if p.provider != "gateway" || !p.base_url.is_empty() {
             checked_url(
                 &p.base_url,
@@ -419,6 +465,27 @@ impl Profile {
             false,
             self.auth != "none" || !self.headers.is_empty(),
         )?;
+        if self.provider == "openbot" {
+            // Keep the transport binding across restarts and missing services.
+            // A process listening on TCP 4215 cannot replace the local worker.
+            if self.on_device && (!cfg!(target_os = "linux") || self.base_url != openbot::LOCAL) {
+                return Err(INVALID.into());
+            }
+            openbot::check_origin(&self.base_url)?;
+            if self.auth != "api_key"
+                || self.header != openbot::HEADER
+                || !self.headers.is_empty()
+                || !deskpet_system::public_model_id(&self.model)
+            {
+                return Err(INVALID.into());
+            }
+            if self.secret.is_empty() {
+                return Err("엔진 토큰을 입력해 주세요.".into());
+            }
+            if !openbot::valid_token(&self.secret) {
+                return Err(openbot::BAD_TOKEN.into());
+            }
+        }
         if need_model && self.model.is_empty() {
             return Err("모델을 선택하거나 직접 입력해 주세요.".into());
         }
@@ -430,6 +497,9 @@ impl Profile {
     }
     fn apply_auth(&self, mut req: RequestBuilder) -> Result<RequestBuilder> {
         self.ensure(false)?;
+        if self.provider == "openbot" {
+            return Ok(req.header(openbot::HEADER, openbot::token_header(self)?));
+        }
         if self.provider == "claude" {
             req = req.header("anthropic-version", "2023-06-01")
         }
@@ -462,6 +532,9 @@ impl Profile {
     }
     pub fn models(&self) -> Result<Vec<String>> {
         self.ensure(false)?;
+        if self.provider == "openbot" {
+            return Ok(vec!["auto".into(), openbot::capabilities(self)?]);
+        }
         let endpoint = format!("{}/models", self.base_url);
         let data = checked_request(self.apply_auth(http(12)?.get(endpoint))?, 2 << 20)?;
         let rows = data
@@ -503,6 +576,9 @@ impl Profile {
         self.ensure(true)?;
         if self.provider == "openai" {
             return Err("OpenAI Realtime 세션을 사용해 주세요.".into());
+        }
+        if self.provider == "openbot" {
+            return self.conversation("ko")?.complete(messages, tools, || false);
         }
         let (path, body) = if self.provider == "claude" {
             ("messages", protocol::claude_request(self, messages, tools)?)
@@ -550,6 +626,36 @@ struct Records {
     profiles: BTreeMap<String, Profile>,
 }
 
+impl Records {
+    // Keep the original six entries in their v1 table. v1.0.1 can still open a
+    // regular active connection after rollback. If OpenBot is active, its id is
+    // intentionally unknown to the old version. Never forward a conversation
+    // to some other provider to work around a missing engine.
+    fn read(mut raw: Value) -> Result<Self> {
+        let extra = raw.as_object_mut().ok_or(INVALID)?.remove("openbot");
+        let mut records: Self = serde_json::from_value(raw).map_err(|_| INVALID)?;
+        if records.profiles.len() != NAMES.len() - 1 || records.profiles.contains_key("openbot") {
+            return Err(INVALID.into());
+        }
+        let extra = match extra {
+            None => Profile::new("openbot")?,
+            Some(value) => serde_json::from_value(value).map_err(|_| INVALID)?,
+        };
+        records.profiles.insert("openbot".into(), extra);
+        Ok(records)
+    }
+    fn save(&self, path: &Path) -> Result<()> {
+        let mut value = serde_json::to_value(self).map_err(|_| INVALID)?;
+        let extra = value["profiles"]
+            .as_object_mut()
+            .ok_or(INVALID)?
+            .remove("openbot")
+            .ok_or(INVALID)?;
+        value["openbot"] = extra;
+        save_connections(path, &value)
+    }
+}
+
 pub struct Manager {
     home: PathBuf,
     records: Mutex<Records>,
@@ -577,7 +683,7 @@ impl Manager {
         };
         let loaded = load_connections(home).and_then(|result| {
             let Some(raw) = result else { return Ok(None) };
-            let data: Records = serde_json::from_value(raw).map_err(|_| INVALID)?;
+            let data = Records::read(raw)?;
             if data.format != 1
                 || data.profiles.len() != NAMES.len()
                 || !data.profiles.contains_key(&data.active)
@@ -625,6 +731,7 @@ impl Manager {
     pub fn display(&self, config: &mut Value) {
         let db = locked(&self.records);
         config["ai"] = db.profiles[&db.active].public();
+        config["embeddedAssistant"] = json!(deskpet_device::settings::bundled_engine(&self.home));
         config["profiles"] = json!(NAMES
             .iter()
             .map(|n| db.profiles[*n].public())
@@ -662,6 +769,27 @@ impl Manager {
             .get(provider)
             .ok_or(INVALID)?
             .update(raw)?;
+        if raw.get("local_pair").is_some_and(|v| !v.is_boolean()) {
+            return Err(INVALID.into());
+        }
+        if raw["local_pair"] == true {
+            if provider != "openbot"
+                || p.base_url != openbot::LOCAL
+                || raw["forget"] == true
+                || !raw["secret"].as_str().unwrap_or_default().is_empty()
+            {
+                return Err(INVALID.into());
+            }
+            let token = deskpet_device::settings::local_engine_token(&self.home)?;
+            if !openbot::valid_token(&token) {
+                return Err(openbot::BAD_TOKEN.into());
+            }
+            p.secret = token;
+            p.on_device = deskpet_device::settings::bundled_engine(&self.home);
+            if p.contains_secret(&p.model) {
+                return Err(INVALID.into());
+            }
+        }
         if p.auth == "oauth" && raw["forget"] != true {
             if let Some(token) = locked(&self.flow).as_ref().and_then(|f| f.claim(&p)) {
                 p.token = Some(token);
@@ -680,10 +808,7 @@ impl Manager {
         let mut copy = db.clone();
         copy.active = p.provider.clone();
         copy.profiles.insert(p.provider.clone(), p);
-        save_connections(
-            &self.home,
-            &serde_json::to_value(&copy).map_err(|_| INVALID)?,
-        )?;
+        copy.save(&self.home)?;
         *db = copy;
         drop(db);
         *locked(&self.flow) = None;
@@ -697,10 +822,7 @@ impl Manager {
         let mut db = locked(&self.records);
         let mut copy = db.clone();
         copy.profiles.get_mut("openai").unwrap().secret = key.to_owned();
-        save_connections(
-            &self.home,
-            &serde_json::to_value(&copy).map_err(|_| INVALID)?,
-        )?;
+        copy.save(&self.home)?;
         *db = copy;
         Ok(())
     }
@@ -718,10 +840,7 @@ impl Manager {
                 let stored = next.profiles.get_mut(&p.provider).ok_or(INVALID)?;
                 if stored.bound(&p) && stored.token == p.token {
                     stored.token = Some(fresh.clone());
-                    save_connections(
-                        &self.home,
-                        &serde_json::to_value(&next).map_err(|_| INVALID)?,
-                    )?;
+                    next.save(&self.home)?;
                     *data = next;
                 }
                 p.token = Some(fresh);

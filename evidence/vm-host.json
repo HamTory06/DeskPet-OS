@@ -1,7 +1,8 @@
 {
-  "measured_utc": "2026-12-28T09:49:49.646375+00:00",
+  "measured_utc": "2026-12-28T18:03:10.231991+00:00",
   "tests": [
     "test_bad_deb_never_overwritten",
+    "test_desktop_keyboard_and_tabs_follow_the_actual_panel",
     "test_expansion_rejects_oversize",
     "test_extracted_image_uses_only_raw_hash",
     "test_guest_env",
@@ -11,43 +12,53 @@
     "test_manifest_hash_not_used_as_an_image_path",
     "test_missing_or_conflicting_hash_rejected",
     "test_no_device_or_symlink",
+    "test_openbot_probe_reads_fixed_state_without_starting_an_engine",
     "test_packages_locked",
-    "test_published_artifact_names"
+    "test_picker_shade_sample_tracks_the_header_outside_the_centered_sheet",
+    "test_power_review_targets_the_centered_enabled_confirm_button",
+    "test_projected_tablet_and_probes_stay_in_bounds",
+    "test_published_artifact_names",
+    "test_scale_and_extended_wallpaper_match_the_rust_panel",
+    "test_selected_dimensions_reach_only_the_disposable_gpu_and_session",
+    "test_virtual_mode_limits_and_command_injection_rejected"
   ],
   "scripts": {
-    "Launcher.cs": "917b703a33119949a3bd3f0f6d09c5389a95a3d96bd760c3ca8d9624804339a1",
-    "Start-DeskPet-VM.cmd": "a126f1d8cc4a73bc2fc05ee999add742c3dc06b16b8ab537a8c062135260eeb0",
+    "Launcher.cs": "197b701736a113a6ff13d604750802c8cf0d9f9ec49f2c713e631f7038880d6a",
+    "Start-DeskPet-VM.cmd": "ebaf42166cc01bc46a0ddb7b3f5f14a60cd99a501d40685da90549d6414fcdb9",
     "build-launcher.cmd": "93e2795d645b547018c871349dd63e904753be18cb18b0f4f8a80f24fff6d590",
-    "guest-init": "99689e5074e0369b1d82de727cb2ac1950f40862f9d3151dec463f9bf1baaf30",
+    "guest-init": "4497696d1abfcc2b9c214f33ff684fd76a8bab16ad4157678b41ecdc5f068ca9",
     "momo.ico": "5ff601d1baa34c4989929278b25918f716aa602b57bb5f8f53ff024df92a133f",
     "packages.json": "43720c8fdee4b904a7043f89ff8b466834472efe23608e1bcf800ecaa801678d",
-    "qa_input.py": "f5dd16b802a0031693dbf007fa2eab82e94979f4ee46e1bba53e9e616af4fa53",
-    "test_viewer.py": "a1d02414682b31dd94c47ef52e715639ce002c8aefa3a4d3c8ac82ad59742353",
-    "viewer-qa": "9178c05fea2c0aa0a223e274da7487c2809690f8c840db3d57847c6905987bae",
-    "viewer.py": "a20e30341a7b740c20f7dd8d1e310b30274517bc165687a0fe00eb78641f429c",
-    "vm_runtime.py": "9c9300d0277efb91cd18ac546ea4e51f036874c11d98c4c2c0a31a82cb60366f"
+    "qa_input.py": "92da4b83309b810b00509a1ccd4ad376f092ce5f46e3dbbb3351f9476ccf10c6",
+    "test_viewer.py": "deaf1f553bd31ce6f453427042c6c75022a2201d1cd35edb665101c78dc3efac",
+    "viewer-qa": "e59f1cfe3ed790ef0f47464d8b9505dbf353bb2073b5e7bff17e3416f38a3280",
+    "viewer.py": "8f9b63561237c125a8b28ed9163f6ed700947bf59f0e2bbae39f8e4e13126141",
+    "vm_runtime.py": "1ee0fa063b8d1ce7114834b789cd3da58dbfddc9c8f0f70d4803173abdab056f"
   },
   "verified_packages": 43,
   "package_bytes": 117551706,
   "launcher": {
-    "sha256": "e3a488aec21a268746a2b434732ca8b7d22a73d022ee7ceebcf6f906db9ee5bd",
-    "size": 48128,
+    "sha256": "166cbda6d8195eeedef1b68c1eba8b56f28c7d491c604ce579e12291adcf89d1",
+    "size": 53248,
     "pe": "AMD64 GUI",
     "authenticode": false
   },
   "runtime": {
     "kernel": "vmlinuz-6.12.122+deb13-arm64",
     "kernel_sha256": "e1d28f9ee80d90d3ced63d09ab184607db428608e716b85609dc52b5ae7edef0",
-    "initramfs_sha256": "3a7fb21e84d4cc540945a9ea4bd20f5c4ebcd1334189c345409e8e24b71435db",
+    "initramfs_sha256": "5ad16b465f896c62347e1afddf5902c9cad238839a7f694d309767ce60201b10",
     "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
     "installed_session": "momo --session, momo --present, momo --panel",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "temporary_display_hint": "DESKPET_VIRTUAL_OUTPUT=1",
-    "python_panel_injected": false
+    "python_panel_injected": false,
+    "expanded_directory_allocated_bytes": 296980480,
+    "expanded_directory_apparent_bytes": 284957062,
+    "embedded_profile_required": true
   },
   "guest_started": false,
-  "stage": "host-integrity-before-image",
-  "catalogue_rows_expected": 86,
+  "stage": "rechecked-release-scripts-after-portrait-and-power-probe-corrections",
+  "catalogue_rows_expected": 89,
   "package_sha256": {
     "linux-image-6.12.122+deb13-arm64.deb": "38ed37c64600197d536b267dd11c650868f08c473b0a9b0c20b9ad90931c6911",
     "busybox-static.deb": "c833be48abfa16bc19c4966ec93e289ff1ce5d2f1476cad3a57bd105378cd15c",
@@ -93,8 +104,17 @@
     "libvorbisenc2.deb": "866c561fe81d4430a48c820f4e62f3cd138f4c8c7664f9203f02c1ced2eb55d4",
     "libxss1.deb": "0ac60a2cc034ccc4bf4e2f846f38110469d7ae43b47e808d67aafc538bc3695e"
   },
-  "docs_vm_sha256": "293c61bc386fd3644d01b2eb1437526067019c1f3bb4e78b3929bb27beb439b2",
-  "launcher_inputs_match_prior_build": true,
-  "index_sha256": "a499ad0fcade00036db7e150aa4c7f5b6b3fb8ca1b6361811e05a52dd6644e67",
-  "distribution_entries": 55
+  "docs_vm_sha256": "32ac4050a73d3adb16f244a2cda4af27ef8ff6c361134554b16cc74b5c2b9a5d",
+  "winforms_preview_validated": true,
+  "launcher_version": "1.0.2.0",
+  "default_resolution": "800x480",
+  "resolution_input_guard": true,
+  "index_sha256": "f98353846edd9f208b23e7fbf216acebc0c1cf01be7d7a85ee73f60bfdba3ddc",
+  "distribution_entries": 55,
+  "prior_index_sha256": "837c92d1b896b924ec1aa19a39b177efde84a212366e4ceeea7ace68d3c0ca49",
+  "qa_only_change": [
+    "qa_input.py",
+    "test_viewer.py"
+  ],
+  "portrait_index_sha256": "e3a60873d17627889483c7f9c953db43cc16f75950fcf05556115e4da5ee763a"
 }

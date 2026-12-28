@@ -1,0 +1,24 @@
+DeskPet Model 1.0 for Linux arm64
+
+The Qwen3-0.6B-Q8_0.gguf weights are the unchanged Qwen distribution.
+Copyright 2025 Alibaba Cloud. The full Apache License 2.0 is included.
+https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a
+
+The llama-server executable was compiled for DeskPet from the upstream
+llama.cpp b13743 source tree without source changes. The llama.cpp and
+ggml notice and MIT license are included. This build targets the Raspberry
+Pi 5 Arm Cortex-A76 CPU. No browser assets or prebuilt UI are included.
+https://github.com/ggml-org/llama.cpp/tree/7635c1fd4ea1183536bbefe7bf1f2d5aafafdad9
+
+The accompanying notices retain the original attributions for cpp-httplib,
+JSON for Modern C++, miniaudio, Wuffs, xxHash, rotate-bits, the SHA-1 and
+SHA-256 implementations, the Base64 helper, YaRN, ggllm.cpp and the
+public-domain adaptation in the sampler. The vendor notices include the
+additional attributions from the headers used to build this executable.
+
+The target operating system supplies the dynamic loader, C runtime, C++
+runtime and OpenMP runtime. Their license notices are maintained by the
+distribution in /usr/share/doc. The corresponding Debian packages are
+libc6, libstdc++6, libgcc-s1 and libgomp1. They are not shipped in this
+archive. File hashes, source revisions, component names and the intended
+local service invocation are in manifest.json.

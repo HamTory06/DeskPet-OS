@@ -1,40 +1,13 @@
+
 running 8 tests
-test control_center_command_is_a_draft_until_the_user_selects_send ... ok
-test correlated_all_open_destinations_change_the_display ... PASS os_control.open.capabilities -> capabilities acknowledged
-PASS os_control.open.home -> home acknowledged
-PASS os_control.open.dock -> dock acknowledged
-PASS os_control.open.control_center -> control_center acknowledged
-PASS os_control.open.chat -> chat acknowledged
-PASS os_control.open.planner -> planner acknowledged
-PASS os_control.open.calendar -> calendar acknowledged
-PASS os_control.open.tasks -> tasks acknowledged
-PASS os_control.open.notes -> notes acknowledged
-PASS os_control.open.memory -> memory acknowledged
-PASS os_control.open.alarms -> alarms acknowledged
-PASS os_control.open.settings -> ai acknowledged
-PASS os_control.open.ai -> ai acknowledged
-PASS os_control.open.privacy -> privacy acknowledged
-PASS os_control.open.wifi -> wifi acknowledged
-PASS os_control.open.display -> display acknowledged
-PASS os_control.open.search -> search acknowledged
-PASS os_control.open.health -> health acknowledged
-PASS os_control.open.system -> system acknowledged
-PASS os_control.open.touch_check -> touch_check acknowledged
-PASS os_control.open.housing -> housing acknowledged
-PASS os_control.open.language -> dialog acknowledged
-PASS os_control.open.models -> dialog acknowledged
-PASS os_control.open.oauth -> ai acknowledged
-PASS os_control.open.keyboard -> keyboard acknowledged
-PASS 25 local screen commands through real Bridge
-ok
 test editing_state_rejects_real_navigation_without_destroying_input ... ok
+test control_center_command_is_a_draft_until_the_user_selects_send ... ok
 test one_approved_loopback_model_lookup_opens_picker_without_applying_or_refetching ... ok
 test provider_forms_and_expression_shortcuts_only_change_the_view ... ok
-test real_wifi_voice_and_sleep_wait_for_approval_and_never_submit_inputs ... PASS wifi -> form, no credentials, recording or network action
-PASS voice_start -> dialog, no credentials, recording or network action
-PASS sleep -> sleep, no credentials, recording or network action
-ok
 test secret_field_and_draft_keep_their_focus_on_real_navigation_requests ... ok
 test stale_or_mismatched_receipts_cannot_finish_a_pending_navigation ... ok
+test real_wifi_voice_and_sleep_wait_for_approval_and_never_submit_inputs ... ok
+test correlated_all_open_destinations_change_the_display ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.65s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.58s
+

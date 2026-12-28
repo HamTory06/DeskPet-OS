@@ -94,6 +94,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
     m.time = DateTime::parse_from_rfc3339("2026-12-28T09:41:00+09:00").unwrap();
     let profile = match name {
         "oauth" | "gateway" | "headers" => "gateway",
+        "ai-openbot" | "openbot" | "ai-local" | "ai-local-ready" => "openbot",
         "claude" | "gemini" | "lmstudio" | "ollama" => name,
         _ => "openai",
     };
@@ -103,6 +104,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
             "gemini"=>("gemini-helium","https://generativelanguage.googleapis.com/v1beta/openai","api_key","bearer"),
             "lmstudio"=>("","http://127.0.0.1:1234/v1","none","bearer"),
             "ollama"=>("","http://127.0.0.1:11434/v1","none","bearer"),
+            "openbot"=>("auto",crate::connection::openbot::LOCAL,"api_key",crate::connection::openbot::HEADER),
             "gateway"=>("","",if name=="oauth"{"oauth"}else{"api_key"},"bearer"),
             _=>("gpt-realtime-2.1-mini","https://api.openai.com/v1","api_key","bearer"),
         };
@@ -116,6 +118,14 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
         .clone();
     m.state["config"]["profiles"] = json!(presets);
     m.state["config"]["ai"] = selected;
+    if matches!(name, "ai-local" | "ai-local-ready") {
+        m.state["config"]["embeddedAssistant"] = json!(true);
+        let ready = name == "ai-local-ready";
+        m.state["config"]["ai"]["on_device"] = json!(ready);
+        m.state["config"]["ai"]["key_set"] = json!(ready);
+        m.state["config"]["share"] = json!(ready);
+        m.state["config"]["profiles"][6] = m.state["config"]["ai"].clone();
+    }
     m.ai.sync(&m.state["config"]);
     if name == "headers" {
         m.ai.headers.push(crate::connection::CustomHeader {
@@ -137,7 +147,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
             m.set_dock(true);
             Page::Face
         }
-        "settings" | "display" => {
+        "settings" | "display" | "aspect" => {
             m.tab = "display";
             Page::Settings
         }
@@ -146,7 +156,8 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
             Page::Settings
         }
         "voice" | "connections" | "search" | "health" | "system" | "gateway" | "headers"
-        | "claude" | "gemini" | "oauth" | "lmstudio" | "ollama" => {
+        | "claude" | "gemini" | "oauth" | "lmstudio" | "ollama" | "ai-openbot" | "openbot"
+        | "ai-local" | "ai-local-ready" => {
             m.tab = match name {
                 "search" => "search",
                 "health" => "health",
@@ -229,8 +240,32 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
 }
 /// Render a named, credential-free sample without constructing a native window.
 pub fn render_png(scene_name: &str, path: &Path, simulator: bool) -> Result<(), String> {
+    render_sized(scene_name, path, simulator, 800, 480)
+}
+/// Use the same physical pixel rasterizer as a Wayland or Win32 window.
+pub fn render_sized(
+    scene_name: &str,
+    path: &Path,
+    simulator: bool,
+    width: u32,
+    height: u32,
+) -> Result<(), String> {
+    if !deskpet_system::valid_mode(&format!("{width}x{height}")) {
+        return Err("해상도를 확인해 주세요.".into());
+    }
     let mut c = Canvas::new()?;
-    let m = scene(scene_name, simulator)?;
+    c.resize(width, height)?;
+    let mut m = scene(scene_name, simulator)?;
+    m.state["displayInfo"] = json!({"width":width,"height":height,
+        "output":if simulator {"Window"}else if (width,height)==(800,480){"DSI-1"}else{"HDMI-A-1"},
+        "kind":if simulator {"window"}else if (width,height)==(800,480){"dsi"}else{"hdmi"},
+        "fallback":false,"modes":["800x480","1024x600","1280x720","1920x1080","1024x768","1280x800","1280x1024","1920x800","480x800","720x1280","1024x1024"],"outputs":["dsi","hdmi"]});
+    m.state["config"]["displayMode"] = json!("auto");
+    m.state["config"]["displayOutput"] = json!("auto");
+    if scene_name.split('-').next() == Some("aspect") {
+        m.dispatch(crate::model::Action::Do("displayAspect"));
+        m.now += 500;
+    }
     let mut l = Layout::default();
     View {
         m: &m,

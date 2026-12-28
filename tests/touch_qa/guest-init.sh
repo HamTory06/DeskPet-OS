@@ -27,37 +27,65 @@ echo "TOUCHQA_INIT $(uname -m) $(uname -r)"
 mount -t ext4 /dev/vda2 /root
 cd /root
 test -s etc/systemd/system/deskpet.target
-test "$(readlink opt/deskpet/current)" = releases/1.0.1
-test "$(cat opt/deskpet/current/VERSION)" = 1.0.1
+preview=$(tr ' ' '\n' </proc/cmdline | sed -n 's/^deskpet\.touchpreview=//p')
 test -x opt/deskpet/current/momo
+if [ -z "$preview" ]; then
+    test "$(readlink opt/deskpet/current)" = releases/1.0.2
+    test "$(cat opt/deskpet/current/VERSION)" = 1.0.2
+else
+    echo "$preview" | grep -Eq '^[a-f0-9]{64}$'
+    case "$(readlink opt/deskpet/current)" in
+        releases/1.0.1|releases/1.0.2) ;;
+        *) exit 1 ;;
+    esac
+    sed -n 's/^#~//p' /viewer-qa | base64 -d >opt/deskpet/current/momo
+    test "$(sha256sum opt/deskpet/current/momo | cut -d ' ' -f 1)" = "$preview"
+    chmod 755 opt/deskpet/current/momo
+    echo TOUCHQA_OVERLAY_PREVIEW
+fi
 test -x usr/bin/wlr-randr
 test ! -e usr/bin/wlr-randr.touch-test
-# Only in this disposable root: expose the sole virtual connector to the
-# installed session as DSI-QA. All transform arguments reach the real utility.
+# The VM has a single virtual KMS connector. Expose only its real portrait
+# timings under a DSI connector name, and pass all requested settings to KMS.
 mv usr/bin/wlr-randr usr/bin/wlr-randr.touch-test
 cat > usr/bin/wlr-randr <<'FRAME'
-#!/bin/sh
-set -eu
-grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
-grep -qw 'deskpet.touchqa=1' /proc/cmdline
-actual=/usr/bin/wlr-randr.touch-test
-if [ "$#" -eq 0 ]; then
-    "$actual" | sed -E 's/^(Virtual|Unknown|VGA)-[0-9]+ /DSI-QA /'
-    exit 0
-fi
-test "$1" = --output && test "$2" = DSI-QA
-shift 2
-case "$*" in
-    "--on --scale 1 --transform 90"|"--on --scale 1 --transform 270") ;;
-    *) exit 2 ;;
-esac
-panel=$("$actual" | sed -En 's/^((Virtual|Unknown|VGA)-[0-9]+) .*/\1/p')
-test -n "$panel"
-exec "$actual" --output "$panel" "$@" --mode 480x800
+#!/usr/bin/python3 -IB
+import json, os, re, subprocess, sys
+from pathlib import Path
+if (b"linux,dummy-virt" not in Path("/sys/firmware/devicetree/base/compatible").read_bytes().split(b"\0")
+        or "deskpet.touchqa=1" not in Path("/proc/cmdline").read_text().split()):
+    sys.exit(2)
+real="/usr/bin/wlr-randr.touch-test"
+heads=json.loads(subprocess.check_output([real,"--json"],timeout=3))
+rows=heads["outputs"] if isinstance(heads,dict) else heads
+head,=rows
+name=head["name"]
+if not re.fullmatch(r"(Virtual|Unknown|VGA)-[0-9]+",name):
+    sys.exit(3)
+portrait=[m for m in head["modes"] if m["width"]==480 and m["height"]==800]
+if not portrait:
+    sys.exit(4)
+args=sys.argv[1:]
+if args==["--json"]:
+    head["name"]="DSI-1"
+    head["modes"]=portrait
+    print(json.dumps(heads,separators=(",",":")))
+    sys.exit(0)
+if (args[:8]!=["--output","DSI-1","--on","--pos","0,0","--scale","1","--transform"]
+        or len(args)<10 or args[8] not in ("90","270")
+        or args[9:] not in (["--preferred"],["--mode","480x800"])):
+    sys.exit(5)
+if args[9:] == ["--preferred"] and not any(m["preferred"] for m in portrait):
+    sys.exit(6)
+os.execv(real,[real,"--output",name,*args[2:]])
 FRAME
 chmod 755 usr/bin/wlr-randr
 mkdir -p usr/local/lib/deskpet
-cp /viewer-qa usr/local/lib/deskpet/fixture.py
+if [ -n "$preview" ]; then
+    sed '/^#~/d' /viewer-qa >usr/local/lib/deskpet/fixture.py
+else
+    cp /viewer-qa usr/local/lib/deskpet/fixture.py
+fi
 mkdir -p etc/systemd/system/deskpet-kiosk.service.d
 cat > etc/systemd/system/deskpet-kiosk.service.d/95-touch.conf <<'EOF'
 [Unit]

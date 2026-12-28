@@ -2,6 +2,12 @@
 
 **이미 DeskPet OS 이미지를 기록했다면 이 패키지는 필요하지 않습니다.** 기존 Raspberry Pi OS Lite 64비트 Trixie를 사용하는 Raspberry Pi 5용 선택 절차입니다. 전용 화면은 Waveshare 21687을 CAM/DISP1에 연결한 구성을 기준으로 합니다.
 
+## 내장 AI도 설치하려면
+
+`DeskPet-OpenBot-1.0-linux-arm64.tar.xz`와 `DeskPet-Model-1.0-linux-arm64.tar.gz`를 풀지 않고 같은 버전의 설치 폴더 최상위에 놓으세요. 설치 스크립트가 `install/embedded-ai.txt`에 있는 검증값과 대조합니다. 어느 한쪽만 있거나 검증값이 다르면 설치를 중단합니다. 두 파일이 없으면 엔진과 모델을 생략하고 기존 AI 연결 및 별도 OpenBot 엔진을 사용할 수 있습니다.
+
+설치 이미지에는 두 패키지를 모두 넣었습니다. [내장 AI 사용 방법](https://github.com/HamTory06/DeskPet-OS/blob/main/docs/OPENBOT.md)에서 최초 연결 과정을 확인하세요.
+
 ## 설치 전
 
 - 사용 중인 카드의 백업을 보관하고, 재부팅 뒤에도 쓸 수 있는 관리 계정과 접근 방법을 먼저 확인하세요. 현재의 네트워크 및 SSH 설정은 유지됩니다.

@@ -1,0 +1,74 @@
+{
+  "imageSha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "guest": "ARM64 cortex-a76 QEMU 3584 MiB, no NIC, snapshot",
+  "engine": "OpenBot / LangGraph",
+  "model": "Qwen3-0.6B-Q8_0",
+  "hardware": false,
+  "logSha256": "d8ed3b2eae78ff42f61efdc9247434927b71a3340633dcaad74af7eaa859579a",
+  "hostSecondsIncludingBoot": 471.352,
+  "steps": [
+    {
+      "step": "dormant",
+      "version": "1.0.2",
+      "privateActivation": true,
+      "publicListeners": 0
+    },
+    {
+      "step": "pair-denied",
+      "unchanged": true,
+      "secretInUI": false
+    },
+    {
+      "step": "paired",
+      "connectSeconds": 6.482,
+      "engine": {
+        "user": "deskpet-openbot",
+        "pid": 1083,
+        "memory": 94150656,
+        "families": "AF_UNIX"
+      },
+      "model": {
+        "user": "deskpet-model",
+        "pid": 1081,
+        "memory": 1220739072,
+        "families": "AF_UNIX"
+      },
+      "modelNames": [
+        "auto",
+        "qwen3-momo"
+      ],
+      "consentReset": true
+    },
+    {
+      "step": "chat",
+      "language": "ko",
+      "reply": "안녕하세요!",
+      "seconds": 59.379
+    },
+    {
+      "step": "volume",
+      "approved": false,
+      "before": 28,
+      "after": 28,
+      "seconds": 106.075
+    },
+    {
+      "step": "volume",
+      "approved": true,
+      "before": 28,
+      "after": 39,
+      "seconds": 15.367
+    },
+    {
+      "step": "active",
+      "enginePeak": 98082816,
+      "modelPeak": 1228382208,
+      "uiActive": true
+    },
+    {
+      "step": "released",
+      "idleWaitSeconds": 181.128,
+      "activationReady": true
+    }
+  ]
+}

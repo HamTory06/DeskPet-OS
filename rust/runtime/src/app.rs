@@ -123,13 +123,16 @@ pub struct Assistant {
     id: String,
     pub display_ready: Mutex<Option<Instant>>,
     pub display_count: Mutex<u32>,
+    screen: Mutex<Value>,
+    display_revision: AtomicU64,
     nav: Mutex<Option<system::Navigation>>,
 }
+mod display;
 mod system;
-struct Chat(Profile);
-impl ChatEndpoint for Chat {
+struct Chat<'a>(&'a Assistant, deskpet_providers::Conversation<'a>);
+impl ChatEndpoint for Chat<'_> {
     fn complete(&self, messages: &[Value], tools: &[Value]) -> Result<Value> {
-        self.0.complete(messages, tools)
+        self.1.complete(messages, tools, || self.0.cancelled())
     }
 }
 enum Work {
@@ -184,6 +187,8 @@ impl Assistant {
             id: nonce()?,
             display_ready: Mutex::new(None),
             display_count: Mutex::new(0),
+            screen: Mutex::new(Value::Null),
+            display_revision: AtomicU64::new(0),
             nav: Mutex::new(None),
         };
         Ok(Arc::new(instance))
@@ -300,9 +305,14 @@ impl Assistant {
                    "phase":r.phase,"voice":r.voice,"busy":r.job.is_some(),
                    "input_hold":r.hold,"cameraActive":r.camera})
         };
-        let (setup, mut warning, mut config) = {
+        let (setup, mut warning, mut config, display_revision) = {
             let prefs = lock(&self.prefs);
-            (prefs.setup, prefs.warning.clone(), prefs.public())
+            (
+                prefs.setup,
+                prefs.warning.clone(),
+                prefs.public(),
+                self.display_revision.load(Ordering::Relaxed),
+            )
         };
         self.endpoints.display(&mut config);
         let data = self
@@ -321,6 +331,7 @@ impl Assistant {
                 "설정을 읽지 못해 안전한 기본값으로 시작했어요. 백업을 확인하세요.",
                 " 키 저장소를 읽지 못해 외부 연결을 중지했어요.",
                 " AI 연결 파일을 복구하기 전에는 외부 AI를 사용하지 않아요.",
+                "화면 연결 정보를 확인할 수 없어 자동 설정을 사용해요.",
                 DAMAGED,
             ] {
                 warning = warning.replace(notice, service_text(language, notice));
@@ -332,7 +343,7 @@ impl Assistant {
         let mut result = json!({"version":VERSION,"native":"rust","simulator":self.hardware.simulator,
                "setup":setup,"config":config,"capabilities":features,"online":!network.address.is_empty(),"ip":network.address,
                "wifi":network.wifi,"simulatedOffline":self.hardware.offline.load(Ordering::Relaxed),
-               "health":health,"notebookAvailable":usable,"items":items,"alerts":alerts,"warning":warning});
+               "displayInfo":self.display_state(),"displayRevision":display_revision,"health":health,"notebookAvailable":usable,"items":items,"alerts":alerts,"warning":warning});
         if let (Some(fields), Value::Object(session)) = (result.as_object_mut(), session) {
             fields.extend(session);
         }
@@ -417,8 +428,13 @@ impl Assistant {
                 // previous user's sharing choice and resets the AI context.
                 lock(&self.prefs).change(&json!({"mic":false,"share":false}), false, false)?;
                 self.agent.clear();
+                let local = p.on_device();
                 self.endpoints.store(*p)?;
-                msg("AI 연결 설정을 적용했어요.")
+                msg(if local {
+                    "내장 AI를 선택했어요. 대화하려면 허용을 켜 주세요."
+                } else {
+                    "AI 연결 설정을 적용했어요."
+                })
             }
             Decision::Restore(fields) => self.settings(fields, false),
             Decision::Async(_) => unreachable!(),
@@ -445,8 +461,14 @@ impl Assistant {
         })
     }
     fn settings(&self, values: Value, internal: bool) -> Result<Value> {
+        let values = self.display_request(values)?;
         let mut prefs = lock(&self.prefs);
         prefs.change(&values, false, internal)?;
+        // Track explicit choices independently of window drags, F11 and
+        // compositor reports. Re-selecting the current preset must apply it.
+        if values.get("displayMode").is_some() {
+            self.display_revision.fetch_add(1, Ordering::Relaxed);
+        }
         drop(prefs);
         if let Some(lang) = values["language"].as_str() {
             if let Some(p) = &self.planner {
@@ -479,6 +501,7 @@ impl Assistant {
     }
     pub fn disconnect(&self) {
         *lock(&self.display_ready) = None;
+        *lock(&self.screen) = Value::Null;
         let r = lock(&self.room);
         let stop = r.voice || r.pending.is_some() || r.job.is_some();
         drop(r);
@@ -687,7 +710,13 @@ impl Assistant {
                 if p.provider() == "openai" {
                     self.agent.run(self, &cfg, &keys, Job::Text(q), rx)
                 } else {
-                    self.agent.run_chat(self, &cfg, &self.keys(), &q, &Chat(p))
+                    let chat = Chat(self, p.conversation(&self.language())?);
+                    let mut cfg = cfg;
+                    cfg["ai"]["model"] = json!(chat.1.resolve_model(|| self.cancelled())?);
+                    if self.cancelled() {
+                        return Err(STOPPED.into());
+                    }
+                    self.agent.run_chat(self, &cfg, &self.keys(), &q, &chat)
                 }
             }
         }
@@ -870,6 +899,20 @@ impl Assistant {
                     if fields["forget"] != true {
                         p.ensure(true)?;
                     }
+                    if p.on_device() {
+                        let language = self.language();
+                        let title = service_text(&language, "내장 AI를 사용할까요?");
+                        let note = service_text(
+                            &language,
+                            "이 기기에서만 대화해요. 적용하면 마이크와 대화 전송이 꺼져요.",
+                        );
+                        return self.offer(
+                            title,
+                            &format!("OpenBot · Qwen3 0.6B\n{note}"),
+                            "ai",
+                            Decision::Provider(Box::new(p)),
+                        );
+                    }
                     let headers = p.public()["headers"]
                         .as_array()
                         .map(|a| a.len())
@@ -1017,7 +1060,7 @@ impl Assistant {
                 Ok(json!({"backup":lock(&self.prefs).backup()?,"message":"설정을 백업했어요."}))
             }
             "restore" => {
-                let fields = lock(&self.prefs).load_backup(&d["backup"])?;
+                let fields = self.restore_values(&d["backup"])?;
                 self.offer(
                     "설정을 복원할까요?",
                     "화면과 소리 설정을 복원해요. 마이크와 카메라, 대화 전송은 꺼져요.",

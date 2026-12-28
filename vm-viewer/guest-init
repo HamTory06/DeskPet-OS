@@ -30,14 +30,22 @@ mount -t ext4 /dev/vda2 /root
 cd /root
 test -e boot/firmware || exit 1
 test -s etc/systemd/system/deskpet.target
-if [ "$(readlink opt/deskpet/current)" != releases/1.0.1 ] ||
-   [ "$(cat opt/deskpet/current/VERSION 2>/dev/null)" != 1.0.1 ] ||
+if [ "$(readlink opt/deskpet/current)" != releases/1.0.2 ] ||
+   [ "$(cat opt/deskpet/current/VERSION 2>/dev/null)" != 1.0.2 ] ||
    [ ! -x opt/deskpet/current/momo ]; then
     echo "MOMO_VIEWER_RELEASE_MISMATCH"
     exit 2
 fi
 # Keep the release, session command and supervisor unmodified. Only the
 # disposable VM overlay gets a virtual output hint. Rust also checks the DT.
+mode=$(tr ' ' '\n' </proc/cmdline | sed -n 's/^deskpet\.viewport=//p')
+if [ -z "$mode" ]; then mode=800x480; fi
+echo "$mode" | grep -Eq '^[1-9][0-9]{2,3}x[1-9][0-9]{2,3}$' || exit 1
+w=$(echo "$mode" | cut -d x -f1)
+h=$(echo "$mode" | cut -d x -f2)
+test "$w" -ge 320 && test "$w" -le 4096 && test "$h" -ge 240 && test "$h" -le 4096 || exit 1
+test "$((w*h))" -le 8847360
+echo "MOMO_VIEWER_MODE $mode"
 mkdir -p etc/systemd/system/deskpet-kiosk.service.d
 cat > etc/systemd/system/deskpet-kiosk.service.d/95-viewer.conf <<'END'
 [Service]
@@ -45,6 +53,7 @@ Environment=WLR_BACKENDS=drm,libinput WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSOR
 Environment=DESKPET_VIRTUAL_OUTPUT=1
 SupplementaryGroups=input video
 END
+printf 'Environment=DESKPET_VIRTUAL_MODE=%s\n' "$mode" >>etc/systemd/system/deskpet-kiosk.service.d/95-viewer.conf
 for unit in rpi-eeprom-update.service systemd-zram-setup@zram0.service rpi-zram-writeback.service \
     rpi-resize-swap-file.service rpi-resize.service fstrim.service fstrim.timer rpi-zram-writeback.timer \
     serial-getty@ttyAMA0.service NetworkManager-wait-online.service ssh.service ssh.socket; do

@@ -3,11 +3,11 @@
   "boot": "Pi kernel, original initramfs plus QA RAM disk and headless output fixture",
   "image_unchanged": true,
   "physical_devices": 0,
-  "seconds": 95.78,
+  "seconds": 161.46,
   "input": {
     "files": {
       "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
-      "initramfs_2712": "35bedd68c6d9488edda68d760cec3f82d01fadc53a5c8d1b5c957bef3cf8f806",
+      "initramfs_2712": "a0870099ea949e55172b6b15bfe097edb67cce2d40cd6692b5c76ff9af2fa6f4",
       "cmdline.txt": "b2125d9a5c674e85e7f3b3f6662a617f2c9b9710a31dbc21fdc35f1deba4cb32",
       "issue.txt": "8d9fa9cd1834242d0ab394d32cd233c47c1e03dae59cc80eb5b7b5980b2e4915",
       "zstd": "f8fef04009a3324e1f961ffc1319d9ddc27a3ec01fc8c917be3ef55f504075db",
@@ -16,7 +16,7 @@
       "libxxhash.so.0": "574e6a1156f27d9bf8fa3f7e926330b61fba4b328c66c54b341459cb229ff4fb",
       "libsmartcols.so.1": "f9424a20e04f35d07ffdf0f1a0577c290d461ba27473e550e0bcd71ff4960bea"
     },
-    "image": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f"
+    "image": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78"
   },
   "events": [
     "PI_NATIVE_KERNEL 6.18.65+rpt-rpi-2712 aarch64",
@@ -28,12 +28,15 @@
     "PI_KERNEL_FIRMWARE_HASH cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
     "PI_CARD_SECTORS_AFTER 11517952",
     "PI_ROOT_BYTES 5735972864",
-    "PI_KERNEL_NOTE_OK rust 1.0.1",
+    "PI_KERNEL_NOTE_OK rust 1.0.2",
     "PI_KERNEL_DISPLAY_OK (800, 480)",
     "PI_KERNEL_SCREEN_BEGIN",
     "PI_KERNEL_SCREEN_END",
+    "PI_ENGINE_READY 4.684",
+    "PI_OPENBOT_CHAT_OK 6 60.523 seconds including startup",
+    "PI_OPENBOT_MEMORY_PEAK_BYTES 99516416 1223491584",
     "PI_KERNEL_AND_CARD_OK"
   ],
-  "screen_sha256": "bfabfcc906df7369e492813001272abd472106d0e2a09ff1e11071e1d560fac2",
-  "log_sha256": "5cda530e91f3cb84fbc287af916fecd3d19bab7b882f612bfaa761e495e07eac"
+  "screen_sha256": "cef45097ca38d709e4efeb2f4c8a6ed5d8deb185920090ce6cb23cc831f9b8a3",
+  "log_sha256": "75ef01127f7d765307135d1b7e54a623f31c76c99858a36ebd36b817e06e6447"
 }

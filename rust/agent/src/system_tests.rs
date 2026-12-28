@@ -104,11 +104,67 @@ impl Host for Device {
 }
 
 #[test]
+fn openbot_is_a_named_ai_target_and_never_a_substitute_for_other_providers() {
+    for (lang, prompt) in [
+        ("ko", "AI 제공자를 오픈봇으로 바꿔줘"),
+        ("en", "Switch AI provider to OpenBot"),
+        ("ja", "AIプロバイダーをOpenBotに変更して"),
+        ("zh-CN", "把AI服务商切换到OpenBot"),
+        ("ko", "모모야 지금 오픈봇으로 변경해줘"),
+    ] {
+        let test = Device::applied();
+        let ask = |id: &str| {
+            Peer::new(vec![request(
+                "link",
+                "os_control",
+                json!({"action":"ai_provider","value":id}),
+            )])
+        };
+        assert!(test.speak("gateway", lang, prompt, &ask("claude")).is_err());
+        assert_eq!(test.count(), 0);
+        test.speak("gateway", lang, prompt, &ask("openbot"))
+            .unwrap();
+        assert_eq!(test.count(), 1);
+        assert_eq!(test.inner.kinds(), ["device"]);
+    }
+    for (question, action) in [
+        ("Test the OpenBot connection", "test_ai"),
+        ("Refresh OpenBot models", "models"),
+    ] {
+        let test = Device::applied();
+        test.speak(
+            "openbot",
+            "en",
+            question,
+            &Peer::new(vec![request("one", "os_control", json!({"action":action}))]),
+        )
+        .unwrap();
+        assert_eq!(test.count(), 1);
+    }
+    let test = Device::new(
+        json!({"ok":true,"changed":false,"message":"OpenBot","data":{"provider":"openbot"}}),
+    );
+    test.speak(
+        "openbot",
+        "en",
+        "Show the OpenBot connection details",
+        &Peer::new(vec![
+            request("one", "os_status", json!({"section":"ai"})),
+            answer(r#"{"name":"os_control","arguments":{"action":"volume"}}"#),
+        ]),
+    )
+    .unwrap();
+    assert_eq!(test.count(), 1);
+    assert_eq!(test.inner.selected("done")[0]["text"], "OpenBot");
+}
+
+#[test]
 fn controls_use_only_system_and_confirmed_host_message_across_providers() {
     for (name, lang, prompt) in [
         ("claude", "ko", "볼륨을 35로 설정해줘"),
         ("gemini", "en", "Set the volume to 35"),
         ("gateway", "ja", "音量を35に設定して"),
+        ("openbot", "ko", "음량을 35로 바꿔줘"),
         ("lmstudio", "zh-CN", "把音量设置为35"),
         ("ollama", "ko", "음량을 35로 바꿔줘"),
         ("openai", "en", "Change volume to 35"),
@@ -410,6 +466,17 @@ fn every_supported_control_has_an_explicit_test_phrase() {
         ("volume", json!(54), "음량을 54로 설정해줘"),
         ("brightness", json!(63), "화면 밝기를 63으로 바꿔줘"),
         ("rotation", json!(90), "화면을 90도로 회전해줘"),
+        (
+            "displayMode",
+            json!("1280x720"),
+            "화면 해상도를 1280×720으로 설정해줘",
+        ),
+        (
+            "displayAspect",
+            json!("16:9"),
+            "화면 비율을 16대9로 설정해줘",
+        ),
+        ("displayOutput", json!("hdmi"), "HDMI 모니터로 전환해줘"),
         ("audio", json!(true), "음성 답변 켜줘"),
         ("alerts", json!(true), "알림 소리 켜줘"),
         ("mic", json!(false), "마이크 꺼줘"),
@@ -461,8 +528,8 @@ fn every_supported_control_has_an_explicit_test_phrase() {
             .unwrap_or_else(|e| panic!("{prompt}: {e}"));
         assert_eq!(d.calls.lock().unwrap()[i]["args"], args);
     }
-    assert_eq!(d.count(), 34);
-    assert_eq!(d.inner.selected("done").len(), 34);
+    assert_eq!(d.count(), 37);
+    assert_eq!(d.inner.selected("done").len(), 37);
 }
 
 #[test]
@@ -549,7 +616,7 @@ fn every_catalog_example_reaches_the_matching_device_action_in_four_languages() 
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
-    assert_eq!(total, 252);
+    assert_eq!(total, 264);
 }
 
 #[test]
@@ -605,4 +672,124 @@ fn json_strings_or_text_alone_cannot_complete_a_recognized_os_request() {
         assert!(dev.inner.selected("done").is_empty());
         assert_eq!(api.seen()[0]["tools"].as_array().unwrap().len(), 1);
     }
+}
+
+#[test]
+fn display_aspect_uses_the_exact_requested_label_and_a_device_receipt() {
+    for (lang, prompt, value) in [
+        (Lang::Ko, "화면 비율을 16:9로 바꿔줘", "16:9"),
+        (Lang::Ko, "화면 비율을 16대9로 설정해줘", "16:9"),
+        (Lang::Ko, "화면 비율을 자동으로 바꿔줘", "auto"),
+        (Lang::En, "Set display aspect ratio to 16:10", "16:10"),
+        (Lang::Ja, "画面のアスペクト比を9対16に変更して", "9:16"),
+        (Lang::Zh, "把屏幕比例设置为21比9", "21:9"),
+    ] {
+        let d = Device::applied();
+        assert_eq!(
+            system_tools::required_tool(prompt, lang),
+            Some("os_control")
+        );
+        let args = json!({"action":"displayAspect","value":value});
+        let report =
+            system_tools::dispatch(&d, lang, &json!({}), prompt, "os_control", &args).unwrap();
+        assert!(report.local_only && report.close_session);
+        assert_eq!(d.count(), 1);
+        assert_eq!(
+            d.calls.lock().unwrap()[0],
+            json!({"name":"os_control","args":args})
+        );
+        assert_eq!(report.outward["delivered_on_device"], true);
+        assert!(report.outward.get("value").is_none());
+    }
+    let d = Device::new(
+        json!({"ok":true,"message":"현재 화면 비율은 16:9입니다.","changed":false,
+        "data":{"width":1366,"height":768,"aspect":"16:9","modes":["1366x768"]}}),
+    );
+    let report = system_tools::dispatch(
+        &d,
+        Lang::Ko,
+        &json!({}),
+        "현재 화면 비율 알려줘",
+        "os_status",
+        &json!({"section":"display"}),
+    )
+    .unwrap();
+    assert_eq!(report.outward["data"]["aspect"], "16:9");
+    assert!(!report.close_session);
+}
+
+#[test]
+fn display_aspect_cannot_be_replaced_by_an_invented_mode_or_second_action() {
+    let requested = json!({"action":"displayAspect","value":"16:9"});
+    let d = Device::applied();
+    for (lang, prompt, args) in [
+        (Lang::Ko, "화면 비율을 4:3으로 바꿔줘", requested.clone()),
+        (
+            Lang::Ko,
+            "화면 비율을 16:9로 바꿔줘",
+            json!({"action":"displayMode","value":"1920x1080"}),
+        ),
+        (Lang::Ko, "현재 화면 비율 알려줘", requested.clone()),
+        (Lang::Ko, "화면 비율을 바꿔줘", requested.clone()),
+        (
+            Lang::Ko,
+            "화면 비율을 16대9로 바꾸고 기기를 재부팅해줘",
+            json!({"action":"reboot"}),
+        ),
+        (
+            Lang::Ko,
+            "화면 의 비율을 16:10으로 바꾸고 전원을 꺼줘",
+            json!({"action":"poweroff"}),
+        ),
+        (
+            Lang::Ko,
+            "화면 비율을 16:9로 설정해줘",
+            json!({"action":"displayAspect","value":"16:9","confirm":true}),
+        ),
+        (
+            Lang::En,
+            "Change the aspect ratio to 16:9, then shut down the device",
+            json!({"action":"poweroff"}),
+        ),
+        (
+            Lang::En,
+            "For example, set the screen aspect ratio to 16:9",
+            requested.clone(),
+        ),
+        (
+            Lang::En,
+            "Set the aspect ratio to automatic",
+            json!({"action":"displayMode","value":"auto"}),
+        ),
+        (
+            Lang::Ja,
+            "アスペクト比を16:9に設定しないで",
+            requested.clone(),
+        ),
+        (
+            Lang::Zh,
+            "把屏幕比例改为16:9并重启设备",
+            json!({"action":"reboot"}),
+        ),
+        (Lang::Zh, "不要把屏幕比例设置为16:9", requested.clone()),
+    ] {
+        assert!(
+            system_tools::dispatch(&d, lang, &json!({}), prompt, "os_control", &args).is_err(),
+            "{prompt} {args}"
+        );
+    }
+    assert_eq!(d.count(), 0);
+    let reject =
+        Device::new(json!({"ok":false,"changed":false,"message":"지원하지 않는 비율입니다."}));
+    assert!(system_tools::dispatch(
+        &reject,
+        Lang::Ko,
+        &json!({}),
+        "화면 비율을 16:9로 바꿔줘",
+        "os_control",
+        &requested
+    )
+    .is_err());
+    assert_eq!(reject.count(), 1);
+    assert!(reject.inner.selected("done").is_empty());
 }

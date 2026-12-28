@@ -145,7 +145,7 @@ def initialize(angle):
             time.sleep(.5)
     else:
         raise RuntimeError("DeskPet service did not become available")
-    require(status.get("native")=="rust" and status.get("version")=="1.0.1","Rust OS required")
+    require(status.get("native")=="rust" and status.get("version")=="1.0.2","Rust OS required")
     require(status["rotation"]==90,"Expected unconfigured stock image")
     state=request("state")
     require(not state["simulator"] and not state["setup"] and not state["items"] and not state["alerts"],
@@ -272,6 +272,12 @@ def exercise(tap,uid,runtime,angle,identity):
     else:
         raise RuntimeError("Rust panel did not acknowledge a frame")
     commands,digest=verify_processes(uid)
+    actual=request("state").get("displayInfo",{})
+    require(actual.get("kind")=="dsi" and actual.get("output")=="DSI-1" and actual.get("rotation")==angle
+            and (actual.get("width"),actual.get("height"))==(800,480) and "800x480" in actual.get("modes",[]),
+            "Missing live DSI metadata")
+    require(actual.get("aspectRatio")=="5:3" and actual.get("supportedRatios")==["5:3"],
+            "DSI aspect must use the oriented 800x480 size")
     config_path=runtime/"deskpet-labwc/rc.xml"
     cfg=ET.parse(config_path).getroot()
     matrix=cfg.findtext("./libinput/device[@category='touch']/calibrationMatrix")
@@ -316,7 +322,11 @@ def exercise(tap,uid,runtime,angle,identity):
     pick(2,605,405)
     expect("settings",lambda img:img.blue(168,104))
     pick(3,78,268)
-    expect("display",lambda img:img.blue(168,267) and any(img.blue(565,y) for y in range(102,126)),True)
+    # The resolution controls now occupy the top group. Match the selected
+    # rail entry, the brightness slider and the text inside the test button.
+    expect("display",lambda img:img.blue(168,267)
+           and any(img.blue(565,y) for y in range(299,323))
+           and any(max(img.pixel(x,y))<95 for x in range(687,724) for y in range(420,443)),True)
     pick(4,694,427)
     expect("diagnostics",lambda img:img.active(PANEL[0]))
     if identity:
@@ -360,7 +370,7 @@ def exercise(tap,uid,runtime,angle,identity):
             "matrix":matrix,"production_matrix":expected,"setup_by_touch":True,"touches":points,
             "readings":ordered,"distances":[math.dist(a,b) for a,b in zip(PANEL,points[-5:])],
             "output":[s.strip() for s in mode.splitlines() if "current" in s or "Transform:" in s],
-            "packages":versions}
+            "display_info":actual,"packages":versions}
     print("TOUCHQA_RESULT",json.dumps(report),flush=True)
     for key,image in stages.items():
         emit("STAGE_"+key,image)

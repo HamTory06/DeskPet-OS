@@ -363,6 +363,73 @@ impl Model {
     pub fn config(&self) -> &Value {
         &self.state["config"]
     }
+    pub fn window_display(&self) -> bool {
+        self.simulator || self.state["displayInfo"].txt("kind") == "window"
+    }
+    pub fn external_monitor(&self) -> bool {
+        matches!(self.state["displayInfo"].txt("kind"), "hdmi" | "dp")
+    }
+    pub fn display_choice(&self, key: &str) -> &str {
+        let saved = self.config().txt(key);
+        match key {
+            "displayMode" if deskpet_system::valid_mode(saved) => saved,
+            "displayOutput" if matches!(saved, "hdmi" | "dsi") => saved,
+            _ => "auto",
+        }
+    }
+    pub fn display_ids(&self, key: &str) -> impl Iterator<Item = &str> {
+        let info = &self.state["displayInfo"];
+        let mode = key == "displayMode";
+        let source = match key {
+            "displayMode" => info.list("modes"),
+            "displayOutput" if !self.window_display() => info.list("outputs"),
+            _ => &[],
+        };
+        source
+            .iter()
+            .take(256)
+            .filter_map(Value::as_str)
+            .filter(move |id| {
+                if mode {
+                    *id != "auto" && deskpet_system::valid_mode(id)
+                } else {
+                    matches!(*id, "hdmi" | "dsi")
+                }
+            })
+    }
+    /// Keep the compositor's order, with Auto as an escape if a screen is unplugged.
+    pub fn display_options(&self, key: &str) -> Vec<(String, String)> {
+        if key == "displayOutput" && self.window_display() {
+            return vec![];
+        }
+        let mut seen = std::collections::HashSet::new();
+        let mut options = vec![("auto".into(), "자동".into())];
+        if key == "displayAspect" {
+            let info = &self.state["displayInfo"];
+            let modes = self
+                .display_ids("displayMode")
+                .map(String::from)
+                .collect::<Vec<_>>();
+            for (ratio, mode) in deskpet_system::aspect_choices(
+                &modes,
+                info.num("width").max(0) as u32,
+                info.num("height").max(0) as u32,
+            ) {
+                let text = format!("{ratio}  ·  {}", mode.replace('x', " × "));
+                options.push((mode, text));
+            }
+            return options;
+        }
+        for id in self.display_ids(key).filter(|id| seen.insert(*id)) {
+            let label = if key == "displayMode" {
+                id.replace('x', " × ")
+            } else {
+                id.to_ascii_uppercase()
+            };
+            options.push((id.into(), label));
+        }
+        options
+    }
     pub fn reduce(&self) -> bool {
         self.config().yes("reduceMotion")
     }
@@ -579,7 +646,14 @@ impl Model {
         self.needs_redraw = true;
     }
     pub fn change(&mut self, key: &str, v: Value) {
-        let values = json!({(key):v});
+        if matches!(key, "brightness" | "rotation") && self.external_monitor() {
+            return;
+        }
+        let values = if key == "displayOutput" {
+            json!({"displayOutput":v,"displayMode":"auto"})
+        } else {
+            json!({(key):v})
+        };
         self.request(
             "settings",
             json!({"values":values}),

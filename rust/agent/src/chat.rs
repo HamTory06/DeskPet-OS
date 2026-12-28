@@ -1,6 +1,7 @@
 //! Normalized Chat Completions adapter. The parent service supplies an
 //! authenticated provider. Responses are proposals, not execution records.
 use crate::{
+    openbot::Profile,
     privacy,
     search::Search,
     strict,
@@ -57,6 +58,7 @@ fn endpoint_error(message: String, keys: &Value, a: Audience) -> String {
         || message.chars().count() > 360
         || privacy::has_key(&message, keys)
         || message.contains("://")
+        || re!(r"(?i)</?(?:think|thought)\b").is_match(&message)
         || message.contains(['{', '}', '\r', '\n'])
     {
         a.lang
@@ -162,8 +164,22 @@ pub(crate) fn complete(
     }
     active(host)?;
     let tools = chat_tools(host, search, audience)?;
+    let profile = Profile::chat(config);
+    let mut turn = Turn::chat(prompt, audience);
     let (generation, prior) = agent.context(Scope::from(config, audience, false));
-    let mut messages = vec![json!({"role":"system","content":turn::instructions(lang)})];
+    let casual =
+        !turn.explaining() && turn.needed().is_none() && crate::openbot::greeting(config, prompt);
+    let simple_control = config["ai"]["model"] == "qwen3-momo"
+        && crate::openbot::compact_tools(config, prompt, &tools).is_some();
+    let mut instructions = if casual || simple_control {
+        crate::openbot::small_instruction(lang, casual, prompt).to_owned()
+    } else {
+        turn::instructions(lang, profile, turn.explaining())
+    };
+    if turn.explaining() {
+        instructions.push_str(&crate::openbot::available(lang, &tools));
+    }
+    let mut messages = vec![json!({"role":"system","content":instructions})];
     for (q, a) in prior {
         if privacy::has_key(&q, keys) || privacy::has_key(&a, keys) {
             continue;
@@ -172,14 +188,18 @@ pub(crate) fn complete(
         messages.push(json!({"role":"assistant","content":a}));
     }
     messages.push(json!({"role":"user","content":prompt}));
-    let mut turn = Turn::new(prompt, audience);
     for step in 0..7 {
         active(host)?;
         phase(host, "thinking");
         let required = turn.needed();
         // ChatEndpoint deliberately exposes no provider-specific choice option.
         // Send the smallest useful catalogue and enforce the choice on return.
-        let available = if step == 6 || turn.tool_count() >= 8 || turn.system.is_some() {
+        let available = if casual
+            || turn.explaining()
+            || step == 6
+            || turn.tool_count() >= 8
+            || turn.system.is_some()
+        {
             vec![]
         } else {
             tools
@@ -193,6 +213,8 @@ pub(crate) fn complete(
                 .cloned()
                 .collect::<Vec<_>>()
         };
+        let available =
+            crate::openbot::compact_tools(config, prompt, &available).unwrap_or(available);
         if messages.iter().map(|v| v.to_string().len()).sum::<usize>() > 256 * 1024 {
             return Err(refused(audience));
         }
@@ -208,8 +230,9 @@ pub(crate) fn complete(
                 .filter(|s| {
                     !s.is_empty() && s.chars().count() <= 12_000 && !privacy::has_key(s, keys)
                 })
+                .and_then(|s| profile.answer(s))
                 .ok_or_else(|| refused(audience))?;
-            let answer = turn.finish(text)?;
+            let answer = turn.finish_chat(text)?;
             active(host)?;
             host.emit(json!({"type":"done","text":answer,"sources":turn.sites}));
             if turn.system.is_none() {

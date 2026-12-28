@@ -1,0 +1,314 @@
+{
+  "package": "DeskPet-OpenBot-1.0-win-x64.zip",
+  "sha256": "a3f05db886abad7d6a0ffe7dee1830999b94fa929d820a418efcf9481f6b9e19",
+  "files": 16,
+  "network": "127.0.0.1",
+  "trials": [
+    {
+      "mode": "model",
+      "probeSha256": "5992137fbe6db43920afc2afbd18365bb72d5b6cdb5fe650ac96129efeeb42b6",
+      "workerSha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+      "nodeSha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+      "endpoint": "loopback",
+      "ready": true,
+      "modelSha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "modelServerSha256": "6f7b1781e8ebcdfe3ad5af937edae9f8852396d8edb8f61bb6fdfd4742f90e79",
+      "results": [
+        {
+          "language": "ko",
+          "test": "greeting",
+          "text": "오늘도 건강하고 성장하세요."
+        },
+        {
+          "language": "en",
+          "test": "greeting",
+          "text": "Hi there! 😊 Have a great day!"
+        },
+        {
+          "language": "ja",
+          "test": "greeting",
+          "text": "朝の良いスタート！"
+        },
+        {
+          "language": "zh-CN",
+          "test": "greeting",
+          "text": "早安，新的一天好呀！"
+        },
+        {
+          "actual": 28,
+          "approved": false,
+          "offered": true,
+          "test": "requested-volume",
+          "text": "Declined. Nothing was changed."
+        },
+        {
+          "actual": 39,
+          "approved": true,
+          "offered": true,
+          "test": "requested-volume",
+          "text": "Adjust volume · 39%"
+        }
+      ],
+      "exitCode": 0,
+      "wallSeconds": 7.031
+    },
+    {
+      "mode": "fixture",
+      "probeSha256": "5992137fbe6db43920afc2afbd18365bb72d5b6cdb5fe650ac96129efeeb42b6",
+      "workerSha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+      "nodeSha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+      "endpoint": "loopback",
+      "ready": true,
+      "calls": [
+        {
+          "step": "greeting",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 12464
+        },
+        {
+          "step": "greeting",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 10228
+        },
+        {
+          "step": "greeting",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 10897
+        },
+        {
+          "step": "greeting",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 9898
+        },
+        {
+          "step": "volume",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 10238
+        },
+        {
+          "step": "volume",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 10238
+        },
+        {
+          "step": "clock",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 2,
+          "bytes": 10238
+        },
+        {
+          "step": "readback",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 4,
+          "bytes": 10462
+        },
+        {
+          "step": "mismatch",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 4,
+          "bytes": 10372
+        },
+        {
+          "step": "unlisted",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 4,
+          "bytes": 10357
+        },
+        {
+          "step": "cancel",
+          "offered": [
+            "briefing",
+            "clock",
+            "desk_action",
+            "desk_add",
+            "desk_edit",
+            "desk_list",
+            "os_control",
+            "os_status",
+            "search_tools",
+            "timer",
+            "web_search"
+          ],
+          "rows": 4,
+          "bytes": 10356
+        }
+      ],
+      "results": [
+        {
+          "language": "ko",
+          "test": "greeting",
+          "text": "MOMO_OK"
+        },
+        {
+          "language": "en",
+          "test": "greeting",
+          "text": "MOMO_OK"
+        },
+        {
+          "language": "ja",
+          "test": "greeting",
+          "text": "MOMO_OK"
+        },
+        {
+          "language": "zh-CN",
+          "test": "greeting",
+          "text": "MOMO_OK"
+        },
+        {
+          "actual": 28,
+          "approved": false,
+          "offered": true,
+          "test": "requested-volume",
+          "text": "Declined. Nothing was changed."
+        },
+        {
+          "actual": 39,
+          "approved": true,
+          "offered": true,
+          "test": "requested-volume",
+          "text": "Adjust volume · 39%"
+        },
+        {
+          "answer": "CLOCK_OK",
+          "test": "clock"
+        },
+        {
+          "mismatchRejected": true,
+          "returnedMs": 26,
+          "test": "abort",
+          "unlistedRejected": true
+        }
+      ],
+      "exitCode": 0,
+      "errors": [],
+      "wallSeconds": 3.545
+    }
+  ],
+  "verified_utc": "2026-12-28T17:22:28+00:00"
+}

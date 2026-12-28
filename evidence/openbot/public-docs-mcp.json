@@ -1,0 +1,17 @@
+{
+  "elapsed_ms": 590,
+  "model_called": false,
+  "observed_utc": "2026-12-28T16:37:48.368243700+00:00",
+  "one_fixed_query": true,
+  "provider": "docs",
+  "sources": [
+    {
+      "characters": 700,
+      "date": "",
+      "freshness": "unknown",
+      "host": "developers.openai.com",
+      "https": true
+    }
+  ],
+  "tool": "search_openai_docs"
+}

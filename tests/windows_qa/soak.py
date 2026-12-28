@@ -75,6 +75,10 @@ close_desktop = api(user, "CloseDesktop", w.BOOL, HANDLE)
 enum_windows = api(user, "EnumDesktopWindows", w.BOOL, HANDLE, ENUM, w.LPARAM)
 owner = api(user, "GetWindowThreadProcessId", DWORD, w.HWND, PTR)
 visible = api(user, "IsWindowVisible", w.BOOL, w.HWND)
+iconic = api(user, "IsIconic", w.BOOL, w.HWND)
+dpi = api(user, "GetDpiForWindow", w.UINT, w.HWND)
+set_dpi = api(user, "SetThreadDpiAwarenessContext", PTR, PTR)
+metric = api(user, "GetSystemMetrics", c.c_int, c.c_int)
 client = api(user, "GetClientRect", w.BOOL, w.HWND, PTR)
 ping_window = api(user, "SendMessageTimeoutW", SIZE, w.HWND, w.UINT, w.WPARAM, w.LPARAM, w.UINT, w.UINT, PTR)
 post = api(user, "PostMessageW", w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
@@ -131,7 +135,7 @@ def profile_env(home):
 
 
 @contextlib.contextmanager
-def isolated(exe, profile):
+def isolated(exe, profile, *, window_size=None):
     name = "DeskPetQA-" + secrets.token_hex(16)
     # DESKTOP_READOBJECTS | CREATEWINDOW | CREATEMENU | ENUMERATE | WRITEOBJECTS.
     # No switch or hook rights. Only this new desktop is ever enumerated.
@@ -148,7 +152,10 @@ def isolated(exe, profile):
         checked(set_job(job, 9, c.byref(limits), c.sizeof(limits)))
         si = Start()
         si.size, si.desktop = c.sizeof(si), "WinSta0\\" + name
-        cmd = c.create_unicode_buffer(subprocess.list2cmdline([str(exe), "--home", str(profile), "--mock-audio"]))
+        args = [str(exe), "--home", str(profile), "--mock-audio"]
+        if window_size:
+            args.extend(["--size", window_size])
+        cmd = c.create_unicode_buffer(subprocess.list2cmdline(args))
         env = profile_env(profile)
         # CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED
         checked(start(str(exe), cmd, None, None, False, 0x08000404, env, str(exe.parent), c.byref(si), c.byref(proc)))
@@ -295,16 +302,37 @@ def monitor(args, dest, desk, proc, launch, report):
         # setting the requested 800x480 logical size on a scaled display.
         consecutive = consecutive + 1 if current and current == found else 0
         found = current
-        if consecutive >= 4:
+        if consecutive >= 4 and (not args.size or (found and "%dx%d" % found[1:] == args.size)):
             break
         time.sleep(0.05)
     if not found or consecutive < 4:
         raise RuntimeError("no simulator window on the private desktop")
     hwnd, width, height = found
+    if args.size and "%dx%d" % (width,height) != args.size:
+        raise RuntimeError("requested client size was not applied")
     report.update(window_ready_ms=round((time.monotonic() - launch) * 1000, 2),
                   client_size=[width, height], first_ping_ms=ping(hwnd, proc))
     if report["first_ping_ms"] is None:
         raise RuntimeError("simulator window did not respond")
+    last_geometry=None
+    def observe():
+        nonlocal last_geometry
+        ensure_owner(hwnd,proc)
+        rect=w.RECT()
+        checked(client(hwnd,c.byref(rect)))
+        current=window(desk,proc)
+        geometry={"client":[rect.right,rect.bottom],"visible":bool(visible(hwnd)),
+                  "minimized":bool(iconic(hwnd)),"same_window":bool(current and current[0]==hwnd),
+                  "dpi":dpi(hwnd),"display":[metric(0),metric(1)],"monitors":metric(80)}
+        if geometry!=last_geometry:
+            last_geometry=geometry
+            entry={"utc":now(),"from_start":round(time.monotonic()-launch,3),**geometry}
+            with (dest/"geometry.jsonl").open("a",encoding="utf8") as f:
+                f.write(json.dumps(entry)+"\n")
+            report["last_geometry"]=entry
+            report["geometry_records"]=report.get("geometry_records",0)+1
+        return current
+    observe()
     print(json.dumps(report), flush=True)
     rows, all_pings, pending = [], [], []
     origin = time.monotonic()
@@ -319,13 +347,18 @@ def monitor(args, dest, desk, proc, launch, report):
             final = at >= end
             if at >= next_ping or final:
                 ms = ping(hwnd, proc)
+                observe()
                 all_pings.append(ms)
                 pending.append(ms)
                 next_ping += args.ping
             if at >= next_sample or final:
-                if window(desk, proc) != found:
-                    raise RuntimeError("private simulator window changed or disappeared")
+                observed=observe()
+                if not observed or observed[0]!=hwnd:
+                    raise RuntimeError("private simulator window unavailable")
+                if observed != found and not args.track_resizes:
+                    raise RuntimeError("client size changed during fixed-size trial")
                 row = measure(proc.process)
+                row["client_size"]=list(observed[1:])
                 row.update(elapsed_s=round(time.monotonic() - origin, 4), **timings(pending))
                 if rows:
                     previous = rows[-1]
@@ -358,10 +391,15 @@ def main():
     ap.add_argument("--exe", required=True, type=Path)
     ap.add_argument("--sha256", required=True, type=str.lower)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--track-resizes",action="store_true",
+                    help="Track size changes of the same visible HWND, retaining the exact launch check")
     ap.add_argument("--seconds", type=int, default=90)
+    ap.add_argument("--size", choices=("800x480","1024x600","1024x768","1280x720","1280x800","1920x1080","480x800"),
+                    help="Require an exact native client size at launch and for every sample")
     ap.add_argument("--sample", type=int, default=15)
     ap.add_argument("--ping", type=int, default=5)
     args = ap.parse_args()
+    checked(set_dpi(-4))
     if not 1 <= args.ping <= args.sample <= args.seconds <= 7 * 86400:
         raise SystemExit("require 1 <= ping <= sample <= seconds <= 604800")
     if args.exe.name.lower() != "deskpet-simulator.exe" or checksum(args.exe) != args.sha256:
@@ -379,6 +417,8 @@ def main():
     save(profile / "settings.json", config)
     report = {
         "started_utc": now(), "simulator_sha256": args.sha256, "status": "running",
+        "requested_size": args.size,
+        "track_resizes":args.track_resizes,
         "script_sha256": checksum(Path(__file__)), "requested_s": args.seconds,
         "sample_interval_s": args.sample, "ping_interval_s": args.ping,
         "mode": "inactive private desktop, mock audio, isolated idle profile",
@@ -389,7 +429,7 @@ def main():
     save(dest / "summary.json", report)
     try:
         launch = time.monotonic()
-        with isolated(exe, profile) as (desk, proc):
+        with isolated(exe, profile, window_size=args.size) as (desk, proc):
             monitor(args, dest, desk, proc, launch, report)
         report["status"] = "passed"
     except BaseException as exc:

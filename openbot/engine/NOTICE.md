@@ -1,0 +1,9 @@
+# DeskPet OpenBot engine
+
+This is an independent headless adaptation of [CopilotKit OpenBot](https://github.com/CopilotKit/OpenBot/tree/3fb50d6596a6653005b478826d34a9babacee55a). CopilotKit does not supply the DeskPet integration or its local launchers.
+
+The source package files under `vendor/` are an unmodified subset of that revision of `agent-langgraph-ts`, the imported `shared` modules, and the original [MIT license](vendor/LICENSE). Copyright (c) 2026 CopilotKit. Their paths and SHA-256 digests are recorded in `upstream.lock.json`. The engine calls the original `runAgent` and OpenAI-compatible model adapter. Its replacement entry point provides Momo's role, validates the DeskPet protocol, and delegates every proposed action to the local Rust client.
+
+The runtime uses the production dependency versions in the upstream npm lockfile. The build generates `THIRD-PARTY-NOTICES.txt` and retains license files inside the installed packages. `notices/` supplies additional license texts for packages whose root tarballs omit them. `notices/sources.json` records their sources and hashes. The optional portable distributions include the official Node.js executable and its complete `NODE-LICENSE.txt`. No model weights, provider credentials, organization services, hosted Intelligence service, login flow, or browser assets are included.
+
+The compact worker in the portable packages is built with esbuild. It includes the original OpenBot LangGraph graph, its shared policies and its OpenAI-compatible adapter. The build turns the Node TypeScript import hook into a no-op after bundling the imports. Unused ChatAnthropic and ChatGoogle SDK constructors are blocked at build time. The associated provider SDKs and process launchers are excluded. The compact package aggregates its third-party license texts in `THIRD-PARTY-NOTICES.txt`. The original sources and supplemental notices are available in the DeskPet source package.

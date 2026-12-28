@@ -17,8 +17,8 @@ BASE = Path(__file__).resolve().parents[1]
 ARM = "aarch64-unknown-linux-gnu"
 WIN = "x86_64-pc-windows-msvc"
 NATIVE = {"runtime": ["momo"], "device": ["deskpet-admin", "deskpet-control"], "update": ["deskpet-update"]}
-VERSION = "1.0.1"
-NEXT = "1.0.2"
+VERSION = "1.0.2"
+NEXT = "1.0.3"
 
 
 def text(path, body):
@@ -97,8 +97,11 @@ def notices(folder, windows, offline):
         meta["notices"].append(ident)
         meta["notice_source"] = "standard license specified in crate metadata"
     folder.mkdir(parents=True,exist_ok=True)
-    for f in sorted((BASE/"rust"/"panel").glob("*-LICENSE.txt")):
-        shutil.copyfile(f, folder/f.name)
+    for section in ("panel","agent"):
+        for f in sorted((BASE/"rust"/section).glob("*-LICENSE.txt")):
+            shutil.copyfile(f, folder/f.name)
+    if not (folder/"OPENBOT-LICENSE.txt").is_file():
+        raise ValueError("Missing CopilotKit OpenBot attribution")
     text(folder/"components.json", json.dumps(packages, ensure_ascii=False, sort_keys=True, indent=2))
     body = ["Third-party notices for DeskPet OS 1.0 and Momo", "",
             "The component list in components.json maps each crate to its license text by SHA-256.",
@@ -120,6 +123,8 @@ def notices(folder, windows, offline):
 The native application uses Rust standard library components and third-party crates.
 See RUST-LIBRARY.txt for the original Rust library notices, components.json for the
 dependency inventory and THIRD_PARTY.txt for the associated license texts.
+The personal assistant profile and output policy adapt CopilotKit OpenBot.
+See OPENBOT-LICENSE.txt for the upstream MIT grant and copyright notice.
 Graphics adapted from Phosphor and Pinyin data remain under their supplied licenses.
 Application data and model weights are not distributed.
 """)

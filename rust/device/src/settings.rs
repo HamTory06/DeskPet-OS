@@ -25,7 +25,31 @@ const LIMIT: u64 = 65536;
 pub fn defaults() -> Value {
     json!({"mic":false,"camera":false,"audio":true,"alerts":true,"volume":28,
            "provider":"auto","servers":[],"rotation":90,"brightness":80,"share":false,
+           "displayMode":"auto","displayOutput":"auto",
            "language":"ko","reduceMotion":false,"reduceTransparency":false})
+}
+
+// Version 1.0.1 rejects unknown keys in "config". Put new fields in an
+// optional sibling object so rolling back cannot invalidate setup or privacy.
+fn monitor_fields(values: &Value) -> Value {
+    json!({"displayMode":values["displayMode"],"displayOutput":values["displayOutput"]})
+}
+fn attach_monitor_fields(record: &Value, fields: &mut Value) -> Result<()> {
+    let Some(screen) = record.get("display") else {
+        return Ok(());
+    };
+    let mode = screen["displayMode"].as_str().ok_or(INVALID)?;
+    let target = screen["displayOutput"].as_str().ok_or(INVALID)?;
+    if !screen.as_object().is_some_and(|v| v.len() == 2)
+        || !deskpet_system::valid_mode(mode)
+        || !matches!(target, "auto" | "hdmi" | "dsi")
+        || !fields.is_object()
+    {
+        return Err(INVALID.into());
+    }
+    fields["displayMode"] = json!(mode);
+    fields["displayOutput"] = json!(target);
+    Ok(())
 }
 
 pub fn nonce() -> Result<String> {
@@ -67,7 +91,7 @@ fn restricted_file(path: &Path, new: bool) -> std::io::Result<File> {
     opts.open(path)
 }
 
-/// A second instance cannot use the same notebook and budget at the same time.
+/// Prevent competing processes from writing to the same assistant profile.
 pub fn profile_lock(home: &Path) -> Result<File> {
     private_dir(home)?;
     let path = home.join("process.lock");
@@ -239,10 +263,15 @@ impl Settings {
             let res = (|| -> Result<(Value, bool)> {
                 let data: Value =
                     serde_json::from_slice(&read_private(&path)?).map_err(|_| INVALID)?;
-                Ok((
-                    s.merge(&data["config"], true)?,
-                    data["setup"].as_bool().ok_or(INVALID)?,
-                ))
+                let mut fields = s.merge(&data["config"], true)?;
+                // Invalid display metadata alone must never reset other settings.
+                if attach_monitor_fields(&data, &mut fields).is_err() {
+                    fields["displayMode"] = json!("auto");
+                    fields["displayOutput"] = json!("auto");
+                    s.warning
+                        .push_str("화면 연결 정보를 확인할 수 없어 자동 설정을 사용해요.");
+                }
+                Ok((fields, data["setup"].as_bool().ok_or(INVALID)?))
             })();
             match res {
                 Ok((v, b)) => {
@@ -284,7 +313,14 @@ impl Settings {
         read_private(&self.home.join("settings.json"))
             .ok()
             .and_then(|data| serde_json::from_slice::<Value>(&data).ok())
-            .is_some_and(|saved| saved["config"].get(key) == Some(expected))
+            .is_some_and(|saved| {
+                let section = if matches!(key, "displayMode" | "displayOutput") {
+                    "display"
+                } else {
+                    "config"
+                };
+                saved[section].get(key) == Some(expected)
+            })
     }
     pub fn public(&self) -> Value {
         let mut result = self.config.clone();
@@ -328,6 +364,8 @@ impl Settings {
                 "volume" => value.as_u64().is_some_and(|v| v <= 100),
                 "brightness" => value.as_u64().is_some_and(|v| (10..=100).contains(&v)),
                 "rotation" => matches!(value.as_u64(), Some(90 | 270)),
+                "displayMode" => value.as_str().is_some_and(deskpet_system::valid_mode),
+                "displayOutput" => matches!(value.as_str(), Some("auto" | "hdmi" | "dsi")),
                 "provider" => value.is_string(),
                 "language" => matches!(value.as_str(), Some("ko" | "en" | "ja" | "zh-CN")),
                 "servers" => internal && value.as_array().is_some_and(|v| v.len() <= 5),
@@ -356,7 +394,11 @@ impl Settings {
     pub fn change(&mut self, opts: &Value, setup: bool, internal: bool) -> Result<()> {
         let out = self.merge(opts, internal)?;
         let initial = setup || self.setup;
-        let fields = json!({"setup":initial,"config":out});
+        let mut stored = out.clone();
+        let base = stored.as_object_mut().ok_or(INVALID)?;
+        base.remove("displayMode");
+        base.remove("displayOutput");
+        let fields = json!({"setup":initial,"config":stored,"display":monitor_fields(&out)});
         atomic(
             &self.home.join("settings.json"),
             fields.to_string().as_bytes(),
@@ -370,7 +412,7 @@ impl Settings {
             .iter()
             .map(|k| (String::from(*k), self.config[*k].clone()))
             .collect();
-        let data = json!({"format":"deskpet-prefs-1","config":fields});
+        let data = json!({"format":"deskpet-prefs-1","config":fields,"display":monitor_fields(&self.config)});
         atomic(
             &self.home.join("preferences.backup"),
             data.to_string().as_bytes(),
@@ -391,13 +433,87 @@ impl Settings {
         {
             return Err(INVALID.into());
         }
-        self.merge(&data["config"], false)?;
         let mut out = data["config"].clone();
+        attach_monitor_fields(&data, &mut out)?;
+        self.merge(&out, false)?;
         for k in ["mic", "camera", "share"] {
             out[k] = json!(false)
         }
         Ok(out)
     }
+}
+
+/// The preinstalled engine is never reached over TCP. Its service account
+/// receives one per-device credential through systemd LoadCredential.
+pub fn bundled_engine(home: &Path) -> bool {
+    cfg!(target_os = "linux")
+        && home == Path::new("/var/lib/deskpet")
+        && Path::new("/opt/deskpet-openbot/server.mjs").is_file()
+        && Path::new("/etc/systemd/system/deskpet-openbot.socket").is_file()
+}
+
+/// Import only the local helper's bounded token, and only from an explicit
+/// pairing action. A simulator launched with a test home never reads the
+/// regular Windows user's engine token.
+pub fn local_engine_token(home: &Path) -> Result<String> {
+    const MISSING: &str = "이 기기의 OpenBot 엔진을 먼저 시작해 주세요.";
+    #[cfg(windows)]
+    let path = {
+        use std::os::windows::fs::MetadataExt;
+        let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        if let Some(root) =
+            local.filter(|root| root.is_absolute() && root.join("DeskPet-Simulator") == home)
+        {
+            let folder = root.join("DeskPet-OpenBot");
+            if fs::symlink_metadata(&folder)
+                .map_err(|_| MISSING)?
+                .file_attributes()
+                & 0x400
+                != 0
+            {
+                return Err(MISSING.into());
+            }
+            folder.join("engine.token")
+        } else {
+            home.join("openbot.token")
+        }
+    };
+    #[cfg(not(windows))]
+    let path = home.join("openbot.token");
+    #[cfg(target_os = "linux")]
+    if bundled_engine(home) && fs::symlink_metadata(&path).is_err() {
+        // The first explicit pairing creates the token. Never put a fixed
+        // token in the disk image, installer, first-boot log or backup.
+        let token = format!("{}{}", nonce()?, nonce()?);
+        if let Ok(mut f) = restricted_file(&path, true) {
+            f.write_all(token.as_bytes())
+                .and_then(|_| f.sync_all())
+                .map_err(|_| MISSING)?;
+        }
+    }
+    let meta = fs::symlink_metadata(&path).map_err(|_| MISSING)?;
+    if !meta.is_file() || meta.len() > 258 {
+        return Err(MISSING.into());
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 {
+            return Err(MISSING.into());
+        }
+    }
+    let mut token =
+        String::from_utf8(read_private(&path).map_err(|_| MISSING)?).map_err(|_| MISSING)?;
+    if token.ends_with('\n') {
+        token.pop();
+        if token.ends_with('\r') {
+            token.pop();
+        }
+    }
+    if token.is_empty() || token.contains(['\n', '\r']) {
+        return Err(MISSING.into());
+    }
+    Ok(token)
 }
 
 /// Additional connections share the same per-user protection as the 1.0 key file.
@@ -465,6 +581,70 @@ mod tests {
         poisoned["config"]["share"] = json!(true);
         assert!(reopened.load_backup(&poisoned).is_err());
     }
+    #[test]
+    fn monitor_preferences_do_not_break_previous_config_or_restore_secrets() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("settings.json");
+        let mut settings = Settings::open(tmp.path(), checker).unwrap();
+        settings
+            .change(
+                &json!({"brightness":57,"camera":true,"displayOutput":"hdmi",
+                      "displayMode":"1920x1080","language":"ja"}),
+                true,
+                false,
+            )
+            .unwrap();
+        let mut record: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert!(record["config"].get("displayMode").is_none());
+        assert!(record["config"].get("displayOutput").is_none());
+        assert_eq!(record["config"]["brightness"], 57);
+        assert_eq!(record["display"]["displayMode"], "1920x1080");
+        assert_eq!(record["display"]["displayOutput"], "hdmi");
+        assert!(settings.readback("displayMode", &json!("1920x1080")));
+        let b = settings.backup().unwrap();
+        assert_eq!(b["config"].as_object().unwrap().len(), 7);
+        assert_eq!(b["display"].as_object().unwrap().len(), 2);
+        let reopen = Settings::open(tmp.path(), checker).unwrap();
+        assert!(reopen.setup);
+        assert_eq!(reopen.public()["language"], "ja");
+        assert_eq!(reopen.public()["displayMode"], "1920x1080");
+        let restored = reopen.load_backup(&b).unwrap();
+        assert_eq!(restored["displayMode"], "1920x1080");
+        assert_eq!(restored["camera"], false);
+        for invalid in [
+            json!("1920x1080;extra"),
+            json!("0x0"),
+            json!("4096x4096"),
+            json!(65),
+        ] {
+            let mut fake = b.clone();
+            fake["display"]["displayMode"] = invalid.clone();
+            assert!(reopen.load_backup(&fake).is_err());
+            assert!(settings
+                .change(&json!({"displayMode":invalid}), false, false)
+                .is_err());
+        }
+        let mut fake = b.clone();
+        fake["display"]["mic"] = json!(true);
+        assert!(reopen.load_backup(&fake).is_err());
+        record["display"]["displayMode"] = json!("../../other");
+        atomic(&path, record.to_string().as_bytes()).unwrap();
+        let repaired = Settings::open(tmp.path(), checker).unwrap();
+        assert!(!repaired.warning.is_empty());
+        assert!(repaired.setup);
+        assert_eq!(repaired.public()["displayMode"], "auto");
+        assert_eq!(repaired.public()["displayOutput"], "auto");
+        assert_eq!(repaired.public()["brightness"], 57);
+        assert_eq!(repaired.public()["language"], "ja");
+        record.as_object_mut().unwrap().remove("display");
+        atomic(&path, record.to_string().as_bytes()).unwrap();
+        let legacy = Settings::open(tmp.path(), checker).unwrap();
+        assert!(legacy.warning.is_empty());
+        assert!(legacy.setup);
+        assert_eq!(legacy.public()["displayMode"], "auto");
+        assert_eq!(legacy.public()["brightness"], 57);
+    }
+
     #[test]
     fn invalid_configs_and_lock() {
         let tmp = tempfile::tempdir().unwrap();

@@ -1,4 +1,5 @@
-//! Fixed logical pixels, scaled once at presentation. All glyphs are rasterised from local fonts.
+//! Logical layout, native-resolution vector graphics, masks and local font rasterization.
+use crate::viewport::Viewport;
 use ab_glyph::{point, Font, FontArc, FontVec, GlyphId};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -266,7 +267,7 @@ impl Face {
         let bounds = outline.px_bounds();
         let w = bounds.width() as usize;
         let h = bounds.height() as usize;
-        if w > 176 || h > 176 {
+        if w > 672 || h > 672 {
             return Raster::default();
         }
         let mut alpha = vec![0; w * h];
@@ -324,6 +325,7 @@ impl Fallbacks {
 }
 pub struct Canvas {
     pub image: Pixmap,
+    pub(crate) viewport: Viewport,
     faces: [Face; 2],
     alternate: Option<[Face; 2]>,
     fallback: Fallbacks,
@@ -352,6 +354,7 @@ impl Canvas {
         });
         Ok(Self {
             image: Pixmap::new(W as u32, H as u32).ok_or("화면 메모리가 부족합니다.")?,
+            viewport: Viewport::default(),
             faces: [regular, bold],
             alternate: None,
             locale: Locale::Ko,
@@ -369,6 +372,56 @@ impl Canvas {
             #[cfg(test)]
             labels: vec![],
         })
+    }
+    /// Keep font handles and path data when moving between displays. Every
+    /// bitmap, mask and glyph cache depends on the size and must be retired.
+    pub fn resize(&mut self, width: u32, height: u32) -> Result<bool, String> {
+        let next = Viewport::raster(width, height);
+        if next.width == self.viewport.width && next.height == self.viewport.height {
+            return Ok(false);
+        }
+        self.active = None;
+        self.backdrop = None;
+        self.welcome_base = None;
+        self.mist = None;
+        self.tiles.clear();
+        self.face_parts.clear();
+        self.masks.clear();
+        self.letters.clear();
+        self.image = Pixmap::new(next.width, next.height).ok_or("화면 메모리가 부족합니다.")?;
+        self.viewport = next;
+        Ok(true)
+    }
+    fn mask_cap(&self) -> usize {
+        let px = self.viewport.width as usize * self.viewport.height as usize;
+        ((28 * 1024 * 1024) / px.max(1)).clamp(3, 9)
+    }
+    pub fn end_window_animation(&mut self, original: &Pixmap, inset: i32, opacity: f32) {
+        if self.viewport.original() {
+            self.blit(original, FULL.inset(inset), opacity);
+            return;
+        }
+        let scale = 1. - 2. * inset as f32 / H as f32;
+        let t = Transform::from_row(
+            scale,
+            0.,
+            0.,
+            scale,
+            original.width() as f32 * (1. - scale) * 0.5,
+            original.height() as f32 * (1. - scale) * 0.5,
+        );
+        self.image.draw_pixmap(
+            0,
+            0,
+            original.as_ref(),
+            &PixmapPaint {
+                opacity,
+                quality: tiny_skia::FilterQuality::Bilinear,
+                ..Default::default()
+            },
+            t,
+            None,
+        );
     }
     pub fn set_locale(&mut self, locale: Locale) {
         self.literal = false;
@@ -400,23 +453,27 @@ impl Canvas {
         self.labels.clear();
         self.active = None;
         self.image.fill(color(rgb, 255));
-        if self.letters.len() > 5100 {
+        if self.letters.len() > (5100. / self.viewport.scale.max(1.)).round() as usize {
             self.letters.clear()
         }
-        if self.masks.len() > 8 {
+        if self.masks.len() > self.mask_cap() {
             self.masks.clear()
         }
     }
     pub fn clip(&mut self, b: R, radius: i32) {
         self.active = Some((b, radius));
+        if self.masks.len() >= self.mask_cap() && !self.masks.contains_key(&(b, radius)) {
+            self.masks.clear();
+        }
+        let view = self.viewport;
         self.masks.entry((b, radius)).or_insert_with(|| {
-            let mut mask = Mask::new(W as u32, H as u32).expect("display mask");
+            let mut mask = Mask::new(view.width, view.height).expect("display mask");
             if b.w > 0 && b.h > 0 {
                 mask.fill_path(
                     &box_path(b, radius),
                     FillRule::Winding,
                     radius != 0,
-                    Transform::identity(),
+                    view.matrix(),
                 );
             }
             mask
@@ -428,12 +485,16 @@ impl Canvas {
     pub fn current_clip(&self) -> R {
         self.active.map(|(b, _)| b).unwrap_or(FULL)
     }
+    pub fn layout_clip(&self) -> R {
+        let stage = self.viewport.surface();
+        self.active.map(|(b, _)| b.clip(stage)).unwrap_or(stage)
+    }
     pub fn path(&mut self, path: &Path, col: Ink, a: u8, t: Transform) {
         self.image.fill_path(
             path,
             &paint(col, a),
             FillRule::Winding,
-            t,
+            self.viewport.compose(t),
             self.active.and_then(|id| self.masks.get(&id)),
         );
     }
@@ -448,7 +509,7 @@ impl Canvas {
             path,
             &paint(col, a),
             &stroke,
-            t,
+            self.viewport.compose(t),
             self.active.and_then(|id| self.masks.get(&id)),
         );
     }
@@ -473,13 +534,25 @@ impl Canvas {
             return;
         }
         if radius == 0 {
+            if b == FULL && self.active.is_none() && !self.viewport.original() {
+                if let Some(rect) = tiny_skia::Rect::from_xywh(
+                    0.,
+                    0.,
+                    self.viewport.width as f32,
+                    self.viewport.height as f32,
+                ) {
+                    self.image
+                        .fill_rect(rect, &paint(col, a), Transform::identity(), None);
+                }
+                return;
+            }
             if let Some(rec) =
                 tiny_skia::Rect::from_xywh(b.x as f32, b.y as f32, b.w as f32, b.h as f32)
             {
                 self.image.fill_rect(
                     rec,
                     &paint(col, a),
-                    Transform::identity(),
+                    self.viewport.matrix(),
                     self.active.and_then(|id| self.masks.get(&id)),
                 );
             }
@@ -530,7 +603,7 @@ impl Canvas {
             path,
             &brush,
             FillRule::Winding,
-            t,
+            self.viewport.compose(t),
             self.active.and_then(|id| self.masks.get(&id)),
         );
     }
@@ -567,7 +640,7 @@ impl Canvas {
             path,
             &brush,
             FillRule::Winding,
-            t,
+            self.viewport.compose(t),
             self.active.and_then(|id| self.masks.get(&id)),
         );
     }
@@ -603,7 +676,9 @@ impl Canvas {
                 path,
                 &paint(col, 255),
                 FillRule::Winding,
-                Transform::from_row(scale, 0., 0., scale, x as f32, y as f32),
+                self.viewport.compose(Transform::from_row(
+                    scale, 0., 0., scale, x as f32, y as f32,
+                )),
                 self.active.and_then(|id| self.masks.get(&id)),
             );
         }
@@ -614,7 +689,8 @@ impl Canvas {
                 return;
             };
             let mut tiny = Pixmap::new(40, 24).expect("compact backdrop");
-            let mut out = Pixmap::new(W as u32, H as u32).expect("backdrop");
+            let (w, h) = (original.width(), original.height());
+            let mut out = Pixmap::new(w, h).expect("backdrop");
             let filter = PixmapPaint {
                 quality: tiny_skia::FilterQuality::Bilinear,
                 ..Default::default()
@@ -624,7 +700,7 @@ impl Canvas {
                 0,
                 original.as_ref(),
                 &filter,
-                Transform::from_scale(0.05, 0.05),
+                Transform::from_scale(40. / w as f32, 24. / h as f32),
                 None,
             );
             out.draw_pixmap(
@@ -632,7 +708,7 @@ impl Canvas {
                 0,
                 tiny.as_ref(),
                 &filter,
-                Transform::from_scale(20., 20.),
+                Transform::from_scale(w as f32 / 40., h as f32 / 24.),
                 None,
             );
             self.mist = Some(out);
@@ -668,7 +744,7 @@ impl Canvas {
             0,
             pix.as_ref(),
             &paint,
-            t,
+            self.viewport.compose(t),
             self.active.and_then(|id| self.masks.get(&id)),
         );
     }
@@ -783,7 +859,7 @@ impl Canvas {
         }
     }
     pub fn text(&mut self, text: &str, b: R, size: i32, bold: bool, ink: Ink, align: Align) {
-        let area = b.clip(FULL).clip(self.current_clip());
+        let area = b.clip(self.layout_clip());
         if text.is_empty() || area.w <= 0 || area.h <= 0 {
             return;
         }
@@ -798,7 +874,12 @@ impl Canvas {
             .unwrap_or(&self.faces)
             .get(bold as usize)
             .unwrap();
-        let baseline = b.cy() + (size as f32 * face.baseline).round() as i32;
+        let view = self.viewport;
+        let area = view.physical(area);
+        let raster_size = (size as f32 * view.scale).round().max(1.) as i32;
+        let baseline =
+            (view.top + b.cy() as f32 * view.scale + size as f32 * view.scale * face.baseline)
+                .round() as i32;
         let mut pos = match align {
             Align::Left => b.x,
             Align::Center => b.cx() - self.width(&text, size, bold) / 2,
@@ -813,13 +894,13 @@ impl Canvas {
             if !ch.is_whitespace() {
                 let map = self
                     .letters
-                    .entry((ch, size, bold))
-                    .or_insert_with(|| face.glyph(ch, size));
-                let left = pos.round() as i32 + map.x;
+                    .entry((ch, raster_size, bold))
+                    .or_insert_with(|| face.glyph(ch, raster_size));
+                let left = (view.left + pos * view.scale).round() as i32 + map.x;
                 let top = baseline + map.y;
                 let glyph = r(left, top, map.w, map.h).clip(area);
                 for y in glyph.y..glyph.bottom() {
-                    let row_start = ((y * W + glyph.x) * 4) as usize;
+                    let row_start = ((y * view.width as i32 + glyph.x) * 4) as usize;
                     let src_start = ((y - top) * map.w + glyph.x - left) as usize;
                     for (dx, src) in (src_start..src_start + glyph.w as usize).enumerate() {
                         let dest = row_start + dx * 4;

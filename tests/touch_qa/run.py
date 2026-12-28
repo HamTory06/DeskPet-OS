@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import base64
+import hashlib
 from datetime import datetime, timezone
 import json
 import math
@@ -17,12 +18,19 @@ import time
 from prepare import HERE, private, require, verify, vm
 
 
-def boot(tmp,work,base,env,angle,identity,subpixel):
+def boot(tmp,work,base,env,angle,identity,subpixel,preview):
     # Reuse the pinned initramfs serializer, never the normal interactive viewer.
     (tmp/"guest").symlink_to(work/"guest",target_is_directory=True)
     for src,dest in (("guest-init.sh","guest-init"),
                      ("guest_contact.py","viewer-qa")):
         (tmp/dest).write_bytes((HERE/src).read_bytes())
+    if preview:
+        # An optional preview lives only in the private initramfs + qcow2.
+        # Keep the normal release command free of a second disk or host share.
+        with (tmp/"viewer-qa").open("ab") as handle:
+            handle.write(b"\n")
+            for start in range(0,len(preview),3*1024):
+                handle.write(b"#~"+base64.b64encode(preview[start:start+3*1024])+b"\n")
     vm.HERE=tmp
     vm.MODULES=(*vm.MODULES,"uinput")
     kernel,archive=vm.initramfs(tmp)
@@ -34,6 +42,8 @@ def boot(tmp,work,base,env,angle,identity,subpixel):
             and info["virtual-size"]==vm.IMAGE_BYTES,"Invalid backing file")
     flags="console=ttyAMA0 root=/dev/vda2 rw panic=1 loglevel=3 systemd.show_status=no "
     flags+=f"systemd.unit=deskpet.target vt.global_cursor_default=0 quiet deskpet.touchqa=1 deskpet.rotation={angle}"
+    if preview:
+        flags+=" deskpet.touchpreview="+hashlib.sha256(preview).hexdigest()
     if identity:
         flags+=" deskpet.identitycontrol=1"
     if subpixel:
@@ -124,7 +134,7 @@ def observe(proc,tmp,out):
     return scans
 
 
-def assess(out,scans,angle,negative,expected,subpixel):
+def assess(out,scans,angle,negative,expected,subpixel,preview_digest):
     log=(out/"console.log").read_text(errors="replace")
     require("TOUCHQA_COMPLETE" in log,"Guest acceptance missing. See "+str(out/"console.log"))
     raw=log.partition("TOUCHQA_PNG_BEGIN\n")[2].partition("TOUCHQA_PNG_END")[0]
@@ -137,8 +147,13 @@ def assess(out,scans,angle,negative,expected,subpixel):
                 physical_px=[480,800],scanout=scans,raw_sha256=expected,
                 input_units_per_pixel=10 if subpixel else 1,
                 control="identity" if negative else "production",firmware="QEMU virt",kernel=vm.KERNEL)
+    info.update(preview_sha256=preview_digest)
+    if preview_digest:
+        require(info["native_sha256"]==preview_digest,"Overlay binary does not match the supplied preview")
     require(info["rotation"]==angle and info["backend"]=="rust-wayland" and info["panel"]==[800,480],
             "Invalid orientation or native Rust runtime")
+    require(info["display_info"]["aspectRatio"]=="5:3" and info["display_info"]["supportedRatios"]==["5:3"],
+            "Expected exactly one oriented DSI ratio")
     require(len(scans)==5,"Five panel samples required")
     require("TOUCHQA_DEVICE" in log and "ID_INPUT_TOUCHSCREEN=1" in log,"No udev touch evidence")
     for i,sample in enumerate(scans,1):
@@ -181,28 +196,58 @@ def main():
     args.add_argument("--work",type=Path,required=True)
     args.add_argument("--base",type=Path,required=True)
     args.add_argument("--sha256",required=True)
+    args.add_argument("--preview",type=Path,help="Optional ARM64 momo test build, overlay only")
+    args.add_argument("--preview-sha256",help="Trusted preview ELF digest, required with --preview")
     args.add_argument("--rotation",type=int,choices=(90,270),required=True)
     args.add_argument("--identity-control",action="store_true")
     args.add_argument("--subpixel",action="store_true",
                       help="Comparison sensor only. Use ten input units per display pixel.")
     args.add_argument("--run",required=True,help="New subdirectory of --work")
+    args.add_argument("--evidence",type=Path,help="Optional new output directory for the numeric and image evidence only")
     a=args.parse_args()
     os.umask(0o077)
     work=private(a.work)
     env=verify(work)
     require(re.fullmatch("[a-z0-9_-]{1,36}",a.run),"Invalid run name")
     require(re.fullmatch("[0-9a-f]{64}",a.sha256),"Expected trusted raw image SHA-256")
+    preview=None
+    require(bool(a.preview)==bool(a.preview_sha256),"Supply both preview path and SHA-256 or neither")
+    if a.preview:
+        require(a.preview.is_file() and not a.preview.is_symlink() and 4096<a.preview.stat().st_size<64<<20,
+                "A regular ARM64 preview is required")
+        preview=a.preview.read_bytes()
+        require(preview[:6]==b"\x7fELF\x02\x01" and preview[18:20]==b"\xb7\0"
+                and hashlib.sha256(preview).hexdigest()==a.preview_sha256,"Preview digest or ABI mismatch")
     vm.verify_raw(a.base)
     base=a.base.resolve()
     require(vm.digest(base)==a.sha256,"Verify the raw image before boot")
+    if a.evidence:
+        a.evidence.mkdir(mode=0o700)
+        # UNIX sockets and temporary logs stay in this user's private Linux
+        # directory. Only the explicitly listed non-secret results survive.
+        with tempfile.TemporaryDirectory(dir=work,prefix=a.run+"-") as root:
+            out=Path(root)
+            try:
+                perform(a,work,base,env,preview,out)
+            finally:
+                for name in ("scanout.json","result.json","portrait.png","touch-check.png","dock.png","display.png"):
+                    src=out/name
+                    if src.is_file() and not src.is_symlink():
+                        with (a.evidence/name).open("xb") as dest:
+                            dest.write(src.read_bytes())
+        return
     out=work/a.run
     out.mkdir(mode=0o700)
+    perform(a,work,base,env,preview,out)
+
+
+def perform(a,work,base,env,preview,out):
     if os.getpriority(os.PRIO_PROCESS,0)<12:
         os.nice(12-os.getpriority(os.PRIO_PROCESS,0))
     try:
         with tempfile.TemporaryDirectory(dir=out,prefix="vm-") as d:
             tmp=Path(d)
-            proc=boot(tmp,work,base,env,a.rotation,a.identity_control,a.subpixel)
+            proc=boot(tmp,work,base,env,a.rotation,a.identity_control,a.subpixel,preview)
             try:
                 scans=observe(proc,tmp,out)
             finally:
@@ -217,7 +262,7 @@ def main():
                            cwd=tmp,env=env,check=True)
     finally:
         require(vm.digest(base)==a.sha256,"Base image was changed")
-    assess(out,scans,a.rotation,a.identity_control,a.sha256,a.subpixel)
+    assess(out,scans,a.rotation,a.identity_control,a.sha256,a.subpixel,a.preview_sha256)
 
 
 if __name__=="__main__":

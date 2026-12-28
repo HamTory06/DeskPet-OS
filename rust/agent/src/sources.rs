@@ -58,6 +58,7 @@ fn dangerous(s: &str) -> bool {
 }
 
 pub(crate) fn confidential(s: &str) -> bool {
+    re!(r#"(?i)\bx-openbot-agent-token\b["']?\s*[:=]"#).is_match(s) ||
     re!(concat!(r"(?i)(?:^|[^a-z0-9])(?:sk-|tvly-|ghp_|github_pat_|xox[baprs]-)\S{5,}|\bbearer\s+\S{5,}",
        r"|(?:token|password|secret|access[_-]?key|api[_-]?key|signature|credential|session[_-]?id)\s*[:=]")).is_match(s)
 }

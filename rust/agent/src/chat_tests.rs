@@ -25,6 +25,7 @@ fn no_provider_bypasses_consent_and_pii_precedes_connection() {
         ("claude", "Claude"),
         ("gemini", "Gemini"),
         ("gateway", "API Gateway"),
+        ("openbot", "OpenBot"),
         ("lmstudio", "LM Studio"),
         ("ollama", "Ollama"),
     ] {

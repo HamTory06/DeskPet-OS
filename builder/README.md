@@ -4,7 +4,7 @@
 
 ## 배포용 빌더에서 재현하기
 
-1. **DeskPet-OS-1.0-builder-offline.zip**을 풀면 `DeskPet-OS-1.0-builder` 폴더에 검증된 캐시와 ARM64 실행 파일이 있습니다. 작은 **builder.zip**도 같은 구조이며 처음 실행할 때 검증된 원본 파일을 내려받습니다. 소스 ZIP에는 실행 파일과 전체 캐시가 없으므로 아래의 Rust 빌드부터 시작하세요.
+1. **DeskPet-OS-1.0-builder-offline.zip**을 풀면 `DeskPet-OS-1.0-builder` 폴더에 검증된 캐시와 ARM64 실행 파일이 있습니다. 작은 **builder.zip**은 배포판과 시스템 패키지를 내려받습니다. 이 경우 동일 릴리스의 `DeskPet-OpenBot-1.0-linux-arm64.tar.xz`와 `DeskPet-Model-1.0-linux-arm64.tar.gz`를 풀지 않고 `cache/`에 넣으세요. 소스에서 시작할 때도 두 묶음이 필요합니다. 소스 ZIP에는 실행 파일과 전체 캐시가 없으므로 아래의 Rust 빌드부터 시작하세요.
 2. Python 3.11 이상, curl, sudo가 필요 없는 dpkg-deb, xz, sfdisk, e2fsck, depmod, tar와 CA 인증서가 필요합니다. Ubuntu에서는 `python3 curl ca-certificates dpkg xz-utils fdisk e2fsprogs kmod tar` 패키지를 확인하세요.
 3. `work`는 기존 자료가 없는 새 Linux 디렉터리로 지정합니다. WSL의 Windows 공유 경로는 캐시와 최종 출력에만 사용하세요. 작업 공간은 16 GiB 이상, 출력 위치는 2 GiB 이상 여유를 권장합니다. 메모리 디스크를 쓰면 가상 머신과 압축 프로그램이 쓸 RAM도 별도로 필요합니다.
 4. 압축을 푼 폴더 최상단에서 다음 명령을 실행합니다. 동일한 작업 폴더나 기존 출력 이미지를 덮어쓰지 않습니다.
@@ -16,7 +16,7 @@ bash builder/build.sh --cache "$PWD/cache" \
   --threads 4 --test-existing
 ~~~
 
-`--check`는 캐시 크기와 해시, QEMU 실행 가능 여부를 점검합니다. 일반 빌드는 공식 Pi OS Lite 원본 1개, 추가 ARM64 패키지 77개, 가상 머신용 2개, 격리된 Ubuntu 호스트 도구 27개를 사용합니다. 버전과 SHA-256은 `builder/lock.json`과 `builder/host-noble.json`에 고정돼 있습니다. 빌드할 때는 임시 폴더에 필요한 호스트 도구를 풉니다. 배포처에 고정한 버전이 없다면 기존 검증 캐시를 사용합니다.
+`--check`는 캐시 크기와 해시, QEMU 실행 가능 여부를 점검합니다. 일반 빌드는 공식 Pi OS Lite 원본 1개, 추가 ARM64 패키지 77개, 가상 머신용 2개, 격리된 Ubuntu 호스트 도구 27개를 사용합니다. 여기에 ARM64 엔진과 모델 묶음 2개를 추가하여 총 109개 파일을 검사합니다. 버전과 SHA-256은 `builder/lock.json`, `builder/host-noble.json`, `install/embedded-ai.txt`에 고정돼 있습니다. 빌드할 때는 임시 폴더에 필요한 호스트 도구를 풉니다. 배포처에 고정한 버전이 없다면 기존 검증 캐시를 사용합니다.
 
 원본과 패키지 목록을 고정해도 파일시스템·initramfs 작성 시각과 압축 환경에 따라 이미지 전체 해시가 달라질 수 있습니다. Rust 빌드 디렉터리와 링커의 출력 배치가 달라지면 재컴파일한 앱의 바이트도 달라질 수 있습니다. 새로 만든 배포 파일은 그 빌드가 생성한 해시로 검증하세요. 입력과 산출물은 다음과 같이 구분합니다.
 
@@ -30,7 +30,7 @@ bash builder/build.sh --cache "$PWD/cache" \
 | 초기 설정 | 별도 부팅에서 Imager의 테스트 계정과 네트워크 설정 감지, 별도 기기 ID |
 | 내보내기 | 읽기 전용 FAT32 및 ext4 검사, XZ 압축과 전체 역변환 SHA-256, 로컬 매니페스트 |
 
-빌더에 있는 `fixtures/next-momo`는 시험 전용 1.0.2 후보입니다. 실제 설치 대상의 `payload/`에는 포함하지 않습니다. 서명 키와 업데이트 패키지는 일회용 가상 기기의 메모리에서 생성됩니다. 시험용 ARM 커널, 서비스, 이더넷·USB·입력 장치와 사용자 데이터는 배포 이미지로 복사하지 않습니다.
+빌더에 있는 `fixtures/next-momo`는 시험 전용 1.0.3 후보입니다. 실제 설치 대상의 `payload/`에는 포함하지 않습니다. 서명 키와 업데이트 패키지는 일회용 가상 기기의 메모리에서 생성됩니다. 시험용 ARM 커널, 서비스, 이더넷·USB·입력 장치와 사용자 데이터는 배포 이미지로 복사하지 않습니다.
 
 ## 소스에서 Rust 바이너리 만들기
 

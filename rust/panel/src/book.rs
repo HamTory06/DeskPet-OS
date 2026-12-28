@@ -590,11 +590,22 @@ impl View<'_> {
     }
 
     fn overlay_title(&mut self, title: &str) {
+        self.overlay_bar(title, FULL);
+    }
+    fn overlay_bar(&mut self, title: &str, stage: R) {
         self.c.begin(BG);
-        self.c.gradient(r(0, 0, 800, 60), 0, WHITE, 0xf8f9fb);
-        self.c.tint(r(0, 59, 800, 1), 0, 0x52617f, 37);
-        self.traffic(44, 30, "닫기", "back", 0xff605b, 0);
-        self.c.left(title, r(81, 4, 445, 52), 22, true, INK);
+        self.c
+            .gradient(r(stage.x, stage.y, stage.w, 60), 0, WHITE, 0xf8f9fb);
+        self.c
+            .tint(r(stage.x, stage.y + 59, stage.w, 1), 0, 0x52617f, 37);
+        self.traffic(stage.x + 44, stage.y + 30, "닫기", "back", 0xff605b, 0);
+        self.c.left(
+            title,
+            r(stage.x + 81, stage.y + 4, stage.w - 355, 52),
+            22,
+            true,
+            INK,
+        );
     }
     fn option_card(&mut self, b: R, glyph: &'static str, title: &str, text: &str, act: Action) {
         let down = self.pressed(&act);
@@ -804,10 +815,14 @@ impl View<'_> {
         );
     }
     fn calendar(&mut self, d: &Draft, month: NaiveDate) {
-        self.overlay_title(&self.m.fill(
-            "{0}년 {1}월",
-            &[&month.year().to_string(), &month.month().to_string()],
-        ));
+        let stage = self.c.viewport.desktop();
+        self.overlay_bar(
+            &self.m.fill(
+                "{0}년 {1}월",
+                &[&month.year().to_string(), &month.month().to_string()],
+            ),
+            stage,
+        );
         for (i, (text, icon, step)) in [
             ("이전 해", "caret-double-left", -12),
             ("이전 달", "caret-left", -1),
@@ -818,7 +833,7 @@ impl View<'_> {
         .enumerate()
         {
             self.symbol(
-                r(519 + 67 * i as i32, 6, 59, 48),
+                r(stage.right() - 281 + 67 * i as i32, stage.y + 6, 59, 48),
                 text,
                 icon,
                 "quiet",
@@ -827,64 +842,136 @@ impl View<'_> {
         }
         let today = self.m.time.date_naive();
         let selected = d.day.unwrap_or(today);
-        self.group(r(19, 77, 186, 208));
-        self.c.center(
-            &self.m.fill(
-                "{0}년 {1}월",
-                &[&selected.year().to_string(), &selected.month().to_string()],
-            ),
-            r(22, 101, 180, 37),
-            17,
-            true,
-            INK,
+        let portrait = self.c.viewport.upright();
+        let selected_month = self.m.fill(
+            "{0}년 {1}월",
+            &[&selected.year().to_string(), &selected.month().to_string()],
         );
-        self.c.center(
-            &selected.day().to_string(),
-            r(22, 136, 180, 89),
-            64,
-            false,
-            INK,
+        let weekday = self.m.fill(
+            "{0}요일",
+            &[self.m.tr(dow(selected.weekday().num_days_from_monday()))],
         );
-        self.c.center(
-            &self.m.fill(
-                "{0}요일",
-                &[self.m.tr(dow(selected.weekday().num_days_from_monday()))],
-            ),
-            r(22, 224, 180, 36),
-            17,
-            true,
-            HINT,
-        );
-        self.btn(
-            r(18, 296, 188, 50),
-            "오늘",
-            "",
-            "quiet",
-            N("relative-day", 0),
-        );
-        self.btn(
-            r(18, 355, 188, 51),
-            "내일",
-            "",
-            "quiet",
-            N("relative-day", 1),
-        );
-        if d.kind == "task" {
-            self.btn(
-                r(18, 416, 188, 47),
-                "기한 없음",
-                "minus",
-                "ghost",
-                Do("no-date"),
+        let task = d.kind == "task";
+        let grid = if portrait {
+            let height = ((stage.h - 600) / 4).clamp(120, 192);
+            let header = r(stage.x + 20, stage.y + 77, stage.w - 40, height);
+            self.group(header);
+            self.c.center(
+                &selected.day().to_string(),
+                r(header.x + 12, header.cy() - 52, 147, 104),
+                74,
+                false,
+                INK,
+            );
+            self.c
+                .rect(r(header.x + 161, header.cy() - 38, 1, 76), 0, LINE);
+            self.c.left(
+                &selected_month,
+                r(header.x + 187, header.cy() - 46, 260, 43),
+                24,
+                true,
+                INK,
+            );
+            self.c.left(
+                &weekday,
+                r(header.x + 187, header.cy() - 1, 260, 43),
+                20,
+                false,
+                HINT,
+            );
+            for (i, name) in ["오늘", "내일"].into_iter().enumerate() {
+                self.btn(
+                    r(
+                        header.right() - 300 + i as i32 * 144,
+                        header.cy() - if task { 55 } else { 29 },
+                        135,
+                        58,
+                    ),
+                    name,
+                    "",
+                    "quiet",
+                    N("relative-day", i as i64),
+                );
+            }
+            if task {
+                self.btn(
+                    r(header.right() - 299, header.cy() + 7, 276, 47),
+                    "기한 없음",
+                    "minus",
+                    "ghost",
+                    Do("no-date"),
+                );
+            }
+            r(
+                header.x,
+                header.bottom() + 15,
+                header.w,
+                stage.bottom() - header.bottom() - 32,
             )
-        }
-        let grid = r(222, 77, 558, 386);
+        } else {
+            let panel = r(stage.x + 19, stage.y + 77, 186, stage.h - 272);
+            self.group(panel);
+            self.c.center(
+                &selected_month,
+                r(panel.x + 3, panel.cy() - 80, 180, 37),
+                17,
+                true,
+                INK,
+            );
+            self.c.center(
+                &selected.day().to_string(),
+                r(panel.x + 3, panel.cy() - 45, 180, 89),
+                64,
+                false,
+                INK,
+            );
+            self.c.center(
+                &weekday,
+                r(panel.x + 3, panel.cy() + 43, 180, 36),
+                17,
+                true,
+                HINT,
+            );
+            self.btn(
+                r(stage.x + 18, stage.bottom() - 184, 188, 50),
+                "오늘",
+                "",
+                "quiet",
+                N("relative-day", 0),
+            );
+            self.btn(
+                r(stage.x + 18, stage.bottom() - 125, 188, 51),
+                "내일",
+                "",
+                "quiet",
+                N("relative-day", 1),
+            );
+            if task {
+                self.btn(
+                    r(stage.x + 18, stage.bottom() - 64, 188, 47),
+                    "기한 없음",
+                    "minus",
+                    "ghost",
+                    Do("no-date"),
+                );
+            }
+            r(stage.x + 222, stage.y + 77, stage.w - 242, stage.h - 94)
+        };
         self.group(grid);
+        let col_width = (grid.w - 19) / 7;
+        let row_height = (grid.h - 56) / 6;
+        let radius = ((col_width.min(row_height) - 13) / 2).clamp(21, 36);
+        let fs = if portrait { 24 } else { 18 };
         for (i, ch) in "일월화수목금토".chars().enumerate() {
             self.c.center(
                 &ch.to_string(),
-                r(232 + i as i32 * 77, 83, 76, 38),
-                15,
+                r(
+                    grid.x + 10 + i as i32 * col_width,
+                    grid.y + 6,
+                    col_width - 1,
+                    38,
+                ),
+                if portrait { 19 } else { 15 },
                 false,
                 match i {
                     0 => RED,
@@ -896,7 +983,12 @@ impl View<'_> {
         let start = month - Duration::days(month.weekday().num_days_from_sunday() as i64);
         for i in 0..42 {
             let date = start + Duration::days(i as i64);
-            let b = r(233 + i % 7 * 77, 125 + i / 7 * 55, 74, 52);
+            let b = r(
+                grid.x + 11 + i % 7 * col_width,
+                grid.y + 48 + i / 7 * row_height,
+                col_width - 3,
+                row_height - 3,
+            );
             let act = N("day", date.num_days_from_ce() as i64);
             let is_selected = Some(date) == d.day;
             let ink = if is_selected {
@@ -914,7 +1006,7 @@ impl View<'_> {
                 self.c.circle(
                     b.cx() as f32,
                     b.cy() as f32,
-                    21.,
+                    radius as f32,
                     if is_selected { BLUE } else { LIGHT },
                     255,
                 );
@@ -922,7 +1014,7 @@ impl View<'_> {
             self.c.center(
                 &date.day().to_string(),
                 b,
-                18,
+                fs,
                 is_selected || date == today,
                 ink,
             );

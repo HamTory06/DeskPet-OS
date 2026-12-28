@@ -15,12 +15,14 @@
 | `deskpet-admin` | 기기 진단과 기존 OS 부팅 구성 보존·복구 |
 | `deskpet-update` | 서명 검증, 앱 교체, 비정상 종료 복구 |
 | `DeskPet-Simulator.exe` | 동일한 비서·화면을 한 Windows 프로세스에서 실행 |
+| `/opt/deskpet-openbot/node` | OpenBot의 LangGraph를 불러와 기기 안의 모델에 요청을 전달 |
+| `/opt/deskpet-model/llama-server` | CPU 전용 Qwen3 추론, 전용 Unix 소켓에서 요청 수신 |
 
-모모는 Rust의 winit으로 입력과 창을 처리하고 tiny-skia, ab_glyph, softbuffer로 800×480 프레임을 그립니다. 화면은 모델의 HTML이나 JavaScript를 실행하지 않습니다. Pi 패널은 Unix 도메인 소켓을 통해 별도 비서 프로세스에 연결하고 PC는 프로세스 내 채널을 사용합니다. 터치 좌표와 운영체제의 마이크 모듈을 제외하면 같은 UI 동작을 공유합니다.
+모모는 Rust의 winit으로 입력과 창을 처리하고 tiny-skia, ab_glyph, softbuffer로 현재 출력의 픽셀 크기에 맞춰 그립니다. 800×480은 기본 레이아웃의 기준이며 글꼴과 벡터는 출력 배율에 맞춰 다시 그립니다. 설정과 앱, 달력, 자판은 화면 비율에 따라 영역을 확장합니다. 화면은 모델의 HTML이나 JavaScript를 실행하지 않습니다. Pi 패널은 Unix 도메인 소켓을 통해 별도 비서 프로세스에 연결하고 PC는 프로세스 내 채널을 사용합니다. 터치 좌표와 운영체제의 마이크 모듈을 제외하면 같은 UI 동작을 공유합니다.
 
 ## 언어 구성
 
-DeskPet 전용 서비스·사용자 화면·수첩·MCP·AI 연결·기기 제어·업데이트와 PC 시뮬레이터는 Rust입니다. Raspberry Pi OS의 Linux 커널·펌웨어, systemd, Wayland, NetworkManager와 ALSA는 원래 시스템 구성 요소를 사용합니다. 기반 OS에는 cloud-init과 함께 쓰이는 시스템 Python 등 배포판 패키지가 있습니다.
+DeskPet 비서 서비스·사용자 화면·수첩·MCP·AI 연결·기기 제어·업데이트와 PC 시뮬레이터는 Rust로 구현했습니다. 내장 AI를 사용하면 별도 계정에서 OpenBot의 TypeScript 에이전트를 묶은 Node.js 프로그램과 C++로 빌드한 llama.cpp가 실행됩니다. 화면은 Rust가 직접 그립니다. Raspberry Pi OS의 Linux 커널·펌웨어, systemd, Wayland, NetworkManager와 ALSA는 원래 시스템 구성 요소를 사용합니다. 기반 OS에는 cloud-init과 함께 쓰이는 시스템 Python 등 배포판 패키지가 있습니다.
 
 이미지 조립·압축·시험·배포는 호스트의 Python 및 셸로 진행합니다. Windows에서 ARM64 이미지를 여는 선택형 VM 도구는 C# 시작 프로그램과 WSL용 호스트 도구를 사용합니다. 배포용 모모 실행에는 Python, PySide6, 웹 브라우저나 가상 머신이 필요하지 않습니다. [분리된 시뮬레이터](docs/SIMULATOR.md)와 [이미지 가상 부팅](docs/VM.md)의 차이를 확인하세요.
 

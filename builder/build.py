@@ -16,6 +16,7 @@ import time
 import urllib.parse
 
 import vm
+import embedded
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent
@@ -130,15 +131,15 @@ def runtime_files():
             h=fd.read(20)
         if h[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(h[18:20],"little")!=183:
             raise ValueError("ARM64 executable required: "+name)
-    if files["payload/VERSION"].read_text().strip()!="1.0.1":
+    if files["payload/VERSION"].read_text().strip()!="1.0.2":
         raise ValueError("Wrong Rust payload")
     return files
 
 
-def install(work, img):
+def install(work, img, engines):
     verify_layout(img)
-    log = vm.vm(work, img, "install", runtime_files(), timeout=1800)
-    if "DESKPET_INSTALLED" not in log:
+    log = vm.vm(work, img, "install", {**runtime_files(),**engines}, timeout=2400)
+    if "DESKPET_INSTALLED" not in log or "OPENBOT_PACKS_INSTALLED" not in log:
         raise RuntimeError("Target did not acknowledge installation")
 
 
@@ -197,7 +198,7 @@ def manifest(xz, extract_hash, size):
     match = re.match(r"^file:///mnt/([a-z])/(.*)$", url)
     if match and "microsoft" in os.uname().release.lower():
         url = "file:///" + match[1].upper() + ":/" + match[2]
-    entry = dict(name="DeskPet OS 1.0", description="Momo • Native Rust • 800×480 • 한국어 / EN / 日本語 / 简体中文",
+    entry = dict(name="DeskPet OS 1.0", description="Momo 1.0.2 • DSI / HDMI • 한국어 / EN / 日本語 / 简体中文",
                  url=url, icon="icons/cat_home_automation.png", devices=["pi5-64bit"], init_format="cloudinit-rpi",
                  release_date="2026-12-28", image_download_sha256=sha(xz),
                  image_download_size=xz.stat().st_size, extract_size=size,
@@ -254,13 +255,14 @@ def main():
         a.error("Work directory must be empty and separate from cache and output")
     if shutil.disk_usage(work).free < (11 << 30):
         a.error("Reserve at least 11 GiB of free workspace and 2 GiB for output")
+    engines = embedded.inputs(cache, inspect=True)
     img = prepare(work, cache)
     if args.test_existing:
         log = vm.vm(work, img, "check", {**runtime_files(),"check.sh":HERE/"existing.sh"},
                     timeout=1800,snapshot=True)
         if not all(k in log for k in ("EXISTING_INSTALL_OK","EXISTING_RESTORE_OK")):
             raise RuntimeError("Existing OS installer recovery check failed")
-    install(work, img)
+    install(work, img, engines)
     first_id = paired_boot(work, img)
     independent_id = identity_marker(probe(work, img, "imager"))
     if first_id==independent_id:

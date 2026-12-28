@@ -15,7 +15,7 @@
 | 기기 상태 | 기기 상태 알려줘 | Show device status | 端末の状態を教えて | 查看设备状态 | 조회 |
 | 날짜와 현재 시각 | 지금 몇 시야? | What time is it? | 今何時？ | 现在几点？ | 조회 |
 | 네트워크 상태 | 인터넷 연결 상태 알려줘 | Show network status | ネットワークの状態を教えて | 查看网络状态 | 조회 |
-| 화면 상태 | 현재 화면 밝기 알려줘 | What is the screen brightness? | 画面の明るさを教えて | 查看当前屏幕亮度 | 조회 |
+| 화면 해상도와 비율 | 현재 화면 비율 알려줘 | What is the screen aspect ratio? | 現在の画面の縦横比を教えて | 查看当前屏幕宽高比 | 조회 |
 | 음량과 소리 | 현재 음량 알려줘 | What is the current volume? | 今の音量を教えて | 查看当前音量 | 조회 |
 | 개인정보 보호 상태 | 개인정보 보호 상태 알려줘 | Show privacy status | プライバシーの状態を教えて | 查看隐私状态 | 조회 |
 | AI 연결 상태 | AI 연결 상태 알려줘 | Show AI connection status | AIの接続状態を教えて | 查看AI连接状态 | 조회 |
@@ -25,13 +25,16 @@
 | 설치된 버전과 업데이트 | 설치된 버전 알려줘 | Show installed version | 現在のバージョンを教えて | 查看当前版本 | 조회 |
 | 주변 Wi-Fi 검색 | 주변 와이파이 찾아줘 | Scan for nearby Wi-Fi | 周辺のWi-Fiを探して | 扫描附近的Wi-Fi | 조회 |
 
-## 기기 제어 · 34개
+## 기기 제어 · 37개
 
 | 기능 | 한국어 | English | 日本語 | 简体中文 | 권한 |
 |---|---|---|---|---|---|
 | 음량 조절 | 음량 30%로 설정해줘 | Set volume to 30% | 音量を30%に設定して | 把音量设置为30% | 확인 |
 | 밝기 조절 | 화면 밝기 60%로 바꿔줘 | Set screen brightness to 60% | 画面の明るさを60%に変更して | 把屏幕亮度调到60% | 확인 |
 | 화면 회전 | 화면을 90도로 회전해줘 | Rotate the screen to 90 degrees | 画面を90度に回転して | 把屏幕旋转到90度 | 확인 |
+| 화면 해상도 변경 | 화면 해상도를 1280×720으로 설정해줘 | Set screen resolution to 1280×720 | 画面の解像度を1280×720に設定して | 把屏幕分辨率设置为1280×720 | 확인 |
+| 화면 비율 변경 | 화면 비율을 16:9로 바꿔줘 | Set the screen aspect ratio to 16:9 | 画面の縦横比を16:9に設定して | 把屏幕宽高比设置为16:9 | 확인 |
+| 모니터 출력 전환 | HDMI 모니터로 전환해줘 | Switch to the HDMI monitor | HDMIモニターに切り替えて | 切换到HDMI显示器 | 확인 |
 | 음성 답변 | 음성 답변 켜줘 | Turn on spoken replies | 音声応答をオンにして | 开启语音回复 | 확인 |
 | 알림 소리 | 알림 소리 켜줘 | Turn on reminder sounds | 通知音をオンにして | 开启提醒声音 | 확인 |
 | 마이크 허용 | 마이크 꺼줘 | Turn off the microphone | マイクをオフにして | 关闭麦克风 | 확인 |

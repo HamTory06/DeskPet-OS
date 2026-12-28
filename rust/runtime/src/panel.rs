@@ -7,7 +7,7 @@ use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, Sender},
-        Arc,
+        Arc, Mutex,
     },
     thread,
     time::{Duration, Instant},
@@ -19,6 +19,7 @@ struct Link {
     audio: Audio,
     stop: Arc<AtomicBool>,
     want_state: AtomicBool,
+    approval_epoch: Mutex<u64>,
     muted: AtomicBool,
 }
 impl Link {
@@ -69,8 +70,16 @@ impl Link {
                 return;
             }
             Some("confirm") => {
+                // The event and state response arrive on different threads.
+                // A snapshot fetched before this confirmation must neither
+                // unmute the mic nor replace the question with an idle screen.
+                let mut generation = crate::lock(&self.approval_epoch);
+                *generation = generation.wrapping_add(1);
                 self.muted.store(true, Ordering::Release);
                 self.sound(Command::Confirm(true));
+                self.push(event);
+                self.refresh();
+                return;
             }
             Some("done") => {
                 self.sound(Command::Finished);
@@ -86,39 +95,52 @@ impl Link {
         self.push(event);
     }
     fn snapshot(&self) -> bool {
+        let before = *crate::lock(&self.approval_epoch);
         if let Ok(s) = self.endpoint.call("state", None) {
-            let cfg = &s["config"];
-            let permitted = cfg["mic"] == true
-                && cfg["share"] == true
-                && cfg["openai"] == true
-                && cfg["ai"]["provider"] == "openai";
-            let voice = permitted && s["voice"] == true;
-            let confirm = s["pending"].is_object();
-            let hold = s["input_hold"] == true;
-            self.muted
-                .store(!voice || hold || confirm, Ordering::Release);
-            self.sound(Command::Permissions {
-                enabled: permitted,
-                volume: cfg["volume"].as_u64().unwrap_or(28).min(100) as u8,
-                sound: cfg["audio"] == true,
-            });
-            self.sound(Command::Confirm(confirm));
-            self.sound(Command::Hold(hold));
-            self.sound(Command::Voice(voice));
-            self.push(json!({"type":"state","state":s}));
+            self.apply_snapshot(before, s);
             return true;
         }
         self.receive(json!({"type":"disconnected"}));
         false
     }
+    fn apply_snapshot(&self, before: u64, s: Value) {
+        let generation = crate::lock(&self.approval_epoch);
+        if before != *generation {
+            self.refresh();
+            return;
+        }
+        let cfg = &s["config"];
+        let permitted = cfg["mic"] == true
+            && cfg["share"] == true
+            && cfg["openai"] == true
+            && cfg["ai"]["provider"] == "openai";
+        let voice = permitted && s["voice"] == true;
+        let confirm = s["pending"].is_object();
+        let hold = s["input_hold"] == true;
+        self.muted
+            .store(!voice || hold || confirm, Ordering::Release);
+        self.sound(Command::Permissions {
+            enabled: permitted,
+            volume: cfg["volume"].as_u64().unwrap_or(28).min(100) as u8,
+            sound: cfg["audio"] == true,
+        });
+        self.sound(Command::Confirm(confirm));
+        self.sound(Command::Hold(hold));
+        self.sound(Command::Voice(voice));
+        self.push(json!({"type":"state","state":s}));
+    }
     fn work(&self, requests: Receiver<Value>) {
         let mut next = Instant::now();
         let mut ready = false;
         let mut connected = false;
+        let mut last_screen: Option<Value> = None;
         while !self.stop.load(Ordering::Acquire) {
             if self.want_state.swap(false, Ordering::AcqRel) || Instant::now() >= next {
                 let ok = self.snapshot();
                 if ready && ok && !connected {
+                    if let Some(body) = last_screen.as_ref() {
+                        let _ = self.endpoint.call("display_info", Some(body.clone()));
+                    }
                     let _ = self.endpoint.call("ready", None);
                 }
                 connected = ok;
@@ -156,6 +178,20 @@ impl Link {
                             | "ai_oauth_poll"
                     ) {
                         self.refresh()
+                    }
+                }
+                Some("display_info") if item["body"].is_object() => {
+                    let body = item["body"].take();
+                    if last_screen.as_ref() != Some(&body) || !connected {
+                        let changed = self
+                            .endpoint
+                            .call("display_info", Some(body.clone()))
+                            .is_ok();
+                        last_screen = Some(body);
+                        if !changed {
+                            connected = false;
+                        }
+                        self.refresh();
                     }
                 }
                 Some("navigated") => {
@@ -213,6 +249,7 @@ impl Bridge {
             muted: AtomicBool::new(true),
             stop: Arc::new(AtomicBool::new(false)),
             want_state: AtomicBool::new(true),
+            approval_epoch: Mutex::new(0),
         });
         let sender = runtime.clone();
         thread::spawn(move || {
@@ -275,5 +312,40 @@ impl Bridge {
     pub fn close(&self) {
         self.runtime.deactivate();
         self.runtime.stop.store(true, Ordering::Release);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::Assistant;
+
+    #[test]
+    fn stale_snapshot_cannot_hide_approval_or_resume_input() {
+        let home = tempfile::tempdir().unwrap();
+        let app = Assistant::open(home.path(), true).unwrap();
+        let (tx, rx) = mpsc::channel();
+        let link = Link {
+            tx,
+            endpoint: Target::Local(app),
+            audio: Audio::start(true, |_| {}),
+            stop: Arc::new(AtomicBool::new(false)),
+            want_state: AtomicBool::new(false),
+            muted: AtomicBool::new(false),
+            approval_epoch: Mutex::new(0),
+        };
+        let previous = json!({"config":{"mic":true,"share":true,"openai":true,"ai":{"provider":"openai"}},"voice":true,"pending":null});
+        let id = *crate::lock(&link.approval_epoch);
+        let question = json!({"type":"confirm","pending":{"id":"request-1"}});
+        link.receive(question.clone());
+        link.apply_snapshot(id, previous.clone());
+        assert!(link.muted.load(Ordering::Acquire));
+        assert!(link.want_state.load(Ordering::Acquire));
+        assert_eq!(rx.try_recv().unwrap(), question);
+        assert!(rx.try_recv().is_err());
+        let current = *crate::lock(&link.approval_epoch);
+        link.apply_snapshot(current, previous);
+        assert!(!link.muted.load(Ordering::Acquire));
+        assert_eq!(rx.try_recv().unwrap()["type"], "state");
     }
 }

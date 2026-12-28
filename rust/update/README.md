@@ -4,9 +4,9 @@ Rust 네이티브 앱의 서명, 오프라인 검증, 교체와 복구를 담당
 
 ## 배포용 디렉터리
 
-- 장치 시작 링크 **/opt/deskpet/current**는 **releases/1.0.1**처럼 상대 경로를 가리킵니다. 모든 릴리스 파일과 디렉터리의 소유자는 root입니다. 디렉터리는 0755, 실행 파일 momo는 0755, 다른 파일은 0644를 사용합니다.
+- 장치 시작 링크 **/opt/deskpet/current**는 **releases/1.0.2**처럼 상대 경로를 가리킵니다. 모든 릴리스 파일과 디렉터리의 소유자는 root입니다. 디렉터리는 0755, 실행 파일 momo는 0755, 다른 파일은 0644를 사용합니다.
 - **momo**는 실행 진입점이 있는 ARM64 리틀엔디언 ELF64 파일입니다. 업데이트 도구는 검증 중에 후보 실행 파일을 직접 실행하지 않습니다. 실제 전환 시에는 systemd가 서비스를 다시 시작합니다.
-- **VERSION**은 서명할 버전의 ASCII 문자열과 LF 한 개입니다. 예를 들어 1.0.2와 줄바꿈의 조합입니다.
+- **VERSION**은 서명할 버전의 ASCII 문자열과 LF 한 개입니다. 예를 들어 1.0.3와 줄바꿈의 조합입니다.
 - **licenses/** 아래에는 UTF-8 .txt, .md, .json 형식의 고지 파일을 한 개 이상 둡니다. 파일명은 영문, 숫자, 밑줄로 시작하고 점, 빼기, 더하기도 사용할 수 있습니다. 심볼릭 링크·특수 파일·숨김 파일·경로 이탈·대소문자 충돌은 거절합니다.
 - 파일은 최대 4,096개, 개별 128 MiB, 해제 총량 192 MiB, ZIP 160 MiB, 명세 1 MiB입니다. 용량은 이 범위 안에서만 처리합니다. OpenSSL의 Ed25519 연산은 입력 전체를 메모리에 읽으므로 여유 RAM도 필요합니다.
 
@@ -15,8 +15,8 @@ Rust 네이티브 앱의 서명, 오프라인 검증, 교체와 복구를 담당
 서명 개인키는 장치나 배포 폴더에 넣지 않습니다. 발행자는 서명 컴퓨터에 별도 보관한 Ed25519 개인키로 승인된 파일을 서명합니다. Linux에서는 개인키 권한을 소유자 전용으로 제한하세요. Windows에서 서명할 때는 Git for Windows의 OpenSSL을 사용합니다.
 
 ~~~sh
-deskpet-update build ./release 1.0.2 ./deskpet-1.0.2.zip --key /secure/deskpet-signing.pem
-deskpet-update verify ./deskpet-1.0.2.zip --public-key ./publisher-public.pem
+deskpet-update build ./release 1.0.3 ./deskpet-1.0.3.zip --key /secure/deskpet-signing.pem
+deskpet-update verify ./deskpet-1.0.3.zip --public-key ./publisher-public.pem
 ~~~
 
 출력은 ZIP과 그 옆의 **.zip.sig** 파일입니다. 기존 파일이 있으면 덮어쓰지 않습니다. ZIP 내부에는 파일별 SHA-256, 크기 및 버전을 담은 **manifest.json**이 있습니다. 형식 이름은 **deskpet-rust-app-1**입니다. 이 앱의 릴리스 디렉터리와 이전 Python 패키지의 구조는 서로 다릅니다.
@@ -25,12 +25,12 @@ deskpet-update verify ./deskpet-1.0.2.zip --public-key ./publisher-public.pem
 
 ## 장치의 로컬 관리자 명령
 
-실제 릴리스로 배포된 파일의 버전과 변경 내역을 검토하고, 사용자와 대화 중인 경우 작업을 마친 뒤 실행하세요. 아래는 미래의 서명된 1.0.2 파일을 가정한 예시입니다.
+실제 릴리스로 배포된 파일의 버전과 변경 내역을 검토하고, 사용자와 대화 중인 경우 작업을 마친 뒤 실행하세요. 아래는 미래의 서명된 1.0.3 파일을 가정한 예시입니다.
 
 ~~~sh
 sudo /usr/local/lib/deskpet/deskpet-update status
-sudo /usr/local/lib/deskpet/deskpet-update verify /media/update/deskpet-1.0.2.zip
-sudo /usr/local/lib/deskpet/deskpet-update apply /media/update/deskpet-1.0.2.zip
+sudo /usr/local/lib/deskpet/deskpet-update verify /media/update/deskpet-1.0.3.zip
+sudo /usr/local/lib/deskpet/deskpet-update apply /media/update/deskpet-1.0.3.zip
 sudo /usr/local/lib/deskpet/deskpet-update status
 ~~~
 

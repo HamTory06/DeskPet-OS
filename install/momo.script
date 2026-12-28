@@ -1,11 +1,24 @@
 Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
-if (Window.GetHeight() > Window.GetWidth()) {
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+# R3.3 has a physically rotated, native 480 x 800 panel.
+if (screen_w == 480 && screen_h == 800) {
   logo = Image("portrait.png");
 } else {
   logo = Image("momo.png");
 }
+factor = screen_w / logo.GetWidth();
+if (screen_h / logo.GetHeight() < factor) {
+  factor = screen_h / logo.GetHeight();
+}
+if (factor > 2) {
+  factor = 2;
+}
+if (factor > 0 && factor != 1) {
+  logo = logo.Scale(Math.Int(logo.GetWidth() * factor), Math.Int(logo.GetHeight() * factor));
+}
 mark = Sprite(logo);
-mark.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
-mark.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2);
+mark.SetX((screen_w - logo.GetWidth()) / 2);
+mark.SetY((screen_h - logo.GetHeight()) / 2);
 mark.SetZ(1);

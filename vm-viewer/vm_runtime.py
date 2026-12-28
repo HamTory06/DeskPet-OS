@@ -8,6 +8,7 @@ import json
 import lzma
 import os
 from pathlib import Path
+import re
 import stat
 import struct
 import subprocess
@@ -15,6 +16,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 IMAGE_BYTES = 4608 << 20
+DEFAULT_DISPLAY = "800x480"
 KERNEL = "6.12.122+deb13-arm64"
 # Preload the virt machine's drivers before the appliance mounts its filesystems.
 # Module order follows the generic Debian arm64 kernel's modules.dep.
@@ -115,9 +117,24 @@ def qemu_environment(work, hidden):
     return env
 
 
-def boot(work, base, *, hidden=False, memory=2048):
+def dimensions(value):
+    """Accept a requested virtual EDID size. Only the guest can verify its current mode."""
+    m=re.fullmatch(r"([1-9][0-9]{2,3})\s*[xX×]\s*([1-9][0-9]{2,3})",value.strip())
+    if not m:
+        raise ValueError("해상도는 1280x720처럼 정수 두 개로 입력하세요.")
+    width,height=map(int,m.groups())
+    if not (320<=width<=4096 and 240<=height<=4096 and width*height<=4096*2160):
+        raise ValueError("해상도 범위를 확인하세요. 가로 320~4096, 세로 240~4096, 최대 8,847,360픽셀입니다.")
+    return width,height
+
+
+def boot(work, base, *, hidden=False, memory=2048,resolution=DEFAULT_DISPLAY,fullscreen=False):
     """Create a new copy-on-write block device backed by a read-only raw image."""
     work = work.resolve()
+    width,height=dimensions(resolution)
+    display="sdl,gl=off,show-cursor=on"
+    if fullscreen and not hidden:
+        display+=",full-screen=on"
     if not work.is_dir() or work.stat().st_uid != os.getuid() or work.stat().st_mode & 0o077:
         raise ValueError("본인만 읽을 수 있는 임시 디렉터리가 필요합니다.")
     verify_raw(base)
@@ -136,15 +153,15 @@ def boot(work, base, *, hidden=False, memory=2048):
         raise ValueError("가상 쓰기 계층 검사 실패")
     flags = "console=ttyAMA0 root=/dev/vda2 rw panic=1 loglevel=3 systemd.show_status=no "
     flags += "systemd.unit=deskpet.target deskpet.viewer=1 vt.global_cursor_default=0 "
-    flags += "quiet splash plymouth.ignore-serial-consoles"
+    flags += f"quiet splash plymouth.ignore-serial-consoles deskpet.viewport={width}x{height}"
     args = [
         "qemu-system-aarch64", "-machine", "virt,gic-version=3", "-cpu", "cortex-a76",
-        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.1 - Momo (Rust)",
+        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.2 - Momo (Rust)",
         "-nodefaults", "-no-user-config", "-nic", "none", "-audiodev", "none,id=silent",
         "-monitor", "none", "-serial", "file:console.log", "-L", str(work/"environment/usr/share/qemu"),
         "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
-        "-display", "sdl,gl=off,show-cursor=on",
-        "-device", "virtio-gpu-pci,xres=800,yres=480,max_outputs=1",
+        "-display", display,
+        "-device", f"virtio-gpu-pci,xres={width},yres={height},max_outputs=1",
         "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
         "-object", "rng-builtin,id=random", "-device", "virtio-rng-pci,rng=random",
         "-kernel", str(kernel), "-initrd", str(archive),

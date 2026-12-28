@@ -4,6 +4,7 @@ use crate::{
     clip,
     clock::now,
     language::{Audience, Lang},
+    openbot::{self, Profile},
     privacy as intent, schema,
     search::{evidence, Search},
     system_tools as device, Host,
@@ -16,7 +17,7 @@ use unicode_casefold::UnicodeCaseFold;
 type Result<T> = std::result::Result<T, String>;
 pub(crate) const WRITE: [&str; 4] = ["desk_add", "desk_edit", "desk_action", "timer"];
 const READ: [&str; 2] = ["desk_list", "briefing"];
-const RULES: &str = r#"너는 책상 위 반려 로봇 모모야. 간결한 한국어 존댓말을 써. 실제 도구 결과가 확인된 작업만 완료라고 말해.
+const RULES: &str = r#"간결한 한국어 존댓말을 써. 실제 도구 결과가 확인된 작업만 완료라고 말해.
 검색이나 기존 항목 조회와 쓰기는 서로 다른 응답에서 호출해. 수첩 쓰기는 한 번에 한 건만 제안해.
 작업 결과를 읽을 때는 서버가 확인한 receipt 문장을 그대로 말해. 별도 일정 브리핑과 뉴스를 함께 요청하면 수첩은 로컬에서 붙이므로 뉴스 부분만 말해.
 사용자가 요청한 순서와 선후 조건을 계획하고, 각 단계의 결과를 확인한 뒤 다음 도구를 선택해. 거절·실패를 존중해.
@@ -31,9 +32,10 @@ const RULES: &str = r#"너는 책상 위 반려 로봇 모모야. 간결한 한�
 개인 알림은 검색 조건이 명백히 충족될 때만 제안해. 예보 기반 우산 알림은 대상 지역·날짜의 비 예보를 지금 확인하고, 등록 전 화면 확인을 받아.
 나중에 재검색한다고 말하지 마. 결과는 지금 확인한 예보 기준임을 알려. 외부 발송과 결제는 지원하지 않아."#;
 
-pub(crate) fn instructions(lang: Lang) -> String {
+pub(crate) fn instructions(lang: Lang, profile: Profile, explain: bool) -> String {
     format!(
-        "{}\n{}",
+        "{}\n{}\n{}",
+        profile.role(lang, explain),
         lang.instructions(RULES),
         device::permissions(lang)
     )
@@ -192,6 +194,7 @@ fn tomorrow(text: &str) -> bool {
 #[derive(Default)]
 pub(crate) struct Turn {
     audience: Audience,
+    explain: bool,
     pub question: String,
     pub sites: Vec<Value>,
     receipts: Vec<String>,
@@ -215,6 +218,14 @@ impl Turn {
             ..Self::default()
         }
     }
+    pub(crate) fn chat(question: &str, audience: Audience) -> Self {
+        let mut turn = Self::new(question, audience);
+        turn.explain = openbot::capability_question(question);
+        turn
+    }
+    pub(crate) fn explaining(&self) -> bool {
+        self.explain
+    }
     pub(crate) fn tool_count(&self) -> usize {
         self.calls.len()
     }
@@ -235,7 +246,7 @@ impl Turn {
     }
     pub(crate) fn needed(&self) -> Option<&'static str> {
         let q = &self.question;
-        if self.system.is_some() {
+        if self.system.is_some() || self.explain {
             return None;
         }
         if let Some(required) = device::required_tool(q, self.audience.lang) {
@@ -273,6 +284,9 @@ impl Turn {
         id: &str,
     ) -> Result<Value> {
         active(host)?;
+        if self.explain {
+            return Err(device::unconfirmed(self.audience.lang));
+        }
         if !args.is_object()
             || id.is_empty()
             || id.len() > 512
@@ -685,6 +699,24 @@ impl Turn {
         Ok(())
     }
 
+    pub(crate) fn finish_chat(&self, text: &str) -> Result<String> {
+        if self.system.is_none()
+            && self.receipts.is_empty()
+            && device::printed_proposal(&self.question, text)
+        {
+            return Err(self
+                .audience
+                .lang
+                .t(
+                    "기기에서 작업을 확인하지 못했어요. 원하는 동작을 다시 요청해 주세요.",
+                    "I couldn't verify the device action. Please ask again.",
+                    "端末で操作を確認できませんでした。もう一度依頼してください。",
+                    "未能确认设备操作。请重新提出请求。",
+                )
+                .into());
+        }
+        self.finish(text)
+    }
     pub(crate) fn finish(&self, text: &str) -> Result<String> {
         if let Some(report) = &self.system {
             return Ok(report.message.clone());

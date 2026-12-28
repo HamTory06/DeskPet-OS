@@ -25,23 +25,31 @@ impl View<'_> {
             self.c.begin(BLACK);
             let w = photo.value.width() as i32;
             let h = photo.value.height() as i32;
-            let scale = (800. / w as f32).min(480. / h as f32);
+            let stage = self.c.viewport.surface();
+            let scale = (stage.w as f32 / w as f32).min(stage.h as f32 / h as f32);
             let (width, height) = ((w as f32 * scale) as i32, (h as f32 * scale) as i32);
             self.c.blit(
                 &photo.value,
                 r((W - width) / 2, (H - height) / 2, width, height),
                 1.,
             );
-            self.c.tint(r(14, 15, 252, 43), 20, BLACK, 210);
+            self.c
+                .tint(r(stage.x + 14, stage.y + 15, 252, 43), 20, BLACK, 210);
             let duration = photo.until.saturating_sub(m.now).div_ceil(1000);
             self.c.center(
                 &m.fill("사진 미리 보기  ·  {0}초", &[&duration.to_string()]),
-                r(14, 15, 252, 43),
+                r(stage.x + 14, stage.y + 15, 252, 43),
                 17,
                 true,
                 WHITE,
             );
-            self.btn(r(647, 14, 138, 50), "닫기", "x", "ink", Do("hide-photo"));
+            self.btn(
+                r(stage.right() - 153, stage.y + 14, 138, 50),
+                "닫기",
+                "x",
+                "ink",
+                Do("hide-photo"),
+            );
         }
         if m.camera {
             let panel = self.sheet(530, 187);
@@ -73,18 +81,38 @@ impl View<'_> {
         // affordance there as well, without weakening exclusive approval prompts.
         if m.mic() && m.pending.is_none() && m.alert.is_none() && !m.camera && m.photo.is_none() {
             let stop = if m.keyboard.is_some() {
-                Some(r(110, 16, 48, 52))
+                Some(self.c.viewport.key_rect(r(110, 16, 48, 52)))
             } else if m.has_layer() {
                 Some(r(3, 8, 46, 48))
             } else {
                 match m.page {
+                    Page::Book
+                        if matches!(m.book.picker, Some(crate::book::Picker::Calendar(_))) =>
+                    {
+                        Some(r(402, self.c.viewport.desktop().y + 6, 48, 48))
+                    }
                     Page::Book if m.book.draft.is_some() || m.book.picker.is_some() => {
                         Some(r(402, 6, 48, 48))
                     }
-                    Page::Book => Some(r(398, if m.zoom() { 6 } else { 16 }, 48, 48)),
-                    Page::Control => Some(r(490, 33, 48, 48)),
-                    Page::Abilities => Some(r(375, 26, 48, 48)),
-                    Page::Check => Some(r(594, 398, 48, 48)),
+                    Page::Book => Some(r(
+                        398,
+                        self.c.viewport.desktop().y + if m.zoom() { 6 } else { 16 },
+                        48,
+                        48,
+                    )),
+                    Page::Control => Some(r(
+                        490,
+                        if self.c.viewport.upright() { -105 } else { 33 },
+                        48,
+                        48,
+                    )),
+                    Page::Abilities => Some(r(
+                        self.c.viewport.desktop().x + 375,
+                        self.c.viewport.desktop().y + 26,
+                        48,
+                        48,
+                    )),
+                    Page::Check => Some(r(594, self.c.viewport.surface().bottom() - 82, 48, 48)),
                     Page::Housing | Page::Preview => Some(r(689, 6, 48, 48)),
                     _ => None,
                 }
@@ -446,13 +474,36 @@ impl View<'_> {
     }
     fn editor(&mut self, e: &Editor) {
         self.l.reset();
-        self.c.begin(0xcdd5e3);
-        self.c.gradient(FULL, 0, 0xf4f6fa, 0xc5cedd);
-        self.btn(r(20, 15, 87, 54), "취소", "", "", Do("back"));
-        let input = if self.m.mic() {
-            r(165, 14, 507, 55)
+        let view = self.c.viewport;
+        let surface = view.surface();
+        let keys = view.keyboard();
+        if !view.upright() || e.secret {
+            self.c.begin(0xcdd5e3);
+            self.c.gradient(surface, 0, 0xf4f6fa, 0xc5cedd);
+            if view.upright() && e.secret {
+                let y = (surface.y + keys.y) / 2;
+                self.c.icon("lock", 381, y - 56, 38, HINT);
+                self.c.center(&e.name, r(22, y - 8, 756, 51), 22, true, INK);
+            }
         } else {
-            r(116, 14, 556, 55)
+            self.c.tint(FULL, 0, 0x182847, 45);
+        }
+        if view.upright() {
+            self.c.shadow(keys, 18);
+            self.c.gradient(
+                r(keys.x, keys.y, keys.w, surface.bottom() - keys.y),
+                0,
+                0xf4f6fa,
+                0xc5cedd,
+            );
+            self.c.rect(r(keys.x, keys.y, keys.w, 1), 0, LINE);
+        }
+        let key_rect = |x, y, w, h| view.key_rect(r(x, y, w, h));
+        self.btn(key_rect(20, 15, 87, 54), "취소", "", "", Do("back"));
+        let input = if self.m.mic() {
+            key_rect(165, 14, 507, 55)
+        } else {
+            key_rect(116, 14, 556, 55)
         };
         self.c.rect(input, 13, WHITE);
         self.c.outline(input, 13, 0x3287ff, 255);
@@ -522,11 +573,17 @@ impl View<'_> {
         self.c.literal = false;
         self.c.clear_clip();
         self.hit(input, "편집 위치", Do("cursor"));
-        self.btn(r(691, 15, 89, 54), "완료", "", "primary", Key(K::Done));
+        self.btn(
+            key_rect(691, 15, 89, 54),
+            "완료",
+            "",
+            "primary",
+            Key(K::Done),
+        );
         if e.lang == Lang::Pinyin && !e.phonetic.letters.is_empty() {
             let first = e.phonetic.page * 7;
             self.enabled(
-                r(20, 79, 50, 46),
+                key_rect(20, 79, 50, 46),
                 "",
                 "caret-left",
                 "quiet",
@@ -535,7 +592,7 @@ impl View<'_> {
             );
             for (index, (word, _)) in e.phonetic.results.iter().enumerate().skip(first).take(7) {
                 self.btn(
-                    r(76 + (index - first) as i32 * 93, 79, 88, 46),
+                    key_rect(76 + (index - first) as i32 * 93, 79, 88, 46),
                     word,
                     "",
                     "key",
@@ -543,7 +600,7 @@ impl View<'_> {
                 )
             }
             self.enabled(
-                r(730, 79, 50, 46),
+                key_rect(730, 79, 50, 46),
                 "",
                 "caret-right",
                 "quiet",
@@ -551,15 +608,16 @@ impl View<'_> {
                 first + 7 < e.phonetic.results.len(),
             );
         } else {
-            self.c.left(&e.name, r(21, 79, 228, 45), 17, true, INK);
+            self.c
+                .left(&e.name, key_rect(21, 79, 228, 45), 17, true, INK);
             self.c.right(
                 &format!("{} / {}", e.value.chars().count(), e.limit),
-                r(255, 79, 119, 45),
+                key_rect(255, 79, 119, 45),
                 15,
                 false,
                 HINT,
             );
-            self.btn(r(400, 79, 99, 46), "전체 선택", "", "", Key(K::All));
+            self.btn(key_rect(400, 79, 99, 46), "전체 선택", "", "", Key(K::All));
             for (i, (name, icon, d)) in [
                 ("처음", "caret-double-left", -2),
                 ("이전 글자", "caret-left", -1),
@@ -570,7 +628,7 @@ impl View<'_> {
             .enumerate()
             {
                 self.symbol(
-                    r(506 + i as i32 * 69, 79, 64, 46),
+                    key_rect(506 + i as i32 * 69, 79, 64, 46),
                     name,
                     icon,
                     "quiet",
@@ -587,7 +645,7 @@ impl View<'_> {
                         letter
                     };
                     let modifier = matches!(ch, '小' | '゜' | '゛');
-                    let b = r(20 + j as i32 * 76, 133 + i as i32 * 53, 71, 49);
+                    let b = key_rect(20 + j as i32 * 76, 133 + i as i32 * 53, 71, 49);
                     self.btn(
                         b,
                         &ch.to_string(),
@@ -599,7 +657,7 @@ impl View<'_> {
             }
             let hira = e.lang == Lang::Hiragana;
             self.btn(
-                r(20, 402, 103, 59),
+                key_rect(20, 402, 103, 59),
                 if hira { "カタカナ" } else { "ひらがな" },
                 "",
                 "primary",
@@ -610,30 +668,42 @@ impl View<'_> {
                 })),
             );
             self.btn(
-                r(128, 402, 83, 59),
+                key_rect(128, 402, 83, 59),
                 "ABC",
                 "",
                 "modifier",
                 Key(K::Layout(Lang::Latin)),
             );
             self.btn(
-                r(216, 402, 83, 59),
+                key_rect(216, 402, 83, 59),
                 "!?#",
                 "",
                 "modifier",
                 Key(K::Layout(Lang::Symbols)),
             );
-            self.btn(r(304, 402, 72, 59), "、", "", "key", Key(K::Char('、')));
             self.btn(
-                r(381, 402, 212, 59),
+                key_rect(304, 402, 72, 59),
+                "、",
+                "",
+                "key",
+                Key(K::Char('、')),
+            );
+            self.btn(
+                key_rect(381, 402, 212, 59),
                 "띄어쓰기",
                 "",
                 "quiet",
                 Key(K::Char(' ')),
             );
-            self.btn(r(598, 402, 72, 59), "。", "", "key", Key(K::Char('。')));
+            self.btn(
+                key_rect(598, 402, 72, 59),
+                "。",
+                "",
+                "key",
+                Key(K::Char('。')),
+            );
             self.symbol(
-                r(675, 402, 105, 59),
+                key_rect(675, 402, 105, 59),
                 "지우기",
                 "backspace",
                 "modifier",
@@ -656,10 +726,16 @@ impl View<'_> {
             };
             let trailing = if last { 105 } else { 0 };
             if leading != 0 && e.lang == Lang::Pinyin {
-                self.btn(r(20, y, 99, 60), "，", "", "modifier", Key(K::Char('，')));
+                self.btn(
+                    key_rect(20, y, 99, 60),
+                    "，",
+                    "",
+                    "modifier",
+                    Key(K::Char('，')),
+                );
             } else if leading != 0 {
                 self.symbol(
-                    r(20, y, 99, 60),
+                    key_rect(20, y, 99, 60),
                     "올림",
                     "arrow-up",
                     if e.shift { "primary" } else { "modifier" },
@@ -668,7 +744,7 @@ impl View<'_> {
             }
             if last {
                 self.symbol(
-                    r(681, y, 99, 60),
+                    key_rect(681, y, 99, 60),
                     "지우기",
                     "backspace",
                     "modifier",
@@ -680,7 +756,7 @@ impl View<'_> {
                 let a = col as i32 * span / n;
                 let b = (col as i32 + 1) * span / n;
                 self.btn(
-                    r(20 + leading + a, y, b - a - 6, 60),
+                    key_rect(20 + leading + a, y, b - a - 6, 60),
                     &ch.to_string(),
                     "",
                     "key",
@@ -698,7 +774,7 @@ impl View<'_> {
             .enumerate()
         {
             self.btn(
-                r(20 + i as i32 * 89, 403, 83, 58),
+                key_rect(20 + i as i32 * 89, 403, 83, 58),
                 name,
                 "",
                 if e.lang == mode {
@@ -717,7 +793,7 @@ impl View<'_> {
             (714, 66, '@'),
         ] {
             self.btn(
-                r(x, 403, w, 58),
+                key_rect(x, 403, w, 58),
                 if ch == ' ' {
                     "띄어쓰기"
                 } else {

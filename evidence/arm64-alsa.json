@@ -1,16 +1,16 @@
 {
   "arch": "aarch64",
   "backend": "snd-aloop",
-  "completed": "2026-12-28T10:13:08.606168+00:00",
+  "completed": "2026-12-28T17:25:41.010202+00:00",
   "external_nics": 0,
   "guest_kernel": "6.12.122+deb13-arm64",
   "implementation": "Rust",
-  "input_sha256": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f",
+  "input_sha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
   "physical_audio": false,
   "ram_mib": 1536,
-  "started": "2026-12-28T10:12:11.811542+00:00",
+  "started": "2026-12-28T17:24:48.502721+00:00",
   "test": {
-    "elapsed_s": 53.61,
+    "elapsed_s": 51.96,
     "events": [
       {
         "app_channels": 1,
@@ -25,17 +25,17 @@
         "virtual_card_id": "ReSpeakerLite"
       },
       {
-        "clean": false,
+        "clean": true,
         "direct_hw": true,
         "event": "reference_aplay",
-        "monitor_repeat": true,
+        "monitor_repeat": false,
         "output": {
           "app_frames": 61440,
           "captured_frames": 47360,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 1152,
-          "matching_monitor_ring": 64,
+          "first_frame": 1024,
+          "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
             "first": null,
@@ -43,18 +43,18 @@
             "last": null,
             "nonzero_monitor_repeats": 0,
             "nonzero_source_repeats": 0,
-            "nonzero_span_frames": 41344,
+            "nonzero_span_frames": 40960,
             "segments": 0,
             "zero_count": 0
           },
           "monitor_buffer_ms": 160,
-          "silence_after": false,
+          "silence_after": true,
           "stereo_identical": true,
-          "tail_distinct_levels": 1,
-          "tail_final_value_only": false,
-          "tail_last_nonzero_end": 384,
-          "tail_matches_known_marker": 64,
-          "tail_nonzero_frames": 64
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
         },
         "zero_frames": 0
       },
@@ -65,10 +65,10 @@
         "monitor_repeat": true,
         "output": {
           "app_frames": 61440,
-          "captured_frames": 47040,
+          "captured_frames": 47360,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 896,
+          "first_frame": 960,
           "matching_monitor_ring": 64,
           "matching_source_ring": 0,
           "mismatch": {
@@ -99,10 +99,10 @@
         "monitor_repeat": true,
         "output": {
           "app_frames": 61440,
-          "captured_frames": 47360,
+          "captured_frames": 47040,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 1088,
+          "first_frame": 832,
           "matching_monitor_ring": 64,
           "matching_source_ring": 0,
           "mismatch": {
@@ -133,10 +133,10 @@
         "monitor_repeat": false,
         "output": {
           "app_frames": 61440,
-          "captured_frames": 47616,
+          "captured_frames": 47424,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 1088,
+          "first_frame": 896,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -167,10 +167,10 @@
         "monitor_repeat": false,
         "output": {
           "app_frames": 61440,
-          "captured_frames": 48256,
+          "captured_frames": 47872,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 1728,
+          "first_frame": 1344,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -211,10 +211,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 4631,
+        "elapsed_ms": 4571,
         "event": "cycle",
         "guard_ms_per_side": 0,
-        "interrupted_ms": 466,
+        "interrupted_ms": 433,
         "iteration": 1,
         "kernel": {
           "0c": {
@@ -248,10 +248,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 62656,
+          "captured_frames": 62336,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 6464,
+          "first_frame": 6208,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -297,10 +297,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 4606,
+        "elapsed_ms": 4563,
         "event": "cycle",
         "guard_ms_per_side": 0,
-        "interrupted_ms": 457,
+        "interrupted_ms": 437,
         "iteration": 2,
         "kernel": {
           "0c": {
@@ -334,10 +334,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 62464,
+          "captured_frames": 62144,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 6336,
+          "first_frame": 6016,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -383,10 +383,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 4593,
+        "elapsed_ms": 4552,
         "event": "cycle",
         "guard_ms_per_side": 0,
-        "interrupted_ms": 453,
+        "interrupted_ms": 445,
         "iteration": 3,
         "kernel": {
           "0c": {
@@ -420,10 +420,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 62464,
+          "captured_frames": 61888,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 6336,
+          "first_frame": 6016,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -445,7 +445,7 @@
           "tail_matches_known_marker": 0,
           "tail_nonzero_frames": 0
         },
-        "overlap_packets": 10,
+        "overlap_packets": 9,
         "packet_bytes": 7680,
         "played_ms": 2560,
         "signal_ms": 2560,
@@ -469,10 +469,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 5150,
+        "elapsed_ms": 5012,
         "event": "guarded_cycle",
         "guard_ms_per_side": 240,
-        "interrupted_ms": 456,
+        "interrupted_ms": 430,
         "iteration": 1,
         "kernel": {
           "0c": {
@@ -506,10 +506,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 70720,
+          "captured_frames": 69568,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 10304,
+          "first_frame": 9600,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -555,10 +555,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 5154,
+        "elapsed_ms": 5021,
         "event": "guarded_cycle",
         "guard_ms_per_side": 240,
-        "interrupted_ms": 454,
+        "interrupted_ms": 435,
         "iteration": 2,
         "kernel": {
           "0c": {
@@ -592,10 +592,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 70784,
+          "captured_frames": 69632,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 10880,
+          "first_frame": 9792,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -641,10 +641,10 @@
           "source_frames_per_80ms": 1280
         },
         "children": 0,
-        "elapsed_ms": 5079,
+        "elapsed_ms": 5034,
         "event": "guarded_cycle",
         "guard_ms_per_side": 240,
-        "interrupted_ms": 448,
+        "interrupted_ms": 432,
         "iteration": 3,
         "kernel": {
           "0c": {
@@ -678,10 +678,10 @@
         },
         "output": {
           "app_frames": 61440,
-          "captured_frames": 70144,
+          "captured_frames": 69824,
           "device_frames_expected": 40960,
           "device_frames_matched": 40960,
-          "first_frame": 10112,
+          "first_frame": 9984,
           "matching_monitor_ring": 0,
           "matching_source_ring": 0,
           "mismatch": {
@@ -722,6 +722,6 @@
     ],
     "passed": true
   },
-  "test_binary_sha256": "2da83377104cb718cb117de458740ab002fddaa1ee0992ba969c2cf06a86afae",
+  "test_binary_sha256": "641cd38332ff69b1a425ca24b55ff8c81cff4414129eab19260300a5bf40dcd8",
   "unchanged": true
 }

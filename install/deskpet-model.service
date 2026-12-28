@@ -1,0 +1,50 @@
+[Unit]
+Description=Momo local language model
+StopWhenUnneeded=yes
+ConditionPathExists=/opt/deskpet-model/Qwen3-0.6B-Q8_0.gguf
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=exec
+User=deskpet-model
+Group=deskpet-openbot
+RuntimeDirectory=deskpet-model
+RuntimeDirectoryMode=0750
+WorkingDirectory=/opt/deskpet-model
+Environment=LD_LIBRARY_PATH=/opt/deskpet-model OMP_NUM_THREADS=3 GGML_NO_BACKTRACE=1 HF_HUB_OFFLINE=1 LANG=C.UTF-8 TZ=Asia/Seoul
+ExecStart=/opt/deskpet-model/llama-server \
+    --model /opt/deskpet-model/Qwen3-0.6B-Q8_0.gguf --alias qwen3-momo \
+    --host /run/deskpet-model/model.sock --offline --no-webui --no-ui-mcp-proxy \
+    --no-slots --no-warmup --device none --gpu-layers 0 --parallel 1 \
+    --threads 3 --threads-batch 3 --threads-http 2 --ctx-size 8192 --no-repack \
+    --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 \
+    --batch-size 256 --ubatch-size 128 --cache-ram 0 --n-predict 192 \
+    --reasoning off --temp 0 --seed 27 --jinja --log-disable
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+InaccessiblePaths=-/var/lib/deskpet -/var/lib/deskpet-display -/var/lib/deskpet-updates
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0007
+MemoryMax=1536M
+TasksMax=48
+Nice=12
+TimeoutStopSec=8

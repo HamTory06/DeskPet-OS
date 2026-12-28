@@ -518,6 +518,7 @@ name = "deskpet-device"
 version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
+ "deskpet-system",
  "getrandom 0.3.4",
  "gpiocdev",
  "libc",
@@ -565,9 +566,11 @@ name = "deskpet-providers"
 version = "1.0.1"
 dependencies = [
  "deskpet-device",
+ "deskpet-system",
  "reqwest",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -1454,7 +1457,7 @@ dependencies = [
 
 [[package]]
 name = "momo"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64 0.22.1",
  "chrono",

@@ -13,4 +13,4 @@ python3 -B tests/performance/compare_faces.py \
   --reference ../checkout-v1.0 --output ./face-timing.json --rounds 16
 ~~~
 
-환경 변수 `CARGO_TARGET_DIR`가 있다면 실행 파일 경로를 그 디렉터리로 바꾸세요. Windows에서는 파일 이름에 `.exe`가 붙습니다. ARM64 측정은 두 렌더러가 같은 에뮬레이터와 CPU 조건을 사용하도록 기존 v1.0의 일회용 가상 기기에서 실행했습니다. [PC 결과](../../evidence/rust-face-benchmark.json)와 [ARM64 가상 결과](../../evidence/arm-compare.json)를 따로 해석하세요.
+환경 변수 `CARGO_TARGET_DIR`가 있다면 실행 파일 경로를 그 디렉터리로 바꾸세요. Windows에서는 파일 이름에 `.exe`가 붙습니다. ARM64 측정은 두 렌더러가 같은 에뮬레이터와 CPU 조건을 사용하도록 기존 v1.0의 일회용 가상 기기에서 실행했습니다. [1.0.2 PC 결과](../../evidence/rust-face-1.0.2.json)는 현재 패널을 측정했습니다. [1.0.1 PC 기록](../../evidence/rust-face-benchmark.json)과 [이전 ARM64 가상 실험](../../evidence/arm-compare.json)은 이전 구현의 비교 기록입니다.

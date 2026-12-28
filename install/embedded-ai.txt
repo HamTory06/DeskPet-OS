@@ -1,0 +1,2 @@
+0db4aadd1a4dc7790d32d5186c4c4de632365cf59d46ee55ff695f3b3e6747fa  DeskPet-OpenBot-1.0-linux-arm64.tar.xz
+fa31a8b4e0a5c731f0e4e1d460a9c1d441b6aa1d0603aeb21cae53b7b0e82f3c  DeskPet-Model-1.0-linux-arm64.tar.gz

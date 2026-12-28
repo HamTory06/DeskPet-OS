@@ -8,7 +8,7 @@ DeskPet의 네이티브 Rust 에이전트다. 모모와 나눈 대화, 수첩 �
 |---|---|---|
 | `Agent::run` + `Job::Text` | OpenAI Realtime 텍스트 | 전송을 허용한 대화와 수첩·검색 도구 |
 | `Agent::run` + `Job::Voice` | OpenAI Realtime 음성 | 서버 발화 감지, 전사, 연속 대화, 끼어들기와 잘라내기 |
-| `Agent::run_chat` | Claude, Gemini, Gateway, LM Studio, Ollama 등 | 호출자가 제공한 `ChatEndpoint`를 통한 텍스트 대화 |
+| `Agent::run_chat` | Claude, Gemini, Gateway, LM Studio, Ollama, OpenBot | 호출자가 제공한 `ChatEndpoint`를 통한 텍스트 대화 |
 | `Agent::run` + `Job::Search` | 공개 MCP 직접 검색 | 동의한 검색어와 딸린 공개 정보만 검색 서비스에 전송. 대화 모델은 호출하지 않는다. |
 | `Agent::discover` | MCP 도구 목록 | 접속과 도구 명세만 확인한다. 본문 검색은 수행하지 않는다. |
 | `Agent::check_api` | OpenAI 전용 키 | 해당 모델의 메타데이터를 조회한다. 음성 대화 성공 여부는 별도 시험이 필요하다. |
@@ -16,6 +16,8 @@ DeskPet의 네이티브 Rust 에이전트다. 모모와 나눈 대화, 수첩 �
 `config.language`로 한국어 `ko`, 영어 `en`, 일본어 `ja`, 중국어 간체 `zh-CN`를 지정한다. 응답 지침, 도구 설명, 승인창 제목과 전송 대상을 현재 언어에 맞춘다. Realtime 전사 요청에는 각각 `ko`, `en`, `ja`, `zh`를 사용한다. 달력과 검색 날짜의 기준은 한국 표준시다. 제공자·모델·주소·언어 또는 연결 방식이 달라지면 이전 대화 문맥을 넘기지 않는다. 일부 오류와 외부 서비스에서 반환한 본문은 원래 언어로 표시될 수 있다.
 
 ## 서비스 연결
+
+모든 대화 연결에는 [OpenBot에서 가져온 모모의 개인 비서 역할과 작업 원칙](OPENBOT.md)을 적용한다. 실제로 선택한 모델 계열에 따라 지침을 조정한다. OpenBot 서버에 접속할 때는 제공자 `openbot`과 모델 `auto` 또는 해당 서버의 모델 ID를 사용한다. OpenBot 서버를 사용하지 않아도 기기 안의 역할 지침은 적용된다.
 
 `Agent::open(home: &Path) -> Result<Agent, String>`으로 프로필마다 인스턴스를 하나씩 만든다. 초기화 과정에서 파일을 열거나 서버에 연결하지 않는다. Send + Sync를 구현하며 한 번에 하나의 대화 또는 검색 작업을 처리한다. 사용자가 계정을 바꾸거나 전송 동의를 취소하면 호출자가 `clear()`로 현재 문맥을 지운다. 승인된 대화의 최근 다섯 쌍만 프로세스 메모리에 둔다.
 
@@ -31,7 +33,7 @@ agent.run(&host, &config, &keys, Job::Text(question), rx)?;
 
 - `run(&self, host: &dyn Host, config: &Value, keys: &Value, job: Job, input: Receiver<Input>) -> Result<(), String>`을 화면과 분리한 작업 스레드에서 호출한다. 성공 시 이벤트로 결과를 전달하며, 실패 시 반환한 Err 문구를 호스트가 한 번만 표시한다.
 - `run_chat(&self, host: &dyn Host, config: &Value, keys: &Value, prompt: &str, endpoint: &dyn ChatEndpoint) -> Result<(), String>`은 같은 도구 검증과 확인 절차를 거친다. `ChatEndpoint::complete(&self, messages: &[Value], tools: &[Value]) -> Result<Value, String>`는 Chat Completions 형식의 메시지·함수 배열을 받아 role이 assistant인 한 개의 표준화된 메시지를 반환한다. 함수 호출에는 id, type=function, function.name과 JSON 문자열 function.arguments가 필요하다. 키·OAuth 연결과 제공자별 형식 변환은 서비스의 `deskpet-providers` 어댑터가 처리한다.
-- `config.ai.provider`는 openai, claude, gemini, gateway, lmstudio, ollama 중 하나다. `config.ai.model`과 `config.ai.base_url`은 전송 대상 분리에 사용한다. 모든 대화는 로컬 제공자까지 `config.share=true`가 필요하다. OpenAI Realtime은 `config.openai=true`와 전용 키가 필요하다. 음성 입력에는 `config.mic` 동의도 필요하며 `config.audio`로 음성 출력을 선택한다.
+- `config.ai.provider`는 openai, claude, gemini, gateway, lmstudio, ollama, openbot 중 하나다. `config.ai.model`과 `config.ai.base_url`은 전송 대상 분리에 사용한다. 모든 대화는 로컬 제공자까지 `config.share=true`가 필요하다. OpenAI Realtime은 `config.openai=true`와 전용 키가 필요하다. 음성 입력에는 `config.mic` 동의도 필요하며 `config.audio`로 음성 출력을 선택한다.
 - `config.provider`는 MCP 검색 제공자, `config.servers`는 추가 서버 배열이다. 키는 별도 객체의 openai, ai, tavily, exa 필드에만 전달한다. ai 필드는 현재 제공자의 비밀 값이 질의나 결과로 새는 것을 막기 위한 검사에 사용한다. 이 모듈은 사용자 홈이나 환경 변수에서 키를 찾지 않는다.
 
 ### 승인과 장치 경계
@@ -79,7 +81,11 @@ cargo test --package deskpet-agent --locked --offline --target aarch64-unknown-l
 cargo test --locked --offline --test public_mcp fixed_public_documentation_query -- --ignored --nocapture
 ```
 
-## 2026-12-28 검증 기록
+## 1.0.2에서의 검증
+
+Windows와 ARM64에서 에이전트 단위 시험 90개씩을 통과했습니다. 설치된 내장 모델, OpenBot 실행 그래프, 기기 명령과 권한을 [별도로 검사](../../TEST_REPORT.md)했습니다. 공개 검색은 [고정 질의 재현 도구](../../tests/public_search/README.md)로 시험했습니다.
+
+## 이전 1.0.1 개발 중의 측정 기록 · 2026-12-28
 
 | 구분 | 확인한 범위 |
 |---|---|
@@ -93,4 +99,4 @@ cargo test --locked --offline --test public_mcp fixed_public_documentation_query
 
 디스플레이와 비서가 [공통 도구 정의](../system/README.md)를 사용한다. 기기 명령으로 확실하게 인식된 글 입력은 서비스가 먼저 처리한다. 모델 경로에 도달한 명확한 요청은 해당 함수만 허용하고, 모델이 제안한 대상·인자가 로컬 해석과 일치하는지 다시 검사한다. 정상 도구 결과가 없는 텍스트나 명령 JSON을 작업 완료로 표시하지 않는다. 검색 결과 또는 수첩을 읽은 차례에는 이어서 기기 제어를 승인할 수 없다. 기기 설정과 모델 전환은 [실행부](../runtime/src/app/system.rs)에서 직접 확인받는다.
 
-한국어·영어·일본어·중국어 간체의 내장 OS 명령 252개를 모의 모델 응답과 대조했다. 별도로 CPU에서 실제 소형 모델에 다섯 가지 지시를 전달한 [제한된 도구 실험](../../evidence/rust-llm-os.json)은 3건의 정확한 제안만 기기 역할의 시험 코드에 전달했다. 모델 응답은 로컬 명령 해석기나 기기 소프트웨어의 실행 증명으로 대체하지 않는다.
+한국어·영어·일본어·중국어 간체의 내장 OS 명령 264개를 모의 모델 응답과 대조했다. 1.0.1에서 별도로 CPU에서 실제 소형 모델에 다섯 가지 지시를 전달한 [제한된 도구 실험](../../evidence/rust-llm-os.json)은 3건의 정확한 제안만 기기 역할의 시험 코드에 전달했다. 모델 응답은 로컬 명령 해석기나 기기 소프트웨어의 실행 증명으로 대체하지 않는다.

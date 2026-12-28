@@ -1,5 +1,5 @@
 //! Rendering and gestures share a logical display. All hit tests use panel-local pixels.
-use crate::draw::{Canvas, FULL, R};
+use crate::draw::{Canvas, R};
 use crate::input::{Key as K, Target};
 use crate::model::{Action::*, Layout, Model, Page, Pointer};
 use crate::view::{ease, View};
@@ -46,7 +46,7 @@ impl Engine {
             crate::art::wallpaper(&mut self.canvas, m.solid());
             let inset = ((1. - f) * 14.).round() as i32;
             self.canvas
-                .blit(&rendered, FULL.inset(inset), 0.4 + 0.6 * f);
+                .end_window_animation(&rendered, inset, 0.4 + 0.6 * f);
         }
         m.last_paint = m.now;
         m.needs_redraw = false;

@@ -92,8 +92,18 @@ fn mentions_number(q: &str, n: u64) -> bool {
 fn is_audio(q: &str) -> bool {
     re!(r"(?i)음성|스피커|소리|사운드|오디오|음량|볼륨|audio|sound|speaker|voice|volume|音声|音量|スピーカー|声音|语音|音频|扬声器").is_match(q)
 }
+fn mentions_aspect(q: &str) -> bool {
+    re!(concat!(
+        r"(?i)(?:화면|모니터|디스플레이)\s*(?:의\s*)?(?:가로\s*세로\s*)?비|가로\s*세로\s*비|",
+        r"\b(?:aspect|screen|display|monitor)[\s-]+ratio\b|アスペクト\s*比|縦横比|(?:画面|モニター|ディスプレイ)\s*(?:の\s*)?比率|",
+        r"宽高比|纵横比|(?:屏幕|显示器|画面|显示)\s*(?:的\s*)?比例"
+    )).is_match(q)
+}
 fn is_display(q: &str) -> bool {
-    re!(r"(?i)화면|디스플레이|밝기|회전|lcd|display|screen|brightness|rotation|画面|明るさ|回転|显示|屏幕|亮度|旋转").is_match(q)
+    if mentions_aspect(q) {
+        return true;
+    }
+    re!(r"(?i)화면|디스플레이|밝기|회전|해상도|모니터|lcd|display|screen|resolution|monitor|hdmi|dsi|brightness|rotation|画面|明るさ|回転|解像度|モニター|显示|屏幕|亮度|旋转|分辨率").is_match(q)
 }
 fn is_wifi(q: &str) -> bool {
     re!(r"(?i)와이파이|무선|wi[ -]?fi|wlan|無線|无线").is_match(q)
@@ -101,8 +111,12 @@ fn is_wifi(q: &str) -> bool {
 fn is_settings(q: &str) -> bool {
     re!(r"(?i)설정|환경설정|settings|preferences|設定|设置").is_match(q)
 }
+fn is_openbot(q: &str) -> bool {
+    re!(r"(?i)(?:^|[^a-z0-9_])open[ -]?bot(?:$|[^a-z0-9_])|오픈\s*(?:봇|보트)|オープンボット")
+        .is_match(q)
+}
 fn is_ai(q: &str) -> bool {
-    re!(r"(?i)에이아이|모델|ai\b|llm|model|claude|gemini|ollama|lm studio|gateway|클로드|제미나이|モデル|模型").is_match(q)
+    is_openbot(q) || re!(r"(?i)에이아이|모델|ai\b|llm|model|claude|gemini|ollama|lm[ -]?studio|gateway|클로드|제미나이|モデル|模型").is_match(q)
 }
 fn is_search(q: &str) -> bool {
     re!(r"(?i)검색|mcp|tavily|\bexa\b|firecrawl|search|検索|搜索").is_match(q)
@@ -157,6 +171,58 @@ pub(crate) fn fake_claim(question: &str, answer: &str) -> bool {
     )
     .is_match(answer.trim());
     (action_claim || bare_confirmation) && context
+}
+
+/// Some small chat models print a tool proposal as ordinary prose. This is
+/// only a display guard. It never parses, repairs, executes or retries a call.
+pub(crate) fn printed_proposal(question: &str, answer: &str) -> bool {
+    if !answer.contains(['{', '<', '(']) {
+        return false;
+    }
+    let q = normalized(question);
+    if re!(concat!(
+        r"(?i)코드\s*(?:예시|예제|샘플|작성|보여)|(?:예시|예제|샘플)\s*코드|",
+        r"(?:json|도구\s*호출|api).{0,24}(?:예시|예제|샘플|형식|구조|설명)|",
+        r"\b(?:code (?:example|sample|snippet)|(?:example|sample) (?:code|json|tool call)|",
+        r"(?:json|tool call|api) (?:schema|example|format|sample)|write (?:a |the )?code)\b|",
+        r"(?:コード|json|ツール呼び出し).{0,18}(?:例|サンプル|形式|説明)|",
+        r"(?:代码|json|工具调用).{0,18}(?:示例|例子|格式|结构)|示例代码"
+    ))
+    .is_match(&q)
+    {
+        return false;
+    }
+    let device_request = mentions(&q)
+        || is_ai(&q)
+        || is_search(&q)
+        || has_control_verb(&q)
+        || privacy::write_intent(&q);
+    if !device_request {
+        return false;
+    }
+    let body = answer.nfkc().collect::<String>().to_ascii_lowercase();
+    if re!(r"<\s*/?\s*(?:tool_call|tool_calls|function_call|function)\b").is_match(&body) {
+        return true;
+    }
+    if re!(r"\b(?:os_control|os_status|desk_add|desk_edit|desk_action|desk_list|web_search)\s*\(")
+        .is_match(&body)
+    {
+        return true;
+    }
+    if !body.contains('{') {
+        return false;
+    }
+    let operation=re!(
+        r"\b(?:os_control|os_status|desk_add|desk_edit|desk_action|desk_list|briefing|timer|web_search|search_tools|clock)\b"
+    ).is_match(&body);
+    let fields = re!(
+        r#"\b(?:name|function|tool|tool_name|arguments|parameters|action|section)\b\\?["']?\s*:"#
+    )
+    .is_match(&body);
+    operation && fields
+        || re!(r#"["'](?:tool_calls?|function_call)["']\s*:"#).is_match(&body)
+        || re!(r#"["']action["']\s*:"#).is_match(&body)
+            && re!(r#"["'](?:arguments|value|id)["']\s*:"#).is_match(&body)
 }
 
 /// Ask the model to use the status channel when a current device reading
@@ -325,6 +391,7 @@ fn state_value(action: &str, value: &str, q: &str) -> bool {
             "gateway" => re!(r"게이트웨이|gateway|ゲートウェイ|网关").is_match(q),
             "lmstudio" => re!(r"lm[ -]?studio|엘엠.?스튜디오").is_match(q),
             "ollama" => re!(r"올라마|ollama").is_match(q),
+            "openbot" => is_openbot(q),
             _ => false,
         },
         _ => false,
@@ -332,6 +399,11 @@ fn state_value(action: &str, value: &str, q: &str) -> bool {
 }
 
 fn control_matches(action: &str, args: &Value, q: &str) -> bool {
+    // A ratio may look like a clock time. An unparsed or compound request
+    // cannot authorize this change or a different action mentioned alongside it.
+    if action == "displayAspect" || mentions_aspect(q) {
+        return false;
+    }
     if re!(concat!(r"(?i)[?？]|왜|예를 들|알려|가르쳐|설명|기록.{0,8}확인|확인하고|알아보고|에 따라|시키는 대로|검색(?: 후|하고)|조회하고|하지\s*않|않아|하지말|꺼져|켜져|궁금|질문|단어|관련|일정.{0,6}등록|메모에|알람을?\s*등록|",
         r"(?:하면|라면|하면\s*돼|될까|되는지|가능해|어떨|몇\s*(?:시|분)|나중에|뒤에|후에|예약|가정)|",
         r"\b(?:status of|tell me|would happen|when|what|why|don't|will it|could it|explain|hypothetical|example|tutorial|later|and then|after|scheduled)\b|",
@@ -417,6 +489,7 @@ fn restricted_string(text: &str, keys: &Value) -> bool {
     let normal = normalized(text);
     keys.as_object().into_iter().flat_map(|m|m.values()).filter_map(Value::as_str)
         .any(|v| !v.is_empty()&&text.contains(v)) ||
+        re!(r#"\bx-openbot-agent-token\b["']?\s*[:=]"#).is_match(&normal) ||
         re!(r"[\p{Cf}\x00-\x08\x0b\x0c\x0e-\x1f\x7f]").is_match(text) ||
         re!(concat!(r"(?i)-----begin .{0,25}private key|(?:^|[^a-z0-9])(?:sk[-_]|tvly[-_]|exa[-_]|gsk_|gh[pousr]_|ya29\.|AIza|AKIA|xox[baprs]-)[a-z0-9_.-]{6,}",
             r"|bearer\s+\S+|authorization\s*:|data:[^;]*;base64|[a-z0-9+/_=-]{160,}",
@@ -579,6 +652,9 @@ pub(crate) fn dispatch(
                 | "model"
                 | "provider"
                 | "wifi_connect"
+                | "displayMode"
+                | "displayAspect"
+                | "displayOutput"
                 | "apply_update"
                 | "rollback"
         ) || (matches!(selection, "mic" | "share" | "audio") && args["value"] == false));

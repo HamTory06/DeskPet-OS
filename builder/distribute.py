@@ -11,14 +11,15 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 SRC=Path(__file__).resolve().parents[1]
 NAME="DeskPet-OS-1.0"
-GROUPS=("builder","install","rust","tests","hardware","experiments","docs","evidence","vm-viewer")
+GROUPS=("builder","install","rust","tests","hardware","experiments","docs","evidence","vm-viewer","openbot")
 MANUALS=("NATIVE.md","README.md","ARCHITECTURE.md","TEST_REPORT.md","NOTICE.md","CONTRACT.md","PLAN.md","PROGRESS.md")
 ASSETS=(NAME+"-source.zip",NAME+"-install.tar.gz",NAME+"-builder.zip",NAME+"-builder-offline.zip",
         NAME+"-arm64.img.xz",NAME+"-arm64.img.xz.sha256",NAME+".rpi-imager-manifest",
-        "DeskPet-Simulator.zip","DeskPet-VM-Windows.zip","New-LocalManifest.ps1","Verify-Release.ps1")
+        "DeskPet-Simulator.zip","DeskPet-VM-Windows.zip","New-LocalManifest.ps1","Verify-Release.ps1",
+        "DeskPet-OpenBot-1.0-win-x64.zip","DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz")
 SUFFIXES={".py",".sh",".md",".cpp",".rc",".ico",".cs",".target",".csv",".json",".jsonl",".txt",
           ".png",".svg",".cmd",".ps1",".service",".socket",".script",".plymouth",".log",".conf",
-          ".example",".dockerignore",".rs",".toml",".lock",".sql"}
+          ".example",".dockerignore",".rs",".toml",".lock",".sql",".mjs",".ts",".yaml",".yml"}
 SENSITIVE=re.compile(rb"(?i)(?:sk-proj-|sk-svcacct-|tvly-(?:dev|prod)-|github_pat_)[a-z0-9_-]{16,}|"
                      rb"-----BEGIN (?:RSA |OPENSSH |EC |ENCRYPTED )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/]{32,}|"
                      rb"AKIA[A-Z0-9]{16}|[A-Z]:\\Users\\[^\\/]+\\(?:AppData|Documents|\.cargo|\.codex)")
@@ -41,14 +42,14 @@ def inventory(groups):
     for group in groups:
         for path in (SRC/group).rglob("*"):
             rel=path.relative_to(SRC)
-            if any(k.startswith(".") or k in ("target","scratch","dist","__pycache__","cache","packages")
+            if any((k.startswith(".") and k!=".gitattributes") or k in ("target","scratch","dist","__pycache__","cache","packages","node_modules")
                    or k.startswith("candidate-") for k in rel.parts):
                 continue
             if path.is_symlink():
                 raise ValueError("Source links not allowed: "+str(rel))
             if not path.is_file():
                 continue
-            if path.suffix not in SUFFIXES and path.name not in ("Dockerfile","init","guest-init","viewer-qa"):
+            if path.suffix not in SUFFIXES and path.name not in ("Dockerfile","init","guest-init","viewer-qa","LICENSE",".gitattributes","momo-code","momo-setup","momo-start"):
                 raise ValueError("Review input: "+str(rel))
             files[rel.as_posix()]=check(path)
     return files
@@ -75,7 +76,7 @@ def native_binary(f):
 
 
 def executable(n):
-    return (n.endswith((".sh",".exe","/guest-init","/viewer-qa")) or n in ("builder/init","fixtures/next-momo")
+    return (n.endswith((".sh",".exe","/guest-init","/viewer-qa","/momo-code","/momo-setup","/momo-start")) or n in ("builder/init","fixtures/next-momo")
             or n in tuple("payload/"+x for x in BINARIES))
 
 
@@ -114,9 +115,10 @@ def bundle(dest):
     common=inventory(("install","payload/licenses"))
     common.update({"payload/"+n:native_binary(SRC/"payload"/n) for n in BINARIES})
     common["payload/VERSION"]=check(SRC/"payload/VERSION")
-    if common["payload/VERSION"].read_text().strip()!="1.0.1":raise ValueError("Version mismatch")
+    if common["payload/VERSION"].read_text().strip()!="1.0.2":raise ValueError("Version mismatch")
     common["NOTICE.md"]=check(SRC/"NOTICE.md")
     common["docs/OTA.md"]=check(SRC/"docs/OTA.md")
+    common["docs/OPENBOT.md"]=check(SRC/"docs/OPENBOT.md")
     install={**common,"README.md":SRC/"install/README.md"}
     builder={**common,**inventory(("builder",)),"README.md":SRC/"builder/README.md",
              "fixtures/next-momo":native_binary(SRC/"fixtures/next-momo")}
@@ -141,6 +143,7 @@ def docs_and_source(dest):
     exe=check(simroot/"DeskPet-Simulator.exe",140_000_000)
     if exe.read_bytes()[:2]!=b"MZ":raise ValueError("The Windows build is missing")
     sim={"DeskPet-Simulator.exe":exe,"README.md":check(SRC/"docs/SIMULATOR.md")}
+    sim["OPENBOT.md"]=check(SRC/"docs/OPENBOT.md")
     sim.update({n.removeprefix("payload/"):p for n,p in inventory(("payload/licenses",)).items()})
     for rel,path in sim.items():
         put(simroot/rel,path.read_bytes())

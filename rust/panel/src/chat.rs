@@ -140,7 +140,11 @@ impl View<'_> {
             body.x,
             body.y,
             body.w,
-            body.h - if m.partial.is_empty() { 103 } else { 135 },
+            if m.keyboard.is_some() && self.c.viewport.upright() {
+                (self.c.viewport.keyboard().y - body.y - 10).max(1)
+            } else {
+                body.h - if m.partial.is_empty() { 103 } else { 135 }
+            },
         );
         if rows.is_empty() {
             self.c.icon(

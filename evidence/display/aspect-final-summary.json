@@ -1,0 +1,922 @@
+{
+  "created_utc": "2026-12-28T17:25:58.669483+00:00",
+  "description_ko": "완성 이미지에 설치된 실행 파일로 격리된 ARM64 가상 머신에서 시험했습니다. 실제 장치와 외부 계정은 사용하지 않았습니다.",
+  "display_cases": {
+    "chat": {
+      "cancellation_unchanged": true,
+      "capture_count": 2,
+      "contacts": [
+        "offline",
+        "cancel",
+        "approve",
+        "approve"
+      ],
+      "elapsed_s": 120.76,
+      "local_command": true,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "8e8e309a551ce8b1e333454294cffda3de9f2b8b27074de1af5864330681960c",
+      "selected_mode": "1360x768",
+      "selected_ratio": "16:9",
+      "settings_writes": 2,
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 4,
+      "unsupported_portrait_rejected": true,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "offline welcome",
+          "supported_ratios": [
+            "5:3",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:9",
+          "fallback": false,
+          "mode": "1360x768",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "touch selected",
+          "supported_ratios": [
+            "16:9",
+            "5:3",
+            "256:135",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "ratio auto",
+          "supported_ratios": [
+            "5:3",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        }
+      ],
+      "verified_readbacks": [
+        [
+          "1360x768",
+          "16:9"
+        ],
+        [
+          "800x480",
+          "5:3"
+        ]
+      ]
+    },
+    "edid": {
+      "capture_count": 3,
+      "elapsed_s": 131.96,
+      "passed": true,
+      "preferred_mode": "1280x800",
+      "preflight_passed": true,
+      "report_sha256": "f51fd164a99ee1c18351c331cc3fdc8c64d8dce0d2966c35f1c94347dd9ac886",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 0,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "16:10",
+          "fallback": true,
+          "mode": "1280x800",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "initial",
+          "supported_ratios": [
+            "16:10",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:10",
+          "fallback": true,
+          "mode": "1280x800",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "no external rotation",
+          "supported_ratios": [
+            "16:10",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "1024x768",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "4:3",
+            "16:10",
+            "256:135",
+            "16:9",
+            "21:9",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:9",
+          "fallback": false,
+          "mode": "1920x1080",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "16:9",
+            "16:10",
+            "256:135",
+            "4:3",
+            "21:9",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:10",
+          "fallback": true,
+          "mode": "1280x800",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "return auto",
+          "supported_ratios": [
+            "16:10",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "5:4",
+            "5:3"
+          ]
+        }
+      ]
+    },
+    "menu": {
+      "capture_count": 4,
+      "contacts": [
+        "offline",
+        "settings",
+        "display",
+        "resolution",
+        "1920x1080"
+      ],
+      "elapsed_s": 100.2,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "264850bff121fad3f025af9a43c4d3a4fecf7480dcd44f7aa4a25957c25c0c10",
+      "selected_mode": "1920x1080",
+      "selected_ratio": "16:9",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 5,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "offline welcome",
+          "supported_ratios": [
+            "5:3",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:9",
+          "fallback": false,
+          "mode": "1920x1080",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "touch selected",
+          "supported_ratios": [
+            "16:9",
+            "5:3",
+            "256:135",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        }
+      ]
+    },
+    "ratio": {
+      "capture_count": 4,
+      "contacts": [
+        "offline",
+        "settings",
+        "display",
+        "aspect",
+        "4:3"
+      ],
+      "elapsed_s": 100.37,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "34f7957841f55799026d71659a311c614d6544fe298bd403d8e08334fb14b2d9",
+      "selected_mode": "640x480",
+      "selected_ratio": "4:3",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 5,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "offline welcome",
+          "supported_ratios": [
+            "5:3",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "640x480",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "touch selected",
+          "supported_ratios": [
+            "4:3",
+            "5:3",
+            "256:135",
+            "16:9",
+            "21:9",
+            "16:10",
+            "5:4"
+          ]
+        }
+      ]
+    },
+    "routes": {
+      "capture_count": 4,
+      "elapsed_s": 176.09,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "dcda46e5ea22022305c73d178f503687fa22b81dd9614013ad2053b1dda332f2",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "synthetic_connectors": true,
+      "touch_count": 0,
+      "verified_outputs": [
+        {
+          "angle": 90,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 1,
+          "output": "DSI-1",
+          "panel_replaced": false,
+          "stage": "boot dsi",
+          "supported_ratios": [
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "1024x768",
+          "mode_count": 2,
+          "output": "HDMI-A-2",
+          "panel_replaced": true,
+          "stage": "auto external",
+          "supported_ratios": [
+            "4:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": true,
+          "mode": "1024x768",
+          "mode_count": 2,
+          "output": "HDMI-A-2",
+          "panel_replaced": true,
+          "stage": "recovered native",
+          "supported_ratios": [
+            "4:3"
+          ]
+        },
+        {
+          "angle": 270,
+          "aspect_ratio": "5:3",
+          "fallback": true,
+          "mode": "800x480",
+          "mode_count": 1,
+          "output": "DSI-1",
+          "panel_replaced": true,
+          "stage": "unplug restores rotated dsi",
+          "supported_ratios": [
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "800x600",
+          "mode_count": 2,
+          "output": "HDMI-A-2",
+          "panel_replaced": true,
+          "stage": "reconnect restores saved mode",
+          "supported_ratios": [
+            "4:3"
+          ]
+        },
+        {
+          "angle": 270,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 1,
+          "output": "DSI-1",
+          "panel_replaced": true,
+          "stage": "explicit dsi",
+          "supported_ratios": [
+            "5:3"
+          ]
+        },
+        {
+          "angle": 90,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 1,
+          "output": "DSI-1",
+          "panel_replaced": true,
+          "stage": "dsi rotation",
+          "supported_ratios": [
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "1024x768",
+          "mode_count": 2,
+          "output": "HDMI-A-2",
+          "panel_replaced": true,
+          "stage": "select external again",
+          "supported_ratios": [
+            "4:3"
+          ]
+        },
+        {
+          "angle": 90,
+          "aspect_ratio": "5:3",
+          "fallback": false,
+          "mode": "800x480",
+          "mode_count": 1,
+          "output": "DSI-1",
+          "panel_replaced": true,
+          "stage": "return dsi",
+          "supported_ratios": [
+            "5:3"
+          ]
+        }
+      ]
+    },
+    "vertical": {
+      "capture_count": 3,
+      "elapsed_s": 136.3,
+      "passed": true,
+      "preferred_mode": "720x1280",
+      "preflight_passed": true,
+      "report_sha256": "dfd9abf8cc6851e286d0d89d52f6e6ca85b021888cca84506d88446f78a95668",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 0,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "9:16",
+          "fallback": false,
+          "mode": "720x1280",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "initial",
+          "supported_ratios": [
+            "9:16",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "9:16",
+          "fallback": false,
+          "mode": "720x1280",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "no external rotation",
+          "supported_ratios": [
+            "9:16",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "1024x768",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "4:3",
+            "9:16",
+            "256:135",
+            "16:9",
+            "21:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:9",
+          "fallback": false,
+          "mode": "1920x1080",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "16:9",
+            "9:16",
+            "256:135",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "9:16",
+          "fallback": false,
+          "mode": "720x1280",
+          "mode_count": 21,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "return auto",
+          "supported_ratios": [
+            "9:16",
+            "256:135",
+            "16:9",
+            "4:3",
+            "21:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "capture_count": 3,
+      "elapsed_s": 149.77,
+      "passed": true,
+      "preferred_mode": "2560x1080",
+      "preflight_passed": true,
+      "report_sha256": "4e5101958eddac89251a579f5988d4723474ae206abc53ea98f15d680d6564c7",
+      "stable_processes": [
+        "service",
+        "present",
+        "labwc"
+      ],
+      "touch_count": 0,
+      "verified_outputs": [
+        {
+          "angle": 0,
+          "aspect_ratio": "21:9",
+          "fallback": false,
+          "mode": "2560x1080",
+          "mode_count": 20,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "initial",
+          "supported_ratios": [
+            "21:9",
+            "256:135",
+            "16:9",
+            "4:3",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "21:9",
+          "fallback": false,
+          "mode": "2560x1080",
+          "mode_count": 20,
+          "output": "Virtual-1",
+          "panel_replaced": false,
+          "stage": "no external rotation",
+          "supported_ratios": [
+            "21:9",
+            "256:135",
+            "16:9",
+            "4:3",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "4:3",
+          "fallback": false,
+          "mode": "1024x768",
+          "mode_count": 20,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "4:3",
+            "21:9",
+            "256:135",
+            "16:9",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "16:9",
+          "fallback": false,
+          "mode": "1920x1080",
+          "mode_count": 20,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "manual",
+          "supported_ratios": [
+            "16:9",
+            "21:9",
+            "256:135",
+            "4:3",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        },
+        {
+          "angle": 0,
+          "aspect_ratio": "21:9",
+          "fallback": false,
+          "mode": "2560x1080",
+          "mode_count": 20,
+          "output": "Virtual-1",
+          "panel_replaced": true,
+          "stage": "return auto",
+          "supported_ratios": [
+            "21:9",
+            "256:135",
+            "16:9",
+            "4:3",
+            "16:10",
+            "5:4",
+            "5:3"
+          ]
+        }
+      ]
+    }
+  },
+  "environment": {
+    "cpu": "ARM64 QEMU virt",
+    "installed_binary_only": true,
+    "kernel": "6.12.122+deb13-arm64",
+    "memory_MiB": 2048,
+    "network_adapters": 0,
+    "preflight": {
+      "all_passed": true,
+      "minimum_available_wsl_GiB": 8,
+      "minimum_windows_commit_headroom_GiB": 30
+    },
+    "preview_override": false,
+    "renderer": "Rust, Wayland, labwc and Pixman",
+    "storage": "One fresh qcow2 per run backed by the unmodified raw image"
+  },
+  "excluded": [
+    {
+      "case": "ratio",
+      "reason": "Stopped before readback for host memory headroom. A fresh overlay was used for the complete repeat."
+    }
+  ],
+  "image_sha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "installed_executable_sha256": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+  "scope": [
+    "These checks used the installed DeskPet OS image in ARM64 emulation. No physical panel, host audio device or host input device was attached.",
+    "The routes fixture simulated connector labels, cable states and one rejected timing on actual VirtIO KMS. The DSI touch fixture used a logical alias on the vertical KMS device.",
+    "The agent scenario used the local explicit OS command parser, a synthetic approval and real virtual touchscreen input. It did not use a model, a cloud account or a paid API.",
+    "16:9 includes the nominal 1360x768 mode. The 2560x1080 monitor uses its nominal 21:9 display group.",
+    "The identity-matrix case passes when the expected misalignment is detected. It is excluded from calibrated accuracy statistics."
+  ],
+  "selected_captures": [
+    {
+      "caption_ko": "해상도와 비율을 함께 표시한 화면 설정",
+      "case": "ratio",
+      "file": "01-settings-800x480.png",
+      "pixels": "800x480",
+      "sha256": "8dde065db01f6eda860ec6269b59e90e35b13d926282c2f68ee7e0be7894e4ab"
+    },
+    {
+      "caption_ko": "해상도 선택 목록",
+      "case": "menu",
+      "file": "02-resolution-menu-800x480.png",
+      "pixels": "800x480",
+      "sha256": "cc01a8cab0ec317f57bc32f6887f0723a10f595b5f0aa741bb3501f4563bbde4"
+    },
+    {
+      "caption_ko": "비율별 지원 해상도 선택 목록",
+      "case": "ratio",
+      "file": "03-aspect-menu-800x480.png",
+      "pixels": "800x480",
+      "sha256": "24492b84fd7d843466a0fea9df44ce576044f9b4917a7b7e8daa1ccafd250b3b"
+    },
+    {
+      "caption_ko": "4대3 옵션을 선택한 뒤 표시되는 640×480 홈",
+      "case": "ratio",
+      "file": "04-applied-4x3-640x480.png",
+      "pixels": "640x480",
+      "sha256": "a713ff93540252ae876b0007107f6861ae3fcd86b46527d26076d8177874ba26"
+    },
+    {
+      "caption_ko": "기기 내 비율 변경 명령의 승인 화면",
+      "case": "chat",
+      "file": "05-confirm-ratio-800x480.png",
+      "pixels": "800x480",
+      "sha256": "ddecee07071389d861806b88b1af4691257ff36ec4ac87fde90fb30b4bc820d2"
+    },
+    {
+      "caption_ko": "1920×1080 옵션을 직접 선택한 뒤 표시되는 홈",
+      "case": "menu",
+      "file": "06-applied-1080p-1920x1080.png",
+      "pixels": "1920x1080",
+      "sha256": "155d8fd0b2a89e68c0307e94ea46a7a80727e6ec3e5db6b77abc618967f50dd7"
+    },
+    {
+      "caption_ko": "지원하지 않는 크기를 요청했을 때 표시되는 1280×800 화면",
+      "case": "edid",
+      "file": "07-welcome-16x10-1280x800.png",
+      "pixels": "1280x800",
+      "sha256": "c7347fd048a2e0c2bd4fa309b43f6f6b9f96a2a8e5104314c79fa29e49a6c465"
+    },
+    {
+      "caption_ko": "가로형 1920×1080 화면",
+      "case": "edid",
+      "file": "08-welcome-1080p-1920x1080.png",
+      "pixels": "1920x1080",
+      "sha256": "2d45040446376409b1b97b6bf91363613fdc48a62569c0aac6093f424d381dfa"
+    },
+    {
+      "caption_ko": "세로형 720×1280 화면",
+      "case": "vertical",
+      "file": "09-welcome-portrait-720x1280.png",
+      "pixels": "720x1280",
+      "sha256": "30d6d3d31c9c44465300e96ce26808c7f25b6fdb3882332f31cc1a49e9ea9243"
+    },
+    {
+      "caption_ko": "울트라와이드 2560×1080 화면",
+      "case": "wide",
+      "file": "10-welcome-ultrawide-2560x1080.png",
+      "pixels": "2560x1080",
+      "sha256": "40bb99b3bf9e5880d4f867cae9b0fc4abcf588e5ddb2b9245f07893f191cb1f2"
+    },
+    {
+      "caption_ko": "세로 패널을 90° 회전한 800×480 설정 화면",
+      "case": "dsi90",
+      "file": "11-portrait-panel-settings-800x480.png",
+      "pixels": "800x480",
+      "sha256": "fd1c753824796193d43d1aca9eda91697953a43cda5cef6267ab4c0cfa8300e7"
+    },
+    {
+      "caption_ko": "270° 회전한 패널의 다섯 지점 터치 검사",
+      "case": "dsi270",
+      "file": "12-portrait-panel-touch-800x480.png",
+      "pixels": "800x480",
+      "sha256": "c5795a873aec20f69316e764b5aa137399479eef63535f1682466ce15383cff0"
+    }
+  ],
+  "touch_cases": {
+    "control90": {
+      "angle": 90,
+      "aspect": "5:3",
+      "capture_count": 4,
+      "control_behaved_as_expected": true,
+      "corner_errors_over_50px": 4,
+      "frame_size": "800x480",
+      "matrix_type": "identity",
+      "max_feedback_error_px": 645.7969,
+      "max_scanout_target_distance_px": 0.156,
+      "max_wayland_error_px": 645.7489,
+      "mean_wayland_error_px": 413.9497,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "d4c209a6bbffc94a5eb66ddc18955e13cadec36d9fe696f64aa5d5d636a2c3d3",
+      "target_count": 5,
+      "touch_count": 9
+    },
+    "dsi270": {
+      "angle": 270,
+      "aspect": "5:3",
+      "capture_count": 4,
+      "control_behaved_as_expected": true,
+      "corner_errors_over_50px": 0,
+      "frame_size": "800x480",
+      "matrix_type": "production",
+      "max_feedback_error_px": 1.7705,
+      "max_scanout_target_distance_px": 0.156,
+      "max_wayland_error_px": 1.7731,
+      "mean_wayland_error_px": 1.0832,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "0e4bc9fb7e451e14dd0dce9f36000f616ea329c197c06a06cf1f485912885324",
+      "target_count": 5,
+      "touch_count": 9
+    },
+    "dsi90": {
+      "angle": 90,
+      "aspect": "5:3",
+      "capture_count": 4,
+      "control_behaved_as_expected": true,
+      "corner_errors_over_50px": 0,
+      "frame_size": "800x480",
+      "matrix_type": "production",
+      "max_feedback_error_px": 1.3928,
+      "max_scanout_target_distance_px": 0.156,
+      "max_wayland_error_px": 1.3903,
+      "mean_wayland_error_px": 0.7286,
+      "passed": true,
+      "preflight_passed": true,
+      "report_sha256": "3b5c6fd6c722b724f4097e3132a0328cf2eed953269167ca357de8d607fd3029",
+      "target_count": 5,
+      "touch_count": 9
+    }
+  },
+  "verified": {
+    "calibrated_target_count": 10,
+    "calibrated_threshold_px": 2,
+    "display_scenarios": 7,
+    "distinct_logical_resolutions": 9,
+    "excluded_interrupted_runs": 1,
+    "failed_completed_checks": 0,
+    "logical_modes": [
+      {
+        "reported_ratio": "4:3",
+        "size": "640x480"
+      },
+      {
+        "reported_ratio": "5:3",
+        "size": "800x480"
+      },
+      {
+        "reported_ratio": "4:3",
+        "size": "800x600"
+      },
+      {
+        "reported_ratio": "4:3",
+        "size": "1024x768"
+      },
+      {
+        "reported_ratio": "9:16",
+        "size": "720x1280"
+      },
+      {
+        "reported_ratio": "16:10",
+        "size": "1280x800"
+      },
+      {
+        "reported_ratio": "16:9",
+        "size": "1360x768"
+      },
+      {
+        "reported_ratio": "16:9",
+        "size": "1920x1080"
+      },
+      {
+        "reported_ratio": "21:9",
+        "size": "2560x1080"
+      }
+    ],
+    "max_calibrated_wayland_error_px": 1.7731,
+    "negative_control_corner_errors_over_50px": 4,
+    "negative_control_target_count": 5,
+    "passed_full_boot_checks": 10,
+    "selected_captures": 12,
+    "touch_contacts": 41,
+    "touch_scenarios": 3,
+    "verified_captures": 35,
+    "verified_frames": 31
+  }
+}

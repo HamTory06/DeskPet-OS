@@ -40,7 +40,7 @@ fn all_catalog_examples_resolve_to_their_exact_operation() {
     for locale in LOCALES {
         let list = catalog(locale);
         let items = list.as_array().unwrap();
-        assert_eq!(items.len(), 86);
+        assert_eq!(items.len(), 89);
         let mut ids = BTreeSet::new();
         let mut shown = 0;
         for spec in items {
@@ -95,7 +95,7 @@ fn all_catalog_examples_resolve_to_their_exact_operation() {
                 failures.push(format!("{locale}/{id} {text} became {op} {arg}"));
             }
         }
-        assert_eq!(shown, 63);
+        assert_eq!(shown, 66);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
@@ -155,7 +155,7 @@ fn schemas_and_catalog_use_one_closed_inventory() {
         let capabilities = catalog(lang);
         for (row, (name, key, size)) in rows
             .iter()
-            .zip([("os_status", "section", 14), ("os_control", "action", 34)])
+            .zip([("os_status", "section", 14), ("os_control", "action", 37)])
         {
             assert_eq!(row["type"], "function");
             assert_eq!(row["name"], name);
@@ -234,6 +234,16 @@ fn all_control_values_follow_the_local_contract() {
         let good = match action.arg {
             Level(min) => vec![json!(min), json!(100), json!(53)],
             Rotation => vec![json!(90), json!(270)],
+            DisplayMode => vec![json!("auto"), json!("1280x720"), json!("4096x2160")],
+            DisplayAspect => vec![
+                json!("auto"),
+                json!("16:9"),
+                json!("9:16"),
+                json!("21:9"),
+                json!("16:10"),
+                json!("5:3"),
+            ],
+            DisplayOutput => vec![json!("auto"), json!("dsi"), json!("hdmi")],
             Bool => vec![json!(true), json!(false)],
             Locale => LANGUAGES.iter().map(|s| json!(s)).collect(),
             Search => vec![
@@ -282,6 +292,32 @@ fn all_control_values_follow_the_local_contract() {
                 json!(360),
                 json!("90"),
                 json!(90.0),
+            ],
+            DisplayMode => vec![
+                json!("hdmi"),
+                json!("1280X720"),
+                json!(1080),
+                json!("1920x1080@60"),
+                json!("4096x4096"),
+            ],
+            DisplayAspect => vec![
+                json!("screen"),
+                json!("0:1"),
+                json!("16:0"),
+                json!("16:09"),
+                json!("16대9"),
+                json!("16/9"),
+                json!("16x9"),
+                json!("9999:1"),
+                json!("16:9 "),
+                json!(1.777),
+            ],
+            DisplayOutput => vec![
+                json!("HDMI"),
+                json!("hdmi-0"),
+                json!("dsi1"),
+                json!("automatic"),
+                json!(true),
             ],
             Bool => vec![
                 json!(0),
@@ -481,6 +517,25 @@ fn only_specific_changes_to_ai_mcp_or_language_are_recognized() {
             "lmstudio",
         ),
         ("ko", "AI 제공자를 올라마로 바꿔줘", "ai_provider", "ollama"),
+        (
+            "ko",
+            "AI 제공자를 오픈봇으로 바꿔줘",
+            "ai_provider",
+            "openbot",
+        ),
+        (
+            "en",
+            "Switch AI provider to OpenBot",
+            "ai_provider",
+            "openbot",
+        ),
+        (
+            "ja",
+            "AIプロバイダーをOpenBotに変更して",
+            "ai_provider",
+            "openbot",
+        ),
+        ("zh", "把AI服务商切换到OpenBot", "ai_provider", "openbot"),
         (
             "en",
             "Switch AI provider to Gateway",
@@ -1150,4 +1205,413 @@ fn ai_model_is_confirmed_has_no_assumed_model_and_rejects_credentials_and_paths(
     denied("ko", "AI 모델을 새로운 것으로 바꿔줘");
     denied("ja", "AIモデルをTestに変更しないで");
     denied("zh-CN", "不要把AI模型切换到Test");
+}
+
+#[test]
+fn display_mode_grammar_is_bounded_but_not_a_preset_list() {
+    for mode in [
+        "auto",
+        "320x240",
+        "801x481",
+        "1281x777",
+        "1366x768",
+        "3440x1440",
+        "1080x1920",
+        "2160x4096",
+        "4096x2160",
+        "320x4096",
+    ] {
+        assert!(valid_mode(mode), "{mode}");
+        assert!(value("displayMode", json!(mode)).is_ok());
+    }
+    for mode in [
+        "",
+        "Auto",
+        "AUTO",
+        "1280×720",
+        "１２８０x７２０",
+        "1280X720",
+        "1280 x 720",
+        "1280x0720",
+        "0320x240",
+        "1280x720\0",
+        "1280x720\n",
+        "1280x720#2",
+        "1280x720@60",
+        "1280x720i",
+        "1280x720x1",
+        "319x480",
+        "320x239",
+        "4097x240",
+        "320x4097",
+        "4096x2161",
+        "2161x4096",
+        "4096x4096",
+        "99999x240",
+        "-800x480",
+        "800x+480",
+        "800.0x480",
+        "800x",
+        "x480",
+        "file:///screen",
+        "hdmi",
+        "1x1",
+    ] {
+        assert!(!valid_mode(mode), "{mode:?}");
+        assert!(value("displayMode", json!(mode)).is_err());
+    }
+    for field in ["displayMode", "displayAspect", "displayOutput"] {
+        assert_eq!(permission(field), "confirm");
+        assert!(validate("os_control", &json!({"action":field})).is_err());
+        assert!(validate(
+            "os_control",
+            &json!({"action":field,"value":"auto","force":true})
+        )
+        .is_err());
+    }
+}
+
+#[test]
+fn four_languages_map_resolution_and_output_to_canonical_ids() {
+    for (lang, mode, output, read) in [
+        (
+            "ko",
+            "화면 해상도를 1280×720으로 설정해줘",
+            "HDMI 모니터로 전환해줘",
+            "현재 화면 해상도 알려줘",
+        ),
+        (
+            "en",
+            "Set screen resolution to 1280×720",
+            "Switch to the HDMI monitor",
+            "What is the screen resolution?",
+        ),
+        (
+            "ja",
+            "画面の解像度を1280×720に設定して",
+            "HDMIモニターに切り替えて",
+            "画面の解像度を教えて",
+        ),
+        (
+            "zh-CN",
+            "把屏幕分辨率设置为1280×720",
+            "切换到HDMI显示器",
+            "查看当前屏幕分辨率",
+        ),
+    ] {
+        setting(lang, mode, "displayMode", json!("1280x720"));
+        setting(lang, output, "displayOutput", json!("hdmi"));
+        check(lang, read, "os_status", json!({"section":"display"}));
+        denied(lang, &format!("{mode}?"));
+        denied(lang, &format!("{output}？"));
+        let schema = tools(lang);
+        let desc = schema[1]["parameters"]["properties"]["value"]["description"]
+            .as_str()
+            .unwrap();
+        assert!(desc.contains("displayMode") && desc.contains("displayOutput"));
+    }
+    for (language, mode, expected) in [
+        (
+            "ko-KR",
+            "모모야, 모니터 해상도를 １３６６ Ｘ ７６８로 변경해 주세요.",
+            "1366x768",
+        ),
+        ("ko", "해상도를 1080 곱하기 1920으로 바꿔줘", "1080x1920"),
+        ("ko", "해상도를 1920 엑스 1080으로 설정해줘", "1920x1080"),
+        ("en", "Change display resolution to 1281 by 777", "1281x777"),
+        (
+            "ja",
+            "解像度を1024かける768に変更してください。",
+            "1024x768",
+        ),
+        ("zh", "请将显示器分辨率调整为3440乘1440", "3440x1440"),
+        ("ko", "화면 해상도를 자동으로 설정해줘", "auto"),
+        ("en", "Set the resolution to automatic", "auto"),
+        ("ja", "解像度を自動に設定して", "auto"),
+        ("zh-CN", "把分辨率改为自动", "auto"),
+    ] {
+        setting(language, mode, "displayMode", json!(expected));
+    }
+    for (language, cmd, expected) in [
+        ("ko", "모니터를 DSI로 바꿔줘", "dsi"),
+        ("ko", "화면 출력을 자동으로 전환해줘", "auto"),
+        ("en", "Switch to DSI", "dsi"),
+        ("en", "Set the display output to automatic", "auto"),
+        ("ja", "モニターをDSIに切り替えて", "dsi"),
+        ("ja", "表示出力を自動に設定して", "auto"),
+        ("zh", "切换到DSI", "dsi"),
+        ("zh", "把显示输出设置为自动", "auto"),
+    ] {
+        setting(language, cmd, "displayOutput", json!(expected));
+    }
+}
+
+#[test]
+fn no_relative_or_ambiguous_display_switch() {
+    for (language, cmd) in [
+        ("ko", "HDMI로 전환하지 마"),
+        ("ko", "자동으로 설정해줘"),
+        ("ko", "화면 해상도를 1920x1080이나 1280x720으로 설정해줘"),
+        ("ko", "현재 화면을 크게 해줘"),
+        ("ko", "모니터 해상도를 1 280x720으로 바꿔줘"),
+        ("ko", "해상도를 4096x2161로 설정해줘"),
+        ("en", "Set resolution to 4K"),
+        ("en", "Can you set resolution to 1280x720?"),
+        (
+            "en",
+            "Switch to HDMI and set the screen resolution to 1600x900",
+        ),
+        ("en", "Switch to HDMI-1"),
+        ("en", "Set monitor resolution to 1024x768@60"),
+        ("ja", "HDMIモニターに切り替えないで"),
+        ("ja", "解像度を320×100に変更して"),
+        ("zh", "不要切换到HDMI显示器"),
+        ("zh", "把分辨率改为1920x1080或者1600x900"),
+    ] {
+        denied(language, cmd);
+    }
+}
+
+#[test]
+fn display_ratios_cover_native_rounding_ultrawide_and_portrait() {
+    for (w, h, expected) in [
+        (800, 480, "5:3"),
+        (1280, 768, "5:3"),
+        (1920, 1080, "16:9"),
+        (1366, 768, "16:9"),
+        (1360, 768, "16:9"),
+        (854, 480, "16:9"),
+        (1280, 800, "16:10"),
+        (1920, 1200, "16:10"),
+        (1024, 768, "4:3"),
+        (1280, 1024, "5:4"),
+        (1000, 1000, "1:1"),
+        (2160, 1440, "3:2"),
+        (1680, 720, "21:9"),
+        (2560, 1080, "21:9"),
+        (3440, 1440, "21:9"),
+        (3840, 1600, "21:9"),
+        (3840, 1080, "32:9"),
+        (5120, 1440, "32:9"),
+        (1024, 600, "128:75"),
+        (4096, 2160, "256:135"),
+        (1281, 777, "61:37"),
+        (3464, 1944, "433:243"),
+        (1921, 1080, "1921:1080"),
+        (u32::MAX, u32::MAX, "1:1"),
+        (u32::MAX, 1, "4294967295:1"),
+    ] {
+        assert_eq!(aspect_ratio(w, h), expected, "{w}x{h}");
+        let (x, y) = expected.split_once(':').unwrap();
+        assert_eq!(aspect_ratio(h, w), format!("{y}:{x}"));
+    }
+    for (w, h) in [(0, 0), (0, 1080), (1920, 0)] {
+        assert!(aspect_ratio(w, h).is_empty());
+    }
+}
+
+#[test]
+fn display_aspect_groups_keep_only_real_modes_and_choose_by_area() {
+    let modes = [
+        "junk",
+        "auto",
+        "800x480",
+        "1920x1080",
+        "2560x1080",
+        "1024x600",
+        "1366x768",
+        "1280x720",
+        "1280x720",
+        "1366×768",
+        "320x239",
+        "320x240",
+        "3440x1440",
+        "3840x1600",
+        "4000x3000",
+        "1280x800",
+        "720x1280",
+        "1600x900",
+    ]
+    .map(String::from);
+    let choices = aspect_choices(&modes, 1536, 1024);
+    let pairs: Vec<_> = choices
+        .iter()
+        .map(|(a, b)| (a.as_str(), b.as_str()))
+        .collect();
+    assert_eq!(
+        pairs,
+        [
+            ("5:3", "800x480"),
+            ("16:9", "1600x900"),
+            ("21:9", "2560x1080"),
+            ("128:75", "1024x600"),
+            ("4:3", "320x240"),
+            ("16:10", "1280x800"),
+            ("9:16", "720x1280")
+        ]
+    );
+    let nearest = |w, h, ratio: &str| {
+        aspect_choices(&modes, w, h)
+            .into_iter()
+            .find(|r| r.0 == ratio)
+            .map(|r| r.1)
+    };
+    assert_eq!(nearest(1366, 768, "16:9").as_deref(), Some("1366x768"));
+    assert_eq!(nearest(3840, 1440, "21:9").as_deref(), Some("3440x1440"));
+    assert_eq!(
+        nearest(u32::MAX, u32::MAX, "21:9").as_deref(),
+        Some("3840x1600")
+    );
+    assert_eq!(nearest(0, 0, "16:9").as_deref(), Some("1280x720"));
+    assert!(nearest(1920, 1080, "1:1").is_none());
+    assert!(aspect_choices(&[], 800, 480).is_empty());
+    assert!(aspect_choices(
+        &["auto", "1280x720@60", "0800x480", "0x0"].map(String::from),
+        800,
+        480
+    )
+    .is_empty());
+    // 1000 * 780 lies exactly between 800 * 600 and 1200 * 900.
+    for pair in [["800x600", "1200x900"], ["1200x900", "800x600"]] {
+        assert_eq!(
+            aspect_choices(&pair.map(String::from), 1000, 780),
+            [("4:3".to_owned(), pair[0].to_owned())]
+        );
+    }
+}
+
+#[test]
+fn every_advertised_aspect_is_a_valid_canonical_request_label() {
+    for w in (320..=4096).step_by(29) {
+        for h in (240..=4096).step_by(31) {
+            if w * h > 4096 * 2160 {
+                continue;
+            }
+            let label = aspect_ratio(w, h);
+            assert!(valid_aspect(&label), "{w}×{h} -> {label}");
+        }
+    }
+    for ratio in [
+        "auto", "16:10", "10:16", "21:9", "9:21", "32:9", "9:32", "256:135", "128:75",
+    ] {
+        assert_eq!(
+            value("displayAspect", json!(ratio)).unwrap()["value"],
+            ratio
+        );
+    }
+    for ratio in [
+        "",
+        "Auto",
+        "016:9",
+        "16:09",
+        "16::9",
+        "32:18",
+        "16x9",
+        "0:9",
+        "-1:1",
+        "9:-1",
+        "0:0",
+        "1:4096",
+        "4096:1",
+        "4093:4091",
+        "16:9;reboot",
+        "16 : 9",
+        "16:9\n",
+        "1:1:1",
+        "１６：９",
+        "16/9",
+        "16.0:9",
+        "16:9@60",
+        "16대9",
+        "1280x720",
+    ] {
+        assert!(!valid_aspect(ratio), "{ratio:?}");
+        assert!(value("displayAspect", json!(ratio)).is_err());
+    }
+}
+
+#[test]
+fn localized_aspect_changes_and_status_do_not_confuse_ratios_with_time() {
+    for (language, query, switch) in [
+        (
+            "ko",
+            "현재 화면 비율 알려줘",
+            "화면 비율을 16대9로 설정해줘",
+        ),
+        (
+            "en",
+            "What is my current display aspect ratio?",
+            "Set the screen aspect ratio to 16 to 9",
+        ),
+        (
+            "ja",
+            "現在の画面のアスペクト比を教えて",
+            "画面のアスペクト比を16対9に変更してください",
+        ),
+        ("zh-CN", "当前屏幕比例是多少？", "请把屏幕比例设置为16比9"),
+    ] {
+        check(language, query, "os_status", json!({"section":"display"}));
+        setting(language, switch, "displayAspect", json!("16:9"));
+        assert!(
+            tools(language)[1]["parameters"]["properties"]["value"]["description"]
+                .as_str()
+                .unwrap()
+                .contains("displayAspect")
+        );
+    }
+    for (lang, text, value) in [
+        (
+            "ko",
+            "모모야, 화면 비율을 16 : 10으로 변경해 주세요.",
+            "16:10",
+        ),
+        ("ko", "화면비를 자동으로 바꿔줘", "auto"),
+        ("ko", "모니터 비율을 ９：１６으로 설정해줘", "9:16"),
+        ("ko", "가로세로 비율을 21 대 9로 맞춰줘", "21:9"),
+        ("en", "Please set aspect ratio to automatic", "auto"),
+        ("en", "Change monitor aspect ratio to 16:10", "16:10"),
+        ("en", "Set the aspect ratio to 3 by 2", "3:2"),
+        ("ja", "縦横比を自動に設定して", "auto"),
+        ("ja", "モニターの縦横比を10:16に切り替えて", "10:16"),
+        ("zh-CN", "把屏幕宽高比设置为自动", "auto"),
+        ("zh-CN", "将屏幕纵横比改为16：10", "16:10"),
+        ("zh-CN", "把显示器宽高比设置为32:9", "32:9"),
+    ] {
+        setting(lang, text, "displayAspect", json!(value));
+    }
+}
+
+#[test]
+fn unbound_or_ambiguous_aspect_requests_are_not_controls() {
+    for (lang, text) in [
+        ("ko", "화면 비율은?"),
+        ("ko", "화면 비율 16:9"),
+        ("ko", "16대9로 바꿔줘"),
+        ("ko", "화면 비율을 16:9로 바꿔줘?"),
+        ("ko", "화면 비율을 16:9로 바꾸지 마"),
+        ("ko", "예시 화면 비율을 16:9로 바꿔줘"),
+        ("ko", "화면 비율을 16:9나 4:3으로 바꿔줘"),
+        ("ko", "오후 16:10에 화면 비율을 16:9로 설정해줘"),
+        ("ko", "화면 비율을 16:10으로 바꾸고 재시작해줘"),
+        ("ko", "화면을 16:10에 회전해줘"),
+        ("ko", "화면 비율을 1 6대9로 바꿔줘"),
+        ("ko", "화면 비율을 0대9로 바꿔줘"),
+        ("ko", "화면 비율을 1920x1080으로 바꿔줘"),
+        ("en", "Do not set the screen ratio to 16:9"),
+        (
+            "en",
+            "Change the aspect ratio to 16:9 and turn off the device",
+        ),
+        ("en", "Example: set aspect ratio to 16:10"),
+        ("en", "At 16:10 set the aspect ratio to 4:3"),
+        ("en", "Set the aspect ratio to 16:10?"),
+        ("ja", "縦横比を16:10に変更しないで"),
+        ("ja", "例えば画面の縦横比を16:9に設定して"),
+        ("ja", "画面の縦横比を16:9に設定して、再起動して"),
+        ("zh-CN", "不要把屏幕宽高比设置为16:9"),
+        ("zh-CN", "例如把屏幕宽高比设置为16:9"),
+        ("zh-CN", "把屏幕比例改为16:9再关机"),
+    ] {
+        denied(lang, text);
+    }
 }

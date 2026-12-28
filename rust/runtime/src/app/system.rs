@@ -63,6 +63,7 @@ impl Assistant {
     pub(super) fn features(&self, lang: &str) -> Value {
         let mut rows = deskpet_system::catalog(lang);
         let fixed_model = self.endpoints.active().provider() == "openai";
+        let external = self.display_state()["kind"] == "hdmi";
         if let Some(rows) = rows.as_array_mut() {
             for entry in rows {
                 let id = entry["id"].as_str().unwrap_or("");
@@ -70,6 +71,7 @@ impl Assistant {
                     matches!(
                         id,
                         "os_control.photo"
+                            | "os_control.displayOutput"
                             | "os_control.apply_update"
                             | "os_control.rollback"
                             | "os_control.check_update"
@@ -77,7 +79,10 @@ impl Assistant {
                 } else {
                     id == "os_control.open.housing"
                 };
-                if excluded || (fixed_model && id == "os_control.model") {
+                if excluded
+                    || (fixed_model && id == "os_control.model")
+                    || (external && matches!(id, "os_control.brightness" | "os_control.rotation"))
+                {
                     entry["available"] = json!(false)
                 }
             }
@@ -285,16 +290,91 @@ impl Assistant {
                 false,
                 json!({"volume":cfg["volume"],"audio":cfg["audio"],"alerts":cfg["alerts"],"device":health["audio"]}),
             ),
-            "display" => receipt(
-                format!(
-                    "800 × 480 · {} {}% · {}°",
-                    lang.text(["밝기", "Brightness", "明るさ", "亮度"]),
-                    cfg["brightness"],
-                    cfg["rotation"]
-                ),
-                false,
-                json!({"brightness":cfg["brightness"],"rotation":cfg["rotation"],"reduceMotion":cfg["reduceMotion"],"reduceTransparency":cfg["reduceTransparency"],"language":cfg["language"]}),
-            ),
+            "display" => {
+                let info = self.display_state();
+                let mode = match (info["width"].as_u64(), info["height"].as_u64()) {
+                    (Some(w), Some(h)) => format!("{w} × {h}"),
+                    _ => lang
+                        .text([
+                            "해상도 확인 중",
+                            "Waiting for display",
+                            "画面を確認中",
+                            "正在检测屏幕",
+                        ])
+                        .to_owned(),
+                };
+                let kind = match info["kind"].as_str() {
+                    Some("hdmi") => lang.text([
+                        "외부 모니터",
+                        "External display",
+                        "外部モニター",
+                        "外接显示器",
+                    ]),
+                    Some("dsi") => "DSI",
+                    Some("window") => lang.text([
+                        "시뮬레이터 창",
+                        "Simulator window",
+                        "シミュレーターのウィンドウ",
+                        "模拟器窗口",
+                    ]),
+                    Some("virtual") => {
+                        lang.text(["가상 화면", "Virtual display", "仮想画面", "虚拟显示器"])
+                    }
+                    _ => lang.text(["화면", "Display", "画面", "显示器"]),
+                };
+                let mut line = format!("{kind} · {mode}");
+                if let Some(ratio) = info["aspectRatio"].as_str() {
+                    line.push_str(&format!(" · {ratio}"));
+                }
+                if info["kind"] == "dsi" {
+                    line.push_str(&format!(
+                        " · {} {}%",
+                        lang.text(["밝기", "Brightness", "明るさ", "亮度"]),
+                        cfg["brightness"]
+                    ));
+                    if let Some(angle) = info["rotation"].as_u64() {
+                        line.push_str(&format!(" · {angle}°"));
+                    }
+                }
+                if info["fallback"] == true {
+                    line.push_str(lang.text([
+                        " · 대체 모드 사용 중",
+                        " · Using a fallback mode",
+                        " · 代替モードを使用中",
+                        " · 正在使用备用模式",
+                    ]));
+                }
+                let modes = info["modes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .take(64)
+                    .collect::<Vec<_>>();
+                if !modes.is_empty() {
+                    let shown = modes
+                        .iter()
+                        .filter_map(|v| v.as_str())
+                        .take(8)
+                        .map(|v| v.replace('x', "×"))
+                        .collect::<Vec<_>>()
+                        .join(" · ");
+                    let more = if modes.len() > 8 { " …" } else { "" };
+                    line.push_str(&format!(
+                        "\n{}  {shown}{more}",
+                        lang.text(["지원 해상도", "Available", "対応解像度", "支持的分辨率"])
+                    ));
+                }
+                receipt(
+                    line,
+                    false,
+                    json!({"width":info["width"],"height":info["height"],"kind":info["kind"],
+                 "actualRotation":info["rotation"],"requestedMode":cfg["displayMode"],"requestedOutput":cfg["displayOutput"],
+                 "supportedModes":modes,"outputs":info["outputs"],"fallback":info["fallback"],
+                 "aspectRatio":info["aspectRatio"],"supportedRatios":info["supportedRatios"],
+                 "brightness":cfg["brightness"],"rotation":cfg["rotation"],"reduceMotion":cfg["reduceMotion"],
+                 "reduceTransparency":cfg["reduceTransparency"],"language":cfg["language"]}),
+                )
+            }
             "privacy" => receipt(
                 format!(
                     "{} {} · {} {} · {} {}",
@@ -383,12 +463,29 @@ impl Assistant {
             "rotation" => format!(
                 "{v}° · {}",
                 lang.text([
-                    "재시작 후 적용",
-                    "Restart to apply",
-                    "再起動後に反映",
-                    "重启后生效"
+                    "DSI 방향 설정 저장",
+                    "DSI rotation saved",
+                    "DSIの向きを保存",
+                    "已保存 DSI 方向"
                 ])
             ),
+            "displayMode" | "displayOutput" => {
+                let value = match v.as_str().unwrap_or_default() {
+                    "auto" => lang.text(["자동", "Automatic", "自動", "自动"]).to_owned(),
+                    "hdmi" => "HDMI / DP".to_owned(),
+                    "dsi" => "DSI".to_owned(),
+                    size => size.replace('x', " × "),
+                };
+                format!(
+                    "{value} · {}",
+                    lang.text([
+                        "설정을 저장했어요. 실제 화면 크기는 화면 상태에서 확인하세요.",
+                        "Preference saved. Check Display status for the current size.",
+                        "設定を保存しました。実際のサイズは画面の状態で確認してください。",
+                        "偏好已保存。请在屏幕状态中查看实际尺寸。"
+                    ])
+                )
+            }
             _ if v.is_boolean() => lang.flag(v == true).to_owned(),
             _ => v.as_str().unwrap_or("").to_owned(),
         };
@@ -498,6 +595,58 @@ impl Assistant {
         let mut expected = String::new();
         let mut profile = None;
         let mut restored = None;
+        if matches!(act, "rotation" | "brightness") && self.display_state()["kind"] == "hdmi" {
+            return Err(l
+                .text([
+                    "이 설정은 내장 DSI 화면 전용이에요. 외부 모니터에서 조절하세요.",
+                    "This setting is for the DSI panel. Use the monitor’s own controls.",
+                    "内蔵DSI画面用の設定です。外部モニター側で調整してください。",
+                    "此设置仅用于内置 DSI 屏幕。请使用显示器的控制面板。",
+                ])
+                .to_owned());
+        }
+        let mut aspect = None;
+        if matches!(act, "displayOutput" | "displayMode" | "displayAspect") {
+            let input = if act == "displayAspect" {
+                let info = self.display_state();
+                let target = super::display::aspect_mode(&info, text).ok_or_else(|| {
+                    l.text([
+                        "연결된 화면이 지원하는 비율을 선택해 주세요.",
+                        "Choose an aspect ratio supported by this display.",
+                        "接続した画面が対応する縦横比を選んでください。",
+                        "请选择屏幕支持的宽高比。",
+                    ])
+                    .to_owned()
+                })?;
+                let input = json!({"displayMode":target});
+                aspect = Some((info, target));
+                input
+            } else {
+                json!({(act):val})
+            };
+            self.display_request(input)
+                .map_err(|e| service_text(&language, &e).to_owned())?;
+            context =
+                if self.hardware.simulator {
+                    l.text([
+                        "시뮬레이터 창만 변경해요. PC의 화면 설정은 그대로예요.",
+                        "Only the simulator window will resize.",
+                        "シミュレーターのウィンドウだけを変更します。",
+                        "仅调整模拟器窗口大小。",
+                    ])
+                } else {
+                    l.text(["화면이 잠시 꺼질 수 있어요. 연결을 바꾸면 권장 해상도로 시작해요.",
+                    "The display may briefly turn off. New outputs start in their preferred mode.",
+                    "画面が一時的に消える場合があります。接続変更時は推奨解像度で開始します。",
+                    "屏幕可能短暂熄灭，切换输出后使用推荐分辨率。"])
+                }
+                .into();
+            if let Some((_, target)) = &aspect {
+                if target != "auto" {
+                    context = format!("{}\n{context}", target.replace('x', " × "));
+                }
+            }
+        }
         if act == "provider" {
             lock(&self.prefs).merge(&json!({"provider":text}), false)?;
         }
@@ -541,7 +690,7 @@ impl Assistant {
             context = alert["title"].as_str().unwrap_or("").to_owned();
         }
         if act == "restore" {
-            restored = Some(lock(&self.prefs).load_backup(&Value::Null)?);
+            restored = Some(self.restore_values(&Value::Null)?);
         }
         if act == "wifi_connect" {
             context = l
@@ -701,11 +850,41 @@ impl Assistant {
             return Err(STOPPED.into());
         }
         let title = self.feature_name(&format!("os_control.{act}"));
+        if let Some((offered, target)) = aspect {
+            // A hotplug, manual resize or changed EDID may have invalidated the
+            // exact mode that was displayed in the approval dialog.
+            if self.display_state() != offered {
+                return Err(l
+                    .text([
+                        "화면 연결이나 크기가 바뀌었어요. 다시 선택해 주세요.",
+                        "The display changed. Choose the aspect ratio again.",
+                        "画面が変わりました。縦横比を選び直してください。",
+                        "屏幕已更改，请重新选择宽高比。",
+                    ])
+                    .to_owned());
+            }
+            let mut saved = self.verified_setting("displayMode", &json!(target), l)?;
+            if text != "auto" {
+                saved["message"] = json!(format!(
+                    "{title} · {text}\n{}",
+                    saved["message"].as_str().unwrap_or_default()
+                ));
+            }
+            saved["data"]["requestedAspect"] = val.clone();
+            if lock(&self.room).voice {
+                self.hub.send(json!({"type":"voice","active":false}));
+            }
+            return Ok(saved);
+        }
         match act {
             "volume" | "brightness" | "audio" | "alerts" | "rotation" | "mic" | "camera"
-            | "share" | "reduceMotion" | "reduceTransparency" | "language" | "provider" => {
+            | "displayMode" | "displayOutput" | "share" | "reduceMotion" | "reduceTransparency"
+            | "language" | "provider" => {
                 let v = self.verified_setting(act, val, l)?;
-                if matches!(act, "share" | "mic") && val == false && lock(&self.room).voice {
+                if ((matches!(act, "share" | "mic") && val == false)
+                    || matches!(act, "displayMode" | "displayOutput"))
+                    && lock(&self.room).voice
+                {
                     // End local capture immediately. The agent consumes the receipt,
                     // does not forward it, and then closes the voice session.
                     self.hub.send(json!({"type":"voice","active":false}));

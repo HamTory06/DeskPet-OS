@@ -24,8 +24,45 @@ test -f /boot/firmware/bcm2712-rpi-5-b.dtb
 for app in momo deskpet-admin deskpet-update deskpet-control; do
     test -f "payload/$app" && test ! -L "payload/$app" || exit 2
 done
-test "$(cat payload/VERSION)" = 1.0.1
+test "$(cat payload/VERSION)" = 1.0.2
 test -s install/portrait.png && test -s install/momo.png
+# An existing Pi can use its own remote engine without these two large files.
+# The factory image always contains a complete native inference path.
+agent=DeskPet-OpenBot-1.0-linux-arm64.tar.xz
+model=DeskPet-Model-1.0-linux-arm64.tar.gz
+embedded=
+for location in payload/engines . ..; do
+    if [ -e "$location/$agent" ] || [ -e "$location/$model" ]; then
+        test -f "$location/$agent" && test ! -L "$location/$agent"
+        test -f "$location/$model" && test ! -L "$location/$model"
+        pins=$PWD/install/embedded-ai.txt
+        test "$(wc -l < "$pins")" = 2
+        grep -Fq "  $agent" "$pins" && grep -Fq "  $model" "$pins" || exit 2
+        ( cd "$location"; sha256sum --strict --check "$pins" )
+        embedded=$location
+        break
+    fi
+done
+if [ "$image" = 1 ] && [ -z "$embedded" ]; then
+    echo "Verified OpenBot and local model archives are required for the OS image."
+    exit 2
+fi
+if [ -n "$embedded" ]; then
+    for path in /opt/deskpet-openbot /opt/deskpet-model; do
+        if [ -e "$path" ] || [ -L "$path" ]; then echo "Existing engine path $path"; exit 2; fi
+    done
+    for user in deskpet-openbot deskpet-model; do
+        if getent passwd "$user" >/dev/null || getent group "$user" >/dev/null; then
+            echo "Existing system account $user requires review."; exit 2
+        fi
+    done
+    for utility in tar xz gzip; do command -v "$utility" >/dev/null; done
+fi
+for unit in deskpet-openbot.socket deskpet-openbot.service deskpet-model.service sockets.target.wants/deskpet-openbot.socket; do
+    if [ -e /etc/systemd/system/"$unit" ] || [ -L /etc/systemd/system/"$unit" ]; then
+        echo "Existing service definition $unit"; exit 2
+    fi
+done
 # A copy in a private staging directory also supports FAT and exFAT installer media.
 stage=$(mktemp -d /run/deskpet.admin.XXXXXXXX)
 trap 'rm -f "$stage/deskpet-admin"; rmdir "$stage"' EXIT
@@ -44,7 +81,7 @@ if [ "$#" -eq 0 ]; then
     apt-get install -y --no-install-recommends labwc wlr-randr libseat1 libegl1 libgl1-mesa-dri \
       libwayland-client0 libwayland-cursor0 libxkbcommon0 fonts-noto-cjk fonts-dejavu-core \
       dbus-user-session libpam-systemd rpicam-apps-lite network-manager \
-      locales plymouth plymouth-themes initramfs-tools openssl alsa-utils rfkill
+      locales plymouth plymouth-themes initramfs-tools openssl alsa-utils rfkill libgomp1 libstdc++6
 fi
 for cmd in labwc wlr-randr nmcli rpicam-still arecord aplay update-initramfs openssl; do
     command -v "$cmd" >/dev/null || { echo "Missing $cmd"; exit 2; }
@@ -53,7 +90,7 @@ test -s /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
 "$admin" check-boot
 install -d -m 0755 /usr/local/lib/deskpet /etc/deskpet /opt/deskpet/releases
 install -d -o root -g root -m 0700 /opt/deskpet/.ota /var/lib/deskpet-updates
-target=/opt/deskpet/releases/1.0.1
+target=/opt/deskpet/releases/1.0.2
 test ! -e "$target"
 if [ "$image" = 0 ]; then
     test ! -e /etc/pam.d/deskpet && test ! -e /etc/systemd/system/deskpet.service || {
@@ -66,6 +103,24 @@ useradd --system --user-group -M -d /var/lib/deskpet -s /usr/sbin/nologin -G vid
 useradd --system --user-group -M -d /var/lib/deskpet-display -s /usr/sbin/nologin -G audio,render,deskpet-view deskpet-display
 install -d -o deskpet -g deskpet-view -m 0700 /var/lib/deskpet
 install -d -o deskpet-display -g deskpet-display -m 0700 /var/lib/deskpet-display
+if [ -n "$embedded" ]; then
+    useradd --system --user-group -M -d /nonexistent -s /usr/sbin/nologin deskpet-openbot
+    useradd --system --user-group -M -d /nonexistent -s /usr/sbin/nologin deskpet-model
+    install -d -m 0755 /opt/deskpet-openbot /opt/deskpet-model
+    tar --no-same-owner --no-same-permissions --strip-components=1 -xJf "$embedded/$agent" -C /opt/deskpet-openbot
+    tar --no-same-owner --no-same-permissions --strip-components=1 -xzf "$embedded/$model" -C /opt/deskpet-model
+    test -z "$(find /opt/deskpet-openbot /opt/deskpet-model -not -type f -not -type d -print -quit)"
+    find /opt/deskpet-openbot /opt/deskpet-model -type d -exec chmod 0755 '{}' +
+    find /opt/deskpet-openbot /opt/deskpet-model -type f -exec chmod 0644 '{}' +
+    chmod 0755 /opt/deskpet-openbot/node /opt/deskpet-model/llama-server
+    test -s /opt/deskpet-openbot/server.mjs
+    test -s /opt/deskpet-model/Qwen3-0.6B-Q8_0.gguf
+    for app in /opt/deskpet-openbot/node /opt/deskpet-model/llama-server; do
+        if LD_LIBRARY_PATH=/opt/deskpet-model ldd "$app" 2>&1 |grep -F 'not found'; then exit 9; fi
+    done
+    install -m 0644 install/embedded-ai.txt /etc/deskpet/
+    echo OPENBOT_PACKS_INSTALLED
+fi
 install -d -m 0755 "$target/licenses"
 install -m 0755 payload/momo "$target/momo"
 install -m 0644 payload/VERSION "$target/VERSION"
@@ -73,7 +128,7 @@ for f in payload/licenses/*; do
     test -f "$f" && test ! -L "$f"
     case "$f" in *.txt|*.md|*.json) install -m 0644 "$f" "$target/licenses/" ;; *) exit 5 ;; esac
 done
-ln -s releases/1.0.1 /opt/deskpet/current
+ln -s releases/1.0.2 /opt/deskpet/current
 install -m 0755 payload/{deskpet-control,deskpet-update,deskpet-admin} install/radio.sh /usr/local/lib/deskpet/
 install -m 0644 install/deskpet-pam.conf /etc/pam.d/deskpet
 install -m 0644 install/*.service install/*.socket install/*.target /etc/systemd/system/
@@ -141,6 +196,9 @@ for name in deskpet.service deskpet-kiosk.service deskpet-radio.service; do
     ln -sfn "../$name" "/etc/systemd/system/deskpet.target.wants/$name"
 done
 ln -sfn ../deskpet-control.socket /etc/systemd/system/sockets.target.wants/deskpet-control.socket
+if [ -n "$embedded" ]; then
+    ln -s ../deskpet-openbot.socket /etc/systemd/system/sockets.target.wants/deskpet-openbot.socket
+fi
 # Rebuild the Pi 5 initrd, including the logo, original resize_early hook and SD drivers.
 kernel="$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -name '*-rpi-2712' -printf '%f\n' | sort -V | tail -1)"
 test -n "$kernel"
@@ -152,8 +210,8 @@ for file in momo.script portrait.png resize_early panel-waveshare-dsi.ko; do
 done
 rm -f /run/deskpet-initrd-list
 cd /opt/deskpet/current
-test "$(runuser -u deskpet -- ./momo --version)" = "1.0.1"
-echo "NATIVE_RUST_INSTALLED 1.0.1"
+test "$(runuser -u deskpet -- ./momo --version)" = "1.0.2"
+echo "NATIVE_RUST_INSTALLED 1.0.2"
 if [ "$image" = 1 ]; then
     # Package postinst scripts can generate a second machine ID in /var/lib/dbus.
     # A generic disk must not seed the identity of every device flashed from it.

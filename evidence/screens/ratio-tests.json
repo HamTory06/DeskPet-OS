@@ -1,0 +1,75 @@
+{
+  "measured_utc": "2026-12-28T16:12:21.389470+00:00",
+  "scope": "Local Rust units, in-memory agent receipt and schema tests",
+  "device_access": false,
+  "system_passed": 29,
+  "agent_system_passed": 17,
+  "clippy_deny_warnings": true,
+  "example_count": 264,
+  "layout_pairs_tested": 13825,
+  "locales": {
+    "ko": {
+      "inventory": 89,
+      "visible_os_examples": 66,
+      "os_control_count": 37,
+      "display_aspect": {
+        "available": true,
+        "example": "화면 비율을 16:9로 바꿔줘",
+        "id": "os_control.displayAspect",
+        "operation": "os_control",
+        "permission": "confirm",
+        "title": "화면 비율 변경"
+      }
+    },
+    "en": {
+      "inventory": 89,
+      "visible_os_examples": 66,
+      "os_control_count": 37,
+      "display_aspect": {
+        "available": true,
+        "example": "Set the screen aspect ratio to 16:9",
+        "id": "os_control.displayAspect",
+        "operation": "os_control",
+        "permission": "confirm",
+        "title": "Change aspect ratio"
+      }
+    },
+    "ja": {
+      "inventory": 89,
+      "visible_os_examples": 66,
+      "os_control_count": 37,
+      "display_aspect": {
+        "available": true,
+        "example": "画面の縦横比を16:9に設定して",
+        "id": "os_control.displayAspect",
+        "operation": "os_control",
+        "permission": "confirm",
+        "title": "画面の縦横比を変更"
+      }
+    },
+    "zh-CN": {
+      "inventory": 89,
+      "visible_os_examples": 66,
+      "os_control_count": 37,
+      "display_aspect": {
+        "available": true,
+        "example": "把屏幕宽高比设置为16:9",
+        "id": "os_control.displayAspect",
+        "operation": "os_control",
+        "permission": "confirm",
+        "title": "更改屏幕宽高比"
+      }
+    }
+  },
+  "sha256": {
+    "rust/system/src/display.rs": "9c688d405de179fa03d9255e041240cd07873b388b3b22cf763663735f5c2f87",
+    "rust/system/src/lib.rs": "da6699a5b9b81163a97225530c56ddf7e0908e9267580d1a6b5ba75b44671947",
+    "rust/system/src/catalog.rs": "c3a2e17061529d1f127a7e89317dca425f1c9b9892d8590d75cc333247ccc0e6",
+    "rust/system/src/intent.rs": "3da8bf1d5839c767eaf3dea866d9ee8e919fba9c83caf58a0b094d096cce53c4",
+    "rust/system/src/schema.rs": "ca8ef0f29360b5dc1c0ec2053226a7914da07a252764c7c01ecfd13b53dcbbcb",
+    "rust/system/src/tests.rs": "7a2a147b1c24a0dcf3bd9e33b9f90878fe3cdb2a1e90ec0e6f0d02ecd549761d",
+    "rust/agent/src/system_tools.rs": "ad69cd8ec45cd406601ed44da914581dce8920da6f91e2fb579531ec872bac08",
+    "rust/agent/src/system_tests.rs": "96534b6b44fca88f2e8523ba341697a3c6e123a62f35df5ede83e271d8a7492b"
+  },
+  "catalog_sha256": "f0ae17b96300281398ffa3f623ad5ef3cf92ded1394828d4d490576982cfffba"
+}

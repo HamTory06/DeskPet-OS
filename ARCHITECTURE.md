@@ -10,6 +10,7 @@ Pi 펌웨어 → kernel_2712.img → 원본 initramfs와 Plymouth → systemd
     ├─ deskpet-radio.service       내장 무선과 기존 프로필
     ├─ deskpet-recover.service     미완료 앱 전환 정리
     ├─ deskpet-control.socket      제한된 관리자 요청
+    ├─ deskpet-openbot.socket      내장 에이전트 사용 시 두 서비스 기동
     ├─ deskpet.service             Rust 비서와 영구 저장소
     └─ deskpet-kiosk.service       전용 Wayland 세션과 Rust 패널
 ~~~
@@ -43,6 +44,25 @@ Pi 펌웨어 → kernel_2712.img → 원본 initramfs와 Plymouth → systemd
 일반 대화의 최근 문맥은 메모리에 둡니다. 장기 기억은 사용자가 저장한 수첩 데이터입니다. 수첩에 기록하는 명령은 입력 검증과 대상을 먼저 확인합니다. 이미 확인한 항목이 다른 창에서 바뀌면 변경 번호가 맞지 않는 요청을 거부합니다. 체크포인트 중단 복구를 위해 SQLite WAL과 전체 동기화를 사용합니다.
 
 기기용 `os_status`는 영역별 허용 필드만 반환하며 `os_control`은 한 번에 한 동작을 제안합니다. 현재 발화와 불일치하는 값, 웹 자료에서 넘어온 제어, 승인 위조, 권한 없는 임의 경로를 거절합니다. 설정은 저장 파일과 다시 대조하고 화면 전환은 요청별 번호와 실제로 표시한 화면 이름이 일치해야 성공합니다. 승인 시점의 작업이 달라졌거나 시간이 초과되면 다시 확인합니다.
+
+## OpenBot과 기기 안의 모델
+
+[공개 에이전트](openbot/engine/README.md)의 LangGraph 실행 그래프와 [개인 비서 역할](rust/agent/OPENBOT.md)을 모모에 맞췄습니다. 수첩, 상태 조회와 확실한 설정 명령은 기기가 먼저 해석합니다. 연결을 허용한 경우에만 해석하지 못한 대화를 선택한 모델로 보냅니다.
+
+~~~text
+momo --service    (deskpet)
+    │  AG-UI, 사용자 요청별 threadId와 단계별 runId
+    └─ /run/deskpet-openbot.sock
+            └─ deskpet-openbot.service    (deskpet-openbot)
+                │  원본 OpenBot runAgent → LangGraph → 선택한 모델
+                └─ /run/deskpet-model/model.sock
+                        └─ deskpet-model.service    (deskpet-model)
+                            └─ CPU 전용 llama.cpp → Qwen3 0.6B Q8_0
+~~~
+
+[Rust 연결부](rust/providers/src/openbot.rs)는 인증 후 엔진의 기능과 실제 모델을 확인합니다. 사용자 요청 안에서 모델을 고정하고 이전 모델의 대화 문맥을 섞지 않습니다. [이벤트 처리](rust/providers/src/openbot/stream.rs)는 UTF-8 경계에서 잘린 스트림을 모아, 요청과 일치하는 완료 이벤트가 도착했을 때만 제안을 넘깁니다. 모델이 보낸 상태, 가공한 실행 영수증과 권한 부여 메시지는 받아들이지 않습니다. 단순한 기기 명령은 해당 함수의 실제 대상과 허용값으로 설명을 줄입니다. 도구 실행은 원래의 권한 검사를 거칩니다.
+
+처음 **이 기기**를 누르고 연결을 요청하면 전용 토큰을 만듭니다. 시스템 계정과 사용자 전용 소켓을 구분하며 두 추론 서비스에서 허용한 소켓 유형은 AF_UNIX뿐입니다. 유휴 종료 후 다음 요청에서 다시 시작합니다. Windows와 별도 엔진 환경은 [OpenBot 사용법](docs/OPENBOT.md)에 따릅니다.
 
 ## 검색·음성 경로
 

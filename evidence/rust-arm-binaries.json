@@ -5,7 +5,7 @@
   "suites": [
     {
       "suite": "device-deskpet-admin-bin",
-      "sha256": "c1b04534b7f370cece589658f46d64900e4c3cafd398b4faf26a291ef38de5ee"
+      "sha256": "4199b33097d5a37c283527f46386bb75ede2f4e02e1b428fdccbd02e93aa6e50"
     },
     {
       "suite": "device-deskpet-control-bin",
@@ -13,7 +13,7 @@
     },
     {
       "suite": "device-deskpet_device-lib",
-      "sha256": "d8baa912676c5981a2f8eaf7ba9c8f4ab922422fe26bee48c22b93fde47f2f2e"
+      "sha256": "229a29a93623576bb1c1b75b62be63c8222f310e93b1f0a4c9618f229cd74d0f"
     },
     {
       "suite": "planner-deskpet_planner-lib",
@@ -21,11 +21,11 @@
     },
     {
       "suite": "system-deskpet_system-lib",
-      "sha256": "8e8093d603eec32c3dd121d6297926c8b33c89a07ac1360302dc9c2e416ca11b"
+      "sha256": "c10bf0e55fc04786c43d2847301601de33ccb37d3d069bdb26f0b69463e4bc48"
     },
     {
       "suite": "providers-deskpet_providers-lib",
-      "sha256": "c425f1dd1d6ef3584b7ad53f029f38c6b3072bba082439736e24664a91bdd226"
+      "sha256": "e3b5f32c905e1dd8fab8f6c5c0225cddc9af89e8b6ff3eea0bc974ec9a0d6266"
     },
     {
       "suite": "update-deskpet-update-bin",
@@ -33,35 +33,39 @@
     },
     {
       "suite": "agent-public_mcp-test",
-      "sha256": "1fee36756c84c9727127c70c1fc9ee1067d8ab73860c8760b964e32a36c50180"
+      "sha256": "74ff61710f1bb9d074f78a899d3dfd32e0ae7ba2a4d9a971d8a0f1c837179f0c"
     },
     {
       "suite": "agent-deskpet_agent-lib",
-      "sha256": "5202fcea91158de0e940246559654af6f76578b906773316691389ca5e292763"
+      "sha256": "e6e00de08cbbf6db8d0d5cede87602d6ccdafd3edca507796e1f1c8ecd8b1be8"
     },
     {
       "suite": "panel-deskpet_panel-lib",
-      "sha256": "4598d35243030552976c7078e1f6c63919d605c964b95b81ec339afe1b38805b"
+      "sha256": "4336f0856c5fe61b233cd3ce73e2e2e67f8d7a867f42b5c2dfe00d7731b9e96c"
     },
     {
       "suite": "runtime-momo-bin",
-      "sha256": "7358b1f648e3d4a91c35718ef94e0ecc369484b36844ef2757b7ddf5be1aa284"
+      "sha256": "5f65b95247d53a87cea29a268c8973eb4cfbc213c3c1380d7f3bb81a9954db4a"
     },
     {
       "suite": "runtime-momo-lib",
-      "sha256": "52206727bc35bc867f6a5823d4e456e6cc251f8e013622c4e33cc68fc1201bba"
-    },
-    {
-      "suite": "runtime-device_flow-test",
-      "sha256": "31f7c2528a821d5f152d529344ad3d393eee36e33d63784416b29ed9099d7b8e"
-    },
-    {
-      "suite": "runtime-panel_bridge-test",
-      "sha256": "bf1cf1bddd9731e6d11b1e10fa646742fa72b7b2524b8c8f9ba8f7143002a246"
+      "sha256": "0dcdf1e72ef9fcade81158df9c68337d58e2e115a9b81aa7a6526f02070b4865"
     },
     {
       "suite": "runtime-os_agent-test",
-      "sha256": "8f27458a982e7692d223c6be4d6ba3e53ddd89222a1c8736982dad0a842d9eb2"
+      "sha256": "17c0e0635c064d47911f184f37a49b0b6c12eb4242319545d9ecabc76534ca91"
+    },
+    {
+      "suite": "runtime-display-test",
+      "sha256": "4a1a876863403284db78420232cadd5763c4a81f7aa9d8d6a79b9796a7264070"
+    },
+    {
+      "suite": "runtime-device_flow-test",
+      "sha256": "b87cd6dff5fb1a3400336f2174d749849797fba3bb879bc51826dc931bb02d6d"
+    },
+    {
+      "suite": "runtime-panel_bridge-test",
+      "sha256": "d394d146da5326557cc9eb7e89378a2d57686a4b65970f3d4172b43d3c76e488"
     }
   ]
 }

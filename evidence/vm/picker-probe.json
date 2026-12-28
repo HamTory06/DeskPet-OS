@@ -1,0 +1,152 @@
+{
+  "scope": "Popup color checks on captured guest frames, including the initial missed portrait popup",
+  "sha256_viewer_zip": "aea3d3a6a6d1bd521382603f96f2d4a951f6ae7b404c6fba924a5fc03673055d",
+  "initial_miss": {
+    "resolution": "720x1280",
+    "name": "unexpected",
+    "expected_picker": true,
+    "detected_picker": true,
+    "previous_background_hits": 20,
+    "header_hits": 225,
+    "left_hits": 210,
+    "right_hits": 195,
+    "sha256": "569da5ac2e3736605fe602a10f6548a92f5b3ec521d9acf4ad6959b3d22e15d4"
+  },
+  "minimum_matching_pixels": 60,
+  "pixels_tested_per_patch": 225,
+  "max_rgb_difference": 17,
+  "corrected_frames": [
+    {
+      "resolution": "800x480",
+      "name": "08b-display",
+      "expected_picker": false,
+      "detected_picker": false,
+      "previous_background_hits": 0,
+      "header_hits": 0,
+      "left_hits": 225,
+      "right_hits": 225,
+      "sha256": "8dde065db01f6eda860ec6269b59e90e35b13d926282c2f68ee7e0be7894e4ab"
+    },
+    {
+      "resolution": "800x480",
+      "name": "08c-modes",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 207,
+      "header_hits": 225,
+      "left_hits": 210,
+      "right_hits": 195,
+      "sha256": "cc01a8cab0ec317f57bc32f6887f0723a10f595b5f0aa741bb3501f4563bbde4"
+    },
+    {
+      "resolution": "800x480",
+      "name": "08d-aspect",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 207,
+      "header_hits": 225,
+      "left_hits": 209,
+      "right_hits": 225,
+      "sha256": "24492b84fd7d843466a0fea9df44ce576044f9b4917a7b7e8daa1ccafd250b3b"
+    },
+    {
+      "resolution": "1280x720",
+      "name": "08b-display",
+      "expected_picker": false,
+      "detected_picker": false,
+      "previous_background_hits": 0,
+      "header_hits": 0,
+      "left_hits": 225,
+      "right_hits": 225,
+      "sha256": "66443e1835d99dab9697926c39eddb96d3dbdc64bb01cedac1a19c87fd3ada5e"
+    },
+    {
+      "resolution": "1280x720",
+      "name": "08c-modes",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 225,
+      "header_hits": 225,
+      "left_hits": 210,
+      "right_hits": 195,
+      "sha256": "f8bcccb671e1978a1bc3fe7014eadf4f5f8fcb3129298bee6df458b3816de8c9"
+    },
+    {
+      "resolution": "1280x720",
+      "name": "08d-aspect",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 225,
+      "header_hits": 225,
+      "left_hits": 208,
+      "right_hits": 225,
+      "sha256": "9b796638205a78b4f19565c6ea83c22b1d7967e7cd3ed187deb0fc661eeaf373"
+    },
+    {
+      "resolution": "1024x768",
+      "name": "08b-display",
+      "expected_picker": false,
+      "detected_picker": false,
+      "previous_background_hits": 0,
+      "header_hits": 0,
+      "left_hits": 74,
+      "right_hits": 205,
+      "sha256": "03d93fdc59cee65dbb536c49647b979363fb9efdcbdcc03f6445ec11d90479a8"
+    },
+    {
+      "resolution": "1024x768",
+      "name": "08c-modes",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 210,
+      "header_hits": 225,
+      "left_hits": 210,
+      "right_hits": 195,
+      "sha256": "4223f56a62d7ed23f662a574322ee5eb0d6eead0b02e6d4f7a9288dbb06c0562"
+    },
+    {
+      "resolution": "1024x768",
+      "name": "08d-aspect",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 210,
+      "header_hits": 225,
+      "left_hits": 208,
+      "right_hits": 225,
+      "sha256": "2ddd62de1f02cf5f788f630374dfb30902b2251957b6e5668e8a174c67b432c5"
+    },
+    {
+      "resolution": "720x1280",
+      "name": "08b-display",
+      "expected_picker": false,
+      "detected_picker": false,
+      "previous_background_hits": 0,
+      "header_hits": 0,
+      "left_hits": 196,
+      "right_hits": 225,
+      "sha256": "08196fab23704c25b0ae19f1d33db090b982979aab08a71ba4e58e62713b1c76"
+    },
+    {
+      "resolution": "720x1280",
+      "name": "08c-modes",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 20,
+      "header_hits": 225,
+      "left_hits": 210,
+      "right_hits": 195,
+      "sha256": "569da5ac2e3736605fe602a10f6548a92f5b3ec521d9acf4ad6959b3d22e15d4"
+    },
+    {
+      "resolution": "720x1280",
+      "name": "08d-aspect",
+      "expected_picker": true,
+      "detected_picker": true,
+      "previous_background_hits": 20,
+      "header_hits": 225,
+      "left_hits": 222,
+      "right_hits": 225,
+      "sha256": "3a767dccd04f49e23b47a445f71e7e0bdf3682a2ac9d5dd53c3517174eb326d7"
+    }
+  ]
+}

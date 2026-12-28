@@ -14,7 +14,7 @@ fn no_estimates_no_accounting_no_browser() {
     let s = f.app.state();
     assert!(s.get("budget").is_none() && s["config"].get("usage").is_none());
     assert_eq!(s["native"], "rust");
-    assert_eq!(s["config"]["profiles"].as_array().unwrap().len(), 6);
+    assert_eq!(s["config"]["profiles"].as_array().unwrap().len(), 7);
     assert_eq!(s["config"]["ai"]["provider"], "openai");
     assert_eq!(s["config"]["share"], false);
     assert_eq!(s["config"]["mic"], false);

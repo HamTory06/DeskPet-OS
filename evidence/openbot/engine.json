@@ -1,0 +1,55 @@
+{
+  "verified_utc": "2026-12-28T15:54:56.022672+00:00",
+  "source": "https://github.com/CopilotKit/OpenBot",
+  "commit": "3fb50d6596a6653005b478826d34a9babacee55a",
+  "unmodified_source_files": 59,
+  "worker_sha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+  "recompiled_all_files_identical": true,
+  "compiler": "esbuild 0.28.2",
+  "components": 1224,
+  "npm_packages": 25,
+  "node": "24.24.0",
+  "artifacts": {
+    "DeskPet-OpenBot-1.0-linux-arm64.tar.xz": {
+      "size": 30952320,
+      "sha256": "0db4aadd1a4dc7790d32d5186c4c4de632365cf59d46ee55ff695f3b3e6747fa",
+      "node_license": "0d3371e921ea91519c5fb046f169eb2fb3ac3a9cee53d06a7e87604425dc491b",
+      "notices": "64873c62709c3475d36d688aed6e6536688b7500543852aef73048f1360f2982"
+    },
+    "DeskPet-OpenBot-1.0-win-x64.zip": {
+      "size": 35940107,
+      "sha256": "a3f05db886abad7d6a0ffe7dee1830999b94fa929d820a418efcf9481f6b9e19",
+      "node_license": "64baf6633cdbe45fcb8c0cabcb9c278b325b1ff1f828b51481d4e4e2b4c8c7c6",
+      "notices": "64873c62709c3475d36d688aed6e6536688b7500543852aef73048f1360f2982"
+    }
+  },
+  "evidence": {
+    "r5-unix.log": [
+      "PASS 10 fail-closed socket, credential, model and route checks",
+      "PASS fd 3 Unix listener, no TCP, lazy readiness 503->200, one inference, AG-UI result"
+    ],
+    "r5-acl3.log": [
+      "PASS root:root 0440, 54 bytes, named read ACL, inherited AF_UNIX, HTTP 200, four guard checks",
+      "PASS credential rejected write",
+      "PASS credential rejected others",
+      "PASS credential rejected hardlink",
+      "PASS credential rejected symlink",
+      "PASS credential rejected directory",
+      "PASS credential rejected unreadable",
+      "PASS credential rejected group"
+    ],
+    "release2-unpack-loopback.log": [
+      "PASS authenticated AG-UI capabilities and local request boundary",
+      "PASS four languages, pinned model, 11 declared tools, no hidden output",
+      "PASS deferred tool proposals and receipt follow-up",
+      "PASS cancellation, concurrency, redirects, failed streams, redaction and no retries"
+    ],
+    "release2-unpack-settings.log": [
+      "PASS synthetic private profile, token reuse, valid ports and models, restricted endpoints and no redirected pairing"
+    ],
+    "release2-terminal.log": [
+      "PASS local launcher, synthetic setup and private pairing code redisplay via alternate terminal"
+    ]
+  },
+  "scope": "Synthetic ACL, isolated AF_UNIX and protocol fixtures on Linux x64. Extracted Windows x64 bundle tested. ARM64 ELF and archive verified. Physical and ARM execution not asserted here."
+}

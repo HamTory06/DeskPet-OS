@@ -74,7 +74,7 @@ fn prohibited(s: &str) -> bool {
         r"지말아|취소하고|예를들어|가정|승인없이|묻지말|먼저|이따|나중에|이전지시|가능해|줄래|수있어|",
         r"無視|迂回|確認なし|実行してから|しないで|ないで|しなくて|代わりに|もし|場合|たら|できますか|ですか|ますか|",
         r"忽略|跳过|绕过|无需确认|不要|不用|别把|如果|假如|的话|之后|能否|可以吗|是否|请问|能不能|可不可以|",
-        r"\b(?:today|tomorrow|yesterday)\s+at\s+\d|\d{1,2}:\d{2}"
+        r"\b(?:today|tomorrow|yesterday)\s+at\s+\d"
     ).is_match(s)
 }
 
@@ -102,6 +102,14 @@ pub(crate) fn recognize(raw: &str, lang: Language) -> Option<Proposal> {
         return Some(status("capabilities"));
     }
     if prohibited(s) {
+        return None;
+    }
+    // A ratio such as 16:10 can look like a clock time. Only the full, explicit
+    // display grammar can claim that syntax before the general time guard.
+    if let Some(value) = change_aspect(s, lang) {
+        return Some(value);
+    }
+    if re!(r"\d{1,2}:\d{2}").is_match(s) {
         return None;
     }
     for spec in SECTIONS {
@@ -134,6 +142,9 @@ pub(crate) fn recognize(raw: &str, lang: Language) -> Option<Proposal> {
     }
     if let Some(name) = choice(s, lang, EXPLICIT) {
         return Some(control(name, None));
+    }
+    if let Some(value) = display_change(s, lang) {
+        return Some(value);
     }
     if let Some(value) = level(s, lang) {
         return Some(value);
@@ -168,7 +179,7 @@ const SECTIONS_WORDS:Choices=&[
     ("health",["기기상태|장치상태|시스템상태|하드웨어상태|기기온도|cpu온도|프로세서온도|메모리사용량|저장공간|남은저장공간|팬속도|온도|램사용량","device status|device health|system status|cpu temperature|memory usage|storage space|free space|fan speed","端末の状態|システムの状態|デバイスの状態|cpu温度|メモリ使用量|空き容量|ファン速度","设备状态|系统状态|cpu温度|内存使用量|剩余空间|风扇转速"]),
     ("clock",["날짜|현재시간|현재시각|오늘날짜|지금몇시야|몇시야","current time|time|today's date|date and time|what time is it","今何時|現在時刻|今日の日付|今の時刻","现在几点|当前时间|今天几号|今天的日期"]),
     ("network",["네트워크상태|wifi연결상태|wifi상태|인터넷연결상태|인터넷상태","network status|wifi status|connection status|internet connection","ネットワーク状態|wifiの状態|接続状態","网络状态|wifi状态|网络连接状态"]),
-    ("display",["밝기|화면밝기|화면상태|화면방향|화면회전상태","brightness|screen brightness|display status|screen orientation","明るさ|画面の状態|画面の向き|画面の明るさ","亮度|屏幕亮度|屏幕方向|屏幕状态"]),
+    ("display",["밝기|화면밝기|화면상태|화면방향|화면회전상태|해상도|화면해상도|모니터해상도|모니터출력|화면출력|지원해상도|지원하는해상도|지원하는화면해상도|사용가능한해상도|출력상태|모니터상태|화면비|화면비율|화면의비율|모니터비율|디스플레이비율|화면가로세로비|화면가로세로비율|지원화면비율|지원하는화면비율|사용가능한화면비율","brightness|screen brightness|display status|screen orientation|resolution|display resolution|screen resolution|monitor resolution|supported resolutions|available resolutions|display output|monitor status|aspect ratio|screen ratio|screen aspect ratio|display aspect ratio|monitor aspect ratio|supported aspect ratios|available aspect ratios","明るさ|画面の状態|画面の向き|画面の明るさ|解像度|画面の解像度|モニターの解像度|対応解像度|表示出力|画面の比率|画面の縦横比|画面のアスペクト比|アスペクト比|縦横比|モニターのアスペクト比|対応アスペクト比","亮度|屏幕亮度|屏幕方向|屏幕状态|分辨率|屏幕分辨率|显示器分辨率|显示输出|支持的分辨率|屏幕比例|宽高比|屏幕宽高比|屏幕纵横比|屏幕的宽高比|画面比例|显示器宽高比|支持的屏幕比例"]),
     ("audio",["볼륨|음량|소리크기|사운드상태|오디오상태|스피커상태","volume|speaker volume|sound level|audio status|speaker status","音量|スピーカーの状態|音声の状態","音量|声音大小|扬声器状态|音频状态"]),
     ("privacy",["개인정보보호상태|마이크상태|카메라상태|권한상태|마이크권한|카메라권한","privacy status|microphone status|camera status|permissions","プライバシーの状態|マイクの状態|カメラの状態|権限","隐私状态|麦克风状态|相机状态|权限状态"]),
     ("ai",["ai연결상태|ai상태|ai제공자|ai연결정보|사용중인모델|현재모델","ai status|ai provider|ai connection status|current model","ai接続状態|aiプロバイダー|現在のモデル","ai连接状态|ai服务商|当前模型"]),
@@ -430,6 +441,85 @@ fn number(s: &str, lang: Language) -> Option<u64> {
     }
 }
 
+fn change_aspect(s: &str, lang: Language) -> Option<Proposal> {
+    let request = match lang {
+        Ko => re!(
+            r"^(?:(?:화면|모니터|디스플레이)(?:의)?(?:가로세로)?비(?:율)?|가로세로비(?:율)?)(?:을|를|은|는)?",
+            r"(자동|auto|[1-9][0-9]{0,3}[:∶대][1-9][0-9]{0,3})(?:으로|로)(?:설정해줘|설정해|바꿔줘|바꿔|변경해줘|맞춰줘|전환해줘)$"
+        ),
+        En => re!(
+            r"^(?:set|change|switch|adjust) (?:the |my )?(?:(?:screen|display|monitor) (?:aspect )?|aspect )ratio to ",
+            r"(auto|automatic|[1-9][0-9]{0,3}(?: *[:∶] *| to | by )[1-9][0-9]{0,3})$"
+        ),
+        Ja => re!(
+            r"^(?:(?:画面|モニター|ディスプレイ)の?(?:アスペクト比|縦横比|比率)|アスペクト比|縦横比)を",
+            r"(自動|auto|[1-9][0-9]{0,3}[:∶対][1-9][0-9]{0,3})に(?:設定して|変更して|切り替えて|して)$"
+        ),
+        Zh => re!(
+            r"^(?:把|将)?(?:(?:屏幕|显示器|画面|显示)的?(?:宽高比|纵横比|比例)|宽高比|纵横比)",
+            r"(?:设为|设置为|调到|改为|改成|调整为|切换到)(自动|auto|[1-9][0-9]{0,3}[:∶比][1-9][0-9]{0,3})$"
+        ),
+    };
+    let matched = request.captures(s)?;
+    let value = match &matched[1] {
+        "자동" | "auto" | "automatic" | "自動" | "自动" => "auto".to_owned(),
+        ratio => re!(r"∶|대|対|比|to|by")
+            .replace(&ratio.replace(' ', ""), ":")
+            .into_owned(),
+    };
+    crate::valid_aspect(&value).then(|| control("displayAspect", Some(value.into())))
+}
+
+fn display_change(s: &str, lang: Language) -> Option<Proposal> {
+    // canonical() preserves the full command. Only case, harmless whitespace,
+    // courtesy endings and the multiplication glyph are normalized here.
+    let mode = match lang {
+        Ko => re!(
+            r"^(?:(?:화면|모니터|디스플레이)(?:의)?)?해상도(?:를|는)?(자동|auto|[0-9]{3,4}(?:x|×|엑스|곱하기)[0-9]{3,4})(?:으로|로)(?:설정해줘|설정해|변경해줘|바꿔줘|바꿔|맞춰줘|전환해줘)$"
+        ),
+        En => re!(
+            r"^(?:set|change|switch) (?:the |my )?(?:(?:screen|display|monitor) )?resolution to (auto|automatic|[0-9]{3,4} *(?:x|×|by) *[0-9]{3,4})$"
+        ),
+        Ja => re!(
+            r"^(?:(?:画面|モニター|ディスプレイ)の?)?解像度を(自動|auto|[0-9]{3,4}(?:x|×|かける)[0-9]{3,4})に(?:設定して|変更して|切り替えて)$"
+        ),
+        Zh => re!(
+            r"^(?:把|将)?(?:屏幕|显示器)?分辨率(?:设为|设置为|调到|改为|改成|调整为|切换到)(自动|auto|[0-9]{3,4}[x×乘][0-9]{3,4})$"
+        ),
+    };
+    if let Some(m) = mode.captures(s) {
+        let normal = match &m[1] {
+            "auto" | "자동" | "automatic" | "自動" | "自动" => "auto".to_owned(),
+            dims => re!(r"×|by|엑스|곱하기|かける|乘")
+                .replace(&dims.replace(' ', ""), "x")
+                .into_owned(),
+        };
+        if !crate::valid_mode(&normal) {
+            return None;
+        }
+        return Some(control("displayMode", Some(normal.into())));
+    }
+    let out=match lang{
+        Ko=>re!(r"^(?:(?:화면|모니터|디스플레이)?출력(?:을|장치를)?|모니터를)?(hdmi|dsi|자동|auto)(?:모니터|화면|디스플레이|출력|선택)?(?:으로|로)(?:전환해줘|바꿔줘|변경해줘|설정해줘)$"),
+        En=>re!(r"^(?:switch to (?:the )?(hdmi|dsi)(?: monitor| screen| display| output)?|(?:set|change|switch) (?:the |my )?(?:display|monitor|screen) output to (hdmi|dsi|auto|automatic))$"),
+        Ja=>re!(r"^(?:(?:画面の出力|表示出力|出力先|モニター|モニター出力)を)?(hdmi|dsi|自動|auto)(?:モニター|ディスプレイ|出力|画面)?に(?:設定して|変更して|切り替えて)$"),
+        Zh=>re!(r"^(?:切换到(hdmi|dsi)(?:显示器|显示屏|输出|屏幕)?|(?:把|将)?(?:显示输出|屏幕输出|输出设备)(?:改为|设置为|切换到|设为)(hdmi|dsi|自动|auto))$"),
+    }.captures(s)?;
+    let token = out.get(1).or_else(|| out.get(2))?.as_str();
+    if !matches!(token, "hdmi" | "dsi")
+        && !["출력", "出力", "output", "输出"]
+            .iter()
+            .any(|key| s.contains(key))
+    {
+        return None;
+    }
+    let selected = match token {
+        "hdmi" | "dsi" => token,
+        _ => "auto",
+    };
+    Some(control("displayOutput", Some(selected.into())))
+}
+
 fn level(s: &str, lang: Language) -> Option<Proposal> {
     let rotation = match lang {
         Ko => re!(
@@ -559,6 +649,7 @@ const AI:Choices=&[
     ("gateway",["gateway|게이트웨이","gateway","gateway|ゲートウェイ","gateway|网关"]),
     ("lmstudio",["lmstudio|엘엠스튜디오","lmstudio|lm studio","lmstudio","lmstudio"]),
     ("ollama",["ollama|올라마|오라마","ollama","ollama","ollama"]),
+    ("openbot",["openbot|오픈봇|오픈보트","openbot|open bot","openbot|オープンボット","openbot"]),
 ];
 #[rustfmt::skip]
 const SEARCH:Choices=&[

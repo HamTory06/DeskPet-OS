@@ -1,0 +1,80 @@
+{
+  "approvals": 1,
+  "discover_error": null,
+  "discover_ms": 2251,
+  "elapsed_ms": 2807,
+  "error": null,
+  "finished_utc": "2026-12-28T17:34:24.200016800+00:00",
+  "model_called": false,
+  "query": "Raspberry Pi 5 official product specifications processor Broadcom BCM2712",
+  "sources": [
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": false,
+      "freshness": "unknown",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": ""
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": true,
+      "freshness": "unknown",
+      "host": "pip.raspberrypi.com",
+      "https": true,
+      "published": ""
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": true,
+      "freshness": "unknown",
+      "host": "sbcwiki.com",
+      "https": true,
+      "published": ""
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": false,
+      "freshness": "unknown",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": ""
+    }
+  ],
+  "started_utc": "2026-12-28T17:34:19.140656500+00:00",
+  "status": "firecrawl 검색 · 자료 4건 · 조회 2026-12-29 02:34 KST\ntavily · 검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요. 60초 후에 다시 시도해 주세요.\nexa · 검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요.\n최근 자료인지 확인이 필요해요",
+  "success": true,
+  "supplied_keys": 0,
+  "tools": [
+    {
+      "provider": "tavily",
+      "query_field": "query",
+      "required": [
+        "query"
+      ],
+      "tool": "tavily_search"
+    },
+    {
+      "provider": "exa",
+      "query_field": "query",
+      "required": [
+        "query",
+        "objective"
+      ],
+      "tool": "web_search_exa"
+    },
+    {
+      "provider": "firecrawl",
+      "query_field": "query",
+      "required": [
+        "query",
+        "objective"
+      ],
+      "tool": "firecrawl_search"
+    }
+  ]
+}

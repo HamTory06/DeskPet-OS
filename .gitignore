@@ -70,5 +70,9 @@ connections.bin
 *.dmp
 **/scratch/
 
+node_modules/
+*.tar.xz
+engine.token
+openbot.token
 /fixtures/next-momo
 /rust/candidate-*/

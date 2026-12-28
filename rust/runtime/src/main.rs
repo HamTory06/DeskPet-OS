@@ -60,10 +60,24 @@ fn runtime() -> Result<()> {
             }
         }
     }
-    if args.len() == 3 && args[0] == "--render" {
+    if matches!(args.len(), 3 | 4) && args[0] == "--render" {
         let dest = Path::new(&args[2]);
         if dest.exists() || dest.is_symlink() {
             return Err("새 이미지 경로를 지정해 주세요.".into());
+        }
+        if args.len() == 4 {
+            let mode = args[3]
+                .to_str()
+                .filter(|s| *s != "auto" && deskpet_system::valid_mode(s))
+                .ok_or("해상도는 1280x720 형식으로 입력하세요.")?;
+            let (w, h) = mode.split_once('x').ok_or("해상도를 확인하세요.")?;
+            return deskpet_panel::render_sized(
+                args[1].to_str().ok_or("장면 이름을 확인하세요.")?,
+                dest,
+                true,
+                w.parse().map_err(|_| "잘못된 너비")?,
+                h.parse().map_err(|_| "잘못된 높이")?,
+            );
         }
         return deskpet_panel::render_png(
             args[1].to_str().ok_or("장면 이름을 확인하세요.")?,
@@ -72,6 +86,7 @@ fn runtime() -> Result<()> {
         );
     }
     let mut profile = None;
+    let mut size = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].to_str() {
@@ -79,14 +94,30 @@ fn runtime() -> Result<()> {
                 i += 1;
                 profile = Some(PathBuf::from(&args[i]));
             }
+            Some("--size") if size.is_none() && i + 1 < args.len() => {
+                i += 1;
+                size = Some(
+                    args[i]
+                        .to_str()
+                        .filter(|v| *v != "auto" && deskpet_system::valid_mode(v))
+                        .ok_or("해상도는 1280x720 형식으로 입력하세요.")?
+                        .to_owned(),
+                );
+            }
             Some("--mock-audio") => {}
             _ => {
                 return Err(
-                    "지원하는 옵션은 --home, --mock-audio, --render, --version입니다.".into(),
+                    "지원하는 옵션은 --home, --size, --mock-audio, --render, --version입니다."
+                        .into(),
                 )
             }
         }
         i += 1;
+    }
+    // The simulator's temporary override never changes the host display mode
+    // or a stored preference. No worker threads have been created at this point.
+    if let Some(size) = size {
+        env::set_var("DESKPET_WINDOW_SIZE", size);
     }
     let dir = profile
         .or_else(|| {

@@ -180,17 +180,35 @@ impl Model {
             self.warning("선택한 AI 설정을 먼저 적용해 주세요.");
         } else {
             let active = &self.config()["ai"];
+            let engine = self.active_ai() == "openbot";
+            let local = engine && active.yes("on_device");
             let body = format!(
                 "{} · {}\n{}\n\n{}",
                 crate::connection::display_provider(self.active_ai()),
                 active.txt("model"),
-                active.txt("base_url"),
-                self.tr("선택한 AI에 대화 요청을 보내요. 외부 서비스는 요금이 발생할 수 있어요.")
+                if local {self.tr("이 기기에서만 실행")}else{active.txt("base_url")},
+                self.tr(if local {
+                    "모모가 이 기기에서 대화와 문맥을 처리해요. 외부 검색은 따로 확인해요."
+                } else if engine {
+                    "선택한 OpenBot 엔진에 대화와 필요한 문맥을 보내요. 기기 제어에는 기존 승인 절차가 적용돼요."
+                } else {
+                    "선택한 AI에 대화 요청을 보내요. 외부 서비스는 요금이 발생할 수 있어요."
+                })
             );
             self.ask(
-                "선택한 AI로 전송할까요?",
+                if local {
+                    "내장 AI와 대화할까요?"
+                } else if engine {
+                    "OpenBot으로 전송할까요?"
+                } else {
+                    "선택한 AI로 전송할까요?"
+                },
                 &body,
-                "전송 허용",
+                if local {
+                    "대화 허용"
+                } else {
+                    "전송 허용"
+                },
                 S("allow", "share".into()),
                 false,
             )
@@ -713,7 +731,57 @@ impl Model {
                 self.photo = None;
                 self.expect_photo = false
             }
-            Do("rotate") => {
+            Do("displayAspect") => {
+                let options = self.display_options("displayAspect");
+                if options.len() > 1 {
+                    let current = self.display_choice("displayMode").to_owned();
+                    self.choose("화면 비율", "displayAspect", options, &current);
+                }
+            }
+            S("displayAspect", mode) => {
+                self.dialog = None;
+                // Check the displayed size again, even if the new monitor
+                // happens to support another mode of the same aspect ratio.
+                if self
+                    .display_options("displayAspect")
+                    .iter()
+                    .any(|(id, _)| id == &mode)
+                {
+                    if self.display_choice("displayMode") != mode || self.window_display() {
+                        self.change("displayMode", json!(mode));
+                    }
+                } else {
+                    self.warning("현재 화면에서 지원하는 해상도를 선택해 주세요.");
+                }
+            }
+            Do(key @ ("displayMode" | "displayOutput")) => {
+                let choices = self.display_options(key);
+                if !choices.is_empty() {
+                    let title = if key == "displayOutput" {
+                        "화면 출력"
+                    } else if self.window_display() {
+                        "창 크기"
+                    } else {
+                        "화면 해상도"
+                    };
+                    let current = self.display_choice(key).to_owned();
+                    self.choose(title, key, choices, &current)
+                }
+            }
+            S(key @ ("displayMode" | "displayOutput"), id) => {
+                self.dialog = None;
+                // A plug/unplug event may have arrived while the picker was open.
+                if !self.display_options(key).iter().any(|(v, _)| v == &id) {
+                    self.warning(if key == "displayOutput" {
+                        "연결된 화면을 선택하거나 자동을 사용하세요."
+                    } else {
+                        "현재 화면에서 지원하는 해상도를 선택해 주세요."
+                    })
+                } else if self.display_choice(key) != id || self.window_display() {
+                    self.change(key, json!(id))
+                }
+            }
+            Do("rotate") if !self.external_monitor() => {
                 let current = self.config().num("rotation").to_string();
                 self.choose(
                     "화면 회전",
@@ -724,7 +792,9 @@ impl Model {
             }
             S("rotation", r) => {
                 self.dialog = None;
-                self.change("rotation", json!(if r == "270" { 270 } else { 90 }))
+                if matches!(r.as_str(), "90" | "270") {
+                    self.change("rotation", json!(if r == "270" { 270 } else { 90 }))
+                }
             }
             Do("calibrate") => {
                 self.touches.clear();

@@ -2,32 +2,32 @@
   "scope": "Locked offline build from two different source and target paths on the same host. All checks use test data.",
   "rust": "1.101.0",
   "zig": "0.14.1",
-  "app": "1.0.1",
+  "app": "1.0.2",
   "targets": [
     "aarch64-unknown-linux-gnu",
     "x86_64-pc-windows-msvc"
   ],
   "components": {
     "payload/momo": {
-      "sha256": "3a7529f41ad6cd55ff2931ff5f728fad4c821858c5de6311435520d8fd7e47bf",
-      "cleanSha256": "d03d0244560e081ae2f61ae4902daf1d1da775e3a351d2342fe0b6b2ac8a9d70",
+      "sha256": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+      "cleanSha256": "9932193e6c897160e4e877f05fd0c02b0a9e2e49e883410c49b00dc7d3e96f5b",
       "match": false,
-      "bytes": 13045400,
-      "cleanBytes": 13013400
+      "bytes": 13658048,
+      "cleanBytes": 13613824
     },
     "payload/deskpet-admin": {
-      "sha256": "329ed20a7d6fdaedb6ec43a9c6315ccbc7cc3cc752c7426322a9172ad05f4ab6",
-      "cleanSha256": "329ed20a7d6fdaedb6ec43a9c6315ccbc7cc3cc752c7426322a9172ad05f4ab6",
-      "match": true,
-      "bytes": 1029936,
-      "cleanBytes": 1029936
+      "sha256": "5dcce325945ab841b68a37c4b186ba2baef5a8a6d3e6b97f4ea9bf3e17ee00d0",
+      "cleanSha256": "e00a269890879a2aabae62737065d21b26e09c24719fc3fb8e64f6612a177c0c",
+      "match": false,
+      "bytes": 1069712,
+      "cleanBytes": 1069712
     },
     "payload/deskpet-control": {
-      "sha256": "0a6ff02c2c4330355708a10a68de729a0306207f10bde8cc15d601a157603c2d",
-      "cleanSha256": "0a6ff02c2c4330355708a10a68de729a0306207f10bde8cc15d601a157603c2d",
-      "match": true,
-      "bytes": 2871592,
-      "cleanBytes": 2871592
+      "sha256": "f73286da3b6df7ecf6151331c1f03e7761246216f4229063b0f9e4f9e1d36fcb",
+      "cleanSha256": "eed0738abf5ee1f737d59399c9171c1ca68e8cd7b7109abd55c3bee597dc78b7",
+      "match": false,
+      "bytes": 2897960,
+      "cleanBytes": 2897960
     },
     "payload/deskpet-update": {
       "sha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
@@ -37,28 +37,27 @@
       "cleanBytes": 962136
     },
     "fixtures/next-momo": {
-      "sha256": "479b706504454d511796ede202556252ec917470fc5c9e9a4a6a35a87aad8ccb",
-      "cleanSha256": "552c3a7c41becb675487894d51a5667cce0765beb0588692e206b8cbded531bf",
+      "sha256": "2fab06325e9b63ba309befe552effe4071b06f286cbfa0e91979aa5eaf2144e7",
+      "cleanSha256": "d3e25b05560aa28ffbff180f07491cad63de47356ae48ab2fa4feaf3ae3003d5",
       "match": false,
-      "bytes": 13045400,
-      "cleanBytes": 13013400
+      "bytes": 13658048,
+      "cleanBytes": 13613824
     },
     "dist/DeskPet-Simulator.exe": {
-      "sha256": "0f929f40b5db169e8d624c726062b199a26f4b1d233c30aab2eadf790b650b4f",
-      "cleanSha256": "287564e3186c754ff1ce96c8ce7c13f097655b4630d8f593471d2dcc0a2fa4b6",
+      "sha256": "777a42e76ddc952ed95f9330c0a0f3c67f6d7783fa01097413f6b34425e7b1f2",
+      "cleanSha256": "d2ffe5c16f397c4a8ba50da8a68225c65645a43c1d905a2e991a743372ff3864",
       "match": false,
-      "bytes": 12845056,
-      "cleanBytes": 12844544
+      "bytes": 13496320,
+      "cleanBytes": 13495296
     }
   },
-  "sourceFilesCompared": 126,
+  "sourceFilesCompared": 145,
   "sourceFilesMatched": true,
-  "excludedNewQaHelper": "rust/system/examples/catalog.rs",
   "licensesMatched": true,
   "windows": {
-    "version": "1.0.1",
-    "scenesCompared": 124,
-    "pngByteIdentical": 124,
+    "version": "1.0.2",
+    "scenesCompared": 140,
+    "pngByteIdentical": 140,
     "changed": []
   },
   "difference_note": "The recipe can be run from an independent checkout. Binary identity is not claimed if a digest differs. Build inputs and output paths are separate and the linker layout may vary."

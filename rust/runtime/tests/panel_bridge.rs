@@ -59,6 +59,7 @@ impl Screen {
             self.bridge.commands.send(msg).unwrap();
         }
     }
+    #[track_caller]
     fn until(&mut self, mut condition: impl FnMut(&Self) -> bool) {
         let start = Instant::now();
         loop {
@@ -68,11 +69,12 @@ impl Screen {
             }
             assert!(
                 start.elapsed() < Duration::from_secs(14),
-                "panel timed out: page {}, incoming {}, replies {}, events {:?}",
+                "panel timed out: page {}, incoming {}, replies {}, events {:?}, actions {:?}",
                 self.panel.page(),
                 self.incoming.len(),
                 self.acknowledgements.len(),
-                self.events
+                self.events,
+                self.actions
             );
             std::thread::sleep(Duration::from_millis(12));
         }
@@ -238,6 +240,13 @@ fn real_wifi_voice_and_sleep_wait_for_approval_and_never_submit_inputs() {
 #[test]
 fn provider_forms_and_expression_shortcuts_only_change_the_view() {
     for (prompt, destination, field, value, page) in [
+        (
+            "AI 제공자를 오픈봇으로 바꿔줘",
+            "ai",
+            "provider",
+            "openbot",
+            "ai",
+        ),
         (
             "AI 제공자를 클로드로 바꿔줘",
             "ai",

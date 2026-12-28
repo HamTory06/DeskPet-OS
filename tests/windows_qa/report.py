@@ -28,6 +28,52 @@ def read(source, active):
     return info, [json.loads(row) for row in raw]
 
 
+def geometry(source, info, samples):
+    """Check the change log independently of liveness and sampling frequency."""
+    count = info.get("geometry_records")
+    if count is None:
+        verify("last_geometry" not in info and "track_resizes" not in info, "missing geometry count")
+        return None  # Older recordings have no geometry log.
+    verify(type(count) is int and count >= 1, "invalid geometry count")
+    data = (source / "geometry.jsonl").read_bytes().splitlines()
+    if info["status"] == "running":
+        data = data[:count]  # A change can precede the next summary.
+    verify(len(data) == count, "missing or extra geometry record")
+    entries = [json.loads(line) for line in data]
+    verify(entries[-1] == info["last_geometry"], "inconsistent final geometry")
+    origin = info["client_size"]
+    if info.get("requested_size"):
+        verify("x".join(map(str, origin)) == info["requested_size"], "wrong initial client")
+    previous = -1
+    last = None
+    for row in entries:
+        verify(row["from_start"] >= 0 and row["from_start"] >= previous, "unordered geometry log")
+        previous = row["from_start"]
+        for key in ("display", "client"):
+            pair = row[key]
+            verify(len(pair) == 2 and all(type(i) is int and i >= 0 for i in pair), "invalid dimensions")
+        verify(all(type(row[key]) is bool for key in ("visible", "minimized", "same_window")),
+               "invalid window state")
+        current = {k: v for k, v in row.items() if k not in ("utc", "from_start")}
+        verify(current != last, "duplicate geometry record")
+        last = current
+    sizes = {tuple(row["client"]) for row in entries}
+    measured = {tuple(row["client_size"]) for row in samples}
+    verify(measured <= sizes, "sample size missing from geometry")
+    if not info["track_resizes"]:
+        verify(measured == {tuple(origin)}, "client changed during fixed-size sample")
+    return {
+        "initial_client": origin, "last_client": entries[-1]["client"],
+        "tracked_resizes": info["track_resizes"], "change_records": count - 1,
+        "client_sizes": [list(size) for size in sorted(sizes)],
+        "changed_size": sizes != {tuple(origin)},
+        "continuously_visible_at_observations": all(
+            row["visible"] and not row["minimized"] and row["same_window"] for row in entries),
+        "dpi_values": sorted({row["dpi"] for row in entries}),
+        "monitor_counts": sorted({row["monitors"] for row in entries}),
+    }
+
+
 def series(rows, key):
     # Keep first/last for the raw observations. Also compare equally sized
     # windows near each end so one transient does not drive the interpretation.
@@ -94,9 +140,14 @@ def analyze(source, warmup=900, active=False):
         "warmup_s": warmup, "measurements_after_warmup": None,
         "pss_method": info["pss_method"], "response_method": info["responsiveness"],
     }
+    display = geometry(source, info, samples)
+    if display is not None:
+        result["geometry"] = display
     if done:
         result["evidence_sha256"] = {name: hashlib.sha256((source / name).read_bytes()).hexdigest()
                                      for name in ("samples.jsonl", "summary.json")}
+        if display is not None:
+            result["evidence_sha256"]["geometry.jsonl"] = hashlib.sha256((source / "geometry.jsonl").read_bytes()).hexdigest()
         result["exit_code"] = info["exit_code"]
     steady = [r for r in samples if r["elapsed_s"] >= warmup]
     if len(steady) >= 2:

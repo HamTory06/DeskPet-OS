@@ -330,7 +330,7 @@ impl Model {
             if op.action == "wifi_scan" {
                 self.wifi_info = "목록을 불러오지 못했어요. 직접 입력할 수 있어요.".into()
             }
-            let text = res.txt("message");
+            let text = self.ai.guarded_message(res.txt("message"));
             self.warning(if text.is_empty() {
                 "처리 결과를 확인할 수 없어요."
             } else {
@@ -342,7 +342,7 @@ impl Model {
         if has_pending {
             self.set_pending(res["pending"].clone())
         }
-        let message = res.txt("message");
+        let message = self.ai.guarded_message(res.txt("message"));
         match op.feedback {
             Reply::Ai(name, stamp) => self.ai_reply(name, stamp, &res),
             Reply::Silent => {}
@@ -406,8 +406,10 @@ impl Model {
                         self.state["config"][k] = v.clone()
                     }
                 }
-                if values.get("rotation").is_some() {
-                    self.success("다시 시작하면 적용돼요.")
+                if !self.window_display()
+                    && (values.get("rotation").is_some() || values.get("displayMode").is_some())
+                {
+                    self.success("잠시 후 화면 설정이 적용돼요.")
                 } else if !message.is_empty() && message != "설정을 저장했어요." {
                     self.success(message)
                 }

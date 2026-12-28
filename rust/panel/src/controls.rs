@@ -70,7 +70,9 @@ fn group(id: &str) -> (&'static str, Ink) {
             ("shield-check", 0x178367)
         }
         "volume" | "audio" | "voice" => ("speaker-high", 0x7451b6),
-        "display" | "brightness" | "screen" | "rotation" => ("sun", 0xcb7806),
+        "display" | "displayMode" | "displayOutput" | "brightness" | "screen" | "rotation" => {
+            ("sun", 0xcb7806)
+        }
         "health" | "status" | "diagnostics" | "overview" => ("pulse", 0x0c8c69),
         "clock" => ("clock", 0x356fb8),
         "search" | "mcp" => ("magnifying-glass", 0x096dd4),
@@ -137,6 +139,8 @@ fn local_route(id: &str) -> Option<&str> {
         | "os_control.alerts"
         | "os_control.volume"
         | "os_control.brightness"
+        | "os_control.displayMode"
+        | "os_control.displayOutput"
         | "os_control.rotation"
         | "os_control.reduceMotion"
         | "os_control.reduceTransparency" => Some("display"),
@@ -258,7 +262,8 @@ impl View<'_> {
         }
     }
     pub fn control_button(&mut self) {
-        let b = r(715, 10, 58, 46);
+        let stage = self.c.viewport.desktop();
+        let b = r(stage.right() - 85, stage.y + 10, 58, 46);
         let act = Do("control-center");
         let pressed = self.pressed(&act);
         self.c.gradient(
@@ -286,22 +291,45 @@ impl View<'_> {
     pub fn control_center(&mut self) {
         let m = self.m;
         art_back(self.c, m.solid());
-        let panel = r(30, 23, 740, 434);
+        let narrow = self.c.viewport.upright();
+        let panel = if narrow {
+            r(30, -115, 740, 710)
+        } else {
+            r(30, 23, 740, 434)
+        };
         self.frost(panel, 30);
-        self.control_icon(r(52, 35, 33, 44), 0x313e57, WHITE);
-        self.c.left("제어 센터", r(97, 31, 410, 51), 24, true, INK);
+        self.control_icon(r(52, panel.y + 12, 33, 44), 0x313e57, WHITE);
+        self.c
+            .left("제어 센터", r(97, panel.y + 8, 410, 51), 24, true, INK);
         self.c.right(
             &m.time.format("%H:%M").to_string(),
-            r(511, 34, 163, 45),
+            r(511, panel.y + 11, 163, 45),
             17,
             true,
             HINT,
         );
-        self.symbol(r(693, 33, 52, 48), "닫기", "x", "ghost", Do("back"));
-        let left = r(51, 94, 291, 165);
-        let right = r(354, 94, 395, 165);
-        let guide = r(51, 272, 698, 84);
-        let footer = r(51, 369, 698, 65);
+        self.symbol(
+            r(693, panel.y + 10, 52, 48),
+            "닫기",
+            "x",
+            "ghost",
+            Do("back"),
+        );
+        let (left, right, guide, footer) = if narrow {
+            (
+                r(51, -44, 698, 188),
+                r(51, 157, 698, 180),
+                r(51, 350, 698, 84),
+                r(51, 447, 698, 126),
+            )
+        } else {
+            (
+                r(51, 94, 291, 165),
+                r(354, 94, 395, 165),
+                r(51, 272, 698, 84),
+                r(51, 369, 698, 65),
+            )
+        };
         self.module(left);
         self.module(right);
         self.module(guide);
@@ -338,7 +366,13 @@ impl View<'_> {
             ("개인정보", privacy, "shield-check", 0x11865e, "privacy"),
         ];
         for (i, (title, detail, icon, accent, tab)) in options.into_iter().enumerate() {
-            let area = r(left.x + 3, left.y + 5 + i as i32 * 79, left.w - 6, 76);
+            let step = if narrow { 90 } else { 79 };
+            let area = r(
+                left.x + 3,
+                left.y + 5 + i as i32 * step,
+                left.w - 6,
+                step - 3,
+            );
             let act = S("control-tab", tab.into());
             if self.pressed(&act) || self.hover(area) {
                 self.c.tint(area.inset(2), 15, accent, 20)
@@ -347,11 +381,21 @@ impl View<'_> {
             let y = area.cy();
             self.c.circle(x as f32, y as f32, 21., accent, 255);
             self.c.icon(icon, x - 12, y - 12, 24, WHITE);
-            self.c
-                .left(title, r(area.x + 66, y - 28, 183, 28), 17, true, INK);
+            self.c.left(
+                title,
+                r(area.x + 66, y - 28, area.w - 102, 28),
+                17,
+                true,
+                INK,
+            );
             self.c.literal = i == 0 && !wifi.is_empty() && online;
-            self.c
-                .left(detail, r(area.x + 66, y + 1, 187, 23), 14, false, HINT);
+            self.c.left(
+                detail,
+                r(area.x + 66, y + 1, area.w - 98, 23),
+                14,
+                false,
+                HINT,
+            );
             self.c.literal = false;
             self.c
                 .icon("caret-right", area.right() - 29, y - 9, 17, HINT);
@@ -366,7 +410,27 @@ impl View<'_> {
         .into_iter()
         .enumerate()
         {
-            let y = right.y + 6 + i as i32 * 77;
+            let y = right.y
+                + if narrow {
+                    10 + i as i32 * 84
+                } else {
+                    6 + i as i32 * 77
+                };
+            if id == "brightness" && m.external_monitor() {
+                self.c
+                    .left(label, r(right.x + 21, y, 217, 30), 16, true, INK);
+                let inside = r(right.x + 16, y + 36, right.w - 32, 30);
+                self.c.rect(inside, 12, 0xe6edf6);
+                self.c.icon(icon, inside.x + 9, inside.y + 6, 18, HINT);
+                self.c.left(
+                    "모니터에서 조절하세요.",
+                    r(inside.x + 36, inside.y, inside.w - 41, 30),
+                    14,
+                    false,
+                    HINT,
+                );
+                continue;
+            }
             let value = m.setting(id).clamp(low, 100);
             self.c
                 .left(label, r(right.x + 21, y, 217, 30), 16, true, INK);
@@ -411,12 +475,13 @@ impl View<'_> {
         if self.pressed(&button) || self.hover(guide) {
             self.c.tint(guide, 20, 0x4063bc, 16)
         }
-        self.c.gradient(r(70, 287, 54, 54), 16, 0x202d40, 0x0c121b);
-        self.c.rect(r(82, 301, 7, 14), 4, 0x69f5de);
-        self.c.rect(r(104, 301, 7, 14), 4, 0x69f5de);
+        self.c
+            .gradient(r(70, guide.y + 15, 54, 54), 16, 0x202d40, 0x0c121b);
+        self.c.rect(r(82, guide.y + 29, 7, 14), 4, 0x69f5de);
+        self.c.rect(r(104, guide.y + 29, 7, 14), 4, 0x69f5de);
         let mut path = tiny_skia::PathBuilder::new();
-        path.move_to(90., 322.);
-        path.quad_to(97., 329., 104., 322.);
+        path.move_to(90., (guide.y + 50) as f32);
+        path.quad_to(97., (guide.y + 57) as f32, 104., (guide.y + 50) as f32);
         self.c.stroke(
             &path.finish().unwrap(),
             0x69f5de,
@@ -424,17 +489,22 @@ impl View<'_> {
             255,
             tiny_skia::Transform::identity(),
         );
-        self.c
-            .left("모모가 할 수 있는 일", r(142, 282, 531, 33), 20, true, INK);
+        self.c.left(
+            "모모가 할 수 있는 일",
+            r(142, guide.y + 10, 531, 33),
+            20,
+            true,
+            INK,
+        );
         self.c.left(
             "명령을 고르면 대화창에 초안이 열려요.",
-            r(142, 315, 536, 27),
+            r(142, guide.y + 43, 536, 27),
             15,
             false,
             HINT,
         );
-        self.c.circle(711., 314., 17., 0xeff3f9, 255);
-        self.c.icon("arrow-right", 700, 303, 22, INK);
+        self.c.circle(711., guide.cy() as f32, 17., 0xeff3f9, 255);
+        self.c.icon("arrow-right", 700, guide.cy() - 11, 22, INK);
         self.hit(guide, "모모가 할 수 있는 일", button);
         for (i, (title, icon, col, act)) in [
             ("잠자기", "moon", 0x6c52bb, Do("sleep")),
@@ -445,8 +515,17 @@ impl View<'_> {
         .into_iter()
         .enumerate()
         {
-            let a = r(footer.x + i as i32 * 174 + 3, footer.y + 5, 170, 55);
-            if i > 0 {
+            let a = if narrow {
+                r(
+                    footer.x + (i as i32 % 2) * 348 + 3,
+                    footer.y + 5 + (i as i32 / 2) * 61,
+                    342,
+                    55,
+                )
+            } else {
+                r(footer.x + i as i32 * 174 + 3, footer.y + 5, 170, 55)
+            };
+            if i > 0 && (!narrow || i % 2 == 1) {
                 self.c.rect(r(a.x - 3, a.y + 12, 1, 31), 0, LINE)
             }
             if self.pressed(&act) || self.hover(a) {
@@ -473,8 +552,18 @@ impl View<'_> {
     pub fn abilities(&mut self) {
         let m = self.m;
         art_back(self.c, m.solid());
-        self.frost(r(22, 18, 756, 444), 28);
-        self.symbol(r(34, 26, 48, 47), "뒤로", "caret-left", "ghost", Do("back"));
+        let stage = self.c.viewport.desktop();
+        self.frost(
+            r(stage.x + 22, stage.y + 18, stage.w - 44, stage.h - 36),
+            28,
+        );
+        self.symbol(
+            r(stage.x + 34, stage.y + 26, 48, 47),
+            "뒤로",
+            "caret-left",
+            "ghost",
+            Do("back"),
+        );
         let title_width = if m.mic() { 283 } else { 335 };
         let size = (16..=22)
             .rev()
@@ -482,16 +571,23 @@ impl View<'_> {
             .unwrap_or(16);
         self.c.left(
             "모모가 할 수 있는 일",
-            r(89, 24, title_width, 51),
+            r(stage.x + 89, stage.y + 24, title_width, 51),
             size,
             true,
             INK,
         );
-        self.symbol(r(711, 26, 48, 47), "닫기", "x", "ghost", Do("close"));
-        let find = r(431, 28, 271, 45);
+        self.symbol(
+            r(stage.right() - 89, stage.y + 26, 48, 47),
+            "닫기",
+            "x",
+            "ghost",
+            Do("close"),
+        );
+        let find = r(stage.right() - 369, stage.y + 28, 271, 45);
         self.c.tint(find, 12, WHITE, 224);
         self.c.outline(find, 12, 0x122136, 39);
-        self.c.icon("magnifying-glass", 443, 40, 21, HINT);
+        self.c
+            .icon("magnifying-glass", find.x + 12, find.y + 12, 21, HINT);
         let searching = !m.capability_query.is_empty();
         self.c.literal = searching;
         self.c.left(
@@ -500,7 +596,12 @@ impl View<'_> {
             } else {
                 "제목이나 명령어 검색"
             },
-            r(472, 29, if searching { 184 } else { 220 }, 43),
+            r(
+                find.x + 41,
+                find.y + 1,
+                if searching { 184 } else { 220 },
+                43,
+            ),
             15,
             false,
             if searching { INK } else { HINT },
@@ -518,7 +619,7 @@ impl View<'_> {
         );
         if searching {
             self.symbol(
-                r(657, 28, 45, 45),
+                r(find.right() - 45, find.y, 45, 45),
                 "검색 지우기",
                 "x-circle",
                 "ghost",
@@ -528,7 +629,8 @@ impl View<'_> {
         let query = if searching { 80 } else { 0 };
         if !searching {
             for (i, &(label, phrase, icon, tint)) in SHORTCUTS.iter().enumerate() {
-                let b = r(44 + i as i32 * 144, 86, 136, 74);
+                let step = (stage.w - 80) / 5;
+                let b = r(stage.x + 44 + i as i32 * step, stage.y + 86, step - 8, 74);
                 let act = S("draft", m.tr(phrase).into());
                 self.c.tint(b.shift(0, 1), 15, 0x17294e, 23);
                 self.c.tint(b, 15, WHITE, if m.solid() { 255 } else { 226 });
@@ -545,9 +647,20 @@ impl View<'_> {
                 self.hit(b, label, act)
             }
         }
-        self.c.tint(r(44, 172 - query, 712, 44), 12, 0x273c57, 18);
+        self.c.tint(
+            r(stage.x + 44, stage.y + 172 - query, stage.w - 88, 44),
+            12,
+            0x273c57,
+            18,
+        );
         for (i, &name) in GROUPS.iter().enumerate() {
-            let cell = r(45 + i as i32 * 118, 172 - query, 118, 44);
+            let step = (stage.w - 90) / 6;
+            let cell = r(
+                stage.x + 45 + i as i32 * step,
+                stage.y + 172 - query,
+                step,
+                44,
+            );
             let act = N("cap-group", i as i64);
             let selected = m.capability_group == i;
             if selected {
@@ -565,18 +678,23 @@ impl View<'_> {
             self.hit(cell, name, act)
         }
         let items = m.ability_rows();
-        let b = r(44, 227 - query, 712, 190 + query);
+        let b = r(
+            stage.x + 44,
+            stage.y + 227 - query,
+            stage.w - 88,
+            stage.h - 290 + query,
+        );
         self.module(b);
         self.c.left(
             "보내기 전에 대화창에서 확인하세요.",
-            r(51, 421, 534, 30),
+            r(stage.x + 51, stage.bottom() - 59, stage.w - 266, 30),
             14,
             false,
             HINT,
         );
         self.c.right(
             &m.fill("{0}건", &[&items.len().to_string()]),
-            r(584, 421, 167, 30),
+            r(stage.right() - 216, stage.bottom() - 59, 167, 30),
             14,
             true,
             HINT,

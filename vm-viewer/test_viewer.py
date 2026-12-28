@@ -206,6 +206,18 @@ class Checks(unittest.TestCase):
                 px,py=view.point(x,y)
                 self.assertTrue(left<=px<left+width and top<=py<top+height)
 
+    def test_plymouth_samples_follow_scale_cap_and_only_rotate_on_the_native_panel(self):
+        for mode, eyes in {
+            "800x480": ((312,171),(488,171)),
+            "480x800": ((170,312),(170,488)),
+            "720x1280": ((281,578),(439,578)),
+            "1280x720": ((508,256),(772,256)),
+            "2560x1080": ((1104,402),(1456,402)),
+            "3840x2160": ((1744,942),(2096,942)),
+            "320x240": ((125,92),(195,92)),
+        }.items():
+            self.assertEqual(qa_input.Viewport(mode).boot_eyes(),eyes,mode)
+
     def test_power_review_targets_the_centered_enabled_confirm_button(self):
         for size in ("320x240","800x480","1280x720","720x1280","2560x1080","3840x2160"):
             view = qa_input.Viewport(size)

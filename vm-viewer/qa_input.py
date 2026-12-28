@@ -72,11 +72,13 @@ class Viewport:
         return (80-self.dx,y),(165-self.dx,y)
 
     def boot_eyes(self):
-        # The installed Plymouth theme uses centered 800x480 or rotated 480x800 artwork.
-        mx,my=self.width//2,self.height//2
-        if self.height>self.width:
-            return (mx-79,my-88),(mx-79,my+87)
-        return (mx-88,my-79),(mx+87,my-79)
+        # Match install/momo.script. Only the native 4-inch DSI uses the
+        # rotated artwork. Other portraits center an upright scaled logo.
+        if (self.width,self.height)==(480,800):
+            return (170,312),(170,488)
+        scale=min(self.width/800,self.height/480,2.0)
+        y=round(self.height/2-69*scale)
+        return tuple((round(self.width/2+dx*scale),y) for dx in (-88,88))
 
     def wallpaper_points(self):
         # Sample outside the original 5:3 panel on the welcome screen. In portrait

@@ -1,5 +1,5 @@
 {
-  "measured_utc": "2026-12-28T18:03:10.231991+00:00",
+  "measured_utc": "2026-12-28T18:36:06+00:00",
   "tests": [
     "test_bad_deb_never_overwritten",
     "test_desktop_keyboard_and_tabs_follow_the_actual_panel",
@@ -15,6 +15,7 @@
     "test_openbot_probe_reads_fixed_state_without_starting_an_engine",
     "test_packages_locked",
     "test_picker_shade_sample_tracks_the_header_outside_the_centered_sheet",
+    "test_plymouth_samples_follow_scale_cap_and_only_rotate_on_the_native_panel",
     "test_power_review_targets_the_centered_enabled_confirm_button",
     "test_projected_tablet_and_probes_stay_in_bounds",
     "test_published_artifact_names",
@@ -29,8 +30,8 @@
     "guest-init": "4497696d1abfcc2b9c214f33ff684fd76a8bab16ad4157678b41ecdc5f068ca9",
     "momo.ico": "5ff601d1baa34c4989929278b25918f716aa602b57bb5f8f53ff024df92a133f",
     "packages.json": "43720c8fdee4b904a7043f89ff8b466834472efe23608e1bcf800ecaa801678d",
-    "qa_input.py": "92da4b83309b810b00509a1ccd4ad376f092ce5f46e3dbbb3351f9476ccf10c6",
-    "test_viewer.py": "deaf1f553bd31ce6f453427042c6c75022a2201d1cd35edb665101c78dc3efac",
+    "qa_input.py": "a8a46cc201933191b45381cfc044b1b28cbc51c72138abe3c118565e808b386d",
+    "test_viewer.py": "27c0832a50ea24820e60e2fc2f6a165a5174134ff5b03d6a31886a698afe1962",
     "viewer-qa": "e59f1cfe3ed790ef0f47464d8b9505dbf353bb2073b5e7bff17e3416f38a3280",
     "viewer.py": "8f9b63561237c125a8b28ed9163f6ed700947bf59f0e2bbae39f8e4e13126141",
     "vm_runtime.py": "1ee0fa063b8d1ce7114834b789cd3da58dbfddc9c8f0f70d4803173abdab056f"
@@ -57,7 +58,7 @@
     "embedded_profile_required": true
   },
   "guest_started": false,
-  "stage": "rechecked-release-scripts-after-portrait-and-power-probe-corrections",
+  "stage": "host-check-after-splash-probe-correction",
   "catalogue_rows_expected": 89,
   "package_sha256": {
     "linux-image-6.12.122+deb13-arm64.deb": "38ed37c64600197d536b267dd11c650868f08c473b0a9b0c20b9ad90931c6911",
@@ -109,12 +110,13 @@
   "launcher_version": "1.0.2.0",
   "default_resolution": "800x480",
   "resolution_input_guard": true,
-  "index_sha256": "f98353846edd9f208b23e7fbf216acebc0c1cf01be7d7a85ee73f60bfdba3ddc",
+  "index_sha256": "875e937b2e3e565f2dd99c510e84896819bd5d0ec37e93ac08c63f9196ea546b",
   "distribution_entries": 55,
   "prior_index_sha256": "837c92d1b896b924ec1aa19a39b177efde84a212366e4ceeea7ace68d3c0ca49",
   "qa_only_change": [
     "qa_input.py",
     "test_viewer.py"
   ],
-  "portrait_index_sha256": "e3a60873d17627889483c7f9c953db43cc16f75950fcf05556115e4da5ee763a"
+  "portrait_index_sha256": "e3a60873d17627889483c7f9c953db43cc16f75950fcf05556115e4da5ee763a",
+  "release_102_index_sha256": "f98353846edd9f208b23e7fbf216acebc0c1cf01be7d7a85ee73f60bfdba3ddc"
 }

@@ -8,7 +8,7 @@
 |---|---|
 | 카드 내부의 파일·계정·권한 | [이미지 검사](audit-final.json), [패키지 목록](packages-final.json), [Imager 선택 화면](imager-2.1.png) |
 | 부팅·재부팅과 복구 | [ARM64 전체 흐름](arm64-checks.json), [Pi 5 커널](pi-kernel.json), [정전 실험](arm64-powercut.json) |
-| 배포 XZ의 동작 | [세 크기별 부팅과 재부팅](vm/vm-release.json), [처음 세 화면의 실행기 검사](vm-host-suite.json), [최종 검사 도구](vm-host.json), [세로형](vm/vm-720x1280-viewer.json), [울트라와이드](vm/vm-2560x1080-viewer.json) |
+| 배포 XZ의 동작 | [세 크기별 부팅과 재부팅](vm/vm-release.json), [처음 세 화면의 실행기 검사](vm-host-suite.json), [현재 검사 도구](vm-host.json), [부팅 로고 확인](vm/splash-recheck.json), [세로형](vm/vm-720x1280-viewer.json), [울트라와이드](vm/vm-2560x1080-viewer.json) |
 | 로컬 모델 | [ARM64 설치본](openbot/arm64-installed.json), [Windows 배포 ZIP](openbot/windows-package.json), [권한 처리](openbot/windows-private-desktop.json) |
 | Rust 회귀 시험 | [Windows](rust-windows-tests.json), [ARM64](rust-arm-tests.json), [두 경로의 빌드 비교](rust-rebuild.json), [오프라인 재빌드](rebuild/offline-kit.json) |
 | 모니터 크기 | [Windows 실제 창](screens/windows-resize.json), [1시간 대조](screens/windows-control-1h.json), [정적 렌더 측정](screens/render-summary.json), [KMS와 가상 터치](display/aspect-final-summary.json) |

@@ -1,0 +1,222 @@
+{
+  "release": "v1.0.2",
+  "image_sha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "program_sha256": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+  "release_vm_zip_sha256": "292974604d3afc68d5c5f67814c247e1de86515554b46d6e4f313c3d6a8892bd",
+  "theme_source_sha256": "b8099a84f5cd467de9116203e86f1afbe5fe30794ad3d2f304766eeceb8f35b8",
+  "release_index": "f98353846edd9f208b23e7fbf216acebc0c1cf01be7d7a85ee73f60bfdba3ddc",
+  "revised_test_index": "875e937b2e3e565f2dd99c510e84896819bd5d0ec37e93ac08c63f9196ea546b",
+  "changed_test_sources": [
+    "vm-viewer/qa_input.py",
+    "vm-viewer/test_viewer.py"
+  ],
+  "kind": "Re-evaluated captured boot frames using artwork scale and orientation from the installed Plymouth script.",
+  "scope": "QEMU virt and virtual tablet with no real sensors. Two baseline captures plus four sessions on the release raw image with corrected host marker locations.",
+  "checks": [
+    {
+      "resolution": "800x480",
+      "scale": 1.0,
+      "rotated": false,
+      "sample_pixels": [
+        [
+          312.0,
+          171.0
+        ],
+        [
+          488.0,
+          171.0
+        ]
+      ],
+      "rgb": [
+        "a8ffff",
+        "a8ffff"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 2,
+      "sha256": "5739319027b94f2e1fa2c47c4a1e27b4fe97c1ed9357e7d36e3a9fd2a2ae0e1d",
+      "prior_session": true,
+      "completed_utc": "2026-12-28T17:08:36.131704+00:00",
+      "report_sha256": "c150a19203d214757e7ee8b313c0ff8762b4b2a8e14d834c5ec2859410927f57",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 84.43,
+      "restored": true,
+      "frames": 31,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 250.97,
+      "boot_frame": "vm-800x480-00-splash.png"
+    },
+    {
+      "resolution": "1024x768",
+      "scale": 1.28,
+      "rotated": false,
+      "sample_pixels": [
+        [
+          399.0,
+          296.0
+        ],
+        [
+          625.0,
+          296.0
+        ]
+      ],
+      "rgb": [
+        "a7fefc",
+        "a7fefc"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 2,
+      "sha256": "f4b37544240d5943c969905215479f830befd962eaa662a81e982df312c08c9d",
+      "prior_session": true,
+      "completed_utc": "2026-12-28T17:20:27.744401+00:00",
+      "report_sha256": "5fb89c397e8420de1ab948b7fd1ac53630207df3e5f12ad9a1f2466d7f38162f",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 87.83,
+      "restored": true,
+      "frames": 31,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 274.34,
+      "boot_frame": "vm-1024x768-00-splash.png"
+    },
+    {
+      "resolution": "1280x720",
+      "scale": 1.5,
+      "rotated": false,
+      "sample_pixels": [
+        [
+          508.0,
+          256.0
+        ],
+        [
+          772.0,
+          256.0
+        ]
+      ],
+      "rgb": [
+        "a7fefd",
+        "a7fefd"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 0,
+      "sha256": "3f4c78de14996c0087f553736bf519089949c369aa3d81a6d10870e22a7fbae0",
+      "prior_session": false,
+      "completed_utc": "2026-12-28T18:30:26.810354+00:00",
+      "report_sha256": "30d1920856ac172f532a39d5830f688a7363a4fbbed0bc287a0f187b6f306250",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 84.58,
+      "restored": true,
+      "frames": 32,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 247.28,
+      "boot_frame": "vm-1280x720-00-splash.png"
+    },
+    {
+      "resolution": "720x1280",
+      "scale": 0.9,
+      "rotated": false,
+      "sample_pixels": [
+        [
+          281.0,
+          578.0
+        ],
+        [
+          439.0,
+          578.0
+        ]
+      ],
+      "rgb": [
+        "a7fefe",
+        "a7fefd"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 1,
+      "sha256": "0493ea94d784958c2799d3138a07ae9cf6b99e316812e9fc07432b3996131afd",
+      "prior_session": false,
+      "completed_utc": "2026-12-28T18:31:27.967111+00:00",
+      "report_sha256": "d7d0a89ad35f22a4699e7364ab2743c9863448f62209f625f626a9bce4f5b77b",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 85.41,
+      "restored": true,
+      "frames": 32,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 273.92,
+      "boot_frame": "vm-720x1280-00-splash.png"
+    },
+    {
+      "resolution": "2560x1080",
+      "scale": 2.0,
+      "rotated": false,
+      "sample_pixels": [
+        [
+          1104.0,
+          402.0
+        ],
+        [
+          1456.0,
+          402.0
+        ]
+      ],
+      "rgb": [
+        "a7fefc",
+        "a7fefc"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 0,
+      "sha256": "f2971e049e3b385dcf9ac06ea930cbb9ce3c174c602dc058e2e97f726b414552",
+      "prior_session": false,
+      "completed_utc": "2026-12-28T18:36:00.407872+00:00",
+      "report_sha256": "69b66eba4d3e5becd00cec7043232689de7aec0631782c0c34b29df4fd417cda",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 92.24,
+      "restored": true,
+      "frames": 32,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 288.7,
+      "boot_frame": "vm-2560x1080-00-splash.png"
+    },
+    {
+      "resolution": "480x800",
+      "scale": 1.0,
+      "rotated": true,
+      "sample_pixels": [
+        [
+          170,
+          312
+        ],
+        [
+          170,
+          488
+        ]
+      ],
+      "rgb": [
+        "a8ffff",
+        "a8ffff"
+      ],
+      "matching_eyes": 2,
+      "previous_matching_eyes": 2,
+      "sha256": "8598f6108df29ec34959fb975934001036ba027fb8ea86f3f9fce3dd8d58b177",
+      "prior_session": false,
+      "completed_utc": "2026-12-28T18:35:36.963007+00:00",
+      "report_sha256": "8753fe89cebd108d861c07bd5d6f50339acf70bdb318ec163456e2ac91580cdd",
+      "guest_poweroff": true,
+      "reboots": 1,
+      "ready_s": 85.64,
+      "restored": true,
+      "frames": 32,
+      "buttons": 46,
+      "esc": 4,
+      "guest_s": 247.53,
+      "boot_frame": "vm-480x800-00-splash.png"
+    }
+  ],
+  "checked_utc": "2026-12-28T18:36:06+00:00"
+}

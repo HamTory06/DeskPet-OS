@@ -37,6 +37,11 @@ fi
 mount -t tmpfs -o mode=1777,size=160m tmpfs /dev/shm
 trap 'umount /dev/shm' EXIT
 install -d -o deskpet-display -g deskpet-display -m 700 /run/qa /run/qa/labwc /run/qa/home /run/qa/tmp
+# Official Imager uses additional GLX and X11 client libraries. Extract
+# only in the disposable /run tmpfs, never install with dpkg on the image.
+for dep in /run/build/imager-libs/*.deb; do
+    dpkg-deb -x "$dep" /run/build/qa-support
+done
 chmod 755 /run/build/imager21 /run/build/wtype /run/build/screen.sh
 runuser -u deskpet-display -- env HOME=/run/qa/home XDG_RUNTIME_DIR=/run/qa TMPDIR=/run/qa/tmp \
    XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software WLR_BACKENDS=headless \
@@ -49,12 +54,16 @@ set -eu
 test "$(id -u)" != "0"
 cd /run/qa
 wlr-randr --output HEADLESS-1 --custom-mode 1152x832
-/run/build/imager21 --debug --disable-telemetry --repo /run/build/deskpet.rpi-imager-manifest >ui.log 2>&1 &
+LD_LIBRARY_PATH=/run/build/qa-support/usr/lib/aarch64-linux-gnu /run/build/imager21 --debug --disable-telemetry --repo /run/build/deskpet.rpi-imager-manifest >ui.log 2>&1 &
 app=$!
 trap 'kill -TERM "$app" 2>/dev/null || :' EXIT
 for round in $(seq 1 10); do
     sleep 4
-    if ! kill -0 "$app" 2>/dev/null;then exit 1;fi
+    if ! kill -0 "$app" 2>/dev/null;then
+        echo "IMAGER_UI_EXITED"
+        tail -45 ui.log | cut -b1-300
+        exit 1
+    fi
     if grep -qi 'OS list now available' ui.log;then break;fi
 done
 sleep 14
@@ -83,6 +92,8 @@ def main():
     a.qa_cache.mkdir(parents=True,exist_ok=True)
     imager=build.fetch(a.qa_cache,GUI)
     keyboard=build.fetch(a.qa_cache,WTYPE)
+    support=json.loads((build.HERE/"imager-qa.json").read_text(encoding="utf-8"))
+    deps={"imager-libs/"+item["name"]:build.fetch(a.qa_cache,item) for item in support}
     man=json.loads((a.release/"DeskPet-OS-1.0.rpi-imager-manifest").read_text(encoding="utf8"))
     entry,=man["os_list"]
     assert len(man["imager"]["devices"])==1 and entry["devices"]==["pi5-64bit"]
@@ -102,12 +113,12 @@ def main():
         subprocess.run(["dpkg-deb","-x",str(keyboard),str(tmp/"tool")],check=True)
         payload={"guest.sh":build.HERE/"guest.sh","check.sh":tmp/"check.sh",
                  "screen.sh":tmp/"screen.sh","deskpet.rpi-imager-manifest":tmp/"manifest",
-                 "wtype":tmp/"tool/usr/bin/wtype","imager21":imager,IMAGE:xz}
+                 "wtype":tmp/"tool/usr/bin/wtype","imager21":imager,IMAGE:xz,**deps}
         log=vm.vm(tmp,tmp/"guest.img","check",payload,snapshot=True,mem=5300,timeout=480,
                   isolated_link=not a.no_interface)
         f=re.search("IMAGER_IMAGE_BEGIN(.*?)IMAGER_IMAGE_END",log,re.S)
         if not f:
-            raise RuntimeError("No screenshot captured")
+            raise RuntimeError("No screenshot captured. Guest diagnostics\n"+log[-2100:])
         screenshot=base64.b64decode("".join(f[1].split()),validate=True)
         if not screenshot.startswith(b"\x89PNG"):
             raise ValueError("Invalid screenshot")

@@ -1,0 +1,48 @@
+{
+  "started_utc": "2026-12-28T10:21:03.470371+00:00",
+  "ended_utc": "2026-12-28T10:25:09.478968+00:00",
+  "duration_s": 246.01,
+  "guest_qa": "pass",
+  "runtime": "DeskPet OS 1.0.1 Rust / Wayland",
+  "launcher_mode": "actual released C: sibling image, no --image override",
+  "display": "SDL dummy, QMP AF_UNIX",
+  "physical_devices_passed": false,
+  "network_devices": 0,
+  "temporary_outputs_removed": true,
+  "before": {
+    "uid": 1000,
+    "available": 15190446080,
+    "free": 15290679296,
+    "swap_free": 8589934592,
+    "tmpfs_free": 12298870784,
+    "viewer_folders": 0
+  },
+  "after": {
+    "uid": 1000,
+    "available": 15172657152,
+    "free": 15239888896,
+    "swap_free": 8589934592,
+    "tmpfs_free": 12298543104,
+    "viewer_folders": 0
+  },
+  "other_guests_before": 2,
+  "viewer_files_verified": 55,
+  "xz_bytes": 795113828,
+  "xz_sha256": "0a87c2072016a243b6728191448adb1ce0075c066235e16eb0b85526663db53f",
+  "raw_bytes": 4831838208,
+  "raw_sha256": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f",
+  "momo_sha256": "3a7529f41ad6cd55ff2931ff5f728fad4c821858c5de6311435520d8fd7e47bf",
+  "verified_frames": 28,
+  "panel_ready_seconds": 78.78,
+  "guest_seconds": 209.65,
+  "guest_console_marker_counts": {
+    "MOMO_VIEWER_INIT aarch64": 2,
+    "MOMO_QA_READY no-nic no-camera no-audio": 2,
+    "MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX": 2,
+    "MOMO_QA_CATALOG 86": 2,
+    "MOMO_QA_NOTE_OK": 2,
+    "MOMO_QA_RELEASE 3a7529f41ad6cd55ff2931ff5f728fad4c821858c5de6311435520d8fd7e47bf": 2
+  },
+  "source_unchanged": true,
+  "console_log_retained": false
+}

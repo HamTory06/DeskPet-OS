@@ -50,7 +50,15 @@
 6. [가상 전원 중단 시험](evidence/arm64-powercut.json)에서는 새 버전 링크로 교체한 뒤 상태 확인이 끝나기 전에 가상 머신을 중단했습니다. 같은 시점에 SQLite에 1,203,072바이트의 미커밋 WAL이 있었습니다. 복구 부팅 뒤 버전은 1.0.1, 미완료 전환은 0건이었습니다. 저장된 2개 항목과 알림 1개가 남았고, 커밋되지 않은 변경은 사라졌습니다. 무결성·외래키와 오버레이 검사가 통과했고 원본 이미지 해시도 일치했습니다.
 7. 별도 Imager 초기 설정을 적용한 부팅에서 격리된 시험용 계정과 가상 네트워크 구성을 읽고 서비스를 다시 시작했습니다. 데이터 재확인은 4.38초가 걸렸습니다. 동일한 카드에서 부팅 사이 기기 식별자가 유지됐으며 독립적으로 처음 시작한 다른 카드에서는 달랐습니다.
 
-압축 파일을 끝까지 풀어 원시 파일 크기와 SHA-256을 다시 대조했습니다. FAT32 읽기 검사와 ext4의 5단계 검사를 통과했습니다. [Imager 매니페스트](evidence/imager-validation.json)는 2.0.12와 2.1.0 스키마에서 배포 위치와 Windows의 다른 폴더에 다시 만든 위치를 모두 검사했습니다. 네 경우 모두 형식 오류가 없었습니다.
+압축 파일을 끝까지 풀어 원시 파일 크기와 SHA-256을 다시 대조했습니다. FAT32 읽기 검사와 ext4의 5단계 검사를 통과했습니다. [Imager 매니페스트](evidence/imager-validation.json)는 2.0.12와 2.1.0 스키마에서 배포 위치와 Windows의 다른 폴더에 다시 만든 위치를 모두 검사했습니다. 네 경우 모두 형식 오류가 없었습니다. [공식 Imager 2.1.0 화면](evidence/imager-2.1.png)에서도 DeskPet OS 1.0과 로컬 파일 표시를 확인했습니다. 첫 시도 때 별도 실행한 Imager가 요구하는 libGLX가 없어, 시험용 RAM 경로에만 라이브러리를 풀어 다시 실행했습니다. 카드나 쓰기 대상은 선택하지 않았습니다.
+
+## 압축 배포본 직접 부팅
+
+[Windows EXE](evidence/xz-boot/launcher-exe.json)와 [CMD](evidence/xz-boot/launcher-cmd.json)에서 기본 파일 위치와 입력 무결성 검사가 반환 코드 0으로 끝났습니다. [실제 XZ 가상 부팅](evidence/xz-boot/xz-guest-verification.json)은 해제·시작·종료 후 검사까지 246.01초, 게스트 실행 209.65초, 패널 표시까지 78.78초가 걸렸습니다. 이 값은 CPU 소프트웨어 에뮬레이션 시간입니다.
+
+[실행기 테스트](evidence/xz-boot/qa/viewer.json)는 두 번 부팅하면서 가상 태블릿 클릭 43회와 Esc 입력 2회를 사용했습니다. 네 언어 전환과 한글 메모 저장, 창 제어와 독 복원, 종료 취소, 재시작, 정상 종료를 확인했습니다. 별도 작업 디스크만 수정했고 원본 XZ와 실행기 구성 파일 55개의 해시가 유지됐습니다. 아래는 사용자 계정이 없는 격리된 화면에서 얻은 결과입니다.
+
+[부팅 로고](evidence/xz-boot/qa/00-splash.png) · [기능 목록](evidence/xz-boot/qa/04b-capabilities.png) · [보내기 전 초안](evidence/xz-boot/qa/04c-draft.png) · [로컬 조회 결과](evidence/xz-boot/qa/04d-local-health.png) · [재시작 후 한글 메모](evidence/xz-boot/qa/13-restored.png)
 
 ## 화면, 언어와 실제 AI 동작
 
@@ -72,6 +80,8 @@
 | [ARM64 가상 머신](evidence/arm-compare.json) | 1,800 | 37.84727 ms | 0.45543 ms | 98.80% |
 
 ## 가상 장치 통합
+
+- [Pi용 커널 실험](evidence/pi-kernel.json)은 이미지에서 읽은 6.18.65+rpt-rpi-2712 커널과 원본 initramfs 뒤에 추가한 시험 전용 RAM 디스크를 썼습니다. ARM64의 16 KiB 페이지, 6 GiB 가상 카드에서 루트 파티션 8,372,224 → 11,517,952섹터 확장, 메모 등록과 [800×480 화면](evidence/pi-kernel.png)을 확인했습니다. 실패한 systemd 단위는 0개였습니다. 종료 시 가상 루트 디스크 자체인 loop 장치를 끝까지 분리하지 못했다는 경고가 있었고 게스트는 전원을 정상 종료했습니다. 실물 Pi의 EEPROM과 SD 컨트롤러를 거치는 시험은 아닙니다.
 
 - [최종 화면 좌표 검사](evidence/touch/touch-summary.json)에서 가상 480×800 패널에 기울기 없는 절대좌표 센서를 연결하고 세 번 부팅해 총 27개 접촉을 보냈습니다. 90° 변환의 평균·최대 오차는 0.729·1.390픽셀, 270°에서는 1.083·1.773픽셀이었습니다. 의도적으로 회전 보정을 뺀 대조 조건은 최대 645.749픽셀의 오류를 검출했습니다. [90°](evidence/touch/rotation-90-check.png)와 [270°](evidence/touch/rotation-270-check.png) 화면은 가상 장치에서 확인했습니다. [이전 빌드 반복 시험](evidence/touch/comparison/touch-summary.json)의 54회는 별개입니다.
 

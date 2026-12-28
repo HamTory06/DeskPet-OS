@@ -1,0 +1,32 @@
+{
+  "launcher": "Start-DeskPet-VM.exe",
+  "arguments": "--check",
+  "started_utc": "2026-12-28T10:18:14.4492087Z",
+  "ended_utc": "2026-12-28T10:18:56.7424018Z",
+  "duration_s": 42.29,
+  "exit_code": 0,
+  "stages": [],
+  "explicit_image_path": false,
+  "image_download_sha256": "0a87c2072016a243b6728191448adb1ce0075c066235e16eb0b85526663db53f",
+  "extract_sha256": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f",
+  "image_bytes": 795113828,
+  "release_viewer_files_verified": 55,
+  "source_unchanged": true,
+  "before": {
+    "available": 13492678656,
+    "free": 13549944832,
+    "tmpfs_free": 16825290752,
+    "tmpfs_used": 0,
+    "uid": 1000,
+    "momo_folders": 0
+  },
+  "after": {
+    "available": 15249149952,
+    "free": 15295078400,
+    "tmpfs_free": 16825290752,
+    "tmpfs_used": 0,
+    "uid": 1000,
+    "momo_folders": 0
+  },
+  "guest_started": false
+}

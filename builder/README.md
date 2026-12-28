@@ -78,3 +78,15 @@ python3 -B builder/soak_vm.py --work "$work" --seconds 3600 --interval 300 \
 `powercut.py`는 직접 만든 가상 머신에서만 업데이트 전환과 미커밋 DB 쓰기 중에 게스트 프로세스를 중단합니다. 베이스 이미지 해시와 재부팅한 오버레이를 다시 검사합니다. `soak_vm.py`는 무선 장치와 외부 접속 없이 기기 상태 조회·타이머·알림 확인·삭제 승인·DB 검사를 반복합니다.
 
 선택 검사인 `audit_image.py`와 `pi_kernel.py stage`는 신뢰하는 로컬 이미지 일반 파일에 한해 Linux의 읽기 전용 루프 마운트가 필요합니다. 원본이 확실한 파일만 사용하고 물리 장치 경로를 지정하지 마세요. `pi_kernel.py run`은 일반 사용자로 Pi의 원본 커널과 RAM 기반 가상 카드를 사용합니다. cpio, zstd와 여유 메모리가 필요합니다. 이 시험에서도 Pi 전용 EEPROM, DSI, 카메라, 팬과 전원은 가상화하지 않습니다.
+
+## 실제 Raspberry Pi Imager 표시 확인
+
+`imager_preview.py`는 별도 시험용 ARM64 가상 기기에서 공식 Imager 2.1.0을 실행합니다. 이미지와 로컬 매니페스트를 읽고 기종을 선택한 뒤 OS 목록만 확인합니다. 실물 디스크나 카드에 접근하지 않습니다. 호스트에 네트워크를 연결하지 않는 가상 NIC를 사용하며 첫 실행에서는 호스트가 Imager AppImage, 키 입력 도구와 `imager-qa.json`에 고정한 실행 보조 라이브러리를 내려받습니다. 이 추가 캐시는 이미지 조립용 오프라인 빌더에 필요하지 않습니다.
+
+~~~bash
+python3 -B builder/imager_preview.py --work "$HOME/deskpet-build-01" \
+  --release "$HOME/deskpet-output-01" --qa-cache "$HOME/deskpet-imager-qa" \
+  --screenshot "$HOME/deskpet-imager-check.png"
+~~~
+
+가상 부팅용 일회성 오버레이의 `/run`에만 추가 라이브러리를 풀고 Imager 프로세스에만 경로를 지정합니다. 확인 후 출력 PNG의 제품명, 버전과 로컬 파일 표시를 직접 확인하세요.

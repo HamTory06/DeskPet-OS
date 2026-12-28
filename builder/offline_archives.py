@@ -65,7 +65,9 @@ def create(folder):
     review=json.loads((release/"evidence/vm-host.json").read_text(encoding="utf8"))
     approved={"vm-viewer/"+n:h for n,h in review["scripts"].items()}
     approved["vm-viewer/Start-DeskPet-VM.exe"]=review["launcher"]["sha256"]
-    approved["docs/VM.md"]=digest(release/"docs/VM.md")
+    for doc in ("VM.md","AGENT.md","COMMANDS.md","PLANNER.md","MCP.md","OTA.md"):
+        approved["docs/"+doc]=digest(release/"docs"/doc)
+    approved["evidence/os-catalog.json"]=digest(release/"evidence/os-catalog.json")
     packages=json.loads((vm/"packages.json").read_text(encoding="utf8"))
     approved.update(payload(release,packages,"vm-viewer/packages/"))
     archive(release,"DeskPet-VM-Windows",approved)

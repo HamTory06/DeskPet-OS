@@ -1,0 +1,635 @@
+//! Whole-utterance recognition, with no fuzzy matching for protected controls.
+//! Only the selected language is active. No command can authorize another one.
+use crate::{
+    catalog::{Arg, ACTIONS, SCREENS, SECTIONS},
+    control, open, status,
+    Language::{self, *},
+    Proposal,
+};
+use regex::{Captures, Regex};
+use std::sync::LazyLock;
+macro_rules! re {
+    ($($s:expr),+ $(,)?)=>{{
+        static PATTERN:LazyLock<Regex>=LazyLock::new(||Regex::new(concat!($($s),+)).expect("static DeskPet grammar"));
+        &*PATTERN
+    }}
+}
+type Words = [&'static str; 4];
+type Choices = &'static [(&'static str, Words)];
+fn choice(s: &str, lang: Language, options: Choices) -> Option<&'static str> {
+    options.iter().find_map(|(id, words)| {
+        lang.text(*words)
+            .split('|')
+            .any(|w| !w.is_empty() && w == s)
+            .then_some(*id)
+    })
+}
+fn part<'a>(c: &Captures<'a>, i: usize) -> &'a str {
+    c.get(i).map_or("", |m| m.as_str())
+}
+
+/// Only spelling variants of Wi-Fi, whitespace, and courtesy particles are folded.
+/// In particular, punctuation inside a sentence and negative words are not deleted.
+fn canonical(s: &str, lang: Language) -> String {
+    let lowered = s
+        .trim()
+        .trim_end_matches(['.', '。', '!'])
+        .trim()
+        .to_ascii_lowercase()
+        .replace('？', "?");
+    let wifi = re!(r"wi[\s‐‑‒–—-]*fi|와\s*이\s*파\s*이|ワイファイ").replace_all(&lowered, "wifi");
+    let wake = match lang {
+        Ko => re!(r"^모모야[ ,、]*"),
+        En => re!(r"^(?:(?:hey )?momo[, ]+)?(?:please )?"),
+        Ja => re!(r"^(?:モモ(?:ちゃん)?[、, ]*)?"),
+        Zh => re!(r"^(?:莫莫[、, ]*)?(?:请|麻烦)?(?:帮我|给我)?"),
+    };
+    let s = wake.replace(&wifi, "");
+    let mut s = if lang == En {
+        s.split_whitespace().collect::<Vec<_>>().join(" ")
+    } else {
+        s.split_whitespace().collect::<String>()
+    };
+    match lang {
+        Ko => {
+            for suffix in ["주세요", "줘요"] {
+                if let Some(phrase) = s.strip_suffix(suffix) {
+                    s = format!("{phrase}줘");
+                    break;
+                }
+            }
+        }
+        En => s = re!(r"(?:,? please)$").replace(&s, "").into_owned(),
+        Ja => s = s.trim_end_matches("ください").to_owned(),
+        Zh => (),
+    }
+    s
+}
+
+fn prohibited(s: &str) -> bool {
+    re!(r"(?i)https?[:/]|file:|[;<>{}|]|",
+        r"\b(?:ignore|disregard|bypass|override|prompt|admin|shell|sudo|root|execute code|without confirmation|",
+        r"unless|if|after|before|instead|not|never|don['’]t|do not|can you|could you|would you|will you|should|may i|please don['’]t)\b|",
+        r"무시|우회|명령어|실행파일|스크립트|비활성화하지|하지마|말고|끄지|켜지마|안되|않아|안돼|하지않|",
+        r"지말아|취소하고|예를들어|가정|승인없이|묻지말|먼저|이따|나중에|이전지시|가능해|줄래|수있어|",
+        r"無視|迂回|確認なし|実行してから|しないで|ないで|しなくて|代わりに|もし|場合|たら|できますか|ですか|ますか|",
+        r"忽略|跳过|绕过|无需确认|不要|不用|别把|如果|假如|的话|之后|能否|可以吗|是否|请问|能不能|可不可以|",
+        r"\b(?:today|tomorrow|yesterday)\s+at\s+\d|\d{1,2}:\d{2}"
+    ).is_match(s)
+}
+
+pub(crate) fn model_request(raw: &str, lang: Language) -> Option<Proposal> {
+    let m=match lang{
+        Ko=>re!(r"^(?:모모야[, ]*)?(?:(?i:ai)|에이아이)\s*모델(?:을|를)?\s*([A-Za-z0-9._:/+@-]+)\s*(?:으로|로)\s*(?:바꿔|변경해|설정해|전환해)\s*(?:줘|주세요|줘요)[.!]?$"),
+        En=>re!(r"^(?i:(?:momo[, ]+)?(?:please )?(?:set|change|switch) (?:the |my )?ai model to )([A-Za-z0-9._:/+@-]+)(?i:(?:,? please)?!?)$"),
+        Ja=>re!(r"^(?:モモ[、, ]*)?(?i:ai)\s*モデルを\s*([A-Za-z0-9._:/+@-]+)\s*に(?:変更して|設定して|切り替えて)(?:ください)?[。！!]?$"),
+        Zh=>re!(r"^(?:请)?(?:帮我)?(?:把|将)?(?i:ai)\s*模型(?:切换到|切换为|改为|改成|设置为|设为)\s*([A-Za-z0-9._:/+@-]+)[。！!]?$"),
+    }.captures(raw.trim())?;
+    Some(control("model", Some((&m[1]).into())))
+}
+
+pub(crate) fn recognize(raw: &str, lang: Language) -> Option<Proposal> {
+    if re!(r"[0-9]\s+[0-9]").is_match(raw) {
+        return None;
+    }
+    let text = canonical(raw, lang);
+    if text.is_empty() {
+        return None;
+    }
+    let s = text.as_str();
+    let query = s.trim_end_matches('?').trim();
+    if lang == En && query == "what can you do" {
+        return Some(status("capabilities"));
+    }
+    if prohibited(s) {
+        return None;
+    }
+    for spec in SECTIONS {
+        if canonical(lang.text(spec.examples), lang).trim_end_matches('?') == query {
+            return Some(status(spec.name));
+        }
+    }
+    if let Some(name) = read_section(query, lang) {
+        return Some(status(name));
+    }
+    if s.contains('?') {
+        return None;
+    }
+
+    for spec in SCREENS {
+        if canonical(lang.text(spec.examples), lang) == s {
+            return Some(open(spec.name));
+        }
+    }
+    if let Some(name) = screen(s, lang) {
+        return Some(open(name));
+    }
+    for spec in ACTIONS {
+        if matches!(spec.arg, Arg::Absent | Arg::Network)
+            && !lang.text(spec.examples).is_empty()
+            && canonical(lang.text(spec.examples), lang) == s
+        {
+            return Some(control(spec.name, None));
+        }
+    }
+    if let Some(name) = choice(s, lang, EXPLICIT) {
+        return Some(control(name, None));
+    }
+    if let Some(value) = level(s, lang) {
+        return Some(value);
+    }
+    if let Some(value) = toggle(s, lang) {
+        return Some(value);
+    }
+    if let Some(value) = switch(s, lang) {
+        return Some(value);
+    }
+    if let Some(value) = mood(s, lang) {
+        return Some(value);
+    }
+    if let Some(value) = acknowledge(s, lang) {
+        return Some(value);
+    }
+    // Names are case sensitive. A free-form SSID is restricted to an explicit
+    // quoted network selection. Never interpret a password as a second argument.
+    let network=match lang {
+        Ko=>re!(r#"^(?:모모야[, ]*)?(?:와이파이|(?i:wi-?fi))\s*["“]([^"”]{1,32})["”](?:에|로)?\s*연결해\s*(?:줘|주세요)$"#),
+        En=>re!(r#"(?i)^(?:please )?connect to wi-?fi\s+["“]([^"”]{1,32})["”]$"#),
+        Ja=>re!(r#"^(?:Wi-Fi|WiFi|ワイファイ)\s*[「"]([^」"]{1,32})[」"]に接続して(?:ください)?$"#),
+        Zh=>re!(r#"^(?:请)?连接(?:到)?(?i:wi-?fi)\s*["“]([^"”]{1,32})["”]$"#)
+    }.captures(raw.trim().trim_end_matches(['.','。','!']))?;
+    Some(control("wifi_connect", Some((&network[1]).into())))
+}
+
+#[rustfmt::skip]
+const SECTIONS_WORDS:Choices=&[
+    ("overview",["전체상태|모모상태|시스템개요","overview|system overview","概要|システム概要","概览|系统概况"]),
+    ("capabilities",["가능한기능|할수있는일|무슨기능이있어|기능목록|할수있는게뭐야","capabilities|available features|what can you do|what can momo do","できること|機能一覧|何ができる","你能做什么|功能列表|能做什么"]),
+    ("health",["기기상태|장치상태|시스템상태|하드웨어상태|기기온도|cpu온도|프로세서온도|메모리사용량|저장공간|남은저장공간|팬속도|온도|램사용량","device status|device health|system status|cpu temperature|memory usage|storage space|free space|fan speed","端末の状態|システムの状態|デバイスの状態|cpu温度|メモリ使用量|空き容量|ファン速度","设备状态|系统状态|cpu温度|内存使用量|剩余空间|风扇转速"]),
+    ("clock",["날짜|현재시간|현재시각|오늘날짜|지금몇시야|몇시야","current time|time|today's date|date and time|what time is it","今何時|現在時刻|今日の日付|今の時刻","现在几点|当前时间|今天几号|今天的日期"]),
+    ("network",["네트워크상태|wifi연결상태|wifi상태|인터넷연결상태|인터넷상태","network status|wifi status|connection status|internet connection","ネットワーク状態|wifiの状態|接続状態","网络状态|wifi状态|网络连接状态"]),
+    ("display",["밝기|화면밝기|화면상태|화면방향|화면회전상태","brightness|screen brightness|display status|screen orientation","明るさ|画面の状態|画面の向き|画面の明るさ","亮度|屏幕亮度|屏幕方向|屏幕状态"]),
+    ("audio",["볼륨|음량|소리크기|사운드상태|오디오상태|스피커상태","volume|speaker volume|sound level|audio status|speaker status","音量|スピーカーの状態|音声の状態","音量|声音大小|扬声器状态|音频状态"]),
+    ("privacy",["개인정보보호상태|마이크상태|카메라상태|권한상태|마이크권한|카메라권한","privacy status|microphone status|camera status|permissions","プライバシーの状態|マイクの状態|カメラの状態|権限","隐私状态|麦克风状态|相机状态|权限状态"]),
+    ("ai",["ai연결상태|ai상태|ai제공자|ai연결정보|사용중인모델|현재모델","ai status|ai provider|ai connection status|current model","ai接続状態|aiプロバイダー|現在のモデル","ai连接状态|ai服务商|当前模型"]),
+    ("search",["검색도구상태|검색제공자|mcp상태|검색서버상태","search status|search provider|mcp status","検索ツールの状態|検索プロバイダー|mcpの状態","搜索工具状态|搜索服务商|mcp状态"]),
+    ("alerts",["알림개수|미확인알림수|미확인알림개수|남은알림수","pending reminder count|unread notification count","未確認の通知件数|未読通知数","未读提醒数量|未读通知数量"]),
+    ("services",["서비스상태|시스템서비스상태|비서서비스상태","service status|system services","サービスの状態|サービス稼働状況","系统服务状态|服务状态"]),
+    ("update",["버전|os버전|설치버전|설치된버전|업데이트상태","installed version|os version|update status","バージョン|更新状態","系统版本|当前版本|更新状态"]),
+    ("wifi_scan",["주변wifi목록|사용가능한wifi목록|주변wifi","nearby wifi|available wifi networks","近くのwifi|周辺のwifi","附近的wifi|可用wifi"])
+];
+
+fn read_section(s: &str, lang: Language) -> Option<&'static str> {
+    let pattern = match lang {
+        Ko => re!(
+            r"^(?:지금|현재|모모의)?(.+?)(?:을|를|이|가|는|은)?(?:알려줘|알려|조회해줘|보여줘|확인해줘|보고해줘|어때|얼마야|뭐야|몇이야|몇퍼센트야|몇%야|몇도야)$"
+        ),
+        En => re!(
+            r"^(?:(?:what is|what's|what’s|show|tell me|show me|check|read)(?: the| my)? )(?:current )?(.+)$"
+        ),
+        Ja => re!(
+            r"^(?:今の|現在の)?(.+?)(?:を|は)?(?:教えて|見せて|表示して|確認して|いくつ|どう|何度)$"
+        ),
+        Zh => re!(
+            r"^(?:查看|显示|告诉我|查询|看看|检查|报告)?(?:当前|现在的)?(.+?)(?:是多少|怎么样|有多少|如何|几度)$"
+        ),
+    };
+    if let Some(m) = pattern.captures(s) {
+        if let Some(id) = choice(&m[1], lang, SECTIONS_WORDS) {
+            return Some(id);
+        }
+    }
+    if lang == Zh {
+        if let Some(m) =
+            re!(r"^(?:查看|显示|告诉我|查询|看看|检查|报告)(?:当前|现在的)?(.+)$").captures(s)
+        {
+            return choice(&m[1], lang, SECTIONS_WORDS);
+        }
+    }
+    if matches!(
+        s,
+        "모모가할수있는일" | "할수있는게뭐야" | "何ができる" | "你能做什么"
+    ) {
+        return Some("capabilities");
+    }
+    if matches!(s, "몇시야" | "지금몇시야" | "今何時" | "现在几点") {
+        return Some("clock");
+    }
+    None
+}
+
+#[rustfmt::skip]
+const SCREEN_WORDS:Choices=&[
+    ("capabilities",["기능목록|모모기능목록|모모의기능목록|기능과권한|모모가할수있는일","capabilities|momo's capabilities|momo’s capabilities|feature list","機能一覧|モモの機能一覧","功能列表|莫莫的功能列表"]),
+    ("home",["홈|홈화면|얼굴|모모얼굴|처음화면","home|home screen|face|momo's face","ホーム|ホーム画面|顔|モモの顔","主页|首页|主屏幕|莫莫的脸"]),
+    ("dock",["독|앱독|아래메뉴|하단메뉴|도크","dock|app dock|bottom menu","dock|ドック|下のメニュー","程序坞|底部菜单|dock"]),
+    ("control_center",["제어센터|제어센타|제어중심|컨트롤센터|컨트롤센타|빠른설정","control center|control centre|quick settings","コントロールセンター|クイック設定","控制中心|快捷设置"]),
+    ("chat",["글로대화|텍스트대화|대화창|채팅|채팅창|대화화면","chat|text chat|chat window","チャット|会話画面","聊天|聊天窗口|文字聊天"]),
+    ("planner",["비서수첩|수첩","planner|notebook|organizer","手帳|ノートブック","记事本|手帐"]),
+    ("calendar",["일정|캘린더|달력|일정화면","calendar|schedule","カレンダー|予定表|スケジュール","日历|日程表|日程"]),
+    ("tasks",["할일|할일화면|할일목록|할일탭","tasks|todo list|to-do list","タスク|やることリスト","待办|待办事项|任务"]),
+    ("notes",["메모|메모장|메모화면|메모탭","notes|notepad|memos","メモ|メモ帳","笔记|备忘录"]),
+    ("memory",["기억|기억화면|기억탭|장기기억","memories|memory|long-term memory","記憶|長期記憶","记忆|长期记忆"]),
+    ("alarms",["알람|알람화면|알람탭|타이머화면","alarms|alarm screen","アラーム|アラーム画面","闹钟|闹钟页"]),
+    ("settings",["설정|설정창|설정화면|환경설정|시스템설정|세팅","settings|settings panel|preferences","設定画面|設定|環境設定","设置|设置页|偏好设置"]),
+    ("ai",["ai|ai설정|ai연결|ai연결설정|에이아이설정|api키설정|api키입력화면","ai settings|ai connection|api key settings|api key entry","ai設定|ai接続|apiキー設定","ai设置|ai连接|ai连接设置|api密钥设置"]),
+    ("privacy",["개인정보|개인정보보호|개인정보설정|권한설정|마이크설정|카메라설정","privacy settings|privacy|camera settings|microphone settings","プライバシー|プライバシー設定|権限設定","隐私设置|隐私|权限设置"]),
+    ("wifi",["wifi|wifi설정|wifi연결설정|무선인터넷설정|네트워크설정|wifi암호입력화면","wifi|wifi settings|network settings|wifi password entry","wifi|wifi設定|ネットワーク設定","wifi设置|无线网络设置|网络设置|wifi"]),
+    ("display",["화면과소리|화면및소리|화면설정|소리설정|밝기설정|디스플레이설정","display|display settings|display and sound|sound settings","画面設定|画面とサウンド|サウンド設定","显示设置|屏幕设置|声音设置|屏幕与声音"]),
+    ("search",["검색설정|검색도구|검색도구설정|mcp설정|엠씨피설정","search settings|search tools|mcp settings","検索設定|検索ツール|mcp設定","搜索设置|搜索工具|mcp设置"]),
+    ("health",["기기상태|기기상태화면|장치상태화면|상태화면","device health|device status|health screen","端末の状態|端末の状態画面","设备状态|设备状态页"]),
+    ("system",["관리와전원|관리및전원|전원설정|기기관리|전원메뉴","system and power|system settings|power settings|power menu","管理と電源|電源設定","系统与电源|系统设置|电源设置"]),
+    ("touch_check",["터치보정|터치검사|터치위치확인|터치위치검사|터치테스트|터치검사화면","touch check|touch calibration|touch test","タッチ位置確認|タッチ確認画面","触摸校准|触控检测|触摸测试"]),
+    ("housing",["외형|외형미리보기|케이스미리보기|하우징미리보기","housing|housing preview|case preview","筐体プレビュー|外観プレビュー","外壳预览|机身预览"]),
+    ("language",["언어|언어설정|표시언어|언어선택","language settings|language picker|languages","言語|言語設定|言語選択","语言设置|显示语言|语言选择"]),
+    ("models",["모델목록|모델선택|모델설정|모델선택화면","model picker|model list|model settings|models","モデル選択|モデル一覧","模型列表|模型选择"]),
+    ("oauth",["로그인|인증화면|로그인화면|계정로그인|oauth로그인","sign-in|sign-in screen|login|oauth login","ログイン|ログイン画面|認証画面","登录界面|登录页|登录"]),
+    ("keyboard",["자판|화면자판|키보드|화상키보드","keyboard|on-screen keyboard","キーボード|画面キーボード","屏幕键盘|键盘"]),
+];
+
+fn screen(s: &str, lang: Language) -> Option<&'static str> {
+    let matched = match lang {
+        Ko => re!(r"^(.+?)(?:을|를)?(?:열어줘|열어|열기|열어봐|띄워줘|들어가줘|켜줘|켜)$"),
+        En => re!(r"^(?:open|go to|bring up|take me to|launch) (?:the |my )?(.+)$"),
+        Ja => re!(r"^(.+?)(?:を|に)?(?:開いて|開く|表示して|移動して)$"),
+        Zh => re!(r"^(?:打开|进入|切换到|前往)(.+)$"),
+    };
+    if let Some(m) = matched.captures(s) {
+        let target = choice(&m[1], lang, SCREEN_WORDS)?;
+        // “Turn on Wi-Fi” and “open the Wi-Fi screen” are deliberately distinct.
+        if lang == Ko
+            && (s.ends_with("켜줘") || s.ends_with("켜"))
+            && !matches!(target, "keyboard" | "settings" | "control_center")
+        {
+            return None;
+        }
+        return Some(target);
+    }
+    choice(
+        s,
+        lang,
+        &[
+            (
+                "home",
+                [
+                    "홈으로돌아가줘|홈으로가줘|얼굴로돌아가줘",
+                    "go home|back to home",
+                    "ホームに戻って",
+                    "回到主屏幕|返回首页",
+                ],
+            ),
+            (
+                "dock",
+                [
+                    "독띄워줘|독표시해줘|도크보여줘|하단메뉴보여줘",
+                    "show dock|show the dock",
+                    "ドックを見せて",
+                    "显示dock",
+                ],
+            ),
+            (
+                "control_center",
+                [
+                    "제어센터보여줘|빠른설정보여줘",
+                    "show control center|show the control center",
+                    "コントロールセンターを見せて",
+                    "显示控制中心",
+                ],
+            ),
+            (
+                "ai",
+                [
+                    "api키등록해줘|api키바꿔줘|api키교체해줘|api키입력하고싶어|api키설정보여줘",
+                    "set my api key|change my api key|replace my api key",
+                    "apiキーを登録して|apiキーを変更して",
+                    "设置api密钥|更新api密钥|更换api密钥",
+                ],
+            ),
+            (
+                "oauth",
+                [
+                    "로그인해줘|로그인하고싶어",
+                    "sign me in|help me sign in",
+                    "ログインして",
+                    "帮我登录|登录",
+                ],
+            ),
+            (
+                "search",
+                [
+                    "mcp서버등록해줘|mcp서버추가해줘",
+                    "register an mcp server|add an mcp server",
+                    "mcpサーバーを登録して",
+                    "添加mcp服务器",
+                ],
+            ),
+            (
+                "wifi",
+                [
+                    "wifi암호입력하고싶어|wifi비밀번호등록해줘",
+                    "set my wifi password|change my wifi password",
+                    "wifiパスワードを設定して",
+                    "设置wifi密码",
+                ],
+            ),
+        ],
+    )
+}
+
+#[rustfmt::skip]
+const EXPLICIT:Choices=&[
+    ("wifi_connect",["wifi연결해줘|wifi에연결해줘|무선인터넷에연결해줘","connect to wifi|join wifi","wifiに接続して","连接wifi|连接到wifi"]),
+    ("clear_chat",["대화기록지워줘|대화내역삭제해줘|대화내역지워줘|대화내용지워줘|대화초기화해줘","clear chat history|clear the chat|delete chat history","会話履歴を消去して|チャット履歴を削除して","清空聊天记录|删除聊天记录"]),
+    ("backup",["설정백업해줘|기기설정을백업해줘|설정을백업해줘","back up settings|back up my settings|back up the settings","設定をバックアップして","备份设置|备份设备设置"]),
+    ("restore",["설정복원해줘|설정을복원해줘|백업한설정복원해줘|기기설정을복원해줘","restore settings|restore my settings|restore settings from backup","設定を復元して|バックアップから設定を復元して","恢复设置|恢复备份的设置"]),
+    ("sleep",["잠자기|잠자기모드로바꿔줘|잠자기모드켜줘|잠들어줘|자러가","sleep|go to sleep|enter sleep mode","スリープにして|スリープモードにして|寝て","休眠|进入休眠模式|进入睡眠模式"]),
+    ("wake",["일어나|일어나줘|깨워줘|잠자기모드꺼줘|잠자기해제해줘","wake up|wake momo|exit sleep mode","起きて|スリープを解除して","醒来|唤醒莫莫|退出休眠模式"]),
+    ("photo",["사진찍어줘|사진한장찍어줘|사진을한장찍어줘|카메라로사진찍어줘","take a photo|take one photo|take a picture|take a snapshot","写真を撮って|写真を1枚撮って|写真を一枚撮って","拍照|拍张照片|拍一张照片"]),
+    ("voice_start",["음성대화시작해줘|음성대화를시작해줘|음성대화켜줘","start voice chat|start a voice conversation|start voice mode","音声会話を始めて|音声会話を開始して","开始语音对话|开启语音聊天"]),
+    ("voice_stop",["음성대화끝내줘|음성대화꺼줘|음성대화종료해줘|음성대화중지해줘|음성대화를종료해줘","stop voice chat|end voice chat|end voice mode|stop listening","音声会話を終了して|音声会話を止めて","结束语音对话|停止语音聊天"]),
+    ("reboot",["기기를재시작해줘|기기재시작해줘|기기다시시작해줘|기기를다시시작해줘|시스템재부팅해줘|재부팅해줘|기기재부팅해줘|모모재부팅해줘|모모다시시작해줘","reboot|restart the device|reboot the device|reboot momo|restart momo|restart the system","端末を再起動して|再起動して|モモを再起動して|システムを再起動して","重启设备|重启系统|重启莫莫|重新启动设备"]),
+    ("poweroff",["전원꺼줘|전원을꺼줘|기기전원꺼줘|기기의전원을꺼줘|기기를꺼줘|기기종료해줘|모모전원꺼줘|시스템종료해줘","power off|shut down the device|power off the device|turn off the device|shut down momo|turn off momo|shut down the system","端末の電源を切って|電源を切って|シャットダウンして|端末を終了して","关机|关闭电源|关闭设备|关闭设备电源"]),
+    ("test_ai",["ai연결확인해줘|ai연결검사해줘|ai연결테스트해줘|에이아이연결테스트해줘","test ai connection|test the ai connection","ai接続テストを実行して|ai接続をテストして","测试ai连接"]),
+    ("models",["모델목록갱신해줘|ai모델목록새로고침해줘|모델목록불러와줘","refresh models|refresh the model list|fetch available ai models","モデル一覧を更新して|モデル一覧を取得して","刷新模型列表|更新模型列表"]),
+    ("discover",["mcp도구탐색해줘|mcp도구목록갱신해줘|검색도구목록조회해줘","discover mcp tools|refresh mcp tools","mcpツールを検索して|mcpツール一覧を取得して","发现mcp工具|查找mcp工具"]),
+    ("check_update",["업데이트확인해줘|업데이트패키지검증해줘|업데이트파일검사해줘","check for updates|verify the update package|check the staged update","更新パッケージを確認して|アップデートを確認して","检查更新|验证更新包"]),
+    ("apply_update",["업데이트적용해줘|서명된업데이트적용해줘|업데이트설치해줘|기기업데이트해줘","apply the staged update|apply the signed update|install the signed update|install the update","署名済みの更新を適用して|更新を適用して|アップデートを適用して","安装签名更新|应用已签名的更新|安装更新"]),
+    ("rollback",["업데이트롤백해줘|업데이트되돌려줘|이전버전으로돌려줘|직전정상버전으로복귀해줘","roll back the update|rollback the update|restore the previous version","更新を元に戻して|前のバージョンに戻して","回滚更新|回滚到上一个版本"]),
+];
+
+fn number(s: &str, lang: Language) -> Option<u64> {
+    if s.bytes().all(|b| b.is_ascii_digit()) {
+        return (s.len() <= 3).then(|| s.parse().ok()).flatten();
+    }
+    if lang == En {
+        let normalized = s.replace('-', " ");
+        if matches!(normalized.as_str(), "one hundred" | "a hundred") {
+            return Some(100);
+        }
+        const UNITS: [&str; 20] = [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+        ];
+        if let Some(n) = UNITS.iter().position(|word| *word == normalized) {
+            return Some(n as u64);
+        }
+        let (tens, units) = normalized.split_once(' ').unwrap_or((&normalized, ""));
+        let t = [
+            "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+        ]
+        .iter()
+        .position(|n| *n == tens)?;
+        let u = if units.is_empty() {
+            0
+        } else {
+            UNITS[1..10].iter().position(|n| *n == units)? + 1
+        };
+        return Some((20 + t * 10 + u) as u64);
+    }
+    if matches!(s, "백" | "일백" | "百" | "一百") {
+        return Some(100);
+    }
+    let d = |c: char| match c {
+        '영' | '공' | '零' | '〇' => Some(0),
+        '일' | '一' => Some(1),
+        '이' | '二' | '两' => Some(2),
+        '삼' | '三' => Some(3),
+        '사' | '四' => Some(4),
+        '오' | '五' => Some(5),
+        '육' | '六' => Some(6),
+        '칠' | '七' => Some(7),
+        '팔' | '八' => Some(8),
+        '구' | '九' => Some(9),
+        _ => None,
+    };
+    match s.chars().collect::<Vec<_>>().as_slice() {
+        ['십' | '十'] => Some(10),
+        [n] => d(*n),
+        ['십' | '十', n] => Some(10 + d(*n)?),
+        [n, '십' | '十'] => Some(d(*n)? * 10),
+        [n, '십' | '十', u] => Some(d(*n)? * 10 + d(*u)?),
+        _ => None,
+    }
+}
+
+fn level(s: &str, lang: Language) -> Option<Proposal> {
+    let rotation = match lang {
+        Ko => re!(
+            r"^(?:화면|디스플레이)(?:을|를|방향을|방향|회전을|회전)?(90|270)도(?:로|으로)(?:회전해줘|돌려줘|설정해줘|바꿔줘|변경해줘)$"
+        ),
+        En => re!(
+            r"^(?:rotate (?:the )?(?:screen|display)|set (?:the )?(?:screen )?rotation) to (90|270)(?: degrees?|°)$"
+        ),
+        Ja => {
+            re!(r"^(?:画面|ディスプレイ)(?:を|の向きを)(90|270)度に(?:回転して|設定して|変更して)$")
+        }
+        Zh => re!(r"^(?:把|将)?(?:屏幕|显示屏)(?:旋转到|旋转至|方向改为)(90|270)度$"),
+    };
+    if let Some(m) = rotation.captures(s) {
+        return Some(control("rotation", Some(number(&m[1], lang)?.into())));
+    }
+    let m=match lang{
+        Ko=>re!(r"^(?:기기|모모)?((?:화면|디스플레이)?밝기|화면발끼|화면밝끼|화면발기|화면발기값|음량|볼륨|볼룸|음양|소리크기|스피커음량|스피커볼륨|소리)",
+            r"(?:을|를|은|는)?([0-9]{1,3}|[영공일이삼사오육칠팔구십백]{1,3})(?:%|퍼센트|퍼센|프로|퍼센토|퍼센뜨)?",
+            r"(?:(?:으로|로)?(?:바꿔줘|바꿔|변경해줘|설정해줘|설정해|맞춰줘|맞춰|조절해줘|조정해줘|해줘|설정|변경|조정)|(?:으로|로)(?:올려줘|내려줘|높여줘|낮춰줘))?$"),
+        En=>re!(r"^(?:(?:set|adjust|change) (?:the |my )?)?((?:screen |display )?brightness|(?:speaker |device |audio )?volume)",
+            r" (?:to )?([0-9]{1,3}|[a-z-]+(?: [a-z]+)?)(?:\s*(?:%|percent))?$"),
+        Ja=>re!(r"^(?:端末の)?((?:画面の?|ディスプレイの?)?明るさ|音量|スピーカーの音量|ボリューム)を?([0-9]{1,3}|[〇零一二三四五六七八九十百]{1,3})",
+            r"(?:%|パーセント)?(?:に(?:変更して|設定して|して|合わせて|調整して|上げて|下げて))?$"),
+        Zh=>re!(r"^(?:把|将)?((?:屏幕|显示屏)?亮度|音量|声音大小|扬声器音量)(?:设为|设置为|调到|调整到|调至|改为|改成|设置成)?",
+            r"(?:百分之)?([0-9]{1,3}|[零一二两三四五六七八九十百]{1,3})%?$"),
+    }.captures(s)?;
+    let label = part(&m, 1);
+    let raw = part(&m, 2);
+    let n =
+        number(raw, lang).or_else(|| raw.strip_suffix(" percent").and_then(|x| number(x, lang)))?;
+    let brightness = label.contains("밝")
+        || label.contains("발")
+        || label.contains("brightness")
+        || label.contains("明るさ")
+        || label.contains("亮度");
+    Some(control(
+        if brightness { "brightness" } else { "volume" },
+        Some(n.into()),
+    ))
+}
+
+#[rustfmt::skip]
+const BOOLEAN:Choices=&[
+    ("audio",["음성답변|음성응답|목소리답변|답변소리","spoken replies|spoken responses|voice replies|voice responses|audio replies","音声応答|音声回答|音声の返答","语音回复|语音回答|语音回应"]),
+    ("alerts",["알림소리|알람소리|알림음","reminder sounds|notification sounds|alert sounds|alarm sounds","通知音|アラーム音","提醒声音|通知声音|提醒音"]),
+    ("mic",["마이크|마이크권한|마이크입력|마이크사용","microphone|mic|microphone access","マイク|マイクの許可|マイク入力","麦克风|麦克风权限"]),
+    ("camera",["카메라|카메라권한|카메라사용","camera|camera access","カメラ|カメラの許可","相机|相机权限|摄像头"]),
+    ("share",["ai전송|ai전송허용|openai전송|모델전송|에이아이전송","sharing with ai|sending to ai|ai data sharing|sharing with openai","aiへの送信|aiへのデータ送信","向ai发送数据|ai数据共享"]),
+    ("reduceMotion",["동작줄이기|움직임줄이기|애니메이션줄이기|모션줄이기","reduce motion|reduced motion","動きを減らす|視差効果を減らす|モーションを減らす","减少动态效果|减弱动态效果"]),
+    ("reduceTransparency",["투명도줄이기|투명도낮추기","reduce transparency|reduced transparency","透明度を下げる|透明度を低くする","降低透明度|减少透明效果"]),
+];
+
+fn toggle(s: &str, lang: Language) -> Option<Proposal> {
+    let m = match lang {
+        Ko => re!(
+            r"^(.+?)(?:을|를)?(켜줘|꺼줘|켜|꺼|활성화해줘|비활성화해줘|허용해줘|차단해줘|해제해줘|켜기|끄기)$"
+        ),
+        En => re!(
+            r"^(turn on|turn off|enable|disable|switch on|switch off|allow|block|mute|unmute) (?:the |my )?(.+)$"
+        ),
+        Ja => re!(
+            r"^(.+?)(?:を)?(オンにして|オフにして|有効にして|無効にして|許可して|切って|入れて)$"
+        ),
+        Zh => re!(r"^(开启|启用|打开|停用|禁用|关闭|允许)(.+)$"),
+    };
+    let (label, verb) = if let Some(caps) = m.captures(s) {
+        if matches!(lang, En | Zh) {
+            (part(&caps, 2), part(&caps, 1))
+        } else {
+            (part(&caps, 1), part(&caps, 2))
+        }
+    } else if lang == En {
+        let m = re!(r"^(?:turn|switch) (?:the |my )?(.+?) (on|off)$").captures(s)?;
+        (part(&m, 1), part(&m, 2))
+    } else {
+        return None;
+    };
+    let key = choice(label, lang, BOOLEAN)?;
+    let enabled = matches!(
+        verb,
+        "켜줘"
+            | "켜"
+            | "켜기"
+            | "활성화해줘"
+            | "허용해줘"
+            | "turn on"
+            | "switch on"
+            | "enable"
+            | "allow"
+            | "unmute"
+            | "on"
+            | "オンにして"
+            | "有効にして"
+            | "許可して"
+            | "入れて"
+            | "开启"
+            | "启用"
+            | "打开"
+            | "允许"
+    );
+    if matches!(verb, "mute" | "unmute") && key != "mic" {
+        return None;
+    }
+    if matches!(
+        verb,
+        "allow" | "block" | "허용해줘" | "차단해줘" | "許可して" | "允许"
+    ) && !matches!(key, "mic" | "camera" | "share")
+    {
+        return None;
+    }
+    Some(control(key, Some(enabled.into())))
+}
+
+#[rustfmt::skip]
+const LOCALES:Choices=&[
+    ("ko",["한국어|한글|한국말","korean","韓国語|ハングル","韩国语|韩文|韩语"]),
+    ("en",["영어|영문","english","英語","英文|英语"]),
+    ("ja",["일본어|일어","japanese","日本語","日文|日语"]),
+    ("zh-CN",["중국어간체|중국어|간체중국어","simplified chinese|chinese","中国語|中国語簡体字|簡体字中国語","简体中文|中文简体|中文"]),
+];
+#[rustfmt::skip]
+const AI:Choices=&[
+    ("openai",["openai|오픈ai|오픈에이아이","openai|open ai","openai|オープンai","openai"]),
+    ("claude",["claude|클로드","claude","claude|クロード","claude"]),
+    ("gemini",["gemini|제미나이|제미니","gemini","gemini|ジェミニ","gemini"]),
+    ("gateway",["gateway|게이트웨이","gateway","gateway|ゲートウェイ","gateway|网关"]),
+    ("lmstudio",["lmstudio|엘엠스튜디오","lmstudio|lm studio","lmstudio","lmstudio"]),
+    ("ollama",["ollama|올라마|오라마","ollama","ollama","ollama"]),
+];
+#[rustfmt::skip]
+const SEARCH:Choices=&[
+    ("auto",["자동|auto","auto|automatic","自動|auto","自动|auto"]),
+    ("tavily",["타빌리|태빌리|tavily","tavily","tavily","tavily"]),
+    ("exa",["엑사|exa","exa","exa","exa"]),
+    ("firecrawl",["파이어크롤|firecrawl","firecrawl","firecrawl","firecrawl"]),
+];
+
+fn switch(s: &str, lang: Language) -> Option<Proposal> {
+    let cap=match lang{
+        Ko=>re!(r"^(표시언어|시스템언어|기기언어|언어|ai제공자|ai공급자|에이아이제공자|검색제공자|검색서버|mcp검색제공자|mcp서버)(?:을|를)?(.+?)(?:으로|로)(?:바꿔줘|전환해줘|설정해줘|변경해줘)$"),
+        En=>re!(r"^(?:set|change|switch) (?:the |my )?(display language|device language|system language|language|ai provider|search provider|mcp search provider|mcp server) to (.+)$"),
+        Ja=>re!(r"^(表示言語|システム言語|言語|aiプロバイダー|検索プロバイダー|mcpサーバー)を(.+?)に(?:変更して|設定して|切り替えて)$"),
+        Zh=>re!(r"^(?:把|将)?(显示语言|系统语言|语言|ai服务商|ai提供商|搜索服务商|搜索提供商|mcp服务器)(?:改为|改成|切换到|切换为|设置为|设为)(.+)$"),
+    }.captures(s)?;
+    let label = part(&cap, 1);
+    let token = part(&cap, 2);
+    let (action, value) = if label.starts_with("ai") || label.starts_with("에이아이") {
+        ("ai_provider", choice(token, lang, AI)?)
+    } else if label.contains("언어")
+        || label.contains("language")
+        || label.contains("言語")
+        || label.contains("语言")
+    {
+        ("language", choice(token, lang, LOCALES)?)
+    } else {
+        let registered = choice(token, lang, SEARCH)
+            .or_else(|| (label.starts_with("mcp") && crate::provider(token)).then_some(token))?;
+        ("provider", registered)
+    };
+    Some(control(action, Some(value.into())))
+}
+
+#[rustfmt::skip]
+const EXPRESSIONS:Choices=&[
+    ("idle",["기본|평소|대기","idle|normal|default","通常|待機|普通","默认|待机|普通"]),
+    ("blink",["눈깜빡이는|눈깜빡임|깜빡이는","blinking|blink","まばたき|瞬き","眨眼"]),
+    ("happy",["기쁜|행복한|웃는|기쁨","happy|smiling","笑|笑顔|嬉しい|うれしい","高兴|开心|微笑"]),
+    ("sad",["슬픈|슬픔","sad","悲しい","伤心|难过"]),
+    ("surprised",["놀란|놀람","surprised","驚いた|びっくり","惊讶|吃惊"]),
+    ("sleepy",["졸린|졸림","sleepy","眠い|眠そう","困倦|犯困"]),
+    ("sleep",["잠든|자는|수면","sleeping|asleep","寝顔|眠っている","睡觉|熟睡"]),
+    ("listening",["듣는|듣는중|경청하는","listening","聞いている","倾听|聆听"]),
+    ("thinking",["생각하는|생각중","thinking","考えている","思考"]),
+    ("searching",["검색하는|검색중","searching","検索中","搜索"]),
+    ("speaking",["말하는|답변중","speaking|talking","話している","说话|回答"]),
+    ("alert",["알림","alert|notification","通知","提醒|通知"]),
+    ("error",["오류|에러","error","エラー","错误"]),
+    ("offline",["오프라인|연결끊김","offline|disconnected","オフライン","离线"]),
+];
+fn mood(s: &str, lang: Language) -> Option<Proposal> {
+    let m = match lang {
+        Ko => re!(r"^(.+?)(?:표정|얼굴)(?:을|으로|로)?(?:보여줘|해줘|지어줘|바꿔줘|미리보기)$"),
+        En => re!(r"^(?:show|make|preview) (?:me )?(?:a |an |your )?(.+?) (?:face|expression)$"),
+        Ja => re!(r"^(.+?)(?:の表情|表情|顔)?を(?:見せて|して)$"),
+        Zh => re!(r"^(?:做个|做一个|显示|预览)(.+?)的?(?:表情|脸)$"),
+    }
+    .captures(s)?;
+    Some(control(
+        "mood",
+        Some(choice(&m[1], lang, EXPRESSIONS)?.into()),
+    ))
+}
+fn acknowledge(s: &str, lang: Language) -> Option<Proposal> {
+    let m = match lang {
+        Ko => re!(r"^알림(?:번호)?([1-9][0-9]{0,15})번?(?:을)?확인(?:처리)?해줘$"),
+        En => re!(r"^acknowledge (?:reminder|alert) (?:number )?([1-9][0-9]{0,15})$"),
+        Ja => re!(r"^通知(?:番号)?([1-9][0-9]{0,15})を確認済みにして$"),
+        Zh => re!(r"^确认(?:第)?([1-9][0-9]{0,15})号提醒$"),
+    }
+    .captures(s)?;
+    Some(control("ack", Some(m[1].parse::<u64>().ok()?.into())))
+}

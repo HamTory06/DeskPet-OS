@@ -1,48 +1,35 @@
-# 모모의 네이티브 통신 규약
+# 비서와 화면의 통신 규약
 
-Pi의 Qt 패널은 **/run/deskpet-session/momo.sock**의 AF_UNIX 스트림을 사용한다. deskpet 계정이 실행하는 비서 서비스가 소켓을 만들고 디렉터리는 0750, 소켓은 0660으로 제한한다. 커널이 알려 주는 SO_PEERCRED의 UID를 검사해 같은 서비스 계정, 전용 표시 계정과 관리자만 받는다. 제어 명령은 접속마다 하나를 받아 답하고 닫는다. 별도의 이벤트 연결은 화면을 켜 놓은 동안 유지한다. Windows는 동일한 앱의 Direct 인스턴스를 호출한다.
+Pi에서는 `/run/deskpet-session/momo.sock`의 AF_UNIX 스트림을 사용합니다. 디렉터리는 0750, 소켓은 0660입니다. 비서는 커널이 제공한 UID로 전용 표시 계정·같은 비서 계정·관리자를 구분합니다. 화면은 상대 비서의 UID도 확인합니다. Windows의 시뮬레이터는 같은 메시지를 프로세스 안에서 처리합니다.
 
-한 줄에 UTF-8 JSON 객체 하나를 보내며 끝에 줄바꿈이 필요하다. 중복 필드, 비정상 숫자, 잘못된 문자열, 65,536바이트를 초과한 요청을 거부한다. 상태와 작업 응답은 최대 12MiB, 이벤트는 최대 3MiB다. 실제 권한은 비서 서비스가 검사한다. 화면이나 외부 응답에서 권한을 스스로 부여할 수 없다.
+제어 요청은 연결마다 한 건입니다. UTF-8 JSON 객체 한 개와 줄바꿈을 보내고 한 줄의 응답을 받습니다. Pi 수신기는 중복 키, 잘못된 JSON과 한도를 넘는 프레임을 거절합니다. 요청은 최대 65,536바이트, 상태·작업 응답은 12 MiB, 이벤트는 3 MiB입니다.
 
-| op | 요청과 응답 |
-| --- | --- |
-| health | ok, version, instance, display, rotation. 전용 표시 계정이 준비 신호를 보낸 뒤 125초 이내 갱신하며 마지막 표시 연결을 잃으면 준비 상태를 해제한다. |
-| state | simulator, setup, online, simulatedOffline, phase, voice, busy, cameraActive, wifi, ip, config, health, budget, items, alerts, pending, history, warning, notebookAvailable |
-| events | refresh로 시작한다. 새 이벤트가 없을 때 ping을 보낸다. 연결을 복구하면 다시 상태를 읽는다. |
-| ready | 첫 화면 표시 확인이다. Pi에서는 전용 표시 계정만 보낼 수 있다. |
-| action | body에 action 이름과 입력 값을 넣는다. 응답은 ok와 필요한 필드만 담는다. 비동기 작업은 후속 이벤트나 state에서 완료 여부를 확인한다. |
+| `op` | 용도 |
+|---|---|
+| `health` | 실행 버전·인스턴스·화면 준비 상태·설정 방향을 포함한 간단한 응답 |
+| `state` | 설정, 기기 상태, 기능 목록, 네트워크, 수첩과 알림, 확인창·대화·입력 상태를 담은 로컬 화면용 스냅샷 |
+| `ready` | 첫 화면을 그린 뒤 표시 계정만 보낼 수 있는 신호. 이후 주기적인 상태 조회로 갱신하며 125초 동안 갱신되지 않으면 준비 해제 |
+| `events` | 지속 연결. refresh로 시작해 변경·단계·오디오·알림·확인·화면 전환을 전달하고 유휴 시 ping 전송 |
+| `action` | body의 action 이름과 입력 처리. 비동기 접수 성공 이후 완료는 별도 이벤트나 상태로 확인 |
+| `navigated` | 표시한 화면과 `nav_id`, 실제 성공 여부를 알려 주는 패널 전용 회신 |
 
-예를 들어 {"op":"action","body":{"action":"planner","name":"desk_list","arguments":{}}}는 수첩을 읽는 요청이다. 실제 전원과 무선 연결은 별도 시스템 소켓이 담당한다.
+예를 들어 수첩을 조회하는 로컬 화면 요청은 다음 형식입니다.
 
-pending이 있으면 승인 대상 작업을 아직 실행하지 않은 상태다. 유효한 id를 한 번만 사용한다. 요청 실패 시 공개용 안내를 보내며 자격증명과 원래 예외 내용은 보내지 않는다.
+~~~json
+{"op":"action","body":{"action":"planner","name":"desk_list","arguments":{}}}
+~~~
 
+## 상태 전환
 
-## 작업
+- 작업마다 하나의 비서 세션이 실행됩니다. 확인이 필요한 경우 유효한 일회용 ID를 보낸 뒤 사용자 결정을 기다립니다. `confirm`은 ID와 참·거짓 형식의 결정을 확인합니다. 대화 원문이나 모델 함수 인자로 승인을 대체할 수 없습니다.
+- `navigate` 이벤트를 받은 패널은 편집·개인정보·승인 상태를 확인합니다. 새 화면 표시가 끝난 뒤 `navigated`를 돌려줍니다. 요청 ID 또는 목적지가 다르면 처리하지 않습니다. 이미 입력하던 내용이 있거나 확인이 끝나지 않으면 거부할 수 있습니다.
+- `pcm`은 정해진 크기의 음성 패킷만 허용합니다. `input_hold` 중에는 캡처를 보류하고, 인터럽트 시 재생된 위치를 바탕으로 남은 음성을 정리합니다. 연결이 끊기면 입력과 대기 중인 승인을 취소합니다.
+- `ai_apply`와 로그인·키·Wi-Fi 작업은 로컬 화면에서 시작합니다. 키·헤더 값·토큰을 목록과 상태에 복사하지 않습니다. 모의 네트워크 전환은 PC 시뮬레이터에만 있습니다.
 
-| action | 주요 인자와 동작 |
-| --- | --- |
-| setup | 초기 설정 마침. 네트워크·키 생략 가능 |
-| settings | values에 mic, camera, audio, volume(0–100), brightness(10–100), rotation(90·270), alerts, share, reduceMotion, reduceTransparency, provider 중 변경할 키만 전달 |
-| key | provider=openai·tavily·exa, value. 기존 키 변경·삭제는 승인 필요 |
-| wifi_scan · wifi | networks 배열 또는 ssid와 password. PC에서는 시뮬레이션 |
-| test_api | OpenAI 모델 메타데이터 조회 |
-| mcp_add · mcp_remove | name, url, tools 목록, 선택적 field. 삭제는 name만 필요 |
-| discover · search | 허용한 도구 목록 조회 또는 query로 직접 검색. 검색어 전송 전 승인, 직접 검색은 AI 응답 생성 없음 |
-| chat · clear | text로 비서 요청 또는 현재 대화·참조 삭제 제안 |
-| voice_start · voice_stop · stop | 음성 세션 시작·종료 또는 현재 답변 중단. 대기 중인 동작도 취소 가능 |
-| pcm · played | pcm은 Base64 PCM16LE 모노 24kHz. ms는 중단 시 실제 재생한 길이 |
-| planner | name과 arguments를 수첩 모듈로 전달. desk_add, desk_edit, desk_action, desk_list, briefing, timer 지원 |
-| confirm | id와 allow 불리언. 유효 시간 90초, 일회성 |
-| ack | 미확인 알림 id를 전달. 원본 수첩 항목 번호와 구분 |
-| photo · power | 별도 승인 후 한 장 미리 보기 또는 mode=reboot·poweroff |
-| backup · restore | 설정 백업 반환 또는 backup을 승인 후 복원. Pi에서는 저장한 장치 사본 사용 가능 |
-| touch · simulate_network | 센서 입력 시험. offline 불리언으로 네트워크를 모의하는 기능은 PC에만 제공 |
+## 모델과 기기 경계
 
-공급자는 auto, tavily, exa, firecrawl 또는 명시적으로 등록한 추가 이름이다. config.openai, config.tavily, config.exa는 등록 여부만 표시한다. 수첩은 id, rev, kind, title, at, starts_at, lead, repeat, done, notify_at을 포함한다. at은 YYYY-MM-DDTHH:MM 한국 시각 또는 날짜만 있는 종일 일정일 수 있다. 필드별 조건은 [수첩 문서](docs/PLANNER.md)를 따른다.
+화면 스냅샷을 모델 프롬프트로 전달하지 않습니다. 외부 모델은 수첩 도구 6종, 검색 도구, `os_status`와 `os_control`처럼 범위가 정해진 도구를 제안합니다. 상태 도구는 지정한 영역의 공개 정보만 읽습니다. 동작 도구는 이름과 필요한 값만 허용합니다. 모든 기기 상태를 그대로 노출하는 도구는 없습니다.
 
-## 이벤트
+전원·밝기·무선망·업데이트는 별도의 `/run/deskpet-control.sock`이 담당합니다. 이 소켓은 비서 UID, 허용된 명령·필드와 크기를 검사합니다. 모델이 전달한 임의의 셸 명령, 파일 이름이나 URL로 관리자 프로그램을 실행하지 않습니다.
 
-- refresh 후 최신 상태를 읽고 편집 중인 입력은 유지한다. phase는 화면 상태를 전달한다.
-- voice.active는 음성 세션, input_hold.active는 도구 처리 중 입력 보류를 가리킨다. 승인창이 열려 있는 동안에는 별도로 입력을 멈춘다.
-- transcript.text는 음성 인식 결과, audio.pcm은 음성 출력이다. interrupt를 받으면 출력 큐를 비우고 played를 보낸다. done은 검증한 text와 sources를 함께 전달한다.
-- alert.alert, confirm.pending, camera.active, photo.jpeg, touch와 error.message를 구분한다. 사진 미리 보기는 이력과 영구 저장소에 넣지 않는다.
+구현은 [메시지와 권한 검사](rust/runtime/src/channel.rs), [비서](rust/runtime/src/app.rs), [기기 기능](rust/runtime/src/app/system.rs), [관리자 요청](rust/device/src/control.rs)에서 확인하세요.

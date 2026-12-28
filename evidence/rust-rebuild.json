@@ -1,0 +1,65 @@
+{
+  "scope": "Locked offline build from two different source and target paths on the same host. All checks use test data.",
+  "rust": "1.101.0",
+  "zig": "0.14.1",
+  "app": "1.0.1",
+  "targets": [
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc"
+  ],
+  "components": {
+    "payload/momo": {
+      "sha256": "3a7529f41ad6cd55ff2931ff5f728fad4c821858c5de6311435520d8fd7e47bf",
+      "cleanSha256": "d03d0244560e081ae2f61ae4902daf1d1da775e3a351d2342fe0b6b2ac8a9d70",
+      "match": false,
+      "bytes": 13045400,
+      "cleanBytes": 13013400
+    },
+    "payload/deskpet-admin": {
+      "sha256": "329ed20a7d6fdaedb6ec43a9c6315ccbc7cc3cc752c7426322a9172ad05f4ab6",
+      "cleanSha256": "329ed20a7d6fdaedb6ec43a9c6315ccbc7cc3cc752c7426322a9172ad05f4ab6",
+      "match": true,
+      "bytes": 1029936,
+      "cleanBytes": 1029936
+    },
+    "payload/deskpet-control": {
+      "sha256": "0a6ff02c2c4330355708a10a68de729a0306207f10bde8cc15d601a157603c2d",
+      "cleanSha256": "0a6ff02c2c4330355708a10a68de729a0306207f10bde8cc15d601a157603c2d",
+      "match": true,
+      "bytes": 2871592,
+      "cleanBytes": 2871592
+    },
+    "payload/deskpet-update": {
+      "sha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "cleanSha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "match": true,
+      "bytes": 962136,
+      "cleanBytes": 962136
+    },
+    "fixtures/next-momo": {
+      "sha256": "479b706504454d511796ede202556252ec917470fc5c9e9a4a6a35a87aad8ccb",
+      "cleanSha256": "552c3a7c41becb675487894d51a5667cce0765beb0588692e206b8cbded531bf",
+      "match": false,
+      "bytes": 13045400,
+      "cleanBytes": 13013400
+    },
+    "dist/DeskPet-Simulator.exe": {
+      "sha256": "0f929f40b5db169e8d624c726062b199a26f4b1d233c30aab2eadf790b650b4f",
+      "cleanSha256": "287564e3186c754ff1ce96c8ce7c13f097655b4630d8f593471d2dcc0a2fa4b6",
+      "match": false,
+      "bytes": 12845056,
+      "cleanBytes": 12844544
+    }
+  },
+  "sourceFilesCompared": 126,
+  "sourceFilesMatched": true,
+  "excludedNewQaHelper": "rust/system/examples/catalog.rs",
+  "licensesMatched": true,
+  "windows": {
+    "version": "1.0.1",
+    "scenesCompared": 124,
+    "pngByteIdentical": 124,
+    "changed": []
+  },
+  "difference_note": "The recipe can be run from an independent checkout. Binary identity is not claimed if a digest differs. Build inputs and output paths are separate and the linker layout may vary."
+}

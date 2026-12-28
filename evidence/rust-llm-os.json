@@ -1,0 +1,96 @@
+{
+  "implementation": "Native Rust agent and local parser with normalized provider",
+  "engine": "llama.cpp b13743 CPU-only",
+  "model": "Qwen3-0.6B-Q8_0",
+  "test_cases": 5,
+  "same_prompts_and_authorizations_as_os86": true,
+  "synthetic_host": true,
+  "real_model": true,
+  "physical_actions": 0,
+  "all_tool_lists_per_case": [
+    [
+      [
+        "os_status"
+      ],
+      []
+    ],
+    [
+      [
+        "os_control"
+      ]
+    ],
+    [
+      [
+        "os_status"
+      ]
+    ],
+    [
+      [
+        "os_control"
+      ]
+    ],
+    [
+      [
+        "os_control"
+      ]
+    ]
+  ],
+  "first_tool_lists": [
+    [
+      "os_status"
+    ],
+    [
+      "os_control"
+    ],
+    [
+      "os_status"
+    ],
+    [
+      "os_control"
+    ],
+    [
+      "os_control"
+    ]
+  ],
+  "first_tool_counts": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "only_requested_tool": 5,
+  "full_field_schema_matches": 5,
+  "model_attempted": 5,
+  "model_structurally_valid": 4,
+  "model_exact_intent": 3,
+  "model_text_only": 0,
+  "attempted_but_blocked_before_host": 2,
+  "text_done_without_service_receipt": 0,
+  "command_text_visible": 0,
+  "service_receipts": 3,
+  "model_observed_denials": 0,
+  "native_offline_exact": 5,
+  "offline_approved": 4,
+  "offline_denied": 1,
+  "measured": {
+    "started_utc": "2026-12-28T09:52:41.3866152+00:00",
+    "ready_ms": 1665,
+    "run_ms": 24079,
+    "loopback_only": true,
+    "cpu_threads": 2,
+    "gpu_layers": 0,
+    "server_cpu_seconds": 44.516,
+    "peak_working_mib": 1387.1,
+    "client_exit": 0,
+    "owned_server_closed": true
+  },
+  "fixture_guards_respected": true,
+  "sha256": "e66443cdfcf2e6a666a5147e3b59041c8856c6073dcd0d2e6b09fa63dbb11f5b",
+  "source_files": {
+    "rust/agent/src/system_tools.rs": "dafaa4ee923bb263d2b13b6b50287d52cb45852fe9bdf8ddda4afcf9a5ae1a83",
+    "rust/agent/src/turn.rs": "257acafec0af7679ba673af57a65f014284cc5d0d8f3d59d3791fb3220ca8ae9",
+    "rust/agent/src/chat.rs": "dbff59924ca2f62c612d831a585ce05a05a128866f653d0f9c07eef311f76074",
+    "rust/system/src/schema.rs": "5889026c4fb98e0e8378b9ff0af935b7ee7e619d2fdd8cc4397f20be06c4c1f6"
+  }
+}

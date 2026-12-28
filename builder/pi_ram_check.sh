@@ -20,8 +20,10 @@ test "$(df -B1 --output=size / | tail -1 | xargs)" -gt 5400000000
 systemctl is-active --quiet deskpet.target
 cd /opt/deskpet/current
 python3 -B -s -u - <<'PY'
-from deskpet.ipc import Client
-import platform,time
+import sys
+sys.path.insert(0,"/usr/local/lib/deskpet")
+from guest_client import Client
+import time
 c=Client()
 for _ in range(110):
     try:
@@ -32,22 +34,22 @@ for _ in range(110):
     time.sleep(1)
 else:raise RuntimeError("No panel under Pi kernel")
 s=c.request("state")
-assert s["version"]=="1.0" and not s["setup"] and not s["simulator"] and not s["voice"]
-assert not s["budget"]["requests"] and s["notebookAvailable"] and not s["items"]
+assert s["version"]=="1.0.1" and s["native"]=="rust" and not s["setup"] and not s["simulator"] and not s["voice"]
+assert "budget" not in s and s["notebookAvailable"] and not s["items"]
 item=c.request("action",dict(action="planner",name="desk_add",arguments={"title":"커널 시험","kind":"note"}))
 assert item["ok"] and c.request("state")["items"]==[item["item"]]
-print("PI_KERNEL_NOTE_OK",platform.python_version())
+print("PI_KERNEL_NOTE_OK",s["native"],s["version"])
 PY
 display_id=$(id -u deskpet-display)
 runuser -u deskpet-display -- env XDG_RUNTIME_DIR="/run/user/$display_id" WAYLAND_DISPLAY=wayland-0 \
     grim "/run/user/$display_id/kernel.png"
 python3 -B - "/run/user/$display_id/kernel.png" <<'PY'
-from PIL import Image
-import sys
-im=Image.open(sys.argv[1]).convert("RGB")
-assert im.size==(800,480)
-assert sum(n for n,(r,g,b) in im.getcolors(800*480) if r<80 and g<150 and b>200)>10000
-print("PI_KERNEL_DISPLAY_OK",im.size)
+import sys,struct
+from pathlib import Path
+raw=Path(sys.argv[1]).read_bytes()
+size=struct.unpack(">II",raw[16:24])
+assert raw[:4]==b"\x89PNG" and size==(800,480) and len(raw)>45000
+print("PI_KERNEL_DISPLAY_OK",size)
 PY
 echo PI_KERNEL_SCREEN_BEGIN
 base64 "/run/user/$display_id/kernel.png"

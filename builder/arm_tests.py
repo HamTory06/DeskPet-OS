@@ -1,57 +1,109 @@
 #!/usr/bin/env python3
-"""Run the same offline suite with the deployed ARM64 interpreter and modules."""
+"""Run native checks in an AArch64 virtual guest. No host device or outside network."""
 from pathlib import Path
 import argparse
+import json
 import os
+import re
 import tempfile
-import vm
+
 import build
+import vm
 
 GUEST = """#!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 grep -qw 'deskpet.mode=check' /proc/cmdline
 grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
 cd /run/build
 ip link set lo up
-ln -s /opt/deskpet/current/deskpet deskpet
-ln -s /opt/deskpet/current/vendor vendor
-for n in control kiosk ota; do ln -s "/usr/local/lib/deskpet/$n.py" "install/$n.py"; done
-python3 -B -c 'import deskpet,platform; print("TARGET",platform.machine(),platform.python_version(),deskpet.ROOT)'
-python3 -B -m unittest discover -s tests -p 'test_*.py' -v
-python3 -B tests/alsa_loop.py
-export XDG_RUNTIME_DIR=/run/qt-test
-install -d -m 0700 "$XDG_RUNTIME_DIR"
-python3 -B tests/qt_portable.py --app /opt/deskpet/current --rounds 4
-echo ARM_UNIT_TESTS_OK
+export LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Seoul RUST_BACKTRACE=0
+export HOME=/run/deskpet-qa TMPDIR=/run/deskpet-qa
+install -d -m 0700 "$HOME"
+momo=/opt/deskpet/current/momo
+test "$("$momo" --version)" = "1.0.1"
+test -x /usr/local/lib/deskpet/deskpet-control
+test -x /usr/local/lib/deskpet/deskpet-admin
+test -x /usr/local/lib/deskpet/deskpet-update
+for view in welcome control abilities settings gateway book; do
+  "$momo" --render "$view" "$HOME/$view.png"
+  test -s "$HOME/$view.png"
+done
+echo ARM_RUST_VIEWS_OK
+if [ -f ./rebuilt ]; then
+    chmod 0700 ./rebuilt
+    test "$(./rebuilt --version)" = "$("$momo" --version)"
+    for view in welcome control abilities settings gateway book; do
+        ./rebuilt --render "$view" "$HOME/clean-$view.png"
+        cmp "$HOME/$view.png" "$HOME/clean-$view.png"
+    done
+    echo ARM_CLEAN_BUILD_VIEWS_OK
+fi
+shopt -s nullglob
+for test in suites/*;do
+    echo ARM_SUITE "${test##*/}"
+    chmod 0700 "$test"
+    "$test" --test-threads=2 --color never
+done
+echo ARM_RUST_TESTS_OK
 """
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--work",required=True,type=Path)
-    a=p.parse_args()
-    work=a.work.resolve()
-    img=work/"pi.img"
-    build.verify_layout(img)
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--work", required=True, type=Path)
+    ap.add_argument("--tests", type=Path, help="test_rust.py --arm output. If omitted, validate deployed executables and six views only.")
+    ap.add_argument("--compare", type=Path, help="A trusted local ARM64 build to render against the packaged executable")
+    args=ap.parse_args()
+    work=args.work.resolve()
+    image=work/"pi.img"
+    build.verify_layout(image)
+    counts={}
     with tempfile.TemporaryDirectory(dir=work,prefix="arm-tests-") as temp:
         tmp=Path(temp)
-        os.link(img,tmp/"test.img")
+        os.link(image,tmp/"test.img")
         (tmp/"kernel").symlink_to(work/"kernel",target_is_directory=True)
         (tmp/"check.sh").write_text(GUEST)
-        payload={"guest.sh":build.HERE/"guest.sh","check.sh":tmp/"check.sh",
-                 "install/boot.py":build.SOURCE/"install/boot.py",
-                 "tests/alsa_loop.py":build.SOURCE/"tests/alsa_loop.py",
-                 "tests/qt_portable.py":build.SOURCE/"tests/qt_portable.py"}
-        for test in (build.SOURCE/"tests").glob("test_*.py"):
-            payload["tests/"+test.name]=test
+        payload={"guest.sh":build.HERE/"guest.sh","check.sh":tmp/"check.sh"}
+        if args.compare:
+            if not args.compare.is_file() or args.compare.is_symlink():
+                raise ValueError("Expected a native executable file")
+            with args.compare.open("rb") as f:head=f.read(20)
+            if head[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(head[18:],"little")!=183:
+                raise ValueError("Invalid native executable")
+            payload["rebuilt"]=args.compare
+        if args.tests:
+            suites=json.loads((args.tests/"index.json").read_text(encoding="utf-8"))
+            if suites["target"]!="aarch64-unknown-linux-gnu":
+                raise ValueError("Use the ARM64 test binaries")
+            for row in suites["suites"]:
+                name=row["suite"]
+                if not re.fullmatch("[a-z0-9_-]+",name):raise ValueError("Unexpected test name")
+                binary=args.tests/name
+                if binary.is_symlink() or build.sha(binary)!=row["sha256"]:
+                    raise ValueError("Missing or changed test "+name)
+                payload["suites/"+name]=binary
         try:
-            report=vm.vm(tmp,tmp/"test.img","check",payload,snapshot=True,mem=1536,timeout=900)
-            if not all(t in report for t in ("ARM_UNIT_TESTS_OK","ALSA_LOOP_OK","QT_DEVICE_OK")):
-                raise RuntimeError("Guest suite did not finish")
+            log=vm.vm(tmp,tmp/"test.img","check",payload,snapshot=True,mem=2500,timeout=2100)
         finally:
             if (tmp/"check.log").exists():
                 (work/"arm-tests.log").write_bytes((tmp/"check.log").read_bytes())
-        print(report[-430:])
+        if not all(key in log for key in ("ARM_RUST_VIEWS_OK","ARM_RUST_TESTS_OK")):
+            raise RuntimeError("Guest suite did not finish")
+        for block in log.split("ARM_SUITE ")[1:]:
+            name=block.splitlines()[0].strip()
+            results=re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored",block)
+            if not results:raise RuntimeError("Missing result for "+name)
+            counts[name]={"passed":int(results[-1][0]),"ignored":int(results[-1][1])}
+        if args.tests and len(counts)!=len(suites["suites"]):
+            raise RuntimeError("Incomplete tests")
+        report={"arch":"aarch64","kernel":"QEMU Cloud","network":"loopback only",
+                "nativeViews":6,"suites":counts,"totalPassed":sum(s["passed"] for s in counts.values()),
+                "totalIgnored":sum(s["ignored"] for s in counts.values()),"imageSha256":build.sha(image)}
+        if args.compare:
+            if "ARM_CLEAN_BUILD_VIEWS_OK" not in log:raise RuntimeError("No comparison result")
+            report["compared"]={"imageCount":6,"equalPng":6,"version":"1.0.1","binary":build.sha(args.compare)}
+        (work/"arm-tests.json").write_text(json.dumps(report,indent=2)+"\n")
+        print("ARM_TEST_OK",report["totalPassed"],report["totalIgnored"])
 
 
 if __name__=="__main__":

@@ -4,7 +4,7 @@
 set -Eeuo pipefail
 umask 022
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+export LC_ALL=C.UTF-8
 cd "$(dirname "$(readlink -f "$0")")/.."
 image=0
 case "${1:-}" in
@@ -21,13 +21,16 @@ test "$(id -u)" = 0 || { echo 'Run the installer with sudo.'; exit 2; }
 test "$(dpkg --print-architecture)" = arm64
 grep -q '^VERSION_CODENAME=trixie$' /etc/os-release
 test -f /boot/firmware/bcm2712-rpi-5-b.dtb
-test -f deskpet/__main__.py
-test -f deskpet/native_ui.py
-test -f deskpet/native_dock.py
-test -f deskpet/native_material.py
-test -f deskpet/native_bridge.py
-test -f deskpet/native_audio.py
-test -f vendor/websockets-17.1.zip
+for app in momo deskpet-admin deskpet-update deskpet-control; do
+    test -f "payload/$app" && test ! -L "payload/$app" || exit 2
+done
+test "$(cat payload/VERSION)" = 1.0.1
+test -s install/portrait.png && test -s install/momo.png
+# A copy in a private staging directory also supports FAT and exFAT installer media.
+stage=$(mktemp -d /run/deskpet.admin.XXXXXXXX)
+trap 'rm -f "$stage/deskpet-admin"; rmdir "$stage"' EXIT
+install -m 0755 payload/deskpet-admin "$stage/deskpet-admin"
+admin=$stage/deskpet-admin
 test ! -e /opt/deskpet/current && test ! -L /opt/deskpet/current || {
     echo "An installation already exists. Use a signed application update."; exit 2; }
 for account in deskpet deskpet-display; do
@@ -38,48 +41,43 @@ done
 if getent group deskpet-view >/dev/null; then echo "Existing deskpet-view group."; exit 2; fi
 if [ "$#" -eq 0 ]; then
     apt-get update
-    apt-get install -y --no-install-recommends python3-pyside6.qtwidgets python3-pyside6.qtsvg labwc wlr-randr libseat1 \
-      qt6-wayland qt6-qpa-plugins qt6-svg-plugins libegl1 libgl1-mesa-dri \
-      python3 python3-dbus python3-libgpiod python3-pil fonts-noto-cjk fonts-dejavu-core \
+    apt-get install -y --no-install-recommends labwc wlr-randr libseat1 libegl1 libgl1-mesa-dri \
+      libwayland-client0 libwayland-cursor0 libxkbcommon0 fonts-noto-cjk fonts-dejavu-core \
       dbus-user-session libpam-systemd rpicam-apps-lite network-manager \
       locales plymouth plymouth-themes initramfs-tools openssl alsa-utils rfkill
 fi
-for cmd in labwc wlr-randr python3 nmcli rpicam-still arecord aplay update-initramfs openssl; do
+for cmd in labwc wlr-randr nmcli rpicam-still arecord aplay update-initramfs openssl; do
     command -v "$cmd" >/dev/null || { echo "Missing $cmd"; exit 2; }
 done
-python3 -IB -c 'import PIL, gpiod, dbus, ssl, sqlite3; from shiboken6 import isValid; from PySide6 import QtCore,QtWidgets,QtSvg'
-python3 -IB - <<'PY'
-from pathlib import Path
-import sys
-sys.path.insert(0,"install")
-from boot import render
-f=Path("/boot/firmware")
-render((f/"config.txt").read_text(),(f/"cmdline.txt").read_text())
-PY
+test -s /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+"$admin" check-boot
 install -d -m 0755 /usr/local/lib/deskpet /etc/deskpet /opt/deskpet/releases
-target=/opt/deskpet/releases/1.0
+install -d -o root -g root -m 0700 /opt/deskpet/.ota /var/lib/deskpet-updates
+target=/opt/deskpet/releases/1.0.1
 test ! -e "$target"
 if [ "$image" = 0 ]; then
     test ! -e /etc/pam.d/deskpet && test ! -e /etc/systemd/system/deskpet.service || {
         echo "DeskPet integration files already present. No system files replaced."; exit 2; }
-    python3 -IB install/restore.py save
-    trap 'echo "Installation stopped. Boot configuration backup: /var/backups/deskpet-pre-install. Run sudo python3 -IB install/restore.py restore-boot before reboot." >&2' ERR
+    "$admin" save
+    trap 'echo "Installation stopped. Boot configuration backup: /var/backups/deskpet-pre-install. Run sudo /usr/local/lib/deskpet/deskpet-admin restore-boot before reboot." >&2' ERR
 fi
 groupadd --system deskpet-view
 useradd --system --user-group -M -d /var/lib/deskpet -s /usr/sbin/nologin -G video,render,gpio,deskpet-view deskpet
 useradd --system --user-group -M -d /var/lib/deskpet-display -s /usr/sbin/nologin -G audio,render,deskpet-view deskpet-display
 install -d -o deskpet -g deskpet-view -m 0700 /var/lib/deskpet
 install -d -o deskpet-display -g deskpet-display -m 0700 /var/lib/deskpet-display
-install -d -m 0755 "$target"/{deskpet,vendor}
-install -m 0644 deskpet/*.py "$target/deskpet/"
-install -m 0644 vendor/websockets-17.1.zip vendor/websockets-LICENSE.txt "$target/vendor/"
-install -d -m 0755 "$target/vendor/licenses"
-install -m 0644 vendor/licenses/*.txt "$target/vendor/licenses/"
-ln -s releases/1.0 /opt/deskpet/current
-install -m 0755 install/{control.py,kiosk.py,ota.py,radio.sh,restore.py,doctor.py} /usr/local/lib/deskpet/
+install -d -m 0755 "$target/licenses"
+install -m 0755 payload/momo "$target/momo"
+install -m 0644 payload/VERSION "$target/VERSION"
+for f in payload/licenses/*; do
+    test -f "$f" && test ! -L "$f"
+    case "$f" in *.txt|*.md|*.json) install -m 0644 "$f" "$target/licenses/" ;; *) exit 5 ;; esac
+done
+ln -s releases/1.0.1 /opt/deskpet/current
+install -m 0755 payload/{deskpet-control,deskpet-update,deskpet-admin} install/radio.sh /usr/local/lib/deskpet/
 install -m 0644 install/deskpet-pam.conf /etc/pam.d/deskpet
 install -m 0644 install/*.service install/*.socket install/*.target /etc/systemd/system/
-python3 -IB install/boot.py
+"$admin" install-boot
 sed -i 's/^# *ko_KR.UTF-8 UTF-8/ko_KR.UTF-8 UTF-8/' /etc/locale.gen
 if ! locale -a | grep -ixq 'ko_KR.utf8'; then
     localedef -i ko_KR -f UTF-8 ko_KR.UTF-8
@@ -90,7 +88,7 @@ printf 'Asia/Seoul\n' > /etc/timezone
 theme=/usr/share/plymouth/themes/momo
 install -d -m 0755 "$theme"
 install -m 0644 install/momo.{script,plymouth} "$theme/"
-python3 -IB install/logo.py "$theme"
+install -m 0644 install/{momo,portrait}.png "$theme/"
 plymouth-set-default-theme momo
 install -d /etc/initramfs-tools/conf.d
 # The build kernel is virtual. Never infer Pi drivers with MODULES=dep on it.
@@ -108,7 +106,7 @@ if [ "$image" = 1 ]; then
     # Users who skip Imager customisation have no interactive default account.
     printf '#cloud-config\nusers: []\ndisable_root: true\nssh_pwauth: false\n' > /boot/firmware/user-data
     # Drop a stale upstream reference only when the companion module is absent.
-    if ! python3 -IB -c 'import importlib.util,sys; sys.exit(importlib.util.find_spec("cloudinit.config.cc_netplan_nm_patch") is None)'; then
+    if [ ! -f /usr/lib/python3/dist-packages/cloudinit/config/cc_netplan_nm_patch.py ]; then
         sed -i '/^  - netplan_nm_patch$/d' /etc/cloud/cloud.cfg
     fi
     printf 'momo\n' > /etc/hostname
@@ -119,17 +117,7 @@ if [ "$image" = 1 ]; then
     usermod -L -s /usr/sbin/nologin pi
     passwd --lock root
     # Preserve Debian compatibility identifiers for package tools. Brand the appliance.
-    python3 -IB - <<'PY'
-from pathlib import Path
-f=Path("/etc/os-release")
-contents=f.read_text().splitlines()
-fields={"PRETTY_NAME":'"DeskPet OS 1.0"', "NAME":'"DeskPet OS"',
-        "VARIANT":'"Momo for Raspberry Pi 5"',"VARIANT_ID":"deskpet","IMAGE_ID":"deskpet","IMAGE_VERSION":'"1.0"'}
-body=[x for x in contents if x.partition("=")[0] not in fields]
-dest=f.with_name(".deskpet-os-release")
-dest.write_text("\n".join([*(k+"="+v for k,v in fields.items()),*body])+"\n")
-dest.replace(f)
-PY
+    "$admin" image-brand
     install -d /etc/systemd/system-generators
     ln -sfn /dev/null /etc/systemd/system-generators/systemd-ssh-generator
     for name in ssh.service ssh.socket sshswitch.service avahi-daemon.service avahi-daemon.socket \
@@ -164,7 +152,8 @@ for file in momo.script portrait.png resize_early panel-waveshare-dsi.ko; do
 done
 rm -f /run/deskpet-initrd-list
 cd /opt/deskpet/current
-python3 -B -s -c 'from deskpet.app import DeskPet; from deskpet.native_ui import MomoWindow; from deskpet.native_setup import WelcomePage; from deskpet.native_dock import Dock; from PySide6 import QtCore; print("DeskPet OS 1.0 · Qt",QtCore.qVersion())'
+test "$(runuser -u deskpet -- ./momo --version)" = "1.0.1"
+echo "NATIVE_RUST_INSTALLED 1.0.1"
 if [ "$image" = 1 ]; then
     # Package postinst scripts can generate a second machine ID in /var/lib/dbus.
     # A generic disk must not seed the identity of every device flashed from it.

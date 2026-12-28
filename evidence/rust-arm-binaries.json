@@ -1,0 +1,67 @@
+{
+  "target": "aarch64-unknown-linux-gnu",
+  "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "profile": "release",
+  "suites": [
+    {
+      "suite": "device-deskpet-admin-bin",
+      "sha256": "c1b04534b7f370cece589658f46d64900e4c3cafd398b4faf26a291ef38de5ee"
+    },
+    {
+      "suite": "device-deskpet-control-bin",
+      "sha256": "7851b9159dec49202b0e1e642796902e7c2fec806a578b0ea78ca3c1edda8a7c"
+    },
+    {
+      "suite": "device-deskpet_device-lib",
+      "sha256": "d8baa912676c5981a2f8eaf7ba9c8f4ab922422fe26bee48c22b93fde47f2f2e"
+    },
+    {
+      "suite": "planner-deskpet_planner-lib",
+      "sha256": "0a8f049f2fc231817830f0146e52cd3f0d8593566ca345c35e9647214b86e531"
+    },
+    {
+      "suite": "system-deskpet_system-lib",
+      "sha256": "8e8093d603eec32c3dd121d6297926c8b33c89a07ac1360302dc9c2e416ca11b"
+    },
+    {
+      "suite": "providers-deskpet_providers-lib",
+      "sha256": "c425f1dd1d6ef3584b7ad53f029f38c6b3072bba082439736e24664a91bdd226"
+    },
+    {
+      "suite": "update-deskpet-update-bin",
+      "sha256": "19e9616e27f6f11094f4a9dc7be7d18f8a59f3707f92b0f2e81315397f41d97f"
+    },
+    {
+      "suite": "agent-public_mcp-test",
+      "sha256": "1fee36756c84c9727127c70c1fc9ee1067d8ab73860c8760b964e32a36c50180"
+    },
+    {
+      "suite": "agent-deskpet_agent-lib",
+      "sha256": "5202fcea91158de0e940246559654af6f76578b906773316691389ca5e292763"
+    },
+    {
+      "suite": "panel-deskpet_panel-lib",
+      "sha256": "4598d35243030552976c7078e1f6c63919d605c964b95b81ec339afe1b38805b"
+    },
+    {
+      "suite": "runtime-momo-bin",
+      "sha256": "7358b1f648e3d4a91c35718ef94e0ecc369484b36844ef2757b7ddf5be1aa284"
+    },
+    {
+      "suite": "runtime-momo-lib",
+      "sha256": "52206727bc35bc867f6a5823d4e456e6cc251f8e013622c4e33cc68fc1201bba"
+    },
+    {
+      "suite": "runtime-device_flow-test",
+      "sha256": "31f7c2528a821d5f152d529344ad3d393eee36e33d63784416b29ed9099d7b8e"
+    },
+    {
+      "suite": "runtime-panel_bridge-test",
+      "sha256": "bf1cf1bddd9731e6d11b1e10fa646742fa72b7b2524b8c8f9ba8f7143002a246"
+    },
+    {
+      "suite": "runtime-os_agent-test",
+      "sha256": "8f27458a982e7692d223c6be4d6ba3e53ddd89222a1c8736982dad0a842d9eb2"
+    }
+  ]
+}

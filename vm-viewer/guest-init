@@ -30,17 +30,19 @@ mount -t ext4 /dev/vda2 /root
 cd /root
 test -e boot/firmware || exit 1
 test -s etc/systemd/system/deskpet.target
-test -s usr/local/lib/deskpet/kiosk.py
-# Only the throwaway overlay receives the VM display adapter. Never edit release files.
-if [ ! -e usr/local/lib/deskpet/kiosk-physical.py ]; then
-    cp -a usr/local/lib/deskpet/kiosk.py usr/local/lib/deskpet/kiosk-physical.py
+if [ "$(readlink opt/deskpet/current)" != releases/1.0.1 ] ||
+   [ "$(cat opt/deskpet/current/VERSION 2>/dev/null)" != 1.0.1 ] ||
+   [ ! -x opt/deskpet/current/momo ]; then
+    echo "MOMO_VIEWER_RELEASE_MISMATCH"
+    exit 2
 fi
-cp /viewer-kiosk.py usr/local/lib/deskpet/kiosk.py
-chmod 755 usr/local/lib/deskpet/kiosk.py
+# Keep the release, session command and supervisor unmodified. Only the
+# disposable VM overlay gets a virtual output hint. Rust also checks the DT.
 mkdir -p etc/systemd/system/deskpet-kiosk.service.d
 cat > etc/systemd/system/deskpet-kiosk.service.d/95-viewer.conf <<'END'
 [Service]
 Environment=WLR_BACKENDS=drm,libinput WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 LIBSEAT_BACKEND=logind
+Environment=DESKPET_VIRTUAL_OUTPUT=1
 SupplementaryGroups=input video
 END
 for unit in rpi-eeprom-update.service systemd-zram-setup@zram0.service rpi-zram-writeback.service \
@@ -49,6 +51,7 @@ for unit in rpi-eeprom-update.service systemd-zram-setup@zram0.service rpi-zram-
     ln -sf /dev/null "etc/systemd/system/$unit"
 done
 if grep -qw 'deskpet.viewer=1' /proc/cmdline; then
+    mkdir -p usr/local/lib/deskpet
     cp /viewer-qa usr/local/lib/deskpet/viewer-qa
     chmod 755 usr/local/lib/deskpet/viewer-qa
     cat > etc/systemd/system/momo-viewer-check.service <<'END'

@@ -8,6 +8,7 @@ import re
 import stat
 import subprocess
 import tarfile
+import time
 
 HERE = Path(__file__).resolve().parent
 # These dependencies are ordered. They belong to the test kernel, never the Pi.
@@ -61,7 +62,7 @@ def pack(files, dst):
 
 
 def vm(work, img, mode, files, *, timeout=1200, snapshot=False, mem=3584,
-       extra="", marker=None, isolated_link=False):
+       extra="", marker=None, isolated_link=False, live_log=None, cut_marker=None):
     work, img = Path(work).resolve(), Path(img)
     if not img.is_file() or img.is_symlink() or img.resolve().parent != work:
         raise ValueError("Use an ordinary raw image in the VM work directory")
@@ -70,7 +71,7 @@ def vm(work, img, mode, files, *, timeout=1200, snapshot=False, mem=3584,
     kernel, = (work/"kernel/boot").glob("vmlinuz-*")
     initrd(work/"kernel", work/"builder.cpio.gz")
     pack(files, work/"payload.tar")
-    log = work/(mode+".log")
+    log = work/(mode+".log") if live_log is None else Path(live_log)
     disk_format = "qcow2" if img.name=="qa-state.qcow2" else "raw"
     # No host drives, sharing or monitor. Normal builds have no NIC.
     # Only the optional Imager viewer test exercises a disconnected user-mode link.
@@ -90,9 +91,34 @@ def vm(work, img, mode, files, *, timeout=1200, snapshot=False, mem=3584,
     if not re.fullmatch(r"[a-zA-Z0-9_.-]+", img.name):
         raise ValueError("Unsafe raw file name")
     print(f"Starting AArch64 {mode} VM · {log}", flush=True)
-    with log.open("wb") as f:
-        result = subprocess.run(args, cwd=work, stdin=subprocess.DEVNULL,
-                                stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
+    with log.open("wb" if live_log is None else "xb") as f:
+        if cut_marker is not None:
+            if (mode!="smoke" or snapshot or disk_format!="qcow2" or isolated_link
+                    or not re.fullmatch("RUST_CUT_[A-Z_]+",cut_marker)):
+                raise ValueError("Interruption requires a private, disposable guest overlay")
+            deadline=time.monotonic()+timeout
+            # Kill only the VM created here, never another VM or the host. Its
+            # boot disk is the disposable overlay, not the reference image.
+            with subprocess.Popen(args,cwd=work,stdin=subprocess.DEVNULL,stdout=f,
+                                  stderr=subprocess.STDOUT) as child:
+                try:
+                    with log.open("rb") as serial:
+                        fragment=b""
+                        while child.poll() is None and time.monotonic()<deadline:
+                            fragment=(fragment+serial.read(1024*1024))[-65536:]
+                            if re.search(rb"(?:^|\n)"+cut_marker.encode()+rb"\r*\n",fragment):
+                                child.kill()
+                                child.wait(timeout=15)
+                                return log.read_text(errors="replace")
+                            time.sleep(.1)
+                    raise RuntimeError("Guest did not reach interruption point: "+cut_marker)
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                        child.wait(timeout=15)
+        else:
+            result = subprocess.run(args, cwd=work, stdin=subprocess.DEVNULL,
+                                    stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
     output = log.read_text(errors="replace")
     if result.returncode or (marker or "DESKPET_VM_OK "+mode) not in output:
         tail = output.split("TEST START")[-1].split("Stopping ")[0]

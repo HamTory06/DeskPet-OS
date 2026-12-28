@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /src
 COPY builder/ /src/builder/
-COPY deskpet/ /src/deskpet/
+COPY payload/ /src/payload/
 COPY install/ /src/install/
-COPY vendor/ /src/vendor/
+COPY fixtures/ /src/fixtures/
 ENTRYPOINT ["python3","-B","-u","/src/builder/build.py"]

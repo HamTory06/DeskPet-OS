@@ -5,7 +5,7 @@ Before=deskpet.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskpet/ota.py recover
+ExecStart=/usr/local/lib/deskpet/deskpet-update recover
 RemainAfterExit=yes
 UMask=0077
 ProtectHome=yes

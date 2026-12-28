@@ -1,12 +1,12 @@
 **
 !builder/
 !builder/**
-!deskpet/
-!deskpet/**
+!payload/
+!payload/**
 !install/
 !install/**
-!vendor/
-!vendor/**
+!fixtures/
+!fixtures/**
 **/__pycache__
 **/.git
 **/device.keys

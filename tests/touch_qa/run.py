@@ -17,10 +17,10 @@ import time
 from prepare import HERE, private, require, verify, vm
 
 
-def boot(tmp,work,base,env,angle,identity,subpixel,os_flow):
+def boot(tmp,work,base,env,angle,identity,subpixel):
     # Reuse the pinned initramfs serializer, never the normal interactive viewer.
     (tmp/"guest").symlink_to(work/"guest",target_is_directory=True)
-    for src,dest in (("guest-init.sh","guest-init"),("guest_display.py","viewer-kiosk.py"),
+    for src,dest in (("guest-init.sh","guest-init"),
                      ("guest_contact.py","viewer-qa")):
         (tmp/dest).write_bytes((HERE/src).read_bytes())
     vm.HERE=tmp
@@ -38,8 +38,6 @@ def boot(tmp,work,base,env,angle,identity,subpixel,os_flow):
         flags+=" deskpet.identitycontrol=1"
     if subpixel:
         flags+=" deskpet.subpixel=1"
-    if os_flow:
-        flags+=" deskpet.osflow=1"
     cmd=[
         "qemu-system-aarch64","-machine","virt,gic-version=3","-cpu","cortex-a76",
         "-accel","tcg,thread=multi","-smp","3","-m","2048","-name","DeskPet touch QA",
@@ -126,7 +124,7 @@ def observe(proc,tmp,out):
     return scans
 
 
-def assess(out,scans,angle,negative,expected,subpixel,os_flow):
+def assess(out,scans,angle,negative,expected,subpixel):
     log=(out/"console.log").read_text(errors="replace")
     require("TOUCHQA_COMPLETE" in log,"Guest acceptance missing. See "+str(out/"console.log"))
     raw=log.partition("TOUCHQA_PNG_BEGIN\n")[2].partition("TOUCHQA_PNG_END")[0]
@@ -139,42 +137,38 @@ def assess(out,scans,angle,negative,expected,subpixel,os_flow):
                 physical_px=[480,800],scanout=scans,raw_sha256=expected,
                 input_units_per_pixel=10 if subpixel else 1,
                 control="identity" if negative else "production",firmware="QEMU virt",kernel=vm.KERNEL)
-    require(info["rotation"]==angle and info["qpa"]=="wayland" and info["panel"]==[800,480],
-            "Invalid orientation or native Qt runtime")
+    require(info["rotation"]==angle and info["backend"]=="rust-wayland" and info["panel"]==[800,480],
+            "Invalid orientation or native Rust runtime")
     require(len(scans)==5,"Five panel samples required")
     require("TOUCHQA_DEVICE" in log and "ID_INPUT_TOUCHSCREEN=1" in log,"No udev touch evidence")
     for i,sample in enumerate(scans,1):
         centers=sample["scanout_candidates"]
-        require(sample["sample"]==i and len(centers)==1,"Target not uniquely identified in physical scan-out")
+        require(sample["sample"]==i and len(centers)==1,"Target not uniquely identified in display scan-out")
         sample["physical_error_px"]=round(math.dist(centers[0][:2],sample["virtual_contact_px"]),3)
-        require(sample["physical_error_px"]<=2,"Touch must match the physical target, including rotation")
-    if os_flow:
-        for name in ("dock","display"):
-            data=log.partition("TOUCHQA_STAGE_"+name+"_BEGIN\n")[2].partition("TOUCHQA_STAGE_"+name+"_END")[0]
-            image=base64.b64decode("".join(data.split()),validate=True)
-            require(image[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack_from(">II",image,16)==(800,480),
-                    "Missing app transition")
-            (out/(name+".png")).write_bytes(image)
-        require(info["setup_by_touch"] and info["panel_command"].endswith(" -m deskpet --panel")
-                and len(info["feedback_px"])==5 and info["model_requests"]==0,"Unexpected panel state")
-        accepted=max(math.dist(p,q) for p,q in zip(info["controls"],info["feedback_px"]))<=2
-        info["screen_markers_within_2px"]=accepted
-        verdict="native panel including setup and dock"
+        require(sample["physical_error_px"]<=2,"Touch must match the rendered target, including rotation")
+    for name in ("dock","display"):
+        data=log.partition("TOUCHQA_STAGE_"+name+"_BEGIN\n")[2].partition("TOUCHQA_STAGE_"+name+"_END")[0]
+        image=base64.b64decode("".join(data.split()),validate=True)
+        require(image[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack_from(">II",image,16)==(800,480),
+                "Missing app transition")
+        (out/(name+".png")).write_bytes(image)
+    require(info["setup_by_touch"] and info["commands"]["panel"]=="/opt/deskpet/current/momo --panel"
+            and len(info["touches"])==9 and len(info["readings"])==5,"Unexpected panel state")
+    points=info["touches"][-5:]
+    require(len(info["distances"])==5 and all(math.isclose(math.dist(a,b),d)
+            for a,b,d in zip(info["controls"],points,info["distances"])),"Inconsistent guest coordinates")
+    info["max_error_px"]=round(max(info["distances"]),4)
+    info["mean_error_px"]=round(sum(info["distances"])/5,4)
+    markers=[math.dist(a,b) for a,b in zip(info["controls"],info["readings"])]
+    info["feedback_max_px"]=round(max(markers),4)
+    info["feedback_mean_px"]=round(sum(markers)/5,4)
+    print("Wayland samples",points,"max error",info["max_error_px"],"px",flush=True)
+    if negative:
+        accepted=info["matrix"]=="1 0 0 0 1 0" and sum(err>50 for err in info["distances"])==4
+        verdict="identity control, expect four corners to miss"
     else:
-        require(len(info["readings"])==len(info["distances"])==5,"Five diagnostic samples required")
-        require(len(info["touch_begins"])==5 and all(pt[2]=="TouchScreen" for pt in info["touch_begins"]),
-                "Verify Wayland touch, not a pointer-only event")
-        info["touch_error_px"]=[round(math.dist(p,q[:2]),4)
-                                 for p,q in zip(info["controls"],info["touch_begins"])]
-        info["max_error_px"]=round(max(info["distances"]),3)
-        info["mean_error_px"]=round(sum(info["distances"])/5,3)
-        print("Observed",info["readings"],"max error",info["max_error_px"],"px",flush=True)
-        if negative:
-            accepted=info["matrix"]=="1 0 0 0 1 0" and sum(err>50 for err in info["distances"])==4
-            verdict="identity control, expect four corners to miss"
-        else:
-            accepted=max(info["distances"])<=2 and info["matrix"]!="1 0 0 0 1 0"
-            verdict="production matrix, strict 2px diagnostic limit"
+        accepted=max(info["distances"])<=2 and info["matrix"]==info["production_matrix"]
+        verdict="production matrix, strict 2px Wayland diagnostic limit"
     info["accepted"]=accepted
     info["check"]=verdict
     (out/"result.json").write_text(json.dumps(info,indent=2)+"\n")
@@ -191,12 +185,8 @@ def main():
     args.add_argument("--identity-control",action="store_true")
     args.add_argument("--subpixel",action="store_true",
                       help="Comparison sensor only. Use ten input units per display pixel.")
-    args.add_argument("--os-flow",action="store_true",
-                      help="Use the unmodified installed OS application and its default 90-degree setting.")
     args.add_argument("--run",required=True,help="New subdirectory of --work")
     a=args.parse_args()
-    require(not a.os_flow or (a.rotation==90 and not a.identity_control and not a.subpixel),
-            "The app test requires factory display settings")
     os.umask(0o077)
     work=private(a.work)
     env=verify(work)
@@ -212,7 +202,7 @@ def main():
     try:
         with tempfile.TemporaryDirectory(dir=out,prefix="vm-") as d:
             tmp=Path(d)
-            proc=boot(tmp,work,base,env,a.rotation,a.identity_control,a.subpixel,a.os_flow)
+            proc=boot(tmp,work,base,env,a.rotation,a.identity_control,a.subpixel)
             try:
                 scans=observe(proc,tmp,out)
             finally:
@@ -227,7 +217,7 @@ def main():
                            cwd=tmp,env=env,check=True)
     finally:
         require(vm.digest(base)==a.sha256,"Base image was changed")
-    assess(out,scans,a.rotation,a.identity_control,a.sha256,a.subpixel,a.os_flow)
+    assess(out,scans,a.rotation,a.identity_control,a.sha256,a.subpixel)
 
 
 if __name__=="__main__":

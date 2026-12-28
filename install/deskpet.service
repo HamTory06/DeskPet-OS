@@ -11,12 +11,12 @@ User=deskpet
 Group=deskpet-view
 SupplementaryGroups=deskpet gpio video render
 WorkingDirectory=/opt/deskpet/current
-ExecStart=/usr/bin/python3 -B -s -m deskpet --service
+ExecStart=/opt/deskpet/current/momo --service
 StateDirectory=deskpet
 StateDirectoryMode=0700
 RuntimeDirectory=deskpet-session
 RuntimeDirectoryMode=0750
-Environment=LANG=ko_KR.UTF-8 TZ=Asia/Seoul PYTHONNOUSERSITE=1
+Environment=LANG=ko_KR.UTF-8 TZ=Asia/Seoul
 Restart=always
 RestartSec=2
 TimeoutStopSec=12

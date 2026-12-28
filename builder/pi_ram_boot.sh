@@ -43,6 +43,7 @@ for name in rpi-eeprom-update.service rpi-resize-swap-file.service rpi-zram-writ
     ln -sfn /dev/null "$units/$name"
 done
 cp /momo-qa/accept.sh /root/usr/local/lib/deskpet/qa-ram.sh
+cp /momo-qa/guest_client.py /root/usr/local/lib/deskpet/guest_client.py
 cat > "$units/momo-pi-kernel-check.service" <<'EOF'
 [Unit]
 Description=Native Pi 5 kernel in a virtual RAM test

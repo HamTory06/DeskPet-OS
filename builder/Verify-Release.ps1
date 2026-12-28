@@ -1,9 +1,10 @@
 [CmdletBinding()]
-param([string]$Folder = $PSScriptRoot)
+param([string]$Folder = $PSScriptRoot,[switch]$All)
 $ErrorActionPreference = 'Stop'
 $base = (Resolve-Path -LiteralPath $Folder).Path.TrimEnd('\')+'\'
 $count=0
-foreach($row in Get-Content -LiteralPath (Join-Path $base 'SHA256SUMS') -Encoding UTF8) {
+$list = if($All){'LOCAL-SHA256SUMS'}else{'SHA256SUMS'}
+foreach($row in Get-Content -LiteralPath (Join-Path $base $list) -Encoding UTF8) {
     if ($row -notmatch '^([a-fA-F0-9]{64})  ([^:]+)$') { throw 'Invalid checksum entry.' }
     $digest = $Matches[1]
     $name = $Matches[2]

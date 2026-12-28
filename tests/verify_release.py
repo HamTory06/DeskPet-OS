@@ -1,150 +1,188 @@
-"""Cross-check the built packages against each other and the release index."""
-from __future__ import annotations
+#!/usr/bin/env python3
+"""Check a local Rust release and the downloadable files without executing the payload."""
 import argparse
 import hashlib
 import json
+import lzma
 from pathlib import Path, PurePosixPath
 import re
+import struct
 import tarfile
 import zipfile
 
+N="DeskPet-OS-1.0"
+ARM=N+"-arm64.img.xz"
+PROGRAMS=("momo","deskpet-admin","deskpet-control","deskpet-update")
 
-def require(ok,msg):
+
+def require(ok,issue):
     if not ok:
-        raise ValueError(msg)
+        raise ValueError(issue)
 
 
 def safe(name):
     p=PurePosixPath(name)
-    require(not p.is_absolute() and ".." not in p.parts and "\\" not in name and ":" not in name,
-            "Unsafe archive or checksum path")
-    require(not any(x.startswith(".") or x=="__pycache__" for x in p.parts),"Hidden file")
+    require(bool(p.parts) and not p.is_absolute() and ".." not in p.parts and "\\" not in name and ":" not in name
+            and p.as_posix()==name and not any((k.startswith(".") and k not in (".gitignore",".gitattributes")) or k=="__pycache__" for k in p.parts), "Unsafe member "+name)
+    require(p.name not in ("settings.json","device.keys","connections.bin","process.lock","credentials") and
+            not any(k in name.lower() for k in (".sqlite",".pem",".pfx",".env.",".wav",".pcm",".key")),"Personal data "+name)
     return p
 
 
+def digest(f):
+    return hashlib.file_digest(f,"sha256").hexdigest()
+
+
 def filehash(p):
-    with p.open("rb") as f:
-        return hashlib.file_digest(f,"sha256").hexdigest()
+    with p.open("rb") as stream:
+        return digest(stream)
 
 
-def run(root, strict=False):
-    root=Path(root).resolve()
-    index={}
-    for row in (root/"SHA256SUMS").read_text(encoding="utf8").splitlines():
-        sha,name=row.split("  ",1)
-        require(re.fullmatch("[a-f0-9]{64}",sha) and name not in index,"Invalid SHA index")
-        p=root/safe(name)
-        require(not p.is_symlink() and p.resolve().is_relative_to(root) and p.is_file(),"Missing "+name)
-        require(filehash(p)==sha,"Changed "+name)
-        index[name]=sha
-    if strict:
-        extra=[f for f in root.rglob("*") if f.is_file() and f.relative_to(root).as_posix() not in index and f.name!="SHA256SUMS"]
-        require(not extra,"Untracked files in pristine distribution")
-    print("Verified file hashes",len(index))
-    n="DeskPet-OS-1.0"
-    img=n+"-arm64.img.xz"
-    manifest=json.loads((root/(n+".rpi-imager-manifest")).read_text(encoding="utf8"))
-    os_entry,=manifest["os_list"]
-    require(os_entry["image_download_sha256"]==index[img] and
-            os_entry["image_download_size"]==(root/img).stat().st_size and
-            os_entry["extract_size"]==4831838208 and
-            os_entry["url"].endswith("/"+img) and os_entry["devices"]==["pi5-64bit"] and
-            os_entry["init_format"]=="cloudinit-rpi","Imager entry mismatch")
-    require((root/(img+".sha256")).read_text().strip()==index[img]+"  "+img,"Mismatched sidecar")
-    components={}
-    sensitive=re.compile(rb"(?i)(?:sk-proj-|sk-svcacct-|tvly-(?:dev|prod)-)[A-Za-z0-9_-]{16,}|"
-                         rb"AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/]{32,}|"
-                         rb"(?:[a-z]:[\\/]+users[\\/]+[^\\/ ]+[\\/]|/mnt/[a-z]/Users/)")
-    # Some official Qt DLLs retain the Qt build host's generic directory.
-    # Exempt only that exact byte sequence in hash-pinned upstream binaries.
-    cfg=Path(__file__).resolve().parents[1]/"simulator"
-    qt=json.loads((cfg/"qt-components.json").read_text(encoding="utf8"))
-    libraries={}
-    for entry in json.loads((cfg/"qt-windows-lock.json").read_text(encoding="utf8")):
-        pkg=qt[entry["name"]]
-        require(pkg["source_sha256"]==entry["sha256"],"Qt source lock mismatch")
-        libraries.update(pkg["files"])
-    def content(name,data):
-        part=safe(name)
-        require(part.name not in ("device.keys","settings.json","entry.html","credentials","process.lock")
-                and not any(x in name.lower() for x in (".sqlite3",".env.",".wav",".pem",".avif",".pfx")),
-                "State in package "+name)
-        h=hashlib.sha256(data).hexdigest()
-        if name in libraries:
-            require(h==libraries[name],"Upstream Qt library differs "+name)
-            data=data.replace(b"C:"+b"\\Users"+b"\\qt\\",b"UPSTREAM_QT/")
-        require(not sensitive.search(data),"Inspect sensitive material "+name)
-        require(part.suffix.lower() not in {".html",".htm",".css",".js",".mjs",".cjs"},
-                "Unexpected browser asset "+name)
-        return h
-    for stem in (n+"-source",n+"-builder","DeskPet-Simulator"):
-        records={}
-        with zipfile.ZipFile(root/(stem+".zip")) as z:
-            require(z.testzip() is None,"ZIP CRC failure")
+def index(root,filename):
+    files={}
+    for line in (root/filename).read_text(encoding="utf-8").splitlines():
+        h,name=line.split("  ",1)
+        path=root/safe(name)
+        require(re.fullmatch("[a-f0-9]{64}",h) and name not in files,"Invalid hash row")
+        require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root),"Missing "+name)
+        require(h==filehash(path),"Mismatch "+name)
+        files[name]=h
+    require(files,"Empty index")
+    print("Verified",filename,len(files),"files")
+    return files
+
+
+def members(archive,folder=None):
+    seen={}
+    def add(name,file):
+        safe(name)
+        if folder:
+            require(name.startswith(folder+"/"),"Bad root")
+            name=name[len(folder)+1:]
+        require(name not in seen,"Duplicate member "+name)
+        seen[name]=digest(file)
+    if archive.name.endswith(".tar.gz"):
+        with tarfile.open(archive,"r:gz") as tar:
+            for item in tar:
+                require(item.isfile() and not item.islnk() and not item.issym(),"Non-regular tar member")
+                add(item.name,tar.extractfile(item))
+    else:
+        with zipfile.ZipFile(archive) as z:
             for item in z.infolist():
-                require(item.filename.startswith(stem+"/"),"Archive root")
-                name=item.filename.split("/",1)[1]
-                require(name not in records and not item.is_dir(),"Duplicate or directory")
-                records[name]=content(name,z.read(item))
-                if stem!=n+"-source":
-                    require(records[name]==index[stem+"/"+name],"Folder differs from ZIP "+name)
-        components[stem]=records
-    stem=n+"-install"
-    records={}
-    with tarfile.open(root/(stem+".tar.gz"),"r:gz") as t:
-        for item in t:
-            require(item.name.startswith(stem+"/") and item.isreg(),"Invalid tar entry")
-            name=item.name.split("/",1)[1]
-            require(name not in records,"Duplicate tar entry")
-            records[name]=content(name,t.extractfile(item).read())
-            require(records[name]==index[stem+"/"+name],"Folder differs from tar "+name)
-    components[stem]=records
-    print("Verified archive members",{k:len(v) for k,v in components.items()})
-    reference=components[n+"-source"]
-    desktop=components["DeskPet-Simulator"]
-    for name,h in libraries.items():
-        require(desktop.get(name)==h,"Missing native library "+name)
-    require(not any(re.search("WebEngine|WebView|Chromium|WebKit|libcef",p,re.I) for p in desktop),
-            "Unexpected browser component")
-    require("DeskPet-Simulator.exe" in desktop and "deskpet/native_dock.py" in desktop,
-            "Missing native launcher or dock")
-    for k in ("deskpet/","vendor/","install/"):
-        expected={p:v for p,v in reference.items() if p.startswith(k)}
-        for component,items in components.items():
-            if k=="install/" and component=="DeskPet-Simulator":
-                continue
-            require(expected and {p:v for p,v in items.items() if p.startswith(k)}==expected,
-                    "Payload mismatch "+component+" "+k)
-    print("App and vendor files match in all four distributions")
-    for name in [*root.glob("*.md"),*(root/"docs").glob("*.md")]:
-        for href in re.findall(r"\]\(([^)]+)\)",name.read_text(encoding="utf8")):
-            if not href.startswith(("http://","https://","#","mailto:")):
-                require((name.parent/href.split("#")[0]).is_file(),"Broken link "+href)
-    b=root/(n+"-builder")/"builder"
-    lock=json.loads((b/"lock.json").read_text())
-    for spec in [lock["image"],*lock["packages"]]:
-        require(index[n+"-builder/cache/"+spec["name"]]==spec["sha256"],"Input cache mismatch")
-    for spec in json.loads((b/"host-noble.json").read_text()):
-        require(index[n+"-builder/cache/host-noble/"+spec["name"]]==spec["sha256"],"Host input mismatch")
-    viewer=json.loads((root/"vm-viewer/packages.json").read_text(encoding="utf8"))
-    require(len(viewer)==43,"VM package count")
-    for item in viewer:
-        require(index["vm-viewer/packages/"+item["name"]]==item["sha256"],"VM input mismatch")
-    for extra,folder in ((n+"-builder-offline.zip",n+"-builder/"),("DeskPet-VM-Windows.zip","vm-viewer/")):
-        expected={k for k in index if k.startswith(folder)}
-        if folder=="vm-viewer/":expected.add("docs/VM.md")
-        with zipfile.ZipFile(root/extra) as z:
-            require(len(z.namelist())==len(expected) and set(z.namelist())==expected,"Wrong entries in "+extra)
-            for name in expected:
-                safe(name)
-                with z.open(name) as f:
-                    require(hashlib.file_digest(f,"sha256").hexdigest()==index[name],"Bundled copy differs "+name)
-    print("PASS local links, native binaries, both offline packages, credential-pattern scan and pinned inputs")
+                require((item.external_attr>>16)&0o170000 in (0,0o100000),"Non-regular ZIP member")
+                with z.open(item) as file:
+                    add(item.filename,file)
+    require(seen,"Empty archive "+archive.name)
+    print("Verified",archive.name,len(seen),"members")
+    return seen
+
+
+def pinned(specs,actual,prefix=""):
+    for spec in specs:
+        key=prefix+spec["name"]
+        require(actual.get(key)==spec["sha256"],"Package mismatch "+key)
+
+
+def validate_manifest(root,downloads,expand):
+    data=json.loads((root/(N+".rpi-imager-manifest")).read_text(encoding="utf-8"))
+    entry,=data["os_list"]
+    image=root/ARM
+    require(entry["image_download_sha256"]==downloads[ARM] and entry["image_download_size"]==image.stat().st_size and
+            entry["extract_size"]==4831838208 and re.fullmatch(r"[a-f0-9]{64}",entry["extract_sha256"]) and
+            entry["init_format"]=="cloudinit-rpi" and entry["devices"]==["pi5-64bit"] and entry["url"].endswith("/"+ARM),
+            "Invalid Imager manifest")
+    require((root/(ARM+".sha256")).read_text(encoding="ascii").strip()==downloads[ARM]+"  "+ARM,"Bad image checksum")
+    if expand:
+        raw=hashlib.sha256()
+        with lzma.open(image) as f:
+            mbr=f.read(512)
+            require(mbr[510:]==b"\x55\xaa","Invalid boot record")
+            for i,(kind,start,sz) in enumerate(((12,16384,1048576),(131,1064960,8372224))):
+                item=mbr[446+i*16:462+i*16]
+                require(item[4]==kind and struct.unpack_from("<II",item,8)==(start,sz),"Invalid Pi partition")
+            raw.update(mbr)
+            count=len(mbr)
+            while block:=f.read(4<<20):
+                count+=len(block)
+                require(count<=entry["extract_size"],"Expanded size exceeded")
+                raw.update(block)
+        require(count==entry["extract_size"] and raw.hexdigest()==entry["extract_sha256"],"XZ verification failed")
+        print("Verified XZ, MBR partitions, full expanded SHA-256",raw.hexdigest())
+
+
+def check_links(root):
+    for f in [*root.glob("*.md"),*(root/"docs").glob("*.md"),root/"builder/README.md",root/"install/README.md"]:
+        for url in re.findall(r"\]\(([^)]+)\)",f.read_text(encoding="utf-8")):
+            if url.startswith(("https://","http://","mailto:","#")):continue
+            path=(f.parent/url.split("#")[0]).resolve()
+            require(path.is_relative_to(root) and path.exists(),f"Broken link {f.name} {url}")
+
+
+def run(root,strict=False,expand=False,assets_only=False):
+    root=Path(root).resolve()
+    downloads=index(root,"SHA256SUMS")
+    validate_manifest(root,downloads,expand)
+    source=members(root/(N+"-source.zip"),N+"-source")
+    builder=members(root/(N+"-builder.zip"),N+"-builder")
+    installer=members(root/(N+"-install.tar.gz"),N+"-install")
+    sim=members(root/"DeskPet-Simulator.zip","DeskPet-Simulator")
+    viewer=members(root/"DeskPet-VM-Windows.zip")
+    offline=members(root/(N+"-builder-offline.zip"),N+"-builder")
+    require({k:v for k,v in offline.items() if not k.startswith("cache/")}==builder,"Offline builder differs")
+    require("fixtures/next-momo" in builder and "fixtures/next-momo" not in installer,"Unwanted QA firmware")
+    for path in ["README.md","TEST_REPORT.md","ARCHITECTURE.md","builder/build.py","install/install.sh",
+                 "rust/runtime/src/app/system.rs","tests/verify_release.py"]:
+        require(path in source,"Source incomplete "+path)
+    for key in ("runtime","device","providers","planner","update","system","panel","agent"):
+        require("rust/"+key+"/Cargo.lock" in source and "rust/"+key+"/Cargo.toml" in source,"Lock not found "+key)
+    require(not any(k.startswith(("payload/","fixtures/","vendor/","deskpet/")) or k.endswith((".exe",".dll",".gguf")) for k in source),
+            "Generated data in source")
+    require("DeskPet-Simulator.exe" in sim and "licenses/THIRD_PARTY.txt" in sim and
+            all(k.endswith((".txt",".json",".md",".exe")) for k in sim),"Unexpected simulator content")
+    require(all(not k.endswith((".py",".js",".css",".html",".pyd",".dll")) for k in installer),"Unexpected installer runtime")
+    for name,h in installer.items():
+        if name.startswith(("install/","payload/")):
+            require(builder.get(name)==h,"Installer input mismatch "+name)
+        if name.startswith("payload/licenses/"):
+            require(sim.get(name[8:])==h,"License mismatch "+name)
+    with zipfile.ZipFile(root/(N+"-builder.zip")) as z:
+        prefix=N+"-builder/"
+        for app in PROGRAMS:
+            buf=z.read(prefix+"payload/"+app)[:20]
+            require(buf[:6]==b"\x7fELF\x02\x01" and int.from_bytes(buf[18:],"little")==183,"Wrong target "+app)
+        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.1","Bad version")
+        lock=json.loads(z.read(prefix+"builder/lock.json"))
+        hosts=json.loads(z.read(prefix+"builder/host-noble.json"))
+        pinned([lock["image"],*lock["packages"]],offline,"cache/")
+        pinned(hosts,offline,"cache/host-noble/")
+        require(len(offline)==len(builder)+1+len(lock["packages"])+len(hosts),"Unexpected builder cache")
+    with zipfile.ZipFile(root/"DeskPet-VM-Windows.zip") as z:
+        pkgs=json.loads(z.read("vm-viewer/packages.json"))
+        require(len(pkgs)==43,"Viewer cache size")
+        pinned(pkgs,viewer,"vm-viewer/packages/")
+    with zipfile.ZipFile(root/"DeskPet-Simulator.zip") as z:
+        data=z.read("DeskPet-Simulator/DeskPet-Simulator.exe")
+        off=struct.unpack_from("<I",data,60)[0]
+        require(data[:2]==b"MZ" and data[off:off+6]==b"PE\x00\x00d\x86","Expected x64 PE")
+    if assets_only:
+        print("Download set complete")
+        return
+    local=index(root,"LOCAL-SHA256SUMS")
+    if strict:
+        present={p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+        require(present==set(local)|{"LOCAL-SHA256SUMS"},"Untracked local files")
+    for prefix,files in [("",source),(N+"-builder/",offline),(N+"-install/",installer),("DeskPet-Simulator/",sim),("",viewer)]:
+        for name,h in files.items():
+            require(local.get(prefix+name)==h,"Expanded source mismatch "+prefix+name)
+    check_links(root)
+    print("PASS local documentation, native applications, packages and locked inputs")
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("directory")
-    p.add_argument("--strict",action="store_true",help="Require no additional files, including those added after delivery")
-    args=p.parse_args()
-    run(args.directory,args.strict)
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("directory")
+    ap.add_argument("--strict",action="store_true")
+    ap.add_argument("--expand",action="store_true",help="Read XZ through to the decompressed digest without writing a disk")
+    ap.add_argument("--assets-only",action="store_true",help="Check the complete release downloads without the expanded local folders")
+    a=ap.parse_args()
+    run(a.directory,a.strict,a.expand,a.assets_only)

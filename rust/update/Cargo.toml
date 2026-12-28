@@ -1,0 +1,24 @@
+[package]
+name = "deskpet-update"
+version = "1.0.1"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+description = "Offline signed AArch64 app bundles and rollback for DeskPet OS"
+
+[dependencies]
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+zip = {version = "9.10", default-features = false, features = ["deflate-flate2-zlib-rs"]}
+
+[target.'cfg(target_os="linux")'.dependencies]
+rustix = { version = "1", features = ["fs", "process", "net"] }
+socket2 = "0.6"
+
+[profile.release]
+strip = "symbols"
+lto = "thin"
+codegen-units = 1

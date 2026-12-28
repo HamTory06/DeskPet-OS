@@ -1,0 +1,326 @@
+{
+  "start_utc": "2026-12-28T09:53:57+00:00",
+  "end_utc": "2026-12-28T09:55:35+00:00",
+  "platform": "Linux 6.12.122+deb13-cloud-arm64",
+  "architecture": "aarch64",
+  "mode": "One render thread. Full 800 x 480 memory repaint, animated vertical idle bob, fixed gaze. No random blinks.",
+  "clock": "Frame i = 100000 + 17*i milliseconds. Motion advances with this clock in both implementations.",
+  "scope": "No window, presentation, network, audio, input devices or rendering of assistant data. Startup, fonts, file access and output checks excluded.",
+  "cpu_note": "CPU timing measures the render thread. Windows GetThreadTimes is quantized. Use totals across repeats, especially for short batches.",
+  "order": [
+    "Qt",
+    "Rust",
+    "Rust",
+    "Qt",
+    "Qt",
+    "Rust",
+    "Rust",
+    "Qt",
+    "Qt",
+    "Rust",
+    "Rust",
+    "Qt"
+  ],
+  "rounds_per_renderer": 6,
+  "rust_sha256": "d3b3d312f09e3d97df64be39d6235e1592a0957ebad844955d219f735024bc09",
+  "summary": {
+    "Qt": {
+      "wall": {
+        "sum_ms": 68125.07894,
+        "median_300_frames_ms": 11622.06403,
+        "min_300_frames_ms": 10691.18858,
+        "max_300_frames_ms": 11767.42653,
+        "mean_frame_ms": 37.8472661,
+        "stdev_300_frames_ms": 510.04731
+      },
+      "cpu": {
+        "sum_ms": 57967.55898,
+        "median_300_frames_ms": 9885.28709,
+        "min_300_frames_ms": 9081.88792,
+        "max_300_frames_ms": 10034.69323,
+        "mean_frame_ms": 32.2041994,
+        "stdev_300_frames_ms": 449.20647
+      }
+    },
+    "Rust": {
+      "wall": {
+        "sum_ms": 819.7743,
+        "median_300_frames_ms": 138.17606,
+        "min_300_frames_ms": 127.61614,
+        "max_300_frames_ms": 146.09731,
+        "mean_frame_ms": 0.4554302,
+        "stdev_300_frames_ms": 7.25221
+      },
+      "cpu": {
+        "sum_ms": 821.23395,
+        "median_300_frames_ms": 138.5442,
+        "min_300_frames_ms": 127.8485,
+        "max_300_frames_ms": 146.06272,
+        "mean_frame_ms": 0.4562411,
+        "stdev_300_frames_ms": 7.16921
+      }
+    }
+  },
+  "difference": {
+    "wall": {
+      "rust_reduction_pct": 98.8,
+      "qt_time_divided_by_rust": 83.102
+    },
+    "cpu": {
+      "rust_reduction_pct": 98.58,
+      "qt_time_divided_by_rust": 70.586
+    }
+  },
+  "trials": {
+    "Qt": [
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 9091549008,
+        "wall_ns": 10708341664,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      },
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 9857513664,
+        "wall_ns": 11609535952,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      },
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 9913060512,
+        "wall_ns": 11634592112,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      },
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 9988854640,
+        "wall_ns": 11713994112,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      },
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 10034693232,
+        "wall_ns": 11767426528,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      },
+      {
+        "renderer": "Qt",
+        "width": 800,
+        "height": 480,
+        "warmup": 30,
+        "frames": 300,
+        "thread_cpu_ns": 9081887920,
+        "wall_ns": 10691188576,
+        "lit": 26981,
+        "green_sum": 7115026,
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "target": "aarch64",
+        "qt": "6.8.2",
+        "python": "3.13.5",
+        "original_sha256": "0bc0786377232ffaec4f885dde8bdddcdf0d23f28318d6eeffb01eaf2effa5f7"
+      }
+    ],
+    "Rust": [
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 128821968,
+        "wall_ns": 128500512,
+        "warmup": 30,
+        "width": 800
+      },
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 127848496,
+        "wall_ns": 127616144,
+        "warmup": 30,
+        "width": 800
+      },
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 146062720,
+        "wall_ns": 146097312,
+        "warmup": 30,
+        "width": 800
+      },
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 141412368,
+        "wall_ns": 141208224,
+        "warmup": 30,
+        "width": 800
+      },
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 138338848,
+        "wall_ns": 137812832,
+        "warmup": 30,
+        "width": 800
+      },
+      {
+        "bounds": [
+          149,
+          100,
+          650,
+          336
+        ],
+        "clock": "100000+17*i ms",
+        "frames": 300,
+        "green_sum": 7107697,
+        "height": 480,
+        "lit": 26961,
+        "renderer": "Rust",
+        "target": "aarch64",
+        "thread_cpu_ns": 138749552,
+        "wall_ns": 138539280,
+        "warmup": 30,
+        "width": 800
+      }
+    ]
+  }
+}

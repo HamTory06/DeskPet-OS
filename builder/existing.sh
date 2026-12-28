@@ -8,8 +8,8 @@ sha256sum /boot/firmware/{config.txt,cmdline.txt,user-data,network-config,initra
 oldtarget="$(readlink /etc/systemd/system/default.target || true)"
 test ! -e /etc/systemd/system/ssh.service
 /bin/bash install/install.sh --skip-apt
-test -e /opt/deskpet/current/deskpet/native_ui.py
-test -x /usr/local/lib/deskpet/doctor.py
+test -x /opt/deskpet/current/momo
+test -x /usr/local/lib/deskpet/deskpet-admin
 test -L /etc/systemd/system/deskpet.target.wants/deskpet.service
 test -f /var/backups/deskpet-pre-install/index.json
 test ! -e /etc/systemd/system/ssh.service
@@ -17,9 +17,11 @@ test ! -L /etc/systemd/system/ssh.service
 grep -q '^dtoverlay=vc4-kms-dsi-waveshare-panel,4_0_inch' /boot/firmware/config.txt
 grep -E '/user-data|/network-config' /run/before.sum | sha256sum -c -
 echo EXISTING_INSTALL_OK
-python3 -IB /usr/local/lib/deskpet/restore.py restore-boot
+/usr/local/lib/deskpet/deskpet-admin restore-boot
 test "$oldtarget" = "$(readlink /etc/systemd/system/default.target || true)"
 test ! -e /etc/systemd/system/deskpet.service
+test ! -e /etc/systemd/system/deskpet-apply@.service
+test ! -e /etc/systemd/system/deskpet-rollback@.service
 test ! -L /etc/systemd/system/deskpet.target.wants/deskpet.service
 sha256sum -c /run/before.sum
 echo EXISTING_RESTORE_OK

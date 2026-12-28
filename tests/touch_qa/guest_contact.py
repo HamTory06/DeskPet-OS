@@ -117,196 +117,265 @@ def portrait_device():
         function("free",None,context)(device)
 
 
-def in_appliance(tap,uid,runtime):
-    """A fixed offline journey through the deployed --panel process, not a Qt test harness."""
-    import io
-    import sys
-    from PIL import Image
-    sys.path.insert(0,"/opt/deskpet/current")
-    from deskpet.ipc import Client
-    client=Client()
-    require("deskpet.rotation=90" in Path("/proc/cmdline").read_text().split(),"Factory orientation expected")
-    for _ in range(235):
+def request(op,body=None):
+    import socket
+    payload={"op":op}
+    if body is not None:
+        payload["body"]=body
+    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
+        client.settimeout(15)
+        client.connect("/run/deskpet-session/momo.sock")
+        client.sendall(json.dumps(payload,separators=(",",":")).encode()+b"\n")
+        with client.makefile("rb") as f:
+            data=f.readline(262145)
+    require(data.endswith(b"\n") and len(data)<=262144,"Invalid local state")
+    obj=json.loads(data)
+    require(isinstance(obj,dict) and obj.get("ok",True),"Local service error")
+    return obj
+
+
+def initialize(angle):
+    """Use the service API before the first session starts. No host settings."""
+    import socket
+    for _ in range(100):
         try:
-            if client.request("health").get("display"):
+            status=request("health")
+            break
+        except OSError:
+            time.sleep(.5)
+    else:
+        raise RuntimeError("DeskPet service did not become available")
+    require(status.get("native")=="rust" and status.get("version")=="1.0.1","Rust OS required")
+    require(status["rotation"]==90,"Expected unconfigured stock image")
+    state=request("state")
+    require(not state["simulator"] and not state["setup"] and not state["items"] and not state["alerts"],
+            "Fresh test profile required")
+    require(not any(state["config"].get(k) for k in ("openai","mic","camera","share")),"No credentials or consent accepted")
+    if angle==270:
+        request("action",{"action":"settings","values":{"rotation":270}})
+    require(request("health")["rotation"]==angle,"Test rotation did not persist in overlay")
+    notify=os.environ["NOTIFY_SOCKET"]
+    if notify.startswith("@"):
+        notify="\0"+notify[1:]
+    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as s:
+        s.sendto(b"READY=1",notify)
+
+
+def verify_processes(uid):
+    import hashlib
+    executable=Path("/opt/deskpet/current/momo")
+    require(executable.read_bytes()[:6]==b"\x7fELF\x02\x01","Expected AArch64 executable")
+    with executable.open("rb") as source:
+        digest=hashlib.file_digest(source,"sha256").hexdigest()
+    commands={}
+    for who,mode in ((pwd.getpwnam("deskpet").pw_uid,"service"),(uid,"present"),(uid,"panel")):
+        command=f"{executable} --{mode}"
+        pids=subprocess.check_output(["pgrep","-u",str(who),"-f","^"+command+"$"],text=True).split()
+        require(len(pids)==1,"One Rust process per role required")
+        proc=Path("/proc")/pids[0]
+        require((proc/"exe").resolve()==executable.resolve(),"Unexpected application executable")
+        maps=(proc/"maps").read_text().lower()
+        require(not any(s in maps for s in ("libpython","libqt","libwebkit","chromium","firefox")),
+                "Unexpected display dependency")
+        commands[mode]=command
+    return commands,digest
+
+
+def traces(uid):
+    """Read only the Wayland down coordinates from a newly booted fixture."""
+    import re
+    messages=subprocess.run(["journalctl","--no-pager","-b","-o","cat","_UID="+str(uid),
+                             "--grep=wl_touch.*down"],capture_output=True,text=True,timeout=15).stdout
+    if not messages:
+        messages=subprocess.run(["journalctl","--no-pager","-b","-u","deskpet-kiosk.service","-o","cat",
+                                 "--grep=wl_touch.*down"],capture_output=True,text=True,timeout=15).stdout
+    result=[]
+    for line in messages.splitlines():
+        match=re.search(r"wl_touch[@#]\d+\.down,?\s*\((.*)\)",line)
+        if not match:
+            continue
+        vals=match[1].rsplit(",",2)
+        if len(vals)==3:
+            x,y=[float(n.split(":")[-1]) for n in vals[1:]]
+            result.append([x,y])
+    return result
+
+
+def emit(tag,data):
+    print("TOUCHQA_"+tag+"_BEGIN")
+    print(base64.encodebytes(data).decode().strip())
+    print("TOUCHQA_"+tag+"_END",flush=True)
+
+
+class RGB:
+    def __init__(self,data):
+        header,dim,max_sample,raw=data.split(b"\n",3)
+        require(header==b"P6" and dim.split()==[b"800",b"480"] and max_sample==b"255"
+                and len(raw)==800*480*3,"Unexpected guest display size")
+        self.data=raw
+
+    def pixel(self,x,y):
+        i=(y*800+x)*3
+        return self.data[i:i+3]
+
+    def blue(self,x,y):
+        r,g,b=self.pixel(x,y)
+        return r<55 and 65<g<165 and b>170
+
+    def active(self,coord):
+        x,y=coord
+        return sum(self.blue(u,v) for u in range(x-29,x+30,2) for v in range(y-29,y+30,2))>35
+
+    def ready_dock(self):
+        # Verify contrast across the settings icon rather than relying on the
+        # exact shade of one pixel in the gear's transparent centre.
+        if max(self.pixel(326,206))>=18 or not 20<self.pixel(235,431)[0]<82:
+            return False
+        samples=[self.pixel(x,y) for y in range(377,421,2) for x in range(583,627,2)]
+        bright=sum(min(rgb)>=190 for rgb in samples)
+        steel=sum(b>r and 65<b<175 for r,_,b in samples)
+        return bright>50 and steel>70
+
+    def dots(self):
+        # Position of the rendered orange markers, independent of debug events.
+        raw=self.data
+        dots=set()
+        for n in range(0,len(raw),3):
+            if raw[n]>185 and 90<raw[n+1]<172 and raw[n+2]<58:
+                dots.add((n//3%800,n//2400))
+        centers=[]
+        while dots:
+            todo=[dots.pop()]
+            points=[]
+            while todo:
+                x,y=todo.pop()
+                points.append((x+.5,y+.5))
+                for neighbour in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                    if neighbour in dots:
+                        dots.remove(neighbour)
+                        todo.append(neighbour)
+            if 35<=len(points)<=115:
+                centers.append([round(sum(p[k] for p in points)/len(points),4) for k in (0,1)])
+        return centers
+
+
+def exercise(tap,uid,runtime,angle,identity):
+    import math
+    initialize(angle)
+    for _ in range(225):
+        try:
+            if request("health").get("display"):
                 break
-        except Exception:
+        except OSError:
             pass
         time.sleep(.6)
     else:
-        raise RuntimeError("Native panel did not acknowledge a frame")
-    state=client.request("state")
-    require(not state["setup"] and not state["simulator"] and not state["items"],"Require fresh appliance")
-    require(not any(state["config"].get(k) for k in ("mic","openai","camera","share")),
-            "No real credentials or permission accepted")
-    processes=subprocess.check_output(["pgrep","-u",str(uid),"-f",
-                        "^/usr/bin/python3 -B -s -m deskpet --panel$"],text=True).split()
-    require(len(processes)==1,"Native application not running")
-    proc=Path("/proc")/processes[0]
-    command=proc.joinpath("cmdline").read_bytes().strip(b"\0").decode().replace("\0"," ")
-    libraries=proc.joinpath("maps").read_text()
-    require("libQt6Widgets.so" in libraries and "libQt6WaylandClient.so" in libraries,
-            "Wayland Qt panel expected")
-    cfg=ET.parse(runtime/"deskpet-labwc/rc.xml").getroot()
+        raise RuntimeError("Rust panel did not acknowledge a frame")
+    commands,digest=verify_processes(uid)
+    config_path=runtime/"deskpet-labwc/rc.xml"
+    cfg=ET.parse(config_path).getroot()
     matrix=cfg.findtext("./libinput/device[@category='touch']/calibrationMatrix")
-    require(matrix=="0 -1 1 1 0 0","Default matrix not in use")
-    print("TOUCHQA_NATIVE",command,matrix,flush=True)
+    expected="0 -1 1 1 0 0" if angle==90 else "0 1 0 -1 0 1"
+    require(matrix==expected and cfg.find("./touch").get("mouseEmulation")=="no","Production touch configuration")
+    print("TOUCHQA_NATIVE",commands["panel"],matrix,flush=True)
     show=["runuser","-u","deskpet-display","--","env",f"XDG_RUNTIME_DIR={runtime}","WAYLAND_DISPLAY=wayland-0"]
-    mode=subprocess.check_output(show+["wlr-randr"],text=True)
-    require("480x800" in mode and "Transform: 90" in mode,"Display did not rotate")
-    target=runtime/"app-observer.png"
+    mode=subprocess.check_output(show+["/usr/bin/wlr-randr.touch-test"],text=True)
+    require("480x800" in mode and f"Transform: {angle}" in mode,"Display did not rotate")
+    labwc,=subprocess.check_output(["pgrep","-u",str(uid),"-x","labwc"],text=True).split()
+    versions=subprocess.check_output(["dpkg-query","-W","-f="+chr(36)+"{Package}="+chr(36)+"{Version} ",
+                                      "labwc","libinput10","libevdev2","grim"],text=True).strip()
     stages={}
+    def shot(fmt="ppm"):
+        data=subprocess.check_output(show+["grim","-t",fmt,"-"],timeout=20)
+        if fmt=="png":
+            require(data.startswith(b"\x89PNG\r\n\x1a\n") and len(data)<500000,"Expected PNG")
+            return data
+        return RGB(data)
 
-    def shot():
-        subprocess.run(show+["grim",str(target)],check=True,timeout=18)
-        data=target.read_bytes()
-        require(0<len(data)<250000,"Invalid capture")
-        img=Image.open(io.BytesIO(data)).convert("RGB")
-        require(img.size==(800,480),"Native panel size")
-        return data,img
-
-    def emit(tag,data):
-        print("TOUCHQA_"+tag+"_BEGIN")
-        print(base64.encodebytes(data).decode().strip())
-        print("TOUCHQA_"+tag+"_END",flush=True)
-
-    def expect(name,visible,keep=False):
-        for _ in range(10):
-            time.sleep(.55)
-            data,img=shot()
-            if visible(img):
+    def expect(name,test,keep=False):
+        for _ in range(12):
+            time.sleep(.5)
+            sample=shot()
+            if test(sample):
                 if keep:
-                    stages[name]=data
+                    stages[name]=shot("png")
                 print("TOUCHQA_NATIVE_STATE",name,flush=True)
-                return img
-        emit("LAST",data)
-        raise RuntimeError("Missing native page "+name)
+                return
+        emit("LAST",shot("png"))
+        raise RuntimeError("Missing application page "+name)
 
-    def blue(img,x,y):
-        r,g,b=img.getpixel((x,y))
-        return r<55 and 65<g<165 and b>170
+    def portrait(x,y):
+        return (y,800-x) if angle==90 else (480-y,x)
+    def pick(index,x,y):
+        tap(index,*portrait(x,y))
 
-    def active(img,coord):
-        x,y=coord
-        return sum(blue(img,u,v) for u in range(x-29,x+30,2) for v in range(y-29,y+30,2))>35
-
-    def amber(img,x,y):
-        r,g,b=img.getpixel((x,y))
-        return r>185 and 90<g<172 and b<58
-
-    def pick(number,x,y):
-        tap(number,y,800-x)  # 90-degree conversion to portrait scanout coordinates
-
-    expect("welcome",lambda img:blue(img,405,272))
+    expect("welcome",lambda img:all(img.blue(x,272) for x in (507,565,620)))
     pick(1,528,331)
-    expect("dock",lambda img:max(img.getpixel((326,206)))<18 and
-           20<img.getpixel((235,431))[0]<82 and img.getpixel((604,400))[0]>68,True)
-    require(client.request("state")["setup"],"Offline setup did not persist")
+    expect("dock",RGB.ready_dock,True)
+    require(request("state")["setup"],"Offline setup did not persist")
     pick(2,605,405)
-    expect("settings",lambda img:blue(img,152,104))
+    expect("settings",lambda img:img.blue(168,104))
     pick(3,78,268)
-    expect("display",lambda img:blue(img,152,267) and any(blue(img,565,y) for y in range(102,126)),True)
+    expect("display",lambda img:img.blue(168,267) and any(img.blue(565,y) for y in range(102,126)),True)
     pick(4,694,427)
-    for idx,(x,y) in enumerate(PANEL,1):
-        expect("mark-"+str(idx),lambda img:active(img,(x,y)))
-        print("TOUCHQA_SCAN",idx,y,800-x,flush=True)
+    expect("diagnostics",lambda img:img.active(PANEL[0]))
+    if identity:
+        # Apply a negative control only after opening the checker normally.
+        content=config_path.read_text()
+        require(content.count(expected)==1,"Cannot isolate the calibration setting")
+        matrix="1 0 0 0 1 0"
+        config_path.write_text(content.replace(expected,matrix))
+        subprocess.run(show+["LABWC_PID="+labwc,"labwc","--reconfigure"],check=True,timeout=10)
+        time.sleep(1.5)
+        require(request("health")["display"],"Reconfiguration interrupted the application")
+    for index,(x,y) in enumerate(PANEL,1):
+        expect("mark-"+str(index),lambda img:img.active((x,y)))
+        print("TOUCHQA_SCAN",index,*portrait(x,y),flush=True)
         time.sleep(2.5)
-        pick(idx+4,x,y)
-    time.sleep(.8)
-    data,img=shot()
-    feedback=[]
-    for x,y in PANEL:
-        dots=[(u+.5,v+.5) for u in range(x-10,x+10) for v in range(y-10,y+10) if amber(img,u,v)]
-        if len(dots)<40:
-            emit("LAST",data)
-            raise RuntimeError("Missing native touch feedback")
-        feedback.append([round(sum(c[k] for c in dots)/len(dots),3) for k in (0,1)])
-    final=client.request("state")
+        pick(index+4,x,y)
+    time.sleep(.9)
+    picture=shot("png")
+    sample=shot()
+    feedback=sample.dots()
+    if len(feedback)!=5:
+        emit("LAST",picture)
+        print("TOUCHQA_MARKERS",feedback)
+        raise RuntimeError("Five separate screen markers required")
+    final=request("state")
     require(final["setup"] and not final["items"] and not final["pending"],"Unexpected user records")
-    require(final["budget"]["tokens"]==final["budget"]["requests"]==0,"No model calls expected")
-    report={"rotation":90,"qpa":"wayland","window":list(img.size),"panel":list(img.size),
-            "controls":list(PANEL),"feedback_px":feedback,"matrix":matrix,"setup_by_touch":True,
-            "panel_command":command,"model_requests":0,"touches":9,
-            "output":[s.strip() for s in mode.splitlines() if "current" in s or "Transform:" in s]}
+    require(not final["history"] and not final["voice"] and not final["cameraActive"],"Unexpected activity")
+    points=traces(uid)
+    if len(points)!=9:
+        print("TOUCHQA_TRACE_COUNT",len(points))
+        emit("LAST",picture)
+        raise RuntimeError("Require nine guest Wayland touch events")
+    ordered=[]
+    for x,y in points[-5:]:
+        dot=min(feedback,key=lambda point:math.dist(point,(x,y)))
+        require(math.dist(dot,(x,y))<=1.5,"Rendered feedback did not match the Wayland contact")
+        ordered.append(dot)
+        feedback.remove(dot)
+    report={"rotation":angle,"backend":"rust-wayland","window":[800,480],"panel":[800,480],
+            "commands":commands,"native_sha256":digest,"controls":list(PANEL),
+            "matrix":matrix,"production_matrix":expected,"setup_by_touch":True,"touches":points,
+            "readings":ordered,"distances":[math.dist(a,b) for a,b in zip(PANEL,points[-5:])],
+            "output":[s.strip() for s in mode.splitlines() if "current" in s or "Transform:" in s],
+            "packages":versions}
     print("TOUCHQA_RESULT",json.dumps(report),flush=True)
     for key,image in stages.items():
         emit("STAGE_"+key,image)
-    emit("PNG",data)
+    emit("PNG",picture)
     print("TOUCHQA_COMPLETE",flush=True)
 
 
-def main():
-    angle=guard()
-    uid=pwd.getpwnam("deskpet-display").pw_uid
-    runtime=Path(f"/run/user/{uid}")
-    report=runtime/"touch-report.json"
-
-    def state():
-        if report.exists() and not report.is_symlink() and report.stat().st_size<16000:
-            return json.loads(report.read_text())
-        return {}
-
-    def capture():
-        name=runtime/"touch-final.png"
-        subprocess.run(["runuser","-u","deskpet-display","--","env",f"XDG_RUNTIME_DIR={runtime}",
-                        "WAYLAND_DISPLAY=wayland-0","grim",str(name)],check=True,timeout=20)
-        data=name.read_bytes()
-        require(data[:8]==b"\x89PNG\r\n\x1a\n" and len(data)<250000,"Unexpected PNG")
-        print("TOUCHQA_PNG_BEGIN")
-        for line in base64.encodebytes(data).decode().splitlines():
-            print(line)
-        print("TOUCHQA_PNG_END")
-
-    with portrait_device() as tap:
-        if "deskpet.osflow=1" in Path("/proc/cmdline").read_text().split():
-            return in_appliance(tap,uid,runtime)
-        for _ in range(400):
-            current=state()
-            if current.get("window")==[800,480] and current.get("panel")==[800,480]:
-                break
-            time.sleep(.5)
-        require(current.get("window")==[800,480] and current.get("panel")==[800,480],
-                "No 800x480 Qt surface")
-        cfg=ET.parse(runtime/"deskpet-labwc/rc.xml").getroot()
-        matrix=cfg.findtext("./libinput/device[@category='touch']/calibrationMatrix")
-        require(matrix and cfg.find("./touch").get("mouseEmulation")=="no","Touch configuration")
-        print("TOUCHQA_MATRIX",matrix)
-        versions=subprocess.check_output(["dpkg-query","-W","-f="+chr(36)+"{Package}="+chr(36)+"{Version} ",
-                                          "labwc","libinput10","libevdev2","qt6-wayland"],text=True)
-        print("TOUCHQA_PACKAGES",versions)
-        print("TOUCHQA_LABWC",subprocess.check_output(["pgrep","-u",str(uid),"-x","labwc"],text=True).strip())
-        require(tuple(tuple(p) for p in current["controls"])==PANEL,"Unexpected diagnostic geometry")
-        for ordinal,(x,y) in enumerate(PANEL,1):
-            # Physical scan-out coordinates are confirmed independently by the host.
-            u,v=(y,800-x) if angle==90 else (480-y,x)
-            time.sleep(.7)
-            print("TOUCHQA_SCAN",ordinal,u,v,flush=True)
-            time.sleep(2.5)
-            tap(ordinal,u,v)
-            for _ in range(55):
-                current=state()
-                if len(current.get("readings",()))==ordinal:
-                    break
-                time.sleep(.1)
-            print("TOUCHQA_OBS",ordinal,current.get("readings"),flush=True)
-            if len(current.get("readings",()))!=ordinal:
-                print("TOUCHQA_FAILED_SAMPLE",json.dumps(current))
-                capture()
-                raise RuntimeError("Touch did not reach the production checker")
-        current["matrix"]=matrix
-        current["packages"]=versions.strip()
-        print("TOUCHQA_RESULT",json.dumps(current),flush=True)
-        time.sleep(1)
-        capture()
-        print("TOUCHQA_COMPLETE",flush=True)
-
-
 if __name__=="__main__":
-    guard()
+    angle=guard()
+    control="deskpet.identitycontrol=1" in Path("/proc/cmdline").read_text().split()
+    uid=pwd.getpwnam("deskpet-display").pw_uid
     try:
-        main()
+        with portrait_device() as tap:
+            exercise(tap,uid,Path(f"/run/user/{uid}"),angle,control)
     except Exception:
-        uid=pwd.getpwnam("deskpet-display").pw_uid
         for ids in (["_UID="+str(uid)],["-u","deskpet-kiosk.service","-u","deskpet.service"]):
-            subprocess.run(["journalctl","-b",*ids,"-o","cat","--no-pager","-n","30"],check=False)
+            subprocess.run(["journalctl","-b",*ids,"-o","cat","--no-pager","-n","24"],check=False)
         raise

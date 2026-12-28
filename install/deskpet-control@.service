@@ -3,7 +3,7 @@ Description=DeskPet restricted device control
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskpet/control.py
+ExecStart=/usr/local/lib/deskpet/deskpet-control
 StandardInput=socket
 StandardOutput=socket
 StandardError=null
@@ -12,6 +12,7 @@ UMask=0077
 NoNewPrivileges=yes
 ProtectHome=yes
 ProtectSystem=strict
+ReadWritePaths=-/opt/deskpet/.ota
 PrivateDevices=yes
 PrivateTmp=yes
 ProtectControlGroups=yes
@@ -23,5 +24,5 @@ RestrictAddressFamilies=AF_UNIX
 CapabilityBoundingSet=
 LimitCORE=0
 RuntimeMaxSec=43
-MemoryMax=64M
+MemoryMax=160M
 TasksMax=6

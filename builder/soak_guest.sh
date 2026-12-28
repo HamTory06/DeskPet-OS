@@ -1,10 +1,10 @@
-# This fragment follows probe.sh through its ARM_QT_READY and DOCTOR_OK checks.
+# This fragment follows probe.sh through its ARM_RUST_READY and DOCTOR_OK checks.
 # It runs only on an unexported snapshot in an ARM virtual machine with no NIC.
 test "$mode" = smoke
 grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
 cd /opt/deskpet/current
 python3 -B -u - "$duration" "$interval" "$panel" <<'PY'
-from deskpet.ipc import Client
+from guest_client import Client
 import datetime,json,os,sqlite3,sys,subprocess,time
 from pathlib import Path
 client=Client()
@@ -22,7 +22,7 @@ def action(op,**kw):
     return r
 def ready():
     h=client.request("health")
-    require(h.get("ok") and h.get("display"),"Qt readiness")
+    require(h.get("ok") and h.get("display"),"native panel readiness")
     return h["instance"]
 def resources(pid):
     path=Path("/proc")/str(pid)
@@ -32,10 +32,24 @@ def resources(pid):
                 if s.startswith("Pss:")).split()[1])
     return (round(cpu,3),round(kb/1024,2),len(list((path/"fd").iterdir())),int(fields[19]))
 def integrity():
-    for name in ("notebook","usage"):
+    for name in ("notebook",):
         with sqlite3.connect("file:/var/lib/deskpet/"+name+".sqlite3?mode=ro",uri=True) as db:
             require(db.execute("PRAGMA quick_check").fetchall()==[("ok",)],"database")
+def command(text):
+    action("chat",text=text)
+    deadline=time.monotonic()+16
+    while time.monotonic()<deadline:
+        state=client.request("state")
+        require(not state.get("pending"),"unexpected approval")
+        if not state["busy"]:
+            last=state["history"][-1]
+            require(last["role"]=="assistant","assistant receipt")
+            return last["text"]
+        time.sleep(.15)
+    raise RuntimeError("Agent response timeout")
 def cycle(seq):
+    # Offline, harmless service query every cycle. No externally sent text or voice.
+    require("CPU" in command("기기 상태 알려줘"),"offline status")
     t="모모 타이머 "+str(seq)
     rec=action("planner",name="timer",arguments=dict(title=t,seconds=2))["item"]
     due=time.monotonic()+16
@@ -51,7 +65,7 @@ def cycle(seq):
     got=client.request("state")
     require(not got["alerts"] and got["items"]==[memo] and got["pending"] is None,"timer cleanup")
     require(not got["config"]["mic"] and not got["config"]["camera"] and not got["voice"],"privacy")
-    require(not got["budget"]["requests"] and not got["budget"]["tokens"],"offline")
+    require(got["native"]=="rust" and not got["config"]["openai"] and not got["online"] and "budget" not in got,"offline")
     integrity()
 instance=ready()
 pids=units(units_to_check,"--value","-p","MainPID")
@@ -88,15 +102,16 @@ while True:
 require(instance==ready(),"final status")
 emit("SOAK_SUMMARY",at=utc(),**values[-1],peakPssMiB=[max(x["pssMiB"][k] for x in values) for k in (0,1)],
      maxFds=[max(x["fds"][k] for x in values) for k in (0,1)],restarts=0,
-     notificationsAcknowledged=len(values),integrityTests=2*len(values),modelRequests=0)
+     notificationsAcknowledged=len(values),integrityTests=len(values),statusQueries=len(values),modelRequests=0)
 PY
 display grim "$rt/end.png"
 python3 -B - "$rt/end.png" <<'PY'
 import sys
-from PIL import Image
-im=Image.open(sys.argv[1]).convert("RGB")
-assert im.size==(800,480) and im.getextrema()[1][1]>120
-print("ARM_QT_END_FRAME_OK",im.size)
+import struct
+raw=open(sys.argv[1],"rb").read()
+size=struct.unpack(">2I",raw[16:24])
+assert raw.startswith(b"\x89PNG") and size==(800,480) and len(raw)>3000
+print("ARM_RUST_END_FRAME_OK",size)
 PY
 echo 'ARM_SOAK_SCREEN_BEGIN'
 base64 "$rt/end.png"

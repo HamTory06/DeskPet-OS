@@ -1,88 +1,162 @@
 #!/bin/bash
+# Only in the VM's disposable overlay. Never operate on a physical Pi.
 set -euo pipefail
-export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 SYSTEMD_PAGER=cat SYSTEMD_COLORS=0
+export LC_ALL=C.UTF-8 SYSTEMD_PAGER=cat SYSTEMD_COLORS=0
 grep -qw 'deskpet.viewer=1' /proc/cmdline
 grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
 test "$(findmnt -n -o SOURCE /)" = /dev/vda2
-cd /opt/deskpet/current
 echo "MOMO_QA_START $(uname -m)"
-idnum=$(id -u deskpet-display)
-report() {
-    systemctl is-active deskpet.service deskpet-kiosk.service deskpet.target || :
-    systemctl --failed --plain --no-legend | head -12 || :
-    journalctl -b -u deskpet.service -u deskpet-kiosk.service -u deskpet-recover.service \
-        -n 25 --no-pager -o cat || :
-    journalctl -b _UID="$idnum" -n 12 --no-pager -o cat || :
-    ls -l /dev/dri /dev/input || :
-    loginctl list-sessions --no-legend || :
-}
+
+momo=/opt/deskpet/current/momo
+ipc=/run/deskpet-session/momo.sock
+app_uid=$(id -u deskpet)
+display_uid=$(id -u deskpet-display)
+diagnostic=no
+if grep -qw 'deskpet.qa=1' /proc/cmdline; then diagnostic=yes; fi
+
 on_exit() {
     rc=$?
     if [ "$rc" != 0 ]; then
         echo MOMO_QA_FAILED
-        if grep -qw 'deskpet.qa=1' /proc/cmdline; then report; fi
+        if [ "$diagnostic" = yes ]; then
+            systemctl is-active deskpet.target deskpet.service deskpet-kiosk.service || :
+            systemctl --failed --plain --no-legend | head -12 || :
+            journalctl -b -u deskpet.service -u deskpet-kiosk.service -u deskpet-recover.service \
+                -n 25 --no-pager -o cat || :
+            journalctl -b _UID="$display_uid" -n 12 --no-pager -o cat || :
+            ls -l /dev/dri /dev/input || :
+            loginctl list-sessions --no-legend || :
+        fi
     fi
 }
 trap on_exit EXIT
-for n in 1 2 3 4; do
-    if python3 -B - <<'PY'
-from deskpet.ipc import Client
-import time
-for _ in range(16):
-    try:
-        if Client().request("health").get("display"):
-            raise SystemExit(0)
-    except Exception:
-        pass
-    time.sleep(1)
-raise SystemExit(1)
-PY
-    then break; fi
-    if grep -qw 'deskpet.qa=1' /proc/cmdline; then report; fi
+test "$app_uid" != 0
+test "$display_uid" != 0
+test "$(readlink /opt/deskpet/current)" = releases/1.0.1
+test "$(cat /opt/deskpet/current/VERSION)" = 1.0.1
+test "$(stat -c %u:%a "$momo")" = 0:755
+test "$(od -An -tx1 -N6 "$momo" | tr -d ' \n')" = 7f454c460201
+test "$(od -An -tx1 -j18 -N2 "$momo" | tr -d ' \n')" = b700
+test "$(runuser -u deskpet -- "$momo" --version)" = 1.0.1
+
+ready=no
+for _ in {1..110}; do
+    if [ -S "$ipc" ] && health=$(timeout 10 runuser -u deskpet -- "$momo" --health 2>/dev/null); then
+        if [[ $health == *'"ok":true'* && $health == *'"display":true'* &&
+              $health == *'"version":"1.0.1"'* && $health == *'"native":"rust"'* ]]; then
+            ready=yes
+            break
+        fi
+    fi
+    sleep 1
 done
+test "$ready" = yes
 systemctl is-active --quiet deskpet.target
 systemctl is-active --quiet deskpet.service
 systemctl is-active --quiet deskpet-kiosk.service
-panel=$(pgrep -u "$idnum" -f '^/usr/bin/python3 -B -s -m deskpet --panel$' | head -1)
-test -n "$panel"
-grep -q 'libQt6Widgets.so' "/proc/$panel/maps"
-grep -q 'libQt6Gui.so' "/proc/$panel/maps"
-if grep -qiE 'Qt.*WebEngine|webkit|chromium|firefox' "/proc/$panel/maps"; then exit 3; fi
-test "$idnum" != 0
-test "$(id -u deskpet)" != 0
-test -S /run/deskpet-session/momo.sock
-test "$(stat -c %a /run/deskpet-session/momo.sock)" = 660
-test -z "$(ss -Hlnpt | grep -E 'python|:9174\b'||:)"
-echo "MOMO_QA_NATIVE Qt6Widgets AF_UNIX"
-runuser -u deskpet-display -- env XDG_RUNTIME_DIR="/run/user/$idnum" WAYLAND_DISPLAY=wayland-0 wlr-randr
-python3 -B - <<'PY'
-from deskpet.ipc import Client
-from pathlib import Path
-client = Client()
-assert client.request("health").get("display")
-assert sorted(x.name for x in Path("/sys/class/net").iterdir()) == ["lo"]
-assert not any(Path("/dev").glob("video*"))
-assert not Path("/dev/snd").exists()
-print("MOMO_QA_READY no-nic no-camera no-audio", flush=True)
-if "deskpet.qa=1" in Path("/proc/cmdline").read_text().split():
-    import time
-    previous=None
-    checked_note=False
-    for _ in range(380):
-        try:
-            s=client.request("state")
-        except Exception:
-            break
-        assert not s["simulator"] and not s["config"]["openai"]
-        assert not s["config"]["mic"] and not s["config"]["camera"]
-        assert s["budget"]["requests"]==0 and s["budget"]["tokens"]==0
-        state=(int(s["setup"]),len(s["items"]),(s.get("pending") or {}).get("kind","none"))
-        if state!=previous:
-            print("MOMO_QA_STATE", *state, flush=True)
-            previous=state
-        if (not checked_note and len(s["items"])==1 and
-                s["items"][0]["kind"]=="note" and s["items"][0]["title"]=="모모"):
-            print("MOMO_QA_NOTE_OK", flush=True)
-            checked_note=True
-        time.sleep(.6)
-PY
+systemctl show -p ExecStart --value deskpet-kiosk.service | grep -Fq -- 'momo --session'
+test "$(stat -c %a "$ipc")" = 660
+test "$(stat -c %u "$ipc")" = "$app_uid"
+test -z "$(ss -Hlnpt |grep -E 'momo|:9174\b'||:)"
+
+# Distinguish the installed executable from the VM-only display and input devices.
+real=$(readlink -f "$momo")
+check_momo() {
+    local uid=$1 flag=$2 pid
+    pid=$(pgrep -u "$uid" -f "^/opt/deskpet/current/momo --$flag$" | head -1)
+    test -n "$pid"
+    test "$(readlink "/proc/$pid/exe")" = "$real"
+    if grep -qiE 'libpython|webkit|chromium|firefox' "/proc/$pid/maps"; then exit 3; fi
+}
+check_momo "$app_uid" service
+check_momo "$display_uid" present
+check_momo "$display_uid" panel
+pgrep -u "$display_uid" -x labwc >/dev/null
+echo "MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX"
+echo "MOMO_QA_RELEASE $(sha256sum "$momo" | cut -d' ' -f1)"
+display=$(runuser -u deskpet-display -- env XDG_RUNTIME_DIR="/run/user/$display_uid" WAYLAND_DISPLAY=wayland-0 wlr-randr)
+grep -Eq '^(Virtual|Unknown)-[0-9]+' <<<"$display"
+grep -Eq '800x480 px.*current' <<<"$display"
+grep -Fq 'Transform: normal' <<<"$display"
+test "$(ls -1 /sys/class/net)" = lo
+test ! -e /dev/snd
+if compgen -G '/dev/video*' >/dev/null; then exit 3; fi
+echo "MOMO_QA_READY no-nic no-camera no-audio"
+
+# In ordinary interactive sessions we never ask for the user's notebook.
+if [ "$diagnostic" != yes ]; then exit 0; fi
+# A synthetic, empty profile and a fixed single-note fixture are required for the
+# headless check. OpenBSD nc connects only to the private AF_UNIX socket. No
+# credentials, record text or raw JSON are logged. The probe can only read state.
+command -v nc >/dev/null
+previous=
+noted=no
+last_locale=
+catalogue=no
+receipt=no
+for _ in {1..360}; do
+    if ! data=$(printf '%s\n' '{"op":"state"}' | timeout 5 nc -N -U "$ipc" | head -c 65537); then
+        break
+    fi
+    test -n "$data" || break
+    test "${#data}" -le 65536
+    [[ $data != *$'\n'* && $data == *'"simulator":false'* &&
+       $data == *'"version":"1.0.1"'* && $data == *'"native":"rust"'* &&
+       $data == *'"camera":false'* && $data == *'"mic":false'* &&
+       $data == *'"openai":false'* ]]
+    if [ "$catalogue" = no ]; then
+        count=$(grep -oE '"id":"(os_status|os_control|planner|search|local)\.[A-Za-z_.]+"' <<<"$data" | sort -u | wc -l)
+        test "$count" = 86
+        echo "MOMO_QA_CATALOG $count"
+        catalogue=yes
+    fi
+    case "$data" in
+        *'"setup":true'*) setup=1 ;;
+        *'"setup":false'*) setup=0 ;;
+        *) exit 4 ;;
+    esac
+    case "$data" in
+        *'"language":"ko"'*) locale=ko ;;
+        *'"language":"en"'*) locale=en ;;
+        *'"language":"ja"'*) locale=ja ;;
+        *'"language":"zh-CN"'*) locale=zh-CN ;;
+        *) exit 4 ;;
+    esac
+    case "$data" in
+        *'"items":[]'*) n=0 ;;
+        *)
+            # Native JSON is compact. The synthetic note has no nested values.
+            note='\"items\":\[\{[^{}]*\}\]'
+            [[ $data =~ $note && $data == *'"kind":"note"'* && $data == *'"title":"모모"'* ]]
+            n=1 ;;
+    esac
+    case "$data" in
+        *'"pending":null'*) pending=none ;;
+        *'"pending":{'*'"kind":"power"'*) pending=power ;;
+        *) exit 4 ;;
+    esac
+    state="$setup $n $pending"
+    if [ "$state" != "$previous" ]; then
+        echo "MOMO_QA_STATE $state"
+        previous=$state
+    fi
+    if [ "$last_locale" != "$locale" ]; then
+        echo "MOMO_QA_LANGUAGE $locale"
+        last_locale=$locale
+    fi
+    if [ "$setup $n $pending" = '1 0 none' ] && [ "$receipt" = no ]; then
+        if [[ $data == *'"history":[]'* ]]; then
+            echo MOMO_QA_IDLE_NO_REQUEST
+        elif [[ $data == *'"text":"기기 상태 알려줘"'* && $data == *'"role":"user"'* &&
+                $data == *'"role":"assistant"'* && $data == *'"text":"DeskPet OS 1.0.1'* &&
+                $data == *'CPU '* && $data == *'RAM '* ]]; then
+            echo MOMO_QA_LOCAL_HEALTH_REPLY
+            receipt=yes
+        fi
+    fi
+    if [ "$n" = 1 ] && [ "$noted" = no ]; then
+        echo MOMO_QA_NOTE_OK
+        noted=yes
+    fi
+    sleep .4
+done

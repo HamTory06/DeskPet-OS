@@ -1,0 +1,31 @@
+[package]
+name = "deskpet-panel"
+version = "1.0.0"
+edition = "2021"
+description = "DeskPet OS native 800x480 display and touch client"
+publish = false
+
+[lib]
+name = "deskpet_panel"
+path = "src/lib.rs"
+
+[dependencies]
+ab_glyph = "0.2"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+deskpet-system = { path = "../system" }
+jpeg-decoder = { version = "0.3", default-features = false }
+pinyin = { version = "0.11", default-features = false, features = ["plain", "heteronym"] }
+serde_json = "1"
+softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen"] }
+svgtypes = "0.15"
+tiny-skia = "0.11"
+unicode-segmentation = "1"
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "wayland", "wayland-dlopen"] }
+
+[target.'cfg(windows)'.dependencies]
+clipboard-win = "5"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_Controls_Dialogs", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading"] }
+
+[target.'cfg(target_os="linux")'.dependencies]
+libc = "0.2"

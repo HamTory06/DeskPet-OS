@@ -1,13 +1,29 @@
-# DeskPet OS 1.0 네이티브 화면 규약
+# 전용 화면과 실행 파일
 
-Pi 5의 전용 OS 화면은 PySide6의 Qt Widgets와 QPainter로 렌더링한다. QtWebEngine, WebView, HTML, 자바스크립트, Chromium, localhost HTTP 서버를 제품에서 사용하지 않는다. Pi에서는 입력과 회전을 처리하는 전용 labwc Wayland 세션만 실행한다. PC 시뮬레이터는 독립 네이티브 창을 연다.
+전원을 켜면 Pi 펌웨어와 Linux가 Raspberry Pi OS를 올리고 DeskPet 전용 부팅 대상으로 진입합니다. Plymouth가 모모 부팅 그림을 표시합니다. systemd와 labwc가 전체 화면 Wayland 세션을 만들고 Rust 화면을 자동 실행합니다.
+
+![모모의 얼굴과 독](evidence/rust-dock.png)
 
 ## 프로그램 경계
 
-- deskpet.native_ui.MomoWindow(bridge, *, simulator=True) 생성 후 native_main이 showFullScreen(Pi) 또는 show(PC), bridge.start()를 실행한다. 창을 닫을 때 네이티브 오디오를 해제하고 native_main이 bridge.close() 호출을 담당한다.
-- bridge.stateChanged.connect(slot)에서 상태 dict를 받고, bridge.event.connect(slot)에서 {type:...} 이벤트 한 건을 받는다. 두 시그널 모두 GUI 스레드에서 전달한다. bridge.refresh()로 상태 재조회, bridge.ready()로 첫 프레임 표시를 한 번 알린다. 30초 이내 주기적 상태 확인은 브리지에서 맡는다.
-- bridge.request(action: str, data: dict | None = None, done=None, failed=None)는 비동기다. 정상 응답의 done(result: dict)에는 ok=true가 포함된다. 처리 실패는 failed(message: str)로 전달한다. 이벤트의 refresh는 브리지가 최신 상태를 가져오는 동작까지 담당한다. 승인 제안은 즉시 pending으로 반환될 수 있다. 카메라와 음성은 데이터 전송 허용 여부와 실제 사용 상태를 구분한다.
-- MomoWindow의 ui.call(...)은 같은 인자를 사용한다. 각 화면은 내부에서 이 어댑터를 통해 요청한다. native_audio.NativeAudio는 ui.call을 사용한다.
-- 상태와 요청·이벤트의 나머지 이름은 CONTRACT.md의 수첩, 설정, 음성 계약을 따른다. pcm은 Base64 PCM16LE mono 24kHz, 160ms 단위 7680바이트. played는 ms를 전달한다. 동의창과 input_hold.active가 모두 해제된 후에만 입력을 재개한다.
-- Pi는 서비스 소유의 파일 소켓을 쓰고 연결자 UID와 메시지 크기를 확인한다. Windows는 동일한 앱과 로컬 스레드 큐를 사용한다. 네트워크를 열지 않아도 기기 기능을 전부 사용할 수 있다. 인터넷은 승인한 외부 API와 MCP 통신에 필요하다.
-- Python 3.11 이상, Qt 6.8.2 이상. 공식 Raspberry Pi OS Lite Trixie 64비트와 Windows x64를 대상으로 한다. 개발과 시험은 키나 개인 데이터가 없는 전용 폴더를 사용한다.
+| 실행 파일 | 역할 |
+|---|---|
+| `/opt/deskpet/current/momo --service` | 대화·도구 실행, 수첩·알림, 승인, 네트워크·개인정보 설정 |
+| `momo --session` 및 `--present` | 전용 compositor와 출력 장치 확인, 회전과 터치 입력 설정 |
+| `momo --panel` | Wayland 화면, 자판·설정·수첩·독, 오디오 입력과 출력 |
+| `deskpet-control` | systemd가 허용된 제어 요청마다 실행하는 보조 프로그램 |
+| `deskpet-admin` | 기기 진단과 기존 OS 부팅 구성 보존·복구 |
+| `deskpet-update` | 서명 검증, 앱 교체, 비정상 종료 복구 |
+| `DeskPet-Simulator.exe` | 동일한 비서·화면을 한 Windows 프로세스에서 실행 |
+
+모모는 Rust의 winit으로 입력과 창을 처리하고 tiny-skia, ab_glyph, softbuffer로 800×480 프레임을 그립니다. 화면은 모델의 HTML이나 JavaScript를 실행하지 않습니다. Pi 패널은 Unix 도메인 소켓을 통해 별도 비서 프로세스에 연결하고 PC는 프로세스 내 채널을 사용합니다. 터치 좌표와 운영체제의 마이크 모듈을 제외하면 같은 UI 동작을 공유합니다.
+
+## 언어 구성
+
+DeskPet 전용 서비스·사용자 화면·수첩·MCP·AI 연결·기기 제어·업데이트와 PC 시뮬레이터는 Rust입니다. Raspberry Pi OS의 Linux 커널·펌웨어, systemd, Wayland, NetworkManager와 ALSA는 원래 시스템 구성 요소를 사용합니다. 기반 OS에는 cloud-init과 함께 쓰이는 시스템 Python 등 배포판 패키지가 있습니다.
+
+이미지 조립·압축·시험·배포는 호스트의 Python 및 셸로 진행합니다. Windows에서 ARM64 이미지를 여는 선택형 VM 도구는 C# 시작 프로그램과 WSL용 호스트 도구를 사용합니다. 배포용 모모 실행에는 Python, PySide6, 웹 브라우저나 가상 머신이 필요하지 않습니다. [분리된 시뮬레이터](docs/SIMULATOR.md)와 [이미지 가상 부팅](docs/VM.md)의 차이를 확인하세요.
+
+## 성능 비교 범위
+
+[렌더링 시험](tests/performance/README.md)은 기존 배포판의 얼굴과 새 Rust 얼굴을 동일한 크기의 메모리 버퍼에 그립니다. 실제 LCD 프레임률·터치 지연·부팅·인터넷과 모델 추론 시간을 포함하지 않습니다. 수치와 조건은 [시험 보고서](TEST_REPORT.md)에 있습니다.

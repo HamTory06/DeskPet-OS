@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import re
 import socket
 import struct
 import time
@@ -73,7 +74,7 @@ class Monitor:
         print("FRAME",name,800,480,flush=True)
 
     def watch_boot(self, console):
-        """Read the virtual GPU only before the Qt panel can start."""
+        """Read the virtual GPU only before the native panel can start."""
         start=time.monotonic()
         while time.monotonic()-start<145:
             if b"MOMO_QA_START" in console.read_bytes():
@@ -153,27 +154,52 @@ def exercise(work,process,out,started,source_sha,raw_sha):
         seen_splash=controller.watch_boot(console)
         marker("MOMO_QA_READY no-nic no-camera no-audio",230)
         ready=time.monotonic()-started
-        marker("MOMO_QA_NATIVE Qt6Widgets AF_UNIX",5)
+        marker("MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX",8)
+        marker("MOMO_QA_CATALOG 86",15)
         marker("MOMO_QA_STATE 0 0 none",15)
+        marker("MOMO_QA_LANGUAGE ko",12)
         m=controller
         pointer,=m.command("query-mice")
         if not pointer["absolute"] or not pointer["current"] or "Virtio Tablet" not in pointer["name"]:
             raise ValueError("절대 좌표 입력 장치가 준비되지 않았습니다.")
-        blue="006bea"
-        selected="0b75f6"
-        menu=((326,206,"000000"),(235,431,"212636"),(650,27,"303342"))
+        blue="0e6bdb"
+        selected="0f6ddd"
+        menu=((326,206,"000000"),(235,431,"283b40"),(650,27,"000000"))
         notes=((682,30,blue),(152,287,selected))
         editor=((655,437,blue),(8,70,"f5f6fa"))
-        power=((150,419,selected),(269,350,"e8ebf2"))
-        settings=((152,104,selected),(686,35,"fcfcfe"))
-        m.until("01-welcome",(405,272,blue),(8,70,"2b4fbe"))
+        power=((150,419,selected),(269,350,"fbfbfd"))
+        settings=((152,104,selected),(709,32,"ffffff"))
+        welcome=((577,275,blue),(163,176,"080809"))
+        m.until("01-welcome",*welcome)
+        for i,(tag,x,y) in enumerate([("en",539,227),("ja",245,291),("zh-CN",535,291),("ko",245,227)]):
+            m.click(636,85)
+            m.until("01a-language" if i==0 else "",(198,180,"ffffff"),(321,332,"ffffff"))
+            m.click(x,y)
+            marker("MOMO_QA_LANGUAGE "+tag,15,2 if tag=="ko" else 1)
+            m.until("01"+chr(ord("b")+i)+"-"+tag,*welcome)
         m.click(566,280)
         m.until("02-wifi",(657,47,blue),(625,53,"f4f3f6"))
         m.click(721,57)
-        m.until("03-api",(629,55,blue),(8,70,"2b4fbe"))
+        m.until("03-api",(628,55,blue),(725,420,blue))
         m.click(700,57)
         marker("MOMO_QA_STATE 1 0 none",12)
         m.until("04-face",*menu)
+        m.click(744,33)
+        m.until("04a-control",(470,151,"f7ca65"),(423,226,"6c92e2"),(95,300,"172335"))
+        m.click(281,309)
+        m.until("04b-capabilities",(76,194,"ffffff"),(514,131,"ffffff"),(487,42,"ffffff"),(230,181,"e8eef8"))
+        m.click(393,132)
+        m.until("04c-draft",(662,426,blue),(233,418,"ffffff"),(54,40,"ff5f57"))
+        idle=console.read_bytes().count(b"MOMO_QA_IDLE_NO_REQUEST")
+        marker("MOMO_QA_IDLE_NO_REQUEST",12,idle+1)
+        # The only request submitted is a predefined read-only command in a
+        # disposable, credential-free guest with no network device.
+        m.click(710,429)
+        marker("MOMO_QA_LOCAL_HEALTH_REPLY",22)
+        time.sleep(.6)
+        m.capture("04d-local-health")
+        m.click(54,40)
+        m.until("",*menu)
         m.click(396,408)
         m.until("05-book",(682,30,blue),(152,104,selected))
         m.click(80,291)
@@ -187,7 +213,7 @@ def exercise(work,process,out,started,source_sha,raw_sha):
         m.click(396,408)
         m.until("05c-return",*notes)
         m.click(706,40)
-        m.until("",*editor)
+        m.until("05d-editor",*editor)
         m.click(457,102)
         m.until("06-keyboard",(702,42,blue),(86,431,blue))
         for x,y in ((59,299),(485,297),(59,299),(485,297)):
@@ -200,14 +226,15 @@ def exercise(work,process,out,started,source_sha,raw_sha):
         m.click(54,40)
         m.until("",*menu)
         m.click(605,406)
-        m.until("",*settings)
+        m.until("08a-settings",*settings)
         m.click(75,438)
         m.until("09-power",*power)
         m.click(645,345)
         marker("MOMO_QA_STATE 1 1 power",10)
         time.sleep(.6)
         m.capture("10-confirm")
-        m.escape()
+        m.click(517,389)
+        marker("MOMO_QA_STATE 1 1 none",12,2)
         m.until("",*power)
         m.click(350,345)
         marker("MOMO_QA_STATE 1 1 power",10,2)
@@ -216,7 +243,9 @@ def exercise(work,process,out,started,source_sha,raw_sha):
         m.click(652,387)
         marker("MOMO_VIEWER_HANDOFF",100,2)
         marker("MOMO_QA_READY no-nic no-camera no-audio",270,2)
-        marker("MOMO_QA_NATIVE Qt6Widgets AF_UNIX",5,2)
+        marker("MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX",8,2)
+        marker("MOMO_QA_CATALOG 86",15,2)
+        marker("MOMO_QA_LANGUAGE ko",15,3)
         marker("MOMO_QA_NOTE_OK",12,2)
         m.capture("12-booted")
         if m.guest_resets!=1:
@@ -241,11 +270,20 @@ def exercise(work,process,out,started,source_sha,raw_sha):
         code=process.wait(timeout=45)
         if code:
             raise ValueError("가상 머신 종료 코드가 0이 아닙니다.")
+        release_hashes=re.findall(rb"MOMO_QA_RELEASE ([0-9a-f]{64})",console.read_bytes())
+        if len(release_hashes)!=2 or len(set(release_hashes))!=1:
+            raise ValueError("재시작 전후의 앱 해시가 일치하지 않습니다.")
         report={
             "captured_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "guest":"DeskPet OS 1.0, QEMU virt, AArch64, Virtio GPU 800x480, SDL dummy",
+            "guest":"DeskPet OS 1.0.1, QEMU virt, AArch64, Virtio GPU 800x480, SDL dummy",
             "guest_kernel":"6.12.122+deb13-arm64",
-            "panel_runtime":"Qt 6 Widgets","panel_transport":"AF_UNIX 0660","webengine_loaded":False,
+            "panel_runtime":"Rust / Wayland","native_version":"1.0.1",
+            "installed_session":"momo --session / labwc / momo --present / momo --panel",
+            "momo_sha256":release_hashes[0].decode("ascii"),
+            "panel_transport":"AF_UNIX 0660","webengine_loaded":False,
+            "languages_selected":["ko","en","ja","zh-CN","ko"],"language_after_reboot":"ko",
+            "catalogue_rows":86,"control_center":True,"draft_without_submission":True,
+            "sent_readonly_health_request":True,"local_health_response":True,
             "source_sha256":source_sha,"raw_sha256":raw_sha,
             "input":pointer["name"],"click_count":m.clicks,"esc_count":m.keys,
             "zoom_restore":True,"minimise_dock_restore":True,"red_close":True,
@@ -253,7 +291,7 @@ def exercise(work,process,out,started,source_sha,raw_sha):
             "first_frame_ready_s":round(ready,2),"elapsed_s":round(time.monotonic()-started,2),
             "guest_poweroff":m.shutdown,"guest_reboots":m.guest_resets,"setup_initial":False,"setup_finished":True,
             "physical_devices":[],"network_interfaces":["lo"],
-            "guest_model_requests":0,"saved_note_title":"모모","note_readback":True,"note_after_reboot":True,
+            "saved_note_title":"모모","note_readback":True,"note_after_reboot":True,
             "qmp_png_sha256":m.pictures
         }
         print("PASS",m.clicks,"tablet clicks",m.keys,"Esc",round(ready,2),"s to readiness",flush=True)

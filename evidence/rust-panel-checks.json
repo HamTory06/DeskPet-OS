@@ -1,0 +1,281 @@
+{
+  "measured_kst": "2026-12-28T18:56:22+09:00",
+  "scope_ko": "Windows x86-64에서 800 × 480 Rust 소프트웨어 화면을 렌더링하고 마우스와 터치 제어 좌표를 메모리에서 전달했다. 서비스·OAuth·검색·대화 응답·음성·카메라와 수첩은 합성 입력을 사용했다. 계정, 실물 주변 장치, 유료 요청과 사용자 데이터 접근은 없다.",
+  "commands": [
+    "cargo clippy --manifest-path rust/runtime/Cargo.toml --test panel_bridge --locked --no-deps -- -D warnings",
+    "cargo fmt --manifest-path rust/panel/Cargo.toml -- --check",
+    "cargo clippy --manifest-path rust/panel/Cargo.toml --release --all-targets --locked --no-deps -- -D warnings",
+    "cargo test --manifest-path rust/panel/Cargo.toml --release --locked --lib -- --test-threads=1",
+    "cargo test --manifest-path rust/runtime/Cargo.toml --locked --test panel_bridge -- --test-threads=1",
+    "cargo run --manifest-path rust/panel/Cargo.toml --release --locked --example render -- <new-output-directory> <scene> ..."
+  ],
+  "tests_passed": 36,
+  "tests_failed": 0,
+  "strict_clippy": true,
+  "bridge_strict_clippy": true,
+  "locales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN"
+  ],
+  "source_keys": 791,
+  "base_labels": 585,
+  "controls_labels": 72,
+  "service_labels": 134,
+  "capabilities_per_locale": 86,
+  "providers": [
+    "OpenAI Realtime",
+    "Claude",
+    "Gemini",
+    "Gateway",
+    "LM Studio",
+    "Ollama"
+  ],
+  "bridge_tests_passed": 8,
+  "bridge_open_routes": 25,
+  "bridge_tests_failed": 0,
+  "bridge_test_sha256": "1688e4c2ec89e5d2db9da64be4a7d2552bd4790c60dd3fc4c8c9ec7c42aa2d57",
+  "bridge_scope_ko": "별도 Bridge 시험 8건은 모의 오디오와 임시 계정에서 실제 로컬 비서 서비스·패널 간 메시지를 교환했다. 25개 화면 이동 확인, 초안 작성 후 명시적 전송, 키 입력과 편집 보호, 미설정 제공자 폼, Wi-Fi와 마이크의 별도 확인, 요청 식별자 검증이 포함된다. 모델 선택창은 로컬 127.0.0.1 시험 서버에 승인한 목록을 1번만 요청하는지와 미적용 상태 유지를 확인했다.",
+  "cross_platform_scope_ko": "Windows에서 기기 모드 31개 장면과 Windows 실행 파일의 시뮬레이터 모드 31개 장면을 각 4개 언어로 렌더링했다. 두 모드 모두 합성 자료를 쓰며, 네트워크·권한·모의 디스플레이·전원 설정의 플랫폼별 안내는 화면이 다르다. 실물과 직접 대조한 결과는 아니다.",
+  "ui_commands_synthetic": [
+    "setup",
+    "planner",
+    "chat",
+    "voice_start",
+    "voice_stop",
+    "ai_test",
+    "ai_models",
+    "ai_apply",
+    "ai_oauth_start",
+    "ai_oauth_poll",
+    "ai_oauth_cancel",
+    "confirm",
+    "ack",
+    "power"
+  ],
+  "language_coverage_ko": "정적 문구 전체에 대한 3개 번역·변수 일치, 언어 전환과 초기화면, 이름별 글리프 확인. 25개 화면을 외국어 3개로 그려 정적 문구에 한국어가 남지 않는지 검사했다. 일본어는 가나·가타카나와 발음 부호를 지원한다. 중국어는 로컬 병음 후보를 제공하며 문맥 자동 변환은 제한적이다.",
+  "keyboard_inputs": [
+    "모모",
+    "momo",
+    "もも",
+    "你好"
+  ],
+  "korean_roundtrips": 11172,
+  "notebook_fixture_rows": 5000,
+  "renders_800x480_checked": 124,
+  "simulator_renders_800x480_checked": 124,
+  "cross_platform_identical_sha256": 108,
+  "different_by_platform": [
+    "privacy",
+    "privacy-en",
+    "privacy-ja",
+    "privacy-zh-CN",
+    "settings",
+    "settings-en",
+    "settings-ja",
+    "settings-zh-CN",
+    "system",
+    "system-en",
+    "system-ja",
+    "system-zh-CN",
+    "wifi",
+    "wifi-en",
+    "wifi-ja",
+    "wifi-zh-CN"
+  ],
+  "simulator_sha256": "0f929f40b5db169e8d624c726062b199a26f4b1d233c30aab2eadf790b650b4f",
+  "offscreen_event_captures_800x480_checked": 40,
+  "source_hashes": {
+    "Cargo.lock": "38fa7bfff407cfcc8d65c5d981549ab22e094b0b171cd5a6d141b5fa82ede512",
+    "Cargo.toml": "944b6b562a08e0990ad3dad1d05983b47288fbb3e1fcf021ba7c40021d9b17a2",
+    "examples/face_bench.rs": "3c4a21297f917e313ee4c7bc9ec7a43121568060eca9e24d7208a87234d0e878",
+    "examples/render.rs": "8ea8fe1c86a0cc1749a3a40bd0ca267989dc7c4f7f8df9c08df31075b83df979",
+    "locales/controls.json": "442df51a4becbbe31d7241cd0880da02623826a539c484a93c643984115ac1fe",
+    "locales/keys.json": "94863351688bc97c6976ea2fe8e10373cb06f468e70230180905508daee83e5d",
+    "locales/service.json": "4f83c6d269f9cb6b05362f9fbaa00b89ef3183742e720946f0eb4a4c049ecb29",
+    "locales/strings.json": "d230cf84dfa112cb47f79a68f332f1aac56526e8188bb5b814274681f60942bd",
+    "Phosphor-LICENSE.txt": "66204eb1e3f042ea8ceee11d1e9ae7cc42f5f814f380d5e5b63365fdc00578b7",
+    "Pinyin-data-LICENSE.txt": "9c048697be2502a16e8bcb282d5d465a07295b2def0ffb05a269c5d39dbe1586",
+    "Pinyin-LICENSE.txt": "dbee1336f5286b3b26fb6b4a71ab1e8d89f80b4073d9c8d2b2b33c06abc3bcbe",
+    "src/art.rs": "2c77f6b644494e9591291d52a1c3f90ab7b2de320e82c7b5133f0622625864a9",
+    "src/bench.rs": "7b530dda8edcd5937065363d4574740f7aa25d18e825552e9b8b4ca418d4ef8a",
+    "src/book.rs": "a4b5997cb139275d0ad33f20dbb0e5c2a28e3e6c252047564fcdf4900089a30d",
+    "src/chat.rs": "95c2e939219a21d520254cf53a487a4d6888cea3bf201ddc118906f493b607f4",
+    "src/connection.rs": "18142b864c2793fec04a9cb5a11b3946596784a718e0863f933beb68b3f85e1a",
+    "src/controller.rs": "a97861463095ff85bbd423078d9af1409377ca3f0676334b7ae42c3177687fdb",
+    "src/controls.rs": "3ea63dca700c6bcdf53af121b9d8b1ab896ccd000ed3b343ca053a688283b976",
+    "src/demo.rs": "8376cde623c0861bd26ff82840a2dd9bf6fe8b49565ed3ea33fb2559e685c192",
+    "src/draw.rs": "b6114f2617de0932d43c3ddaf6d0fe1946bf4d7fe0854d0ec2e5f8fe49963a1c",
+    "src/engine.rs": "50fae34d0f77854b6c8179b082285b38469c7ce2cb49d9cf97361ddf5240b357",
+    "src/icons.rs": "6d89ed8bde14f0b58cbc1cc3fe04bd82881818049f084a1cd9307317ce6dccdc",
+    "src/ime.rs": "0e2f50174669a85f95b9ab836da19e04f47d45f9ca1a2849cb456d09de31b8d3",
+    "src/input.rs": "2f0ea692fdb02245e5c6f19323432715d7fd2d56e964c446acb3c5612701e176",
+    "src/layers.rs": "299d396ce147734dd04d1fadfe36a1ccba7eb0b41d0c3cf4ae151241c0b2b860",
+    "src/lib.rs": "e8d3dc6996f0919de63eb5f0bef595bc0753dc477053e0e29ad79ad3efa1178a",
+    "src/locale.rs": "49456f823c2748810ebd613b50e2116aeaa4bac93e9b2563b8e1f1b9fbb25bb1",
+    "src/model.rs": "a6452b16030cbff0dc6482d865cdc407bbf81ce437ddd18cedb1f8d16fe917ec",
+    "src/navigation.rs": "0faa5c4d03f21d3fcbfa78ab3aa84ca70f7a300077705eff54d6c16ae61b7b5a",
+    "src/offscreen.rs": "c2dd3f78c1ea323d08d7922f4dd2dfd70f8b9238e03a04fa6fbd225422d42f51",
+    "src/platform.rs": "11f8f3ac094cc52d4b04f13a1f1abc595249b080cd90cd1c3b878531afecc8a7",
+    "src/settings.rs": "07c15cb9cc55c96725ec5a20231d3be99815a561e49c9a7b7dde373dd5d93f5f",
+    "src/state.rs": "0415ea0210c7630edfdf6c4de1c0df62376f8f97593d345c03d8ea566e8f4c9d",
+    "src/tests.rs": "c82a69d829fcc51a1075677322875e13e84412e1f67404cac92c0b4bb226d1eb",
+    "src/view.rs": "8a1d77a7c69964dacb5f529e2f18091af8fa3750f4e467cb94144636d7366e21",
+    "src/window.rs": "e37797a46bc618909d2791204f0ca6cd737eaadb6b57a42e2f5c1d804b45e9e2"
+  },
+  "captures": {
+    "rust-welcome.png": {
+      "source": "models-release/welcome.png",
+      "sha256": "637f1cb95bba552ae2045c344cd360b41acf8d13f0bf5d59e59902d64294ecb1"
+    },
+    "rust-welcome-en.png": {
+      "source": "models-release/welcome-en.png",
+      "sha256": "94cfd765d03508c9828214783d2cc1f8c0300892e433c66b3d3db38c97a27a45"
+    },
+    "rust-welcome-ja.png": {
+      "source": "models-release/welcome-ja.png",
+      "sha256": "09039c74f44d2a5b272007e0bbac19cc4adb9a0ba20cfe0b7f011877d94789a8"
+    },
+    "rust-welcome-zh-CN.png": {
+      "source": "models-release/welcome-zh-CN.png",
+      "sha256": "dcca9f4d5cc31d4c6128fb464ba7f622c093dd36f13c7ea8cf12c566de358bda"
+    },
+    "rust-dock.png": {
+      "source": "models-release/dock.png",
+      "sha256": "02838c14a0dd47ae1cab7a46107bf638961a2212740ed8566307f5075d82c7a5"
+    },
+    "rust-book.png": {
+      "source": "models-release/book.png",
+      "sha256": "eca86a0a5fb22531f5be7d912b2b6f41874f22482772f64731414d451fa0dcc4"
+    },
+    "rust-calendar.png": {
+      "source": "models-release/calendar.png",
+      "sha256": "0a76ea53882eadb5adac0c40444f94d1aff1a617cff59bacdec2c1b2b5b2e3e1"
+    },
+    "rust-chat.png": {
+      "source": "models-release/chat.png",
+      "sha256": "2bcebb812b9372127a88661b6f84a3d4683c5c4610968ae8ce4c8342b3182f09"
+    },
+    "rust-settings.png": {
+      "source": "models-release/settings.png",
+      "sha256": "7ac5d8a6edb73255343fe66e758d6f461730a5790244046a53775fe2bab9b8df"
+    },
+    "rust-privacy.png": {
+      "source": "models-release/privacy.png",
+      "sha256": "167458c2eb7c8f9bd13a17349ad086ec94f260572cc3e327e12a7b6fc2050f12"
+    },
+    "rust-permissions.png": {
+      "source": "models-release/permissions.png",
+      "sha256": "fb09801a5abff04df286d2dacdb670094b06015a6139753687b261a1cef6bf07"
+    },
+    "rust-oauth.png": {
+      "source": "models-release/oauth.png",
+      "sha256": "270b05024101dfab934ebbf7a86c322f6a845bc6df9b6c7561cc1dc4ebacadb5"
+    },
+    "rust-headers.png": {
+      "source": "models-release/headers.png",
+      "sha256": "394248169566b51a29cd7e48c145abc6b94011cfa5daafe362d1d028bbbedaa4"
+    },
+    "rust-housing.png": {
+      "source": "models-release/housing.png",
+      "sha256": "4e61dabd1a59a937705b012ff00c7a513892a76b91febf7a24c290084a82dee7"
+    },
+    "rust-control.png": {
+      "source": "models-release/control.png",
+      "sha256": "f6a8a1cf7e30916d7b93e229384b97b48af851e9eab0a529ee54add6b6062a9c"
+    },
+    "rust-abilities.png": {
+      "source": "models-release/abilities.png",
+      "sha256": "195db2596d30a96e4eb9f3340f823d51a0c294e9ded336f8c401f19f06c4dee8"
+    },
+    "rust-abilities-en.png": {
+      "source": "models-release/abilities-en.png",
+      "sha256": "2418a18015be268c3b4ab9b79305f3a5ff18805ec20c3f06246c8794c6c183fa"
+    },
+    "rust-abilities-ja.png": {
+      "source": "models-release/abilities-ja.png",
+      "sha256": "cf0c3525f1fa4ead9bd3ac04e0e40228658de2a6317a5daf1e19acc5c549f3b4"
+    },
+    "rust-abilities-zh-CN.png": {
+      "source": "models-release/abilities-zh-CN.png",
+      "sha256": "4fe8c89013118cfacf44a9fdd6a319ff5aece8ba4681249a2ac9fa43ada25cdb"
+    },
+    "rust-listening.png": {
+      "source": "models-release/listening.png",
+      "sha256": "999aad813f4cb5ff5386bf0ae859f57bea1e5e3cd597d183c05342c411bb737e"
+    },
+    "rust-speaking.png": {
+      "source": "models-release/speaking.png",
+      "sha256": "044ed3eab3adcc167f7dc7b2a3acd3eb40c8ba268580a5e482d60eb5bb845397"
+    },
+    "rust-ime-keyboard-en.png": {
+      "source": "models-qa02/ime/keyboard-en.png",
+      "sha256": "5f5b5fdad29abec67c71880c6b5128a5a184febd450f3e7a278bc682a5cb3e40"
+    },
+    "rust-ime-keyboard-ja.png": {
+      "source": "models-qa02/ime/keyboard-ja.png",
+      "sha256": "5f4eb28c50122bba58d5bf3a02d868062bf6524bca3cb757fcb90db1c1930c6f"
+    },
+    "rust-ime-keyboard-ko.png": {
+      "source": "models-qa02/ime/keyboard-ko.png",
+      "sha256": "385243f379f23c2da0b583dd239efa751e5f27f7dbed6903efb6b49eb4bfbedc"
+    },
+    "rust-ime-keyboard-zh-CN.png": {
+      "source": "models-qa02/ime/keyboard-zh-CN.png",
+      "sha256": "d49fce788b64bc5b956b9db46abf0d920aca8384896b18c481b2c91ad999fb8d"
+    },
+    "rust-ai-claude.png": {
+      "source": "models-qa02/ai/claude.png",
+      "sha256": "6cd2247db80df420cd2da9e3534f0cab92e992933a97a4929c3bc0342d55d66c"
+    },
+    "rust-ai-gateway.png": {
+      "source": "models-qa02/ai/gateway.png",
+      "sha256": "04e91094bb81029b77693416ae9db5eee40731779b593a834de17bcfc7d29da1"
+    },
+    "rust-ai-gemini.png": {
+      "source": "models-qa02/ai/gemini.png",
+      "sha256": "9796a24752113ba08a67dd453f443393c7900f772cbbc5dda3be472caa40ab09"
+    },
+    "rust-ai-lmstudio.png": {
+      "source": "models-qa02/ai/lmstudio.png",
+      "sha256": "0bf2911e127f4b99910baac8c7ddc4428c9448888abdf9d5f9230e6af6cd657f"
+    },
+    "rust-ai-ollama.png": {
+      "source": "models-qa02/ai/ollama.png",
+      "sha256": "6694b5e7cba0c9b887ea73f1494ce769e22ea5a450091c34d51993b122700e29"
+    },
+    "rust-ai-openai.png": {
+      "source": "models-qa02/ai/openai.png",
+      "sha256": "f34b2156d82d1e19706c46b1bc10d8d205f7996d8ade75e406226a0b3cf3585f"
+    },
+    "rust-controls-capabilities.png": {
+      "source": "models-qa02/controls/capabilities.png",
+      "sha256": "195db2596d30a96e4eb9f3340f823d51a0c294e9ded336f8c401f19f06c4dee8"
+    },
+    "rust-controls-control.png": {
+      "source": "models-qa02/controls/control.png",
+      "sha256": "34ce127ad890630529c35306f27e0f831abc64c6468c8b398f35dbd8219b4427"
+    },
+    "rust-controls-local-only-info.png": {
+      "source": "models-qa02/controls/local-only-info.png",
+      "sha256": "574d2716ebc4c64a9cfd5a7778657e7760d520b9ef93d6c5d0c30ec760c64351"
+    },
+    "rust-controls-protected.png": {
+      "source": "models-qa02/controls/protected.png",
+      "sha256": "e3470ee0c87dd121b8e71fed0c386ad989fac98d5d45d15062229da8e8112d48"
+    },
+    "model-draft.png": {
+      "source": "models-qa02/model-selector/model-draft.png",
+      "sha256": "36dc74d7f6b309bd019b069c08609238993436d67ed881e6685eba8630057fe2"
+    },
+    "model-list.png": {
+      "source": "models-qa02/model-selector/model-list.png",
+      "sha256": "a294712cbea084b633ab7425032f4c5003575c49ade134830b9a5aa818945e7a"
+    },
+    "rust-language-selector.png": {
+      "source": "models-qa02/languages/selector-ko.png",
+      "sha256": "c0bb02f0885eb960ee93f29b516dc14834a160a6eda2054894ccef55b4fe6020"
+    }
+  }
+}

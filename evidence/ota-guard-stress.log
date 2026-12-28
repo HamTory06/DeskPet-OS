@@ -1,0 +1,28 @@
+DESKPET_VM_ENTER check aarch64
+
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.26s
+
+UPDATE_GUARD_STRESS_PASS 4
+
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.29s
+
+UPDATE_GUARD_STRESS_PASS 2
+
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.83s
+
+UPDATE_GUARD_STRESS_PASS 4
+
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.46s
+
+UPDATE_GUARD_STRESS_PASS 4
+NATIVE_RUST_TEST_OK
+DESKPET_VM_OK check
+[   85.861483] reboot: Power down

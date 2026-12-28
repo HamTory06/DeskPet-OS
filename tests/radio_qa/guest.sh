@@ -38,7 +38,8 @@ test ! -e /dev/vdb
 mount -t ext4 /dev/vda2 /root
 cd /root
 test -s etc/systemd/system/deskpet.target
-test -s usr/local/lib/deskpet/control.py
+test -x usr/local/lib/deskpet/deskpet-control
+test -x opt/deskpet/current/momo
 # Only the qcow2 overlay sees these QA additions. The target program stays intact.
 mkdir -p etc/systemd/system/deskpet-kiosk.service.d
 cat > etc/systemd/system/deskpet-kiosk.service.d/qa-virtual-output.conf <<'END'

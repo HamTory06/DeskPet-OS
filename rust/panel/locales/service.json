@@ -1,0 +1,672 @@
+{
+ "AI 연결 설정을 확인해 주세요.": [
+  "Check the AI connection settings.",
+  "AIの接続設定を確認してください。",
+  "请检查 AI 连接设置。"
+ ],
+ "인증 정보를 확인해 주세요.": [
+  "Check your credentials.",
+  "認証情報を確認してください。",
+  "请检查凭据。"
+ ],
+ "AI 서버에 연결하지 못했어요. 주소와 서버 상태를 확인해 주세요.": [
+  "Couldn’t reach the AI server. Check its address and status.",
+  "AIサーバーに接続できません。アドレスと稼働状況を確認してください。",
+  "无法连接 AI 服务器。请检查地址和服务器状态。"
+ ],
+ "서버 주소나 인증 방식이 바뀌었어요. 인증 정보를 다시 입력해 주세요.": [
+  "The address or sign-in method changed. Enter your credentials again.",
+  "接続先か認証方式が変わりました。認証情報を再入力してください。",
+  "地址或认证方式已更改。请重新输入凭据。"
+ ],
+ "서버의 응답 형식을 확인해 주세요.": [
+  "Check the server’s response format.",
+  "サーバーの応答形式を確認してください。",
+  "请检查服务器的响应格式。"
+ ],
+ "주소와 모델 ID를 확인해 주세요.": [
+  "Check the address and model ID.",
+  "アドレスとモデルIDを確認してください。",
+  "请检查地址和模型 ID。"
+ ],
+ "제공자의 한도에 도달했어요. 나중에 다시 시도해 주세요.": [
+  "The provider’s limit was reached. Try again later.",
+  "サービスの上限に達しました。しばらくしてからお試しください。",
+  "已达到服务商的限制。请稍后重试。"
+ ],
+ "다른 주소로의 자동 이동은 허용하지 않아요.": [
+  "Automatic redirects are disabled.",
+  "別のアドレスへの自動転送は許可されていません。",
+  "不允许自动跳转到其他地址。"
+ ],
+ "선택한 모델의 대화와 도구 지원 여부를 확인해 주세요.": [
+  "Check whether the model supports chat and tools.",
+  "モデルが会話とツールに対応しているか確認してください。",
+  "请确认所选模型支持聊天和工具调用。"
+ ],
+ "외부 주소와 인증 정보에는 HTTPS가 필요해요. 기기 내부 서버는 127.0.0.1을 사용할 수 있어요.": [
+  "Remote addresses and credentials need HTTPS. Use 127.0.0.1 for a server on this device.",
+  "外部への接続や認証にはHTTPSが必要です。端末内のサーバーには127.0.0.1を使えます。",
+  "远程地址和凭据需要 HTTPS。本机服务器可使用 127.0.0.1。"
+ ],
+ "모델 ID를 확인해 주세요.": [
+  "Check the model ID.",
+  "モデルIDを確認してください。",
+  "请检查模型 ID。"
+ ],
+ "음성 대화 모델을 확인해 주세요.": [
+  "Check the voice model.",
+  "音声モデルを確認してください。",
+  "请检查语音模型。"
+ ],
+ "OAuth 클라이언트 ID를 입력해 주세요.": [
+  "Enter the OAuth client ID.",
+  "OAuthクライアントIDを入力してください。",
+  "请输入 OAuth 客户端 ID。"
+ ],
+ "Realtime에는 추가 헤더를 사용할 수 없어요.": [
+  "Realtime doesn’t support extra headers here.",
+  "Realtimeでは追加ヘッダーを指定できません。",
+  "Realtime 连接不支持附加请求头。"
+ ],
+ "중복되거나 허용되지 않는 헤더예요.": [
+  "This header is duplicated or unavailable.",
+  "ヘッダーが重複しているか許可されていません。",
+  "此请求头重复或不受支持。"
+ ],
+ "모델을 선택하거나 직접 입력해 주세요.": [
+  "Select a model or enter one manually.",
+  "モデルを選択するか直接入力してください。",
+  "请选择或输入模型。"
+ ],
+ "먼저 API 키를 입력해 주세요.": [
+  "Enter an API key first.",
+  "先にAPIキーを入力してください。",
+  "请先输入 API 密钥。"
+ ],
+ "먼저 기기 로그인을 마쳐 주세요.": [
+  "Finish signing in on this device.",
+  "まず端末のログインを完了してください。",
+  "请先在设备上完成登录。"
+ ],
+ "로그인이 만료됐어요. 다시 로그인해 주세요.": [
+  "Sign-in expired. Sign in again.",
+  "有効期限が切れました。再度ログインしてください。",
+  "登录已过期。请重新登录。"
+ ],
+ "서버에 사용할 수 있는 모델이 없어요.": [
+  "The server has no available models.",
+  "サーバーに利用可能なモデルがありません。",
+  "服务器上没有可用的模型。"
+ ],
+ "OpenAI Realtime 세션을 사용해 주세요.": [
+  "Use an OpenAI Realtime session.",
+  "OpenAI Realtimeセッションを使用してください。",
+  "请使用 OpenAI Realtime 会话。"
+ ],
+ "응답에 비공개 정보가 포함되어 표시하지 않았어요.": [
+  "The response contained private information and was hidden.",
+  "非公開情報を含む応答を非表示にしました。",
+  "回复包含私人信息，已隐藏。"
+ ],
+ "AI 연결 파일을 읽지 못해 변경을 중지했어요.": [
+  "Couldn’t read the AI connection file. Changes were stopped.",
+  "AI接続ファイルを読み込めないため変更を中止しました。",
+  "无法读取 AI 连接文件，已停止更改。"
+ ],
+ "기존 연결 정보를 보존했어요.": [
+  "Existing connection settings were preserved.",
+  "既存の接続設定を保持しました。",
+  "已保留原有连接信息。"
+ ],
+ "AI 연결 파일을 확인해 주세요.": [
+  "Check the AI connection file.",
+  "AI接続ファイルを確認してください。",
+  "请检查 AI 连接文件。"
+ ],
+ "기기 로그인을 다시 시작해 주세요.": [
+  "Start device sign-in again.",
+  "端末認証を最初からやり直してください。",
+  "请重新开始设备登录。"
+ ],
+ "다시 로그인해 주세요.": [
+  "Sign in again.",
+  "再度ログインしてください。",
+  "请重新登录。"
+ ],
+ "오디오 형식이 맞지 않아요.": [
+  "The audio format does not match.",
+  "音声形式が一致しません。",
+  "音频格式不匹配。"
+ ],
+ "오디오 연결이 닫혔어요.": [
+  "The audio connection closed.",
+  "音声接続が終了しました。",
+  "音频连接已关闭。"
+ ],
+ "오디오 처리가 지연되고 있어요.": [
+  "Audio processing is delayed.",
+  "音声処理が遅れています。",
+  "音频处理延迟。"
+ ],
+ "음성 출력 범위를 확인해 주세요.": [
+  "Check the audio output range.",
+  "音声の出力範囲を確認してください。",
+  "请检查音频输出范围。"
+ ],
+ "마이크에서 소리를 받지 못했어요.": [
+  "No sound received from the microphone.",
+  "マイクから音声を受信できません。",
+  "未收到麦克风的声音。"
+ ],
+ "스피커의 응답이 늦어요.": [
+  "Speaker response is slow.",
+  "スピーカーの応答が遅れています。",
+  "扬声器响应缓慢。"
+ ],
+ "reSpeaker Lite USB 오디오 한 대를 연결해 주세요.": [
+  "Connect one reSpeaker Lite USB audio device.",
+  "reSpeaker Lite USBオーディオを1台接続してください。",
+  "请连接一台 reSpeaker Lite USB 音频设备。"
+ ],
+ "ALSA 오디오를 시작하지 못했어요.": [
+  "Couldn’t start ALSA audio.",
+  "ALSAオーディオを起動できません。",
+  "无法启动 ALSA 音频。"
+ ],
+ "오디오 송수신 모드를 설정하지 못했어요.": [
+  "Couldn’t set the audio input and output mode.",
+  "音声の入出力モードを設定できません。",
+  "无法设置音频收发模式。"
+ ],
+ "USB 오디오 연결을 확인해 주세요.": [
+  "Check your USB audio connection.",
+  "USBオーディオ接続を確認してください。",
+  "请检查 USB 音频连接。"
+ ],
+ "마이크 입력을 열지 못했어요.": [
+  "Couldn’t open the microphone input.",
+  "マイク入力を開けません。",
+  "无法打开麦克风输入。"
+ ],
+ "마이크 연결이 끊겼어요.": [
+  "Microphone disconnected.",
+  "マイクが切断されました。",
+  "麦克风连接已断开。"
+ ],
+ "스피커 출력을 열지 못했어요.": [
+  "Couldn’t open the speaker output.",
+  "スピーカー出力を開けません。",
+  "无法打开扬声器输出。"
+ ],
+ "스피커 연결이 끊겼어요.": [
+  "Speaker disconnected.",
+  "スピーカーが切断されました。",
+  "扬声器连接已断开。"
+ ],
+ "Windows 오디오 장치를 열지 못했어요. 마이크 권한과 기본 장치를 확인해 주세요.": [
+  "Check the default Windows audio device and microphone permissions.",
+  "Windowsの既定のオーディオ機器とマイクの権限を確認してください。",
+  "请检查 Windows 默认音频设备和麦克风权限。"
+ ],
+ "오디오 장치 연결이 끊겼어요.": [
+  "Audio device disconnected.",
+  "オーディオ機器が切断されました。",
+  "音频设备连接已断开。"
+ ],
+ "Wi-Fi 이름과 암호 길이를 확인해 주세요.": [
+  "Check the length of the Wi-Fi name and password.",
+  "Wi-Fi名とパスワードの長さを確認してください。",
+  "请检查 Wi-Fi 名称和密码长度。"
+ ],
+ "모의 연결에서는 DeskPet Demo를 사용하세요. PC 설정은 유지됩니다.": [
+  "Use DeskPet Demo in the simulator. PC settings stay unchanged.",
+  "シミュレーターではDeskPet Demoを使用してください。PCの設定は変わりません。",
+  "请在模拟器中使用 DeskPet Demo。电脑设置保持不变。"
+ ],
+ "Wi-Fi에 연결할 수 없어요. 신호와 암호를 확인해 주세요.": [
+  "Couldn’t connect to Wi-Fi. Check the signal and password.",
+  "Wi-Fiに接続できません。電波とパスワードを確認してください。",
+  "无法连接 Wi-Fi。请检查信号和密码。"
+ ],
+ "시뮬레이터는 카메라를 촬영하지 않아요.": [
+  "The simulator cannot take photos.",
+  "シミュレーターでは写真を撮影できません。",
+  "模拟器不会拍照。"
+ ],
+ "카메라 연결을 확인해 주세요.": [
+  "Check the camera connection.",
+  "カメラの接続を確認してください。",
+  "请检查相机连接。"
+ ],
+ "지원하지 않는 전원 요청이에요.": [
+  "Unsupported power action.",
+  "対応していない電源操作です。",
+  "不支持此电源操作。"
+ ],
+ "전원 동작을 요청할 수 없어요.": [
+  "Couldn’t send the power request.",
+  "電源操作を要求できません。",
+  "无法发送电源操作请求。"
+ ],
+ "화면 회전 설정을 확인하세요.": [
+  "Check the display rotation.",
+  "画面の回転設定を確認してください。",
+  "请检查屏幕旋转设置。"
+ ],
+ "화면 계정을 확인하세요.": [
+  "Check the display account.",
+  "画面用アカウントを確認してください。",
+  "请检查显示账户。"
+ ],
+ "전용 화면 세션이 없어요.": [
+  "No dedicated display session found.",
+  "専用の表示セッションがありません。",
+  "没有专用显示会话。"
+ ],
+ "세션 권한을 확인하세요.": [
+  "Check the session permissions.",
+  "セッションの権限を確認してください。",
+  "请检查会话权限。"
+ ],
+ "비서 서비스를 기다리고 있어요.": [
+  "Waiting for the assistant service.",
+  "アシスタントの起動を待っています。",
+  "正在等待助手服务。"
+ ],
+ "세션 파일을 확인하세요.": [
+  "Check the session file.",
+  "セッションファイルを確認してください。",
+  "请检查会话文件。"
+ ],
+ "화면 설정 파일을 쓸 수 없어요.": [
+  "Couldn’t write the display settings.",
+  "画面設定を書き込めません。",
+  "无法写入显示设置。"
+ ],
+ "화면 권한을 확인하세요.": [
+  "Check display permissions.",
+  "画面の権限を確認してください。",
+  "请检查显示权限。"
+ ],
+ "전용 세션이 필요해요.": [
+  "A dedicated session is required.",
+  "専用セッションが必要です。",
+  "需要专用会话。"
+ ],
+ "회전 설정이 없어요.": [
+  "Rotation setting missing.",
+  "回転設定がありません。",
+  "缺少旋转设置。"
+ ],
+ "DSI 연결을 기다리고 있어요.": [
+  "Waiting for the DSI display.",
+  "DSI画面の接続を待っています。",
+  "正在等待 DSI 显示屏。"
+ ],
+ "화면을 시작할 수 없어요.": [
+  "Couldn’t start the display.",
+  "画面を起動できません。",
+  "无法启动显示屏。"
+ ],
+ "화면을 확인할 수 없어요.": [
+  "Couldn’t verify the display.",
+  "画面を確認できません。",
+  "无法确认显示屏。"
+ ],
+ "기기 설정을 저장하지 못했어요. 저장 공간과 권한을 확인해 주세요.": [
+  "Couldn’t save settings. Check storage and permissions.",
+  "設定を保存できません。空き容量と権限を確認してください。",
+  "设置保存失败。请检查存储空间和权限。"
+ ],
+ "설정 값의 범위와 형식을 확인해 주세요.": [
+  "Check the setting’s format and range.",
+  "設定値の形式と範囲を確認してください。",
+  "请检查设置值的格式和范围。"
+ ],
+ "안전한 확인 번호를 만들 수 없어요.": [
+  "Couldn’t create a secure confirmation ID.",
+  "安全な確認番号を生成できません。",
+  "无法生成安全的确认编号。"
+ ],
+ "데이터 디렉터리를 확인해 주세요.": [
+  "Check the data folder.",
+  "データフォルダを確認してください。",
+  "请检查数据目录。"
+ ],
+ "같은 수첩으로 실행 중인 모모가 있어요.": [
+  "Momo is already using this planner.",
+  "同じ手帳でモモが起動しています。",
+  "莫莫已在使用此记事本。"
+ ],
+ "Windows 사용자 인증정보 저장소를 확인해 주세요.": [
+  "Check Windows credential storage.",
+  "Windowsの資格情報ストアを確認してください。",
+  "请检查 Windows 凭据存储。"
+ ],
+ "키 형식과 선택한 제공처를 확인해 주세요.": [
+  "Check the key format and selected provider.",
+  "キーの形式と接続先を確認してください。",
+  "请检查密钥格式和所选服务商。"
+ ],
+ "설정을 읽지 못해 안전한 기본값으로 시작했어요. 백업을 확인하세요.": [
+  "The settings file was unreadable. Using safe defaults. Check your backup.",
+  "設定を読み込めないため安全な初期値で起動しました。バックアップを確認してください。",
+  "设置无法读取，已使用安全的默认值。请检查备份。"
+ ],
+ " 키 저장소를 읽지 못해 외부 연결을 중지했어요.": [
+  " External connections paused because the key store was unreadable.",
+  " キーを読み込めないため外部接続を停止しました。",
+  " 无法读取密钥存储，已停止外部连接。"
+ ],
+ "손상된 키 저장소를 먼저 별도로 보관해 주세요.": [
+  "Keep a separate copy of the damaged key store first.",
+  "まず破損したキーストアのコピーを保管してください。",
+  "请先单独保存损坏的密钥存储。"
+ ],
+ "제공처별로 서로 다른 키를 입력해 주세요.": [
+  "Use different keys for each provider.",
+  "接続先ごとに異なるキーを入力してください。",
+  "请为每个服务商输入不同的密钥。"
+ ],
+ "검색을 허용할 서버를 선택해 주세요.": [
+  "Choose which server may run searches.",
+  "検索を許可するサーバーを選択してください。",
+  "请选择允许搜索的服务器。"
+ ],
+ "저장한 설정 백업을 읽을 수 없어요.": [
+  "Couldn’t read your settings backup.",
+  "保存済みの設定バックアップを読み込めません。",
+  "无法读取设置备份。"
+ ],
+ "먼저 확인창에서 선택해 주세요.": [
+  "Respond to the current prompt first.",
+  "先に確認画面で選択してください。",
+  "请先处理当前确认请求。"
+ ],
+ "만료됐거나 이미 처리한 확인 요청이에요.": [
+  "This request has expired or was already handled.",
+  "確認の期限が切れたか、すでに処理されています。",
+  "请求已过期或已处理。"
+ ],
+ "수첩 무결성 오류 · 원본을 보존했어요. 복구 전에는 수첩과 알림이 동작하지 않아요.": [
+  "Planner data is damaged. The original was preserved. Planner and alerts need recovery.",
+  "手帳データの破損を検出しました。原本を保全しました。復旧まで手帳と通知を使用できません。",
+  "记事本数据损坏。已保留原件。恢复前无法使用记事本和提醒。"
+ ],
+ "요청을 중단했어요.": [
+  "Request stopped.",
+  "リクエストを中止しました。",
+  "已停止请求。"
+ ],
+ "설정에서 AI 연결과 대화 전송 권한을 확인해 주세요.": [
+  "Check AI connection and sharing permissions in Settings.",
+  "設定でAI接続と会話の送信許可を確認してください。",
+  "请在设置中检查 AI 连接和对话发送权限。"
+ ],
+ "오프라인에서는 이 연결을 사용할 수 없어요.": [
+  "This connection is unavailable offline.",
+  "オフラインではこの接続を使えません。",
+  "离线时无法使用此连接。"
+ ],
+ "이미 열려 있는 모모 화면을 확인해 주세요.": [
+  "Check the existing Momo window.",
+  "開いているモモの画面を確認してください。",
+  "请检查已打开的莫莫窗口。"
+ ],
+ " AI 연결 파일을 복구하기 전에는 외부 AI를 사용하지 않아요.": [
+  " External AI is disabled until the connection file is restored.",
+  " 接続ファイルの復旧まで外部AIを無効にします。",
+  " 在连接文件恢复前外部 AI 已停用。"
+ ],
+ "취소했어요.": [
+  "Cancelled.",
+  "キャンセルしました。",
+  "已取消。"
+ ],
+ "대화를 지웠어요.": [
+  "Chat cleared.",
+  "会話を消去しました。",
+  "已清除对话。"
+ ],
+ "PC 전원은 그대로 유지돼요.": [
+  "Your PC stays on.",
+  "PCの電源は変わりません。",
+  "电脑电源状态保持不变。"
+ ],
+ "전원 요청을 전달했어요.": [
+  "Power request sent.",
+  "電源操作を要求しました。",
+  "电源操作请求已发送。"
+ ],
+ "키를 해제했어요.": [
+  "Key removed.",
+  "キーを削除しました。",
+  "已移除密钥。"
+ ],
+ "키를 저장했어요.": [
+  "Key saved.",
+  "キーを保存しました。",
+  "密钥已保存。"
+ ],
+ "설정은 저장했지만 화면 밝기를 조절할 수 없어요.": [
+  "Saved. Couldn’t adjust screen brightness.",
+  "設定を保存しましたが画面の明るさを変更できません。",
+  "已保存设置，但无法调整屏幕亮度。"
+ ],
+ "요청을 처리하지 못했어요.": [
+  "Couldn’t process the request.",
+  "リクエストを処理できません。",
+  "无法处理请求。"
+ ],
+ "카메라 사용 허용을 확인하세요.": [
+  "Check camera permissions.",
+  "カメラの使用許可を確認してください。",
+  "请检查相机权限。"
+ ],
+ "키와 암호를 검색하지 마세요.": [
+  "Keep keys and passwords out of searches.",
+  "キーやパスワードは検索しないでください。",
+  "请勿搜索密钥和密码。"
+ ],
+ "대화에 인증 정보를 입력하지 마세요.": [
+  "Keep credentials out of chat.",
+  "会話に認証情報を入力しないでください。",
+  "请勿在对话中输入凭据。"
+ ],
+ "수첩에서 삭제할까요?": [
+  "Delete from the planner?",
+  "手帳から削除しますか？",
+  "从记事本中删除？"
+ ],
+ "삭제를 취소했어요.": [
+  "Deletion cancelled.",
+  "削除をキャンセルしました。",
+  "已取消删除。"
+ ],
+ "음성 입력이 지연되고 있어요.": [
+  "Microphone input is delayed.",
+  "マイク入力が遅れています。",
+  "麦克风输入延迟。"
+ ],
+ "확인할 알림이 없어요.": [
+  "No alerts to acknowledge.",
+  "確認する通知はありません。",
+  "暂无待确认的提醒。"
+ ],
+ "기존 키를 변경할까요?": [
+  "Change the saved key?",
+  "保存したキーを変更しますか？",
+  "更改已保存的密钥？"
+ ],
+ "모의 연결 완료": [
+  "Simulated connection successful",
+  "模擬接続が完了しました",
+  "模拟连接成功"
+ ],
+ "먼저 OpenAI API 키를 입력하세요.": [
+  "Enter your OpenAI API key first.",
+  "まずOpenAI APIキーを入力してください。",
+  "请先输入 OpenAI API 密钥。"
+ ],
+ "저장한 인증 정보를 삭제해요.": [
+  "Forget the saved credentials.",
+  "保存した認証情報を削除します。",
+  "将删除已保存的凭据。"
+ ],
+ "적용 후 대화 전송을 다시 허용해 주세요.": [
+  "Allow sharing again after applying.",
+  "適用後に送信を再度許可してください。",
+  "应用后请重新授权发送对话。"
+ ],
+ "AI 연결을 적용할까요?": [
+  "Apply AI connection?",
+  "AI接続を適用しますか？",
+  "应用 AI 连接？"
+ ],
+ "모델 목록을 확인하고 사용 가능한 모델을 선택해 주세요.": [
+  "Choose an available model from the list.",
+  "一覧で使用可能なモデルを選択してください。",
+  "请从列表中选择可用的模型。"
+ ],
+ "검색 서버를 등록할까요?": [
+  "Add search server?",
+  "検索サーバーを追加しますか？",
+  "添加搜索服务器？"
+ ],
+ "등록한 서버 이름을 확인해 주세요.": [
+  "Check the registered server name.",
+  "登録したサーバー名を確認してください。",
+  "请检查已注册的服务器名称。"
+ ],
+ "검색 서버를 지울까요?": [
+  "Remove search server?",
+  "検索サーバーを削除しますか？",
+  "移除搜索服务器？"
+ ],
+ "키와 암호는 전용 설정에서만 입력해 주세요.": [
+  "Enter keys and passwords only in the corresponding settings.",
+  "キーとパスワードは専用の設定欄にのみ入力してください。",
+  "请仅在专用设置中输入密钥和密码。"
+ ],
+ "대화를 지울까요?": [
+  "Clear this chat?",
+  "会話を消去しますか？",
+  "清除此对话？"
+ ],
+ "대화와 참조를 지워요. 수첩과 기억은 유지돼요.": [
+  "Clears chat and context. Your planner and memories are kept.",
+  "会話と文脈を消去します。手帳と記憶は残ります。",
+  "清除对话和上下文，保留记事本和记忆。"
+ ],
+ "다시 시작할까요?": [
+  "Restart now?",
+  "再起動しますか？",
+  "重新启动？"
+ ],
+ "모모를 종료할까요?": [
+  "Shut down Momo?",
+  "モモの電源を切りますか？",
+  "关闭莫莫？"
+ ],
+ "열려 있는 대화는 종료돼요.": [
+  "Active conversations will end.",
+  "現在の会話は終了します。",
+  "正在进行的对话将结束。"
+ ],
+ "먼저 설정에서 카메라를 허용해 주세요.": [
+  "Allow camera access in Settings first.",
+  "まず設定でカメラを許可してください。",
+  "请先在设置中允许使用相机。"
+ ],
+ "사진 한 장을 촬영할까요?": [
+  "Take one photo?",
+  "写真を1枚撮りますか？",
+  "拍摄一张照片？"
+ ],
+ "이 기기 화면에서만 확인해요. 저장하거나 전송하지 않아요.": [
+  "Preview on this device only. It won’t be saved or sent.",
+  "この端末でのみ表示します。保存や送信はしません。",
+  "仅在本机预览，不会保存或发送。"
+ ],
+ "설정을 복원할까요?": [
+  "Restore settings?",
+  "設定を復元しますか？",
+  "恢复设置？"
+ ],
+ "화면과 소리 설정을 복원해요. 마이크와 카메라, 대화 전송은 꺼져요.": [
+  "Restores display and sound. The mic, camera and sharing will turn off.",
+  "画面と音の設定を復元し、マイク・カメラ・送信許可をオフにします。",
+  "恢复显示和声音设置，关闭麦克风、相机和对话发送。"
+ ],
+ "기기 요청을 확인해 주세요.": [
+  "Check the device request.",
+  "端末のリクエストを確認してください。",
+  "请检查设备请求。"
+ ],
+ "요청이 너무 길어요.": [
+  "Request too long.",
+  "リクエストが長すぎます。",
+  "请求过长。"
+ ],
+ "비서 전용 계정으로 실행해야 합니다.": [
+  "Use the dedicated assistant account.",
+  "専用のアシスタントアカウントで実行してください。",
+  "需使用助手专用账户运行。"
+ ],
+ "로컬 연결을 열지 못했어요.": [
+  "Couldn’t open the local connection.",
+  "ローカル接続を開けません。",
+  "无法打开本地连接。"
+ ],
+ "전용 시스템 계정이 필요합니다.": [
+  "A dedicated system account is required.",
+  "専用のシステムアカウントが必要です。",
+  "需要专用系统账户。"
+ ],
+ "신호 처리 오류": [
+  "Signal handling error",
+  "シグナル処理エラー",
+  "信号处理错误"
+ ],
+ "새 이미지 경로를 지정해 주세요.": [
+  "Choose a new image path.",
+  "新しい画像パスを指定してください。",
+  "请指定新的图片路径。"
+ ],
+ "장면 이름을 확인하세요.": [
+  "Check the scene name.",
+  "シーン名を確認してください。",
+  "请检查场景名称。"
+ ],
+ "지원하는 옵션은 --home, --mock-audio, --render, --version입니다.": [
+  "Supported options include --home, --mock-audio, --render and --version.",
+  "対応オプションは --home、--mock-audio、--render、--version です。",
+  "支持 --home、--mock-audio、--render 和 --version。"
+ ],
+ "사용자 저장 위치가 없어요.": [
+  "User storage is unavailable.",
+  "ユーザーの保存先がありません。",
+  "用户存储位置不可用。"
+ ],
+ "오디오 전송이 지연되고 있어요.": [
+  "Audio transmission is delayed.",
+  "音声の送信が遅れています。",
+  "音频传输延迟。"
+ ],
+ "반복 항목은 전체가 삭제돼요.": [
+  "All occurrences will be deleted.",
+  "繰り返しの予定はすべて削除されます。",
+  "将删除所有重复项。"
+ ],
+ "교체": [
+  "Replace",
+  "置き換え",
+  "替换"
+ ],
+ "기기 연결": [
+  "Device connection",
+  "端末の接続",
+  "设备连接"
+ ]
+}

@@ -88,8 +88,7 @@ def initramfs(work):
             raise ValueError("누락 모듈 " + name)
         add(f"modules/{number:02}-{name}.ko", stat.S_IFREG | 0o600,
             lzma.decompress(found[name].read_bytes()))
-    for source, name in (("guest-init", "init"), ("viewer-kiosk.py", "viewer-kiosk.py"),
-                         ("viewer-qa", "viewer-qa")):
+    for source, name in (("guest-init", "init"), ("viewer-qa", "viewer-qa")):
         add(name, stat.S_IFREG | 0o755, (HERE/source).read_bytes().replace(b"\r\n", b"\n"))
     add("TRAILER!!!", 0)
     archive = work / "runtime.cpio.gz"
@@ -140,7 +139,7 @@ def boot(work, base, *, hidden=False, memory=2048):
     flags += "quiet splash plymouth.ignore-serial-consoles"
     args = [
         "qemu-system-aarch64", "-machine", "virt,gic-version=3", "-cpu", "cortex-a76",
-        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0 - Momo",
+        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.1 - Momo (Rust)",
         "-nodefaults", "-no-user-config", "-nic", "none", "-audiodev", "none,id=silent",
         "-monitor", "none", "-serial", "file:console.log", "-L", str(work/"environment/usr/share/qemu"),
         "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",

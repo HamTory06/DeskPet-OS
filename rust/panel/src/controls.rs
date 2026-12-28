@@ -1,0 +1,808 @@
+//! A native control center. Commands only fill an editable draft.
+use crate::draw::*;
+use crate::model::{Action::*, Json, Model};
+use crate::view::View;
+use serde_json::Value;
+
+const SHORTCUTS: [(&str, &str, &str, Ink); 5] = [
+    ("밝기 60%", "화면 밝기 60%로 바꿔줘", "sun", 0xc07a08),
+    ("음량 30%", "음량 30%로 설정해줘", "speaker-high", 0x7856c9),
+    ("기기 상태", "기기 상태 알려줘", "pulse", 0x13876f),
+    ("설정", "설정 열어줘", "gear", 0x56647b),
+    ("Wi-Fi", "와이파이 설정 열어줘", "wifi-high", 0x0871d8),
+];
+
+const GROUPS: [&str; 6] = ["전체", "상태", "화면", "설정", "수첩·검색", "관리·권한"];
+const POSITIONS: [&str; 6] = [
+    "apps-all",
+    "apps-status",
+    "apps-screen",
+    "apps-options",
+    "apps-book",
+    "apps-admin",
+];
+fn category(row: &Value) -> usize {
+    let id = row.txt("id");
+    if id.starts_with("os_control.open.") {
+        return 2;
+    }
+    match row.txt("operation") {
+        "os_status" => 1,
+        "planner" | "search" => 4,
+        "local_only" => 5,
+        "os_control"
+            if matches!(
+                id.strip_prefix("os_control.").unwrap_or_default(),
+                "photo"
+                    | "restore"
+                    | "backup"
+                    | "poweroff"
+                    | "reboot"
+                    | "check_update"
+                    | "apply_update"
+                    | "rollback"
+                    | "clear_chat"
+                    | "ack"
+                    | "test_ai"
+                    | "discover"
+            ) =>
+        {
+            5
+        }
+        _ => 3,
+    }
+}
+fn group(id: &str) -> (&'static str, Ink) {
+    let which = id
+        .strip_prefix("os_control.open.")
+        .or_else(|| id.strip_prefix("os_control."))
+        .or_else(|| id.strip_prefix("os_status."))
+        .or_else(|| id.strip_prefix("local."))
+        .unwrap_or(id);
+    let id = which.split(['.', '_', '-']).next().unwrap_or_default();
+    match id {
+        "network" | "wifi" => ("wifi-high", 0x166cc2),
+        "calendar" | "event" | "planner" | "book" | "tasks" | "notes" => {
+            ("calendar-blank", 0xde4455)
+        }
+        "timer" | "alert" | "alarm" | "alarms" | "alerts" | "reminder" => ("alarm", 0xc96b0a),
+        "privacy" | "camera" | "photo" | "mic" | "oauth" | "api" | "share" => {
+            ("shield-check", 0x178367)
+        }
+        "volume" | "audio" | "voice" => ("speaker-high", 0x7451b6),
+        "display" | "brightness" | "screen" | "rotation" => ("sun", 0xcb7806),
+        "health" | "status" | "diagnostics" | "overview" => ("pulse", 0x0c8c69),
+        "clock" => ("clock", 0x356fb8),
+        "search" | "mcp" => ("magnifying-glass", 0x096dd4),
+        "power" | "restart" | "reboot" | "poweroff" | "shutdown" | "system" => ("power", 0xcd4245),
+        "chat" | "ai" | "capabilities" | "mood" => ("waveform", 0x7051c4),
+        _ => ("gear", 0x5d6d86),
+    }
+}
+
+fn sample(row: &Value) -> &str {
+    if !row.txt("example").is_empty() {
+        row.txt("example")
+    } else {
+        row.txt("draft")
+    }
+}
+fn local_only(row: &Value) -> bool {
+    row.txt("operation") == "local_only" || row.txt("permission") == "local_only"
+}
+fn permission(row: &Value) -> &str {
+    if local_only(row) {
+        return "기기에서 직접 입력";
+    }
+    if row["available"] == false {
+        return "사용할 수 없음";
+    }
+    match row.txt("permission") {
+        "user" => "사용자 요청",
+        "confirm" | "approval" | "requires_confirmation" | "physical" | "confirmation" => {
+            "사용자 확인 필요"
+        }
+        "read" => "기기에서 처리",
+        _ => "기능과 권한",
+    }
+}
+fn operation(row: &Value) -> &'static str {
+    if row.txt("id").starts_with("os_control.open.") {
+        return "화면 이동";
+    }
+    match row.txt("operation") {
+        "os_status" => "기기 상태 조회",
+        "local_only" => "기기에서 직접 입력",
+        "planner" => "수첩",
+        "search" => "검색 도구",
+        _ => "설정·동작 요청",
+    }
+}
+fn local_route(id: &str) -> Option<&str> {
+    match id {
+        "local.api_key" | "local.ai_endpoint" => Some("ai"),
+        "local.wifi_password" => Some("wifi"),
+        "local.oauth_signin" => Some("oauth"),
+        "local.mcp_registration" => Some("search"),
+        "planner.desk_edit" | "planner.desk_action" => Some("planner"),
+        "os_control.restore"
+        | "os_control.backup"
+        | "os_control.poweroff"
+        | "os_control.reboot" => Some("system"),
+        "os_control.photo" | "os_control.mic" | "os_control.camera" | "os_control.share" => {
+            Some("privacy")
+        }
+        "os_control.wifi_connect" => Some("wifi"),
+        "os_control.audio"
+        | "os_control.alerts"
+        | "os_control.volume"
+        | "os_control.brightness"
+        | "os_control.rotation"
+        | "os_control.reduceMotion"
+        | "os_control.reduceTransparency" => Some("display"),
+        _ => id.strip_prefix("os_control.open."),
+    }
+}
+fn fold(key: &str) -> String {
+    key.to_lowercase()
+        .chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '-' | '_'))
+        .collect()
+}
+impl Model {
+    pub fn ability_rows(&self) -> Vec<&Value> {
+        let query = fold(&self.capability_query);
+        self.state
+            .list("capabilities")
+            .iter()
+            .filter(|row| {
+                if self.capability_group != 0 && self.capability_group != category(row) {
+                    return false;
+                }
+                query.is_empty()
+                    || [
+                        row.txt("title"),
+                        sample(row),
+                        row.txt("id"),
+                        self.tr(operation(row)),
+                        self.tr(permission(row)),
+                    ]
+                    .iter()
+                    .any(|s| fold(s).contains(&query))
+            })
+            .collect()
+    }
+    pub fn change_capability_query(&mut self, query: String) {
+        self.capability_query = query;
+        self.scroll.remove("apps-search");
+    }
+    pub fn show_capability(&mut self, id: &str) {
+        if self
+            .state
+            .list("capabilities")
+            .iter()
+            .any(|r| r.txt("id") == id)
+        {
+            self.dialog = Some(crate::model::Dialog::Capability(id.into()));
+            self.open_layer()
+        }
+    }
+    pub fn capability_action(&mut self, id: &str, open: bool) {
+        if !matches!(&self.dialog,Some(crate::model::Dialog::Capability(active)) if active==id) {
+            return;
+        }
+        let Some(row) = self
+            .state
+            .list("capabilities")
+            .iter()
+            .find(|x| x.txt("id") == id)
+        else {
+            return;
+        };
+        let allowed = row["available"] != false;
+        if open {
+            if !allowed && !local_only(row) {
+                return;
+            }
+            let Some(destination) = local_route(id) else {
+                return;
+            };
+            self.dialog = None;
+            self.focus = None;
+            let focus = if id == "local.wifi_password" {
+                "connect"
+            } else {
+                ""
+            };
+            let profile = if id == "local.ai_endpoint" {
+                "gateway"
+            } else {
+                ""
+            };
+            if !self.open_destination(destination, focus, profile, "", "", "") {
+                self.warning("화면을 열기 전에 편집을 마쳐 주세요.");
+                return;
+            }
+            if id == "local.mcp_registration" {
+                self.mcp_form()
+            }
+            if id == "local.api_key" {
+                if self.ai.profile.txt("auth") != "api_key" {
+                    self.ai_select("ai-select", "openai");
+                }
+                self.scroll.insert("ai", 80);
+            }
+        } else {
+            let draft = sample(row).to_string();
+            if !allowed || local_only(row) || draft.is_empty() {
+                return;
+            }
+            self.dialog = None;
+            self.focus = None;
+            if !self.open_command_draft(&draft) {
+                self.warning("다른 대화 초안이 있어요. 먼저 확인해 주세요.")
+            }
+        }
+    }
+}
+
+impl View<'_> {
+    pub fn control_icon(&mut self, b: R, col: Ink, inside: Ink) {
+        let x = b.cx();
+        let y = b.cy();
+        for (j, offset) in [(-6, -6), (6, 6)] {
+            let box_ = r(x - 13, y + j - 4, 26, 9);
+            self.c.rect(box_, 5, col);
+            self.c
+                .circle((x + offset) as f32, (y + j) as f32 + 0.5, 3.2, inside, 255);
+        }
+    }
+    pub fn control_button(&mut self) {
+        let b = r(715, 10, 58, 46);
+        let act = Do("control-center");
+        let pressed = self.pressed(&act);
+        self.c.gradient(
+            b.inset(1),
+            16,
+            if pressed {
+                0x556170
+            } else if self.hover(b) {
+                0x49505b
+            } else {
+                0x33373f
+            },
+            if pressed { 0x32383c } else { 0x18191e },
+        );
+        self.c.outline(b.inset(1), 16, WHITE, 58);
+        self.control_icon(b, 0xf7f8fa, 0x23272d);
+        self.hit(b, "제어 센터", act);
+    }
+    fn module(&mut self, b: R) {
+        self.c.tint(b.shift(0, 2), 20, 0x243663, 13);
+        self.c
+            .tint(b, 20, WHITE, if self.m.solid() { 255 } else { 221 });
+        self.c.outline(b, 20, WHITE, 240);
+    }
+    pub fn control_center(&mut self) {
+        let m = self.m;
+        art_back(self.c, m.solid());
+        let panel = r(30, 23, 740, 434);
+        self.frost(panel, 30);
+        self.control_icon(r(52, 35, 33, 44), 0x313e57, WHITE);
+        self.c.left("제어 센터", r(97, 31, 410, 51), 24, true, INK);
+        self.c.right(
+            &m.time.format("%H:%M").to_string(),
+            r(511, 34, 163, 45),
+            17,
+            true,
+            HINT,
+        );
+        self.symbol(r(693, 33, 52, 48), "닫기", "x", "ghost", Do("back"));
+        let left = r(51, 94, 291, 165);
+        let right = r(354, 94, 395, 165);
+        let guide = r(51, 272, 698, 84);
+        let footer = r(51, 369, 698, 65);
+        self.module(left);
+        self.module(right);
+        self.module(guide);
+        self.module(footer);
+        let online = m.state.yes("online");
+        let wifi = m.state.txt("wifi");
+        let net_text = if !online {
+            "네트워크 없음"
+        } else if wifi.is_empty() {
+            "연결됨"
+        } else {
+            wifi
+        };
+        let privacy = if m.camera {
+            "카메라 사용 중"
+        } else if m.mic() {
+            "마이크 사용 중"
+        } else {
+            match (m.config().yes("mic"), m.config().yes("camera")) {
+                (true, true) => "마이크·카메라 허용됨",
+                (true, false) => "마이크 허용됨",
+                (false, true) => "카메라 허용됨",
+                _ => "마이크 및 카메라 꺼짐",
+            }
+        };
+        let options = [
+            (
+                "Wi-Fi",
+                net_text,
+                if online { "wifi-high" } else { "wifi-slash" },
+                if online { 0x0878e7 } else { 0x697891 },
+                "wifi",
+            ),
+            ("개인정보", privacy, "shield-check", 0x11865e, "privacy"),
+        ];
+        for (i, (title, detail, icon, accent, tab)) in options.into_iter().enumerate() {
+            let area = r(left.x + 3, left.y + 5 + i as i32 * 79, left.w - 6, 76);
+            let act = S("control-tab", tab.into());
+            if self.pressed(&act) || self.hover(area) {
+                self.c.tint(area.inset(2), 15, accent, 20)
+            }
+            let x = area.x + 33;
+            let y = area.cy();
+            self.c.circle(x as f32, y as f32, 21., accent, 255);
+            self.c.icon(icon, x - 12, y - 12, 24, WHITE);
+            self.c
+                .left(title, r(area.x + 66, y - 28, 183, 28), 17, true, INK);
+            self.c.literal = i == 0 && !wifi.is_empty() && online;
+            self.c
+                .left(detail, r(area.x + 66, y + 1, 187, 23), 14, false, HINT);
+            self.c.literal = false;
+            self.c
+                .icon("caret-right", area.right() - 29, y - 9, 17, HINT);
+            self.hit(area, title, act)
+        }
+        self.c
+            .tint(r(left.x + 65, left.cy(), left.w - 83, 1), 0, 0xa6b1c1, 92);
+        for (i, (id, label, icon, low)) in [
+            ("brightness", "밝기", "sun", 10),
+            ("volume", "음량", "speaker-high", 0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let y = right.y + 6 + i as i32 * 77;
+            let value = m.setting(id).clamp(low, 100);
+            self.c
+                .left(label, r(right.x + 21, y, 217, 30), 16, true, INK);
+            self.c.right(
+                &format!("{value}%"),
+                r(right.right() - 108, y, 88, 30),
+                15,
+                true,
+                HINT,
+            );
+            let bar = r(right.x + 13, y + 27, right.w - 26, 48);
+            let inside = r(bar.x + 3, bar.cy() - 14, bar.w - 6, 28);
+            let x = bar.x + 14 + (value - low) * (bar.w - 28) / (100 - low);
+            self.c.rect(inside, 14, 0xd7dfea);
+            self.c.outline(inside, 14, 0x173355, 22);
+            self.c.rect(
+                r(inside.x, inside.y, (x - inside.x).max(13) + 9, 28),
+                14,
+                if i == 0 { 0xf7ca65 } else { 0x6c92e2 },
+            );
+            let ink = if i == 0 { 0x825000 } else { 0x173a78 };
+            if x > bar.x + 54 {
+                self.c.icon(icon, bar.x + 14, bar.cy() - 10, 20, ink)
+            }
+            self.c
+                .circle(x as f32, bar.cy() as f32 + 2., 14., 0x263453, 46);
+            self.c.circle(x as f32, bar.cy() as f32, 14., 0x263453, 38);
+            self.c.circle(
+                x as f32,
+                bar.cy() as f32,
+                13.,
+                if m.sliding.is_some_and(|(k, _)| k == id) {
+                    0xeef4ff
+                } else {
+                    WHITE
+                },
+                255,
+            );
+            self.hit(bar, label, Slide(id));
+        }
+        let button = Do("abilities");
+        if self.pressed(&button) || self.hover(guide) {
+            self.c.tint(guide, 20, 0x4063bc, 16)
+        }
+        self.c.gradient(r(70, 287, 54, 54), 16, 0x202d40, 0x0c121b);
+        self.c.rect(r(82, 301, 7, 14), 4, 0x69f5de);
+        self.c.rect(r(104, 301, 7, 14), 4, 0x69f5de);
+        let mut path = tiny_skia::PathBuilder::new();
+        path.move_to(90., 322.);
+        path.quad_to(97., 329., 104., 322.);
+        self.c.stroke(
+            &path.finish().unwrap(),
+            0x69f5de,
+            3.,
+            255,
+            tiny_skia::Transform::identity(),
+        );
+        self.c
+            .left("모모가 할 수 있는 일", r(142, 282, 531, 33), 20, true, INK);
+        self.c.left(
+            "명령을 고르면 대화창에 초안이 열려요.",
+            r(142, 315, 536, 27),
+            15,
+            false,
+            HINT,
+        );
+        self.c.circle(711., 314., 17., 0xeff3f9, 255);
+        self.c.icon("arrow-right", 700, 303, 22, INK);
+        self.hit(guide, "모모가 할 수 있는 일", button);
+        for (i, (title, icon, col, act)) in [
+            ("잠자기", "moon", 0x6c52bb, Do("sleep")),
+            ("설정", "gear", 0x3d4c68, Do("settings")),
+            ("전원", "power", 0xcc3c3e, S("control-tab", "system".into())),
+            ("글로 대화", "chat-circle-text", 0x097451, Do("chat")),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let a = r(footer.x + i as i32 * 174 + 3, footer.y + 5, 170, 55);
+            if i > 0 {
+                self.c.rect(r(a.x - 3, a.y + 12, 1, 31), 0, LINE)
+            }
+            if self.pressed(&act) || self.hover(a) {
+                self.c.tint(a, 15, col, 20)
+            }
+            let size = (13..=17)
+                .rev()
+                .find(|&n| self.c.width(title, n, true) <= 123)
+                .unwrap_or(13);
+            let span = self.c.width(title, size, true).min(123);
+            self.c
+                .icon(icon, a.cx() - (span + 32) / 2, a.cy() - 12, 24, col);
+            self.c.left(
+                title,
+                r(a.cx() - (span + 32) / 2 + 32, a.y, span + 1, a.h),
+                size,
+                true,
+                INK,
+            );
+            self.hit(a, title, act);
+        }
+    }
+
+    pub fn abilities(&mut self) {
+        let m = self.m;
+        art_back(self.c, m.solid());
+        self.frost(r(22, 18, 756, 444), 28);
+        self.symbol(r(34, 26, 48, 47), "뒤로", "caret-left", "ghost", Do("back"));
+        let title_width = if m.mic() { 283 } else { 335 };
+        let size = (16..=22)
+            .rev()
+            .find(|&size| self.c.width("모모가 할 수 있는 일", size, true) < title_width)
+            .unwrap_or(16);
+        self.c.left(
+            "모모가 할 수 있는 일",
+            r(89, 24, title_width, 51),
+            size,
+            true,
+            INK,
+        );
+        self.symbol(r(711, 26, 48, 47), "닫기", "x", "ghost", Do("close"));
+        let find = r(431, 28, 271, 45);
+        self.c.tint(find, 12, WHITE, 224);
+        self.c.outline(find, 12, 0x122136, 39);
+        self.c.icon("magnifying-glass", 443, 40, 21, HINT);
+        let searching = !m.capability_query.is_empty();
+        self.c.literal = searching;
+        self.c.left(
+            if searching {
+                &m.capability_query
+            } else {
+                "제목이나 명령어 검색"
+            },
+            r(472, 29, if searching { 184 } else { 220 }, 43),
+            15,
+            false,
+            if searching { INK } else { HINT },
+        );
+        self.c.literal = false;
+        self.hit(
+            r(
+                find.x,
+                find.y,
+                find.w - if searching { 45 } else { 0 },
+                find.h,
+            ),
+            "기능 검색",
+            Entry(crate::input::Target::Capability),
+        );
+        if searching {
+            self.symbol(
+                r(657, 28, 45, 45),
+                "검색 지우기",
+                "x-circle",
+                "ghost",
+                Do("abilities-clear"),
+            )
+        }
+        let query = if searching { 80 } else { 0 };
+        if !searching {
+            for (i, &(label, phrase, icon, tint)) in SHORTCUTS.iter().enumerate() {
+                let b = r(44 + i as i32 * 144, 86, 136, 74);
+                let act = S("draft", m.tr(phrase).into());
+                self.c.tint(b.shift(0, 1), 15, 0x17294e, 23);
+                self.c.tint(b, 15, WHITE, if m.solid() { 255 } else { 226 });
+                if self.pressed(&act) || self.hover(b) {
+                    self.c.tint(b, 15, tint, 27)
+                }
+                self.c.icon(icon, b.cx() - 12, b.y + 10, 24, tint);
+                let size = (13..=16)
+                    .rev()
+                    .find(|&size| self.c.width(label, size, true) <= 126)
+                    .unwrap_or(13);
+                self.c
+                    .center(label, r(b.x + 5, b.y + 39, b.w - 10, 27), size, true, INK);
+                self.hit(b, label, act)
+            }
+        }
+        self.c.tint(r(44, 172 - query, 712, 44), 12, 0x273c57, 18);
+        for (i, &name) in GROUPS.iter().enumerate() {
+            let cell = r(45 + i as i32 * 118, 172 - query, 118, 44);
+            let act = N("cap-group", i as i64);
+            let selected = m.capability_group == i;
+            if selected {
+                self.c.tint(cell.inset(3).shift(0, 1), 10, 0x151f36, 38);
+                self.c.rect(cell.inset(3), 10, WHITE)
+            } else if self.hover(cell) || self.pressed(&act) {
+                self.c.tint(cell.inset(2), 10, WHITE, 95)
+            }
+            let sz = (13..=16)
+                .rev()
+                .find(|&s| self.c.width(name, s, true) < 104)
+                .unwrap_or(13);
+            self.c
+                .center(name, cell, sz, selected, if selected { LINK } else { INK });
+            self.hit(cell, name, act)
+        }
+        let items = m.ability_rows();
+        let b = r(44, 227 - query, 712, 190 + query);
+        self.module(b);
+        self.c.left(
+            "보내기 전에 대화창에서 확인하세요.",
+            r(51, 421, 534, 30),
+            14,
+            false,
+            HINT,
+        );
+        self.c.right(
+            &m.fill("{0}건", &[&items.len().to_string()]),
+            r(584, 421, 167, 30),
+            14,
+            true,
+            HINT,
+        );
+        if items.is_empty() {
+            let blank = if searching {
+                "입력한 문구로 검색한 항목이 없어요."
+            } else {
+                "기능을 준비하고 있어요."
+            };
+            self.c.center(blank, b, 16, false, HINT);
+            return;
+        }
+        let current = if searching {
+            "apps-search"
+        } else {
+            POSITIONS[m.capability_group]
+        };
+        let viewport = b.inset(4);
+        let offset = self.scroll(viewport, current, items.len() as i32 * 61);
+        for (i, row) in items.iter().enumerate().skip((offset / 61) as usize) {
+            let area = r(
+                viewport.x,
+                viewport.y + i as i32 * 61 - offset,
+                viewport.w - 8,
+                61,
+            );
+            if area.y >= viewport.bottom() {
+                break;
+            }
+            let id = row.txt("id");
+            let title = row.txt("title");
+            let command = S("capability", id.to_owned());
+            let (icon, tint) = group(id);
+            if self.pressed(&command) || self.hover(area) {
+                self.c.tint(area, 12, tint, 15)
+            }
+            let ico = r(area.x + 12, area.y + 13, 34, 34);
+            self.c.rect(ico, 10, mix(tint, WHITE, 0.88));
+            self.c.icon(icon, ico.x + 6, ico.y + 6, 22, tint);
+            let title_size = (13..=17)
+                .rev()
+                .find(|&s| self.c.width(title, s, true) <= 432)
+                .unwrap_or(13);
+            self.c.left(
+                title,
+                r(ico.right() + 12, area.y + 2, 432, 28),
+                title_size,
+                true,
+                INK,
+            );
+            let example = sample(row);
+            let detail = if local_only(row) {
+                "민감한 값은 이 기기에서 직접 입력하세요."
+            } else if example.is_empty() {
+                operation(row)
+            } else {
+                example
+            };
+            let size = (12..=14)
+                .rev()
+                .find(|&s| self.c.width(detail, s, false) < 590)
+                .unwrap_or(12);
+            self.c.left(
+                detail,
+                r(ico.right() + 12, area.y + 29, 590, 25),
+                size,
+                false,
+                HINT,
+            );
+            let tint = if local_only(row) {
+                0x6f4ba8
+            } else if row["available"] == false {
+                AMBER
+            } else if row["permission"] == "confirm" {
+                0x966010
+            } else {
+                0x3b6d62
+            };
+            let access = permission(row);
+            let size = (12..=14)
+                .rev()
+                .find(|&s| self.c.width(access, s, true) <= 161)
+                .unwrap_or(12);
+            self.c.right(
+                access,
+                r(area.right() - 201, area.y + 4, 161, 26),
+                size,
+                true,
+                tint,
+            );
+            let glyph = if local_only(row) {
+                "lock"
+            } else {
+                "caret-right"
+            };
+            self.c
+                .icon(glyph, area.right() - 28, area.cy() - 9, 18, HINT);
+            if i + 1 < items.len() {
+                self.c
+                    .rect(r(area.x + 58, area.bottom() - 1, area.w - 70, 1), 0, LINE)
+            }
+            self.hit(area, title, command)
+        }
+        self.end_scroll();
+    }
+
+    pub fn capability_sheet(&mut self, id: &str) {
+        let m = self.m;
+        let Some(row) = m
+            .state
+            .list("capabilities")
+            .iter()
+            .find(|x| x.txt("id") == id)
+        else {
+            let b = self.sheet(540, 168);
+            self.sheet_title(b, "사용할 수 없음", true);
+            return;
+        };
+        let b = self.sheet(644, 324);
+        self.sheet_title(b, row.txt("title"), true);
+        let (ico, shade) = group(id);
+        self.c
+            .rect(r(b.x + 21, b.y + 71, 44, 44), 13, mix(shade, WHITE, 0.86));
+        self.c.icon(ico, b.x + 30, b.y + 80, 26, shade);
+        if local_only(row) {
+            self.c.left(
+                permission(row),
+                r(b.x + 80, b.y + 70, b.w - 120, 45),
+                18,
+                true,
+                INK,
+            );
+        } else {
+            self.c.left(
+                operation(row),
+                r(b.x + 80, b.y + 62, b.w - 120, 32),
+                18,
+                true,
+                INK,
+            );
+            self.c.left(
+                permission(row),
+                r(b.x + 80, b.y + 95, b.w - 120, 26),
+                15,
+                false,
+                HINT,
+            );
+        }
+        let available = row["available"] != false;
+        let example = sample(row);
+        let tip = if local_only(row) {
+            "민감한 값은 이 기기에서 직접 입력하세요."
+        } else if !available {
+            "사용할 수 없음"
+        } else if !example.is_empty() {
+            example
+        } else {
+            "기능과 권한"
+        };
+        self.c
+            .rect(r(b.x + 21, b.y + 137, b.w - 42, 94), 13, 0xf2f5fa);
+        self.c.lines(
+            tip,
+            r(b.x + 36, b.y + 143, b.w - 72, 79),
+            17,
+            25,
+            false,
+            INK,
+        );
+        let route = local_route(id).is_some() && (local_only(row) || available);
+        if route {
+            self.btn(
+                r(b.x + 19, b.bottom() - 64, 191, 48),
+                "직접 설정하기",
+                "arrow-right",
+                "quiet",
+                S("cap-open", id.into()),
+            )
+        }
+        if available && !example.is_empty() && !local_only(row) {
+            self.btn(
+                r(b.right() - 238, b.bottom() - 64, 218, 48),
+                "대화에 넣기",
+                "chat-text",
+                "primary",
+                S("cap-draft", id.into()),
+            );
+        } else {
+            self.btn(
+                r(b.right() - 161, b.bottom() - 64, 141, 48),
+                "닫기",
+                "",
+                "",
+                Do("back"),
+            )
+        }
+    }
+
+    pub fn frost(&mut self, b: R, radius: i32) {
+        let alpha = if self.m.solid() { 255 } else { 215 };
+        self.c.shadow(b, radius);
+        if !self.m.solid() {
+            self.c.blur_wall(b, radius)
+        }
+        self.c.gradient_path(
+            &rounded(
+                b.x as f32,
+                b.y as f32,
+                b.w as f32,
+                b.h as f32,
+                radius as f32,
+            ),
+            (b.x as f32, b.y as f32),
+            (b.right() as f32, b.bottom() as f32),
+            &[
+                (0., 0xf7faff, alpha),
+                (0.47, 0xffffff, alpha.saturating_add(22)),
+                (1., 0xf7f9ff, alpha),
+            ],
+            tiny_skia::Transform::identity(),
+        );
+        self.c.outline(b, radius, WHITE, 209);
+        self.c.outline(b.inset(1), radius - 1, WHITE, 93);
+    }
+}
+fn art_back(c: &mut Canvas, solid: bool) {
+    crate::art::wallpaper(c, solid)
+}

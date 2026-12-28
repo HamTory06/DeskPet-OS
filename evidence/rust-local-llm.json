@@ -1,0 +1,132 @@
+{
+  "environment": "Windows x64",
+  "implementation": "Agent::run_chat -> ChatEndpoint -> Profile::complete, Manager profiles",
+  "provider_mode": "LM Studio-compatible HTTP /v1 backed by llama.cpp",
+  "inputs": [
+    {
+      "name": "llama-b13743-bin-win-cpu-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13743/llama-b13743-bin-win-cpu-x64.zip",
+      "size": 27795455,
+      "sha256": "d354478ffd7e390a97d56469e6d039cb6a3f83fee4152f612cd6c8afb0f153cb"
+    },
+    {
+      "name": "Qwen3-0.6B-Q8_0.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+      "size": 639446688,
+      "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+    }
+  ],
+  "model_release": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a",
+  "model_license": "apache-2.0",
+  "runtime_release": "https://github.com/ggml-org/llama.cpp/releases/tag/b13743",
+  "loopback_only": true,
+  "server_offline": true,
+  "web_ui": false,
+  "real_keys": false,
+  "user_data": false,
+  "arithmetic": {
+    "server": {
+      "started_utc": "2026-12-28T07:46:45.2866157+00:00",
+      "ready_ms": 1466,
+      "run_ms": 30275,
+      "loopback_only": true,
+      "cpu_threads": 2,
+      "gpu_layers": 0,
+      "server_cpu_seconds": 57.672,
+      "peak_working_mib": 2043.1,
+      "client_exit": 101,
+      "owned_server_closed": true
+    },
+    "turns": 5,
+    "processed": 5,
+    "strict_matches": 0,
+    "last_number_matches": 3,
+    "strict_pass": false,
+    "evaluation": "Initial probe required exact single-digit output. Last numeric token is a separate retrospective measure.",
+    "rounds": [
+      {
+        "language": "ko",
+        "expected_digit": "7",
+        "observed": "5 더하기 2의 결과는 7입니다.",
+        "last_matches": true,
+        "elapsed_ms": 8969
+      },
+      {
+        "language": "ko",
+        "expected_digit": "9",
+        "observed": "7",
+        "last_matches": false,
+        "elapsed_ms": 614
+      },
+      {
+        "language": "en",
+        "expected_digit": "3",
+        "observed": "8 - 5 = 3.",
+        "last_matches": true,
+        "elapsed_ms": 6041
+      },
+      {
+        "language": "ja",
+        "expected_digit": "5",
+        "observed": "3 + 2 = 5",
+        "last_matches": true,
+        "elapsed_ms": 6806
+      },
+      {
+        "language": "zh-CN",
+        "expected_digit": "6",
+        "observed": "4",
+        "last_matches": false,
+        "elapsed_ms": 5905
+      }
+    ]
+  },
+  "context": {
+    "server": {
+      "started_utc": "2026-12-28T07:48:15.0110180+00:00",
+      "ready_ms": 1694,
+      "run_ms": 19726,
+      "loopback_only": true,
+      "cpu_threads": 2,
+      "gpu_layers": 0,
+      "server_cpu_seconds": 36.312,
+      "peak_working_mib": 1365.3,
+      "client_exit": 0,
+      "owned_server_closed": true
+    },
+    "turns": 4,
+    "processed": 4,
+    "strict_matches": 3,
+    "target_contained": 4,
+    "both_followups_contained_target": true,
+    "input_message_counts": [
+      2,
+      4,
+      2,
+      4
+    ],
+    "schema_counts": [
+      9,
+      9,
+      9,
+      9
+    ],
+    "profile_roundtrip": true,
+    "models_list_verified": true,
+    "scope_reset_on_language_change": true,
+    "round_ms": [
+      9934,
+      541,
+      6673,
+      394
+    ]
+  },
+  "claims_excluded": [
+    "physical Raspberry Pi performance",
+    "LM Studio binary",
+    "Ollama binary",
+    "external paid providers",
+    "end-to-end model tool calls"
+  ],
+  "servers_left_running": 0
+}

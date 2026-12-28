@@ -1,0 +1,15 @@
+[package]
+name = "deskpet-system"
+version = "1.0.1"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+description = "DeskPet bounded OS capability schema and offline command recognition"
+
+[dependencies]
+regex = "1"
+serde_json = "1"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+deskpet-planner = { path = "../planner" }

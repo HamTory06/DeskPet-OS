@@ -115,14 +115,23 @@ def prepare(work, cache):
 
 def runtime_files():
     files = {"guest.sh": HERE/"guest.sh"}
-    for sub in ("deskpet", "install", "vendor"):
-        for p in (SOURCE/sub).rglob("*"):
-            rel = p.relative_to(SOURCE)
-            if p.is_file() and not any(c.startswith((".", "__pycache__")) for c in rel.parts):
-                if p.suffix in {".py", ".svg", ".png", ".txt",
-                                ".zip", ".sh", ".service", ".socket", ".conf", ".plymouth",
-                                ".script", ".xml", ".json", ".rules", ".path", ".target"}:
-                    files[rel.as_posix()] = p
+    for sub in ("install","payload"):
+        for f in (SOURCE/sub).rglob("*"):
+            if f.is_symlink():
+                raise ValueError("No links in installation payload")
+            rel=f.relative_to(SOURCE)
+            if f.is_file() and not any(n.startswith((".", "__pycache__")) for n in rel.parts):
+                if f.suffix in {".png",".txt",".json",".sh",".service",".socket",".conf",".plymouth",".script",".target"} or (
+                  sub=="payload" and (f.name in ("momo","deskpet-admin","deskpet-control","deskpet-update","VERSION") or f.suffix==".md")):
+                    files[rel.as_posix()] = f
+    for name in ("momo","deskpet-admin","deskpet-control","deskpet-update"):
+        binary=files["payload/"+name]
+        with binary.open("rb") as fd:
+            h=fd.read(20)
+        if h[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(h[18:20],"little")!=183:
+            raise ValueError("ARM64 executable required: "+name)
+    if files["payload/VERSION"].read_text().strip()!="1.0.1":
+        raise ValueError("Wrong Rust payload")
     return files
 
 
@@ -134,8 +143,11 @@ def install(work, img):
 
 
 def probe(work, img, mode="probe", *, snapshot=True):
-    payload = {name: HERE/name for name in ("inject.sh", "probe.sh")}
+    payload = {name: HERE/name for name in ("inject.sh", "probe.sh", "guest_client.py")}
     payload["check.sh"] = HERE/"check.sh"
+    candidate=SOURCE/"fixtures/next-momo"
+    if mode=="probe" and candidate.is_file():
+        payload["next-momo"]=candidate
     # Load test-kernel drivers only in the disposable guest overlay.
     tree = Path(work)/"kernel/usr"
     version, = (tree/"lib/modules").iterdir()
@@ -181,7 +193,11 @@ def paired_boot(work, img):
 
 def manifest(xz, extract_hash, size):
     url = xz.resolve().as_uri()
-    entry = dict(name="DeskPet OS 1.0", description="Momo • Raspberry Pi 5 • Native Qt • 800×480 • 한국어",
+    # Local Imager normally runs on Windows when the build finishes on a shared WSL drive.
+    match = re.match(r"^file:///mnt/([a-z])/(.*)$", url)
+    if match and "microsoft" in os.uname().release.lower():
+        url = "file:///" + match[1].upper() + ":/" + match[2]
+    entry = dict(name="DeskPet OS 1.0", description="Momo • Native Rust • 800×480 • 한국어 / EN / 日本語 / 简体中文",
                  url=url, icon="icons/cat_home_automation.png", devices=["pi5-64bit"], init_format="cloudinit-rpi",
                  release_date="2026-12-28", image_download_sha256=sha(xz),
                  image_download_size=xz.stat().st_size, extract_size=size,
@@ -211,6 +227,9 @@ def publish(img, output, threads=4):
         if dec.wait() or h != rawsha:
             raise ValueError("Compressed image did not round-trip")
     tmp.rename(dest)
+    checkfile = dest.with_name(dest.name + ".sha256")
+    with checkfile.open("x",encoding="ascii",newline="\n") as f:
+        f.write(sha(dest)+"  "+dest.name+"\n")
     print("Created", dest, manifest(dest, h, img.stat().st_size))
     print("RAW_SHA256", rawsha, "XZ_SHA256", sha(dest), flush=True)
     return dest

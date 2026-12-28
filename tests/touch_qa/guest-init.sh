@@ -27,13 +27,37 @@ echo "TOUCHQA_INIT $(uname -m) $(uname -r)"
 mount -t ext4 /dev/vda2 /root
 cd /root
 test -s etc/systemd/system/deskpet.target
-test -s usr/local/lib/deskpet/kiosk.py
-test ! -e usr/local/lib/deskpet/kiosk-physical.py
-# These two files are in the embedded newc archive. All changes are ephemeral.
-mv usr/local/lib/deskpet/kiosk.py usr/local/lib/deskpet/kiosk-physical.py
-cp /viewer-kiosk.py usr/local/lib/deskpet/kiosk.py
+test "$(readlink opt/deskpet/current)" = releases/1.0.1
+test "$(cat opt/deskpet/current/VERSION)" = 1.0.1
+test -x opt/deskpet/current/momo
+test -x usr/bin/wlr-randr
+test ! -e usr/bin/wlr-randr.touch-test
+# Only in this disposable root: expose the sole virtual connector to the
+# installed session as DSI-QA. All transform arguments reach the real utility.
+mv usr/bin/wlr-randr usr/bin/wlr-randr.touch-test
+cat > usr/bin/wlr-randr <<'FRAME'
+#!/bin/sh
+set -eu
+grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
+grep -qw 'deskpet.touchqa=1' /proc/cmdline
+actual=/usr/bin/wlr-randr.touch-test
+if [ "$#" -eq 0 ]; then
+    "$actual" | sed -E 's/^(Virtual|Unknown|VGA)-[0-9]+ /DSI-QA /'
+    exit 0
+fi
+test "$1" = --output && test "$2" = DSI-QA
+shift 2
+case "$*" in
+    "--on --scale 1 --transform 90"|"--on --scale 1 --transform 270") ;;
+    *) exit 2 ;;
+esac
+panel=$("$actual" | sed -En 's/^((Virtual|Unknown|VGA)-[0-9]+) .*/\1/p')
+test -n "$panel"
+exec "$actual" --output "$panel" "$@" --mode 480x800
+FRAME
+chmod 755 usr/bin/wlr-randr
+mkdir -p usr/local/lib/deskpet
 cp /viewer-qa usr/local/lib/deskpet/fixture.py
-chmod 755 usr/local/lib/deskpet/kiosk.py
 mkdir -p etc/systemd/system/deskpet-kiosk.service.d
 cat > etc/systemd/system/deskpet-kiosk.service.d/95-touch.conf <<'EOF'
 [Unit]
@@ -41,15 +65,18 @@ Wants=deskpet-touch-test.service
 After=deskpet-touch-test.service
 [Service]
 Environment=WLR_BACKENDS=drm,libinput WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 LIBSEAT_BACKEND=logind
+Environment=DESKPET_VIRTUAL_OUTPUT=0 WAYLAND_DEBUG=client
+LogRateLimitIntervalSec=0
 SupplementaryGroups=input video
 EOF
 cat > etc/systemd/system/deskpet-touch-test.service <<'EOF'
 [Unit]
 Description=One-shot isolated portrait panel verification in QEMU
-After=systemd-udevd.service systemd-user-sessions.service
+After=systemd-udevd.service systemd-user-sessions.service deskpet.service
 ConditionKernelCommandLine=deskpet.touchqa=1
 [Service]
-Type=exec
+Type=notify
+TimeoutStartSec=150
 ExecStart=/usr/bin/python3 -I -B -u /usr/local/lib/deskpet/fixture.py
 RuntimeMaxSec=440
 StandardOutput=tty

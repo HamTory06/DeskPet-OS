@@ -10,8 +10,8 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("DeskPet OS 1.0 · 가상 머신")]
 [assembly: AssemblyProduct("DeskPet OS 1.0")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 internal sealed class VmLauncher : Form
 {
@@ -131,7 +131,7 @@ internal sealed class VmLauncher : Form
         var fg=Color.FromArgb(19,36,36);
         var hint=Color.FromArgb(69,88,88);
         Copy(Product,94,18,405,35,17,fg,true);
-        Copy("오프라인 가상 머신   ·   ARM64   ·   800 × 480",95,51,400,27,10,hint,false);
+        Copy("Rust 1.0.1   ·   오프라인 가상 머신   ·   ARM64   ·   800 × 480",95,51,429,27,9.5f,hint,false);
         stage=Copy("Ubuntu와 연결하고 있습니다.",24,95,484,35,11,fg,false);
         progress=new ProgressBar();
         progress.SetBounds(28,140,480,9);

@@ -1,0 +1,24 @@
+[Unit]
+Description=DeskPet administrator-staged release (apply)
+After=local-fs.target
+ConditionPathExists=/opt/deskpet/current
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/deskpet/deskpet-update apply-expected /var/lib/deskpet-updates/next.zip %i
+User=root
+Group=root
+SupplementaryGroups=deskpet-view
+UMask=0077
+TimeoutStartSec=420
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/deskpet
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0

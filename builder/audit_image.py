@@ -78,7 +78,7 @@ def inspect(root,fw,*,inventory=None):
     check("LANG=ko_KR.UTF-8" in (root/"etc/locale.conf").read_text(),"Locale")
     check("Theme=momo" in (root/"etc/plymouth/plymouthd.conf").read_text(),"Plymouth")
     platforms={}
-    for binary in ("usr/bin/python3.13","usr/bin/labwc","usr/lib/aarch64-linux-gnu/libQt6Widgets.so.6","usr/lib/systemd/systemd"):
+    for binary in ("opt/deskpet/releases/1.0.1/momo","usr/bin/labwc","usr/local/lib/deskpet/deskpet-control","usr/local/lib/deskpet/deskpet-update","usr/local/lib/deskpet/deskpet-admin","usr/lib/systemd/systemd"):
         with (root/binary).open("rb") as f:
             h=f.read(20)
         check(h[:6]==b"\x7fELF\x02\x01" and int.from_bytes(h[18:20],"little")==183,binary+" must be AArch64")
@@ -101,6 +101,17 @@ def inspect(root,fw,*,inventory=None):
     evidence["identity"]="uninitialized, D-Bus linked, no system or network seed"
     check(not list((root/"etc/ssh").glob("ssh_host_*_key")),"Host keys must be generated per unit")
     check(not (root/"etc/deskpet/update-public.pem").exists(),"Test signer leaked")
+    staged=root/"var/lib/deskpet-updates"
+    history=root/"opt/deskpet/.ota"
+    for folder in (staged,history):
+        check(not folder.is_symlink() and folder.is_dir() and folder.stat().st_uid==0
+              and folder.stat().st_mode & 0o777==0o700 and not any(folder.iterdir()),"Unsafe or populated update folder")
+    check(not (root/"opt/deskpet/releases/1.0.2").exists(),"QA update release in image")
+    for n in ("deskpet-apply@.service","deskpet-rollback@.service"):
+        service=(base/n).read_text()
+        check("-expected" in service and "%i" in service and "SupplementaryGroups=deskpet-view" in service,
+              "Approved target binding missing")
+    evidence["signed_update"]={"empty_staging":True,"no_signing_key":True,"approval_bound_to_target":True}
     check(not (root/"usr/local/share/deskpet-probe").exists() and not (base/"deskpet-probe.service").exists(),
           "VM-only test material found")
     for folder in ("etc/NetworkManager/system-connections","etc/netplan","var/lib/deskpet","var/lib/deskpet-display"):
@@ -115,22 +126,32 @@ def inspect(root,fw,*,inventory=None):
     check(len(accounts)==4,"Account guard")
     evidence["accounts"]=accounts
     evidence["private_state"]="empty"
-    check(os.readlink(root/"opt/deskpet/current")=="releases/1.0","Release link")
-    deployed=root/"opt/deskpet/releases/1.0"
+    check(os.readlink(root/"opt/deskpet/current")=="releases/1.0.1","Release link")
+    deployed=root/"opt/deskpet/releases/1.0.1"
     runtime=build.runtime_files()
-    expected={n for n in runtime if n.startswith(("deskpet/","vendor/"))}
+    expected={n.removeprefix("payload/") for n in runtime if n.startswith("payload/licenses/") or n in ("payload/momo","payload/VERSION")}
     actual={p.relative_to(deployed).as_posix() for p in deployed.rglob("*") if p.is_file()}
     check(actual==expected,"Source/target inventory mismatch")
-    pairs={n:deployed/n for n in actual}
+    pairs={"payload/"+n:deployed/n for n in actual}
+    check((deployed/"VERSION").read_text().strip()=="1.0.1","Rust version")
+    for bin_name in ("deskpet-admin","deskpet-control","deskpet-update"):
+        pairs["payload/"+bin_name]=root/"usr/local/lib/deskpet"/bin_name
+    for file in (root/"usr/local/lib/deskpet").rglob("*"):
+        check(file.suffix not in (".py",".js",".html",".css"),"Unexpected local runtime file")
+    for name in ("deskpet.service","deskpet-kiosk.service","deskpet-control@.service","deskpet-recover.service"):
+        data=(base/name).read_text()
+        check("python" not in data.lower() and "chromium" not in data.lower(),"Unexpected service interpreter")
+    check("ExecStart=/opt/deskpet/current/momo --service" in (base/"deskpet.service").read_text(),"Rust backend missing")
+    check("ExecStart=/opt/deskpet/current/momo --session" in (base/"deskpet-kiosk.service").read_text(),"Rust panel missing")
     for n in runtime:
         if not n.startswith("install/"):
             continue
         leaf=Path(n).name
         if leaf.endswith((".service",".socket",".target")):
             pairs[n]=base/leaf
-        elif leaf in ("control.py","kiosk.py","ota.py","radio.sh","restore.py","doctor.py"):
+        elif leaf=="radio.sh":
             pairs[n]=root/"usr/local/lib/deskpet"/leaf
-        elif leaf in ("momo.plymouth","momo.script"):
+        elif leaf in ("momo.plymouth","momo.script","portrait.png","momo.png"):
             pairs[n]=root/"usr/share/plymouth/themes/momo"/leaf
         elif leaf=="deskpet-pam.conf":
             pairs[n]=root/"etc/pam.d/deskpet"
@@ -141,6 +162,7 @@ def inspect(root,fw,*,inventory=None):
         check(digest==build.sha(runtime[name]),"Hash mismatch "+name)
         fingerprints[name]=digest
     evidence["matched_source_files"]=len(pairs)
+    evidence["installed_hashes"]=fingerprints
     evidence["deployed_tree_sha256"]=tree_hash(fingerprints)
     evidence["empty_world_writable_set"]=True
     packages={}
@@ -148,19 +170,19 @@ def inspect(root,fw,*,inventory=None):
         fields=dict(s.split(": ",1) for s in stanza.splitlines() if s and s[0]!=" " and ": " in s)
         if fields.get("Status")=="install ok installed":
             packages[fields["Package"]+":"+fields["Architecture"]]=fields["Version"]
-    forbidden=[n for n in packages if re.search(r"^(chromium|firefox|libwebkit|libqt[56]webengine|lightdm|xserver-xorg-core|epiphany-browser|falkon|midori|gdm3|konqueror|libqt6webview)",n,re.I)]
+    forbidden=[n for n in packages if re.search(r"^(chromium|firefox|libwebkit|libqt[56]webengine|libqt6gui|libqt6widgets|python3-pyside|lightdm|xserver-xorg-core|epiphany-browser|falkon|midori|gdm3|konqueror|libqt6webview)",n,re.I)]
     check(not forbidden, "Unexpected browser or desktop package")
     check("systemd.unit=deskpet.target" in cmd and (base/"deskpet.target").is_file(),"Not the DeskPet boot target")
     check('PRETTY_NAME="DeskPet OS 1.0"' in (root/"etc/os-release").read_text(),"OS branding missing")
-    check(not any(x.endswith((".js",".css",".html")) or x=="deskpet/server.py" for x in actual),"Web UI found")
-    evidence["native"]={"renderer":"Qt 6 Widgets","boot_target":"deskpet.target","control":"AF_UNIX",
+    check(not any(x.endswith((".js",".css",".html",".py")) or x=="deskpet/server.py" for x in actual),"Web UI found")
+    evidence["native"]={"renderer":"Rust / tiny-skia + softbuffer / Wayland","boot_target":"deskpet.target","control":"AF_UNIX",
                         "browser_packages":forbidden,"installed_html_js_css":0}
     if inventory is not None:
         inventory.update(packages)
     evidence["package_count"]=len(packages)
     evidence["package_set_sha256"]=tree_hash(packages)
     evidence["packages"]={k:v for k,v in packages.items() if k.split(":")[0] in (
-        "python3-pyside6.qtwidgets","python3-pyside6.qtsvg","qt6-wayland","alsa-utils","fonts-noto-cjk","linux-image-rpi-2712","python3","systemd","labwc",
+        "libwayland-client0","libxkbcommon0","alsa-utils","fonts-noto-cjk","linux-image-rpi-2712","python3","systemd","labwc",
         "raspi-firmware","python3-libgpiod","rpicam-apps","rpicam-apps-lite","libcamera-apps","cloud-init","network-manager","libwlroots-0.20")}
     stats=os.statvfs(root)
     evidence["free_MiB"]=stats.f_bavail*stats.f_frsize//2**20

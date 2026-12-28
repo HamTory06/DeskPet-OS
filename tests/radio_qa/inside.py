@@ -10,7 +10,9 @@ import pwd
 import re
 import secrets
 import select
+import socket
 import stat
+import struct
 import subprocess
 import sys
 import time
@@ -58,34 +60,50 @@ def wait(test, seconds, why):
     return round(NOW()-start, 2)
 
 
+def panel_request(op, body=None):
+    """Same private newline JSON protocol as the native panel. No app import."""
+    message = {"op": op}
+    if body is not None:
+        message["body"] = body
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+        channel.settimeout(52 if body else 8)
+        channel.connect("/run/deskpet-session/momo.sock")
+        peer = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        require(struct.unpack("3i", peer)[1] == pwd.getpwnam("deskpet").pw_uid, "service_peer")
+        channel.sendall(json.dumps(message, ensure_ascii=False).encode("utf8")+b"\n")
+        with channel.makefile("rb") as stream:
+            data = stream.readline(1048577)
+    require(len(data) <= 1048576 and data.endswith(b"\n"), "service_frame")
+    result = json.loads(data)
+    require(isinstance(result, dict), "service_type")
+    return result
+
+
 def panel():
     """Talk to the unmodified service as its ordinary display account."""
     require(os.geteuid() == pwd.getpwnam("deskpet-display").pw_uid, "panel_uid")
-    sys.path.insert(0, "/opt/deskpet/current")
-    from deskpet.ipc import Client
-    c = Client()
     for line in sys.stdin:
         request = json.loads(line)
         op = request["op"]
         name = request.get("ssid")
         try:
             if op == "health":
-                health = c.request("health")
-                answer = dict(ready=bool(health["ok"] and health["display"]))
+                health = panel_request("health")
+                answer = dict(ready=bool(health["ok"] and health["display"]), native=health.get("native")=="rust")
             elif op == "state":
-                state = c.request("state")
+                state = panel_request("state")
                 ip = state.get("ip")
                 leased = bool(ip and ipaddress.ip_address("198.51.100.20") <= ipaddress.ip_address(ip)
                               <= ipaddress.ip_address("198.51.100.25"))
                 answer = dict(leased=leased, identity=state["wifi"] == name, online=bool(state["online"]),
                               closed=not ip and not state["wifi"] and not state["online"],
-                              native=not state["simulator"], zero_usage=state["budget"]["tokens"] == 0)
+                              native=not state["simulator"] and state.get("native") == "rust")
             elif op == "nearby":
-                rows = c.request("action", {"action": "wifi_scan"}).get("networks", [])
+                rows = panel_request("action", {"action": "wifi_scan"}).get("networks", [])
                 own = [r for r in rows if r["ssid"] == name]
                 answer = dict(seen=bool(own), protected=bool(own and own[0]["secure"]))
             elif op == "join":
-                result = c.request("action", {"action": "wifi", "ssid": name, "password": request["key"]})
+                result = panel_request("action", {"action": "wifi", "ssid": name, "password": request["key"]})
                 answer = dict(join_ack=result.get("ok") is True)
             else:
                 raise CheckFailed("unknown_panel_operation")
@@ -104,7 +122,7 @@ def client():
             child.stdin.flush()
             require(select.select([child.stdout], [], [], 60)[0], "panel_timeout")
             result = json.loads(child.stdout.readline())
-            require(result.get("native", True) and result.get("zero_usage", True), "wrong_session")
+            require(result.get("native", True), "wrong_session")
             return result
         try:
             yield ask
@@ -186,6 +204,27 @@ def station_connected(ask, ssid):
     return all(state.get(n) for n in ("online", "identity", "leased"))
 
 
+def nmcli_observation():
+    """Retry the same lab-only list operation under the service UID without a PAM login."""
+    require(os.geteuid() == 0 and Path("/sys/module/mac80211_hwsim").is_dir(), "not_fixture")
+    require(set(os.listdir("/sys/class/net")) == {"lo", "hwsim0", "wlan0"}, "other_link")
+    lab = (RADIOS/"phy0"/"device"/"driver"/"module").resolve()
+    require(lab.name == "mac80211_hwsim", "wrong_driver")
+    try:
+        completed = subprocess.run(
+            ["/usr/bin/nmcli", "-t", "-e", "yes", "-g", "SSID,SIGNAL,SECURITY",
+             "device", "wifi", "list", "--rescan", "yes"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            user="deskpet", group="deskpet-view", extra_groups=("deskpet","gpio","video","render"),
+            env={"LC_ALL":"C.UTF-8", "LANG":"ko_KR.UTF-8", "TZ":"Asia/Seoul",
+                 "PATH":"/usr/bin:/usr/sbin:/bin:/sbin", "HOME":"/var/lib/deskpet"},
+            timeout=18, check=False,
+        )
+        return dict(status=completed.returncode, rows=sum(bool(line) for line in completed.stdout.splitlines()))
+    except subprocess.TimeoutExpired:
+        return dict(status=-1, rows=0)
+
+
 def profile():
     files = [p for p in PROFILES.glob("*.nmconnection") if p.is_file()]
     require(len(files)==1 and not files[0].is_symlink(), "saved_profile_count")
@@ -227,10 +266,16 @@ def exercise():
         ask = stack.enter_context(client())
         wait(lambda:ask("health").get("ready"), 95, "panel_not_ready")
         require(server.poll() is None, "DHCP_ended")
-        emit("native_panel_and_fixture_ready", display_account=True)
+        emit("native_panel_and_fixture_ready", display_account=True, rust_service=True)
         if not restore:
-            seen = ask("nearby", ssid=name)
-            emit("settings_list", **seen)
+            for attempt in range(1, 4):
+                seen = ask("nearby", ssid=name)
+                emit("settings_list", attempt=attempt, **seen)
+                if seen.get("seen") and seen.get("protected"):
+                    break
+                if attempt < 3:
+                    emit("service_uid_nmcli", attempt=attempt, **nmcli_observation())
+                    time.sleep(1.7 if attempt == 1 else 4)
             start = NOW()
             ack = ask("join", ssid=name, key=password)
             del password
@@ -241,7 +286,7 @@ def exercise():
         identity = profile()
         emit("restored_on_boot" if restore else "connected", wait_s=duration, saved_profiles=1,
              mode="0600", owner_root=True, automatic=True, ip_lease=True, same_ssid=True,
-             default_route_in_lab=True, zero_model_tokens=True)
+             default_route_in_lab=True)
         if restore:
             require(identity == (BASE/"uuid").read_text(), "different_on_reboot")
             emit("same_profile_after_reboot")

@@ -1,0 +1,19 @@
+{
+  "platform": "QEMU aarch64, guest process killed, no power applied to hardware",
+  "sha256": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f",
+  "unchanged": true,
+  "qcow2": "clean after recovery boot",
+  "seconds": 199.9,
+  "uncommittedWalBytes": 1203072,
+  "candidateSha256": "479b706504454d511796ede202556252ec917470fc5c9e9a4a6a35a87aad8ccb",
+  "result": {
+    "active": "1.0.1",
+    "pending": null,
+    "items": 2,
+    "alerts": 1,
+    "integrity": true,
+    "rollback": true,
+    "lostUncommitted": true,
+    "permissionsRestored": true
+  }
+}

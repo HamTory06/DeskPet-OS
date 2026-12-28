@@ -1,0 +1,101 @@
+{
+  "input_sha256": "a18bbf04dbacc786208c00562acb4272499dcfbf770be29b3cbbedbe7184c071",
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "implementation": "deskpet_device::audio::Audio::start(false)",
+  "external_nics": 0,
+  "physical_audio": false,
+  "ordinary_signal_ms": 2560,
+  "guarded_signal_ms": 2560,
+  "silence_each_side_ms": 240,
+  "files": [
+    {
+      "file": "shipping-alsa.json",
+      "sha256": "0c9d48b1df46cf9df61820f46e41bed95f6fa6f491425ca0cd559e2a2853e6c1",
+      "test_binary_sha256": "6c45ecc0f69b24edd73012ee8d87f8c8c0ceb13f3a5ed90cd85b29aab36306eb",
+      "initial_criteria_passed": false,
+      "trials": 3,
+      "unmatched_device_frames": [
+        0,
+        0,
+        64
+      ],
+      "guest_duration_s": 36.94
+    },
+    {
+      "file": "shipping-alsa-compare1.json",
+      "sha256": "6d625b8929e20aa0713f7416c6ddb314d03f3e15cbb6117bf361d9bd38d9518d",
+      "test_binary_sha256": "2da83377104cb718cb117de458740ab002fddaa1ee0992ba969c2cf06a86afae",
+      "initial_criteria_passed": true,
+      "trials": 6,
+      "unmatched_device_frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest_duration_s": 51.84
+    },
+    {
+      "file": "shipping-alsa-compare2.json",
+      "sha256": "cbdf61dfce2e1eb50225190ecd080dabd71aa6c30d2a8e827ee06c16624db5c3",
+      "test_binary_sha256": "2da83377104cb718cb117de458740ab002fddaa1ee0992ba969c2cf06a86afae",
+      "initial_criteria_passed": true,
+      "trials": 6,
+      "unmatched_device_frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest_duration_s": 52.54
+    }
+  ],
+  "verified_counts": {
+    "ordinary": {
+      "attempts": 9,
+      "exact": 8
+    },
+    "guarded": {
+      "attempts": 6,
+      "exact": 6
+    },
+    "total_exact": 14,
+    "total_attempts": 15,
+    "kernel_resample_16k_stereo_to_24k_mono": 15,
+    "stereo_pairs_equal": 15,
+    "no_tail_after_app_clip": 15,
+    "closed_device_and_reaped_children": 15,
+    "device_permission_hold_no_capture": 15,
+    "interrupt_range_ms": [
+      428,
+      447
+    ],
+    "overlap_capture_packet_range": [
+      9,
+      10
+    ]
+  },
+  "reference_controls": {
+    "total": 15,
+    "matching_full_payload": 15,
+    "large_collector_buffer_trials": 9,
+    "large_buffer_one_tick_echoes": 7,
+    "all_echo_frames_match_prior_monitor_ring": true,
+    "any_echo_matches_prior_playback_ring": false,
+    "16ms_collector_trials": 6,
+    "16ms_collector_echoes": 0
+  },
+  "unresolved": {
+    "file": "shipping-alsa.json",
+    "iteration": 3,
+    "expected_device_frames": 40960,
+    "matched": 40896,
+    "unmatched": 64,
+    "equivalent_duration_ms": 4,
+    "diagnosis": "One in-signal mismatch was not reproduced in the twelve follow-up trials. Its location was not captured on the initial run. The separately demonstrated post-signal collector echo does not establish the cause."
+  }
+}

@@ -23,10 +23,11 @@ case "$1" in
     cp -a /run/build/orig-init.conf "$conf"
     trap - EXIT
     test -z "$(dpkg --audit)"
-    python3 -c 'import gpiod,dbus,sqlite3,ssl,PIL; from shiboken6 import isValid; from PySide6 import QtCore,QtWidgets,QtSvg; print("Native Qt",QtCore.qVersion())'
+    command -v labwc && command -v wlr-randr && command -v grim
+    test -s /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
     fc-match -f '%{family}\n' ':lang=ko'
     command -v arecord && command -v aplay
-    if dpkg-query -W -f='${binary:Package}\n' | grep -E '^(chromium|firefox|libwebkit|libqt[56]webengine|lightdm|xserver-xorg-core)'; then exit 6; fi
+    if dpkg-query -W -f='${binary:Package}\n' | grep -E '^(chromium|firefox|libwebkit|libqt[56]webengine|lightdm|xserver-xorg-core|libqt6widgets|libqt6gui|libqt6quick|python3-pyside|libpyside|libshiboken)'; then exit 6; fi
     echo NATIVE_BASE_OK
     ;;
   install)

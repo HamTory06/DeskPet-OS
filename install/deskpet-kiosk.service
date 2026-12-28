@@ -1,5 +1,5 @@
 [Unit]
-PartOf=deskpet.target
+PartOf=deskpet.target deskpet.service
 Description=DeskPet dedicated Wayland display and voice interface
 Wants=deskpet.service systemd-logind.service
 After=deskpet.service systemd-user-sessions.service systemd-logind.service plymouth-quit.service
@@ -22,7 +22,7 @@ WorkingDirectory=/var/lib/deskpet-display
 StateDirectory=deskpet-display
 StateDirectoryMode=0700
 Environment=LANG=ko_KR.UTF-8 TZ=Asia/Seoul XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SEAT=seat0 XDG_VTNR=1 XDG_CURRENT_DESKTOP=labwc
-ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskpet/kiosk.py
+ExecStart=/opt/deskpet/current/momo --session
 Restart=always
 RestartSec=3
 TimeoutStopSec=12

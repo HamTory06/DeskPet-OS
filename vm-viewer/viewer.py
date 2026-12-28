@@ -235,7 +235,7 @@ def launch(args):
         threading.Thread(target=monitor_input,daemon=True).start()
     for sig in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM):
         signal.signal(sig, lambda *_: CANCEL.set())
-    status(1, "DeskPet OS 1.0 · 전용 가상 머신을 준비합니다.")
+    status(1, "DeskPet OS 1.0.1 · Rust 전용 가상 머신을 준비합니다.")
     cache = local_path(args.cache) if args.cache else HERE/"packages"
     if args.fetch:
         for spec in requirements():
@@ -261,7 +261,7 @@ def launch(args):
                 runtime.initramfs(work)
                 status(100, "이미지와 가상 머신 준비 검증을 마쳤습니다.")
                 return 0
-            status(55, "가상 ARM64 시스템을 부팅합니다. 잠시 검은 화면이 보일 수 있어요.")
+            status(55, "ARM64 시스템을 부팅합니다. 잠시 검은 화면이 보일 수 있어요.")
             started=time.monotonic()
             process=runtime.boot(work,base,hidden=bool(args.qa))
             if args.qa:
@@ -283,6 +283,8 @@ def launch(args):
                 log=work/"console.log"
                 if log.is_file() and previous<100:
                     messages=log.read_bytes()[-32768:]
+                    positive(b"MOMO_VIEWER_RELEASE_MISMATCH" not in messages,
+                             "이 가상 머신에는 DeskPet OS의 Rust 1.0.1 이미지가 필요합니다.")
                     positive(b"MOMO_VIEWER_INIT_FAILED" not in messages and b"MOMO_QA_FAILED" not in messages,
                              "가상 머신이 준비되지 않았습니다. Ubuntu와 배포 파일을 점검하세요.")
                     for mark, n, desc in ((b"MOMO_VIEWER_HANDOFF", 69, "DeskPet 전용 부팅 단계로 진입했습니다."),
@@ -295,6 +297,8 @@ def launch(args):
                 CANCEL.wait(.35)
             if previous<100 and (work/"console.log").is_file():
                 messages=(work/"console.log").read_bytes()[-32768:]
+                positive(b"MOMO_VIEWER_RELEASE_MISMATCH" not in messages,
+                         "이 가상 머신에는 DeskPet OS의 Rust 1.0.1 이미지가 필요합니다.")
                 positive(b"MOMO_VIEWER_INIT_FAILED" not in messages and b"MOMO_QA_FAILED" not in messages,
                          "가상 머신 초기화에 실패했습니다. Ubuntu와 배포 파일을 확인하세요.")
             positive(process.returncode==0, "가상 머신 실행을 마치지 못했습니다.")

@@ -20,10 +20,18 @@ grep -qx 'arm_64bit=1' /boot/firmware/config.txt
 grep -q 'systemd.unit=deskpet.target' /boot/firmware/cmdline.txt
 grep -qx 'PRETTY_NAME="DeskPet OS 1.0"' /etc/os-release
 test -f /etc/systemd/system/deskpet.target
-test -f /opt/deskpet/current/deskpet/native_ui.py
+test -x /opt/deskpet/current/momo
+test "$(cat /opt/deskpet/current/VERSION)" = 1.0.1
+test "$(runuser -u deskpet -- /opt/deskpet/current/momo --version)" = 1.0.1
+test -x /usr/local/lib/deskpet/deskpet-admin
+test -x /usr/local/lib/deskpet/deskpet-update
+test -x /usr/local/lib/deskpet/deskpet-control
+test ! -e /opt/deskpet/current/deskpet
+test -z "$(find -L /opt/deskpet/current /usr/local/lib/deskpet -type f \( -name '*.py' -o -name '*.js' -o -name '*.css' -o -name '*.html' \) -print)"
+test -z "$(grep -Ein 'python|chromium|firefox|webview' /etc/systemd/system/deskpet*.service || :)"
 test ! -e /opt/deskpet/current/deskpet/server.py
 test ! -e /opt/deskpet/current/deskpet/web
-test -z "$(dpkg-query -W -f='${binary:Package}\n' | grep -Ei '^(chromium|firefox|libwebkit|libqt[56]webengine|lightdm|xserver-xorg-core)' || :)"
+test -z "$(dpkg-query -W -f='${binary:Package}\n' | grep -Ei '^(chromium|firefox|libwebkit|libqt[56]webengine|libqt6widgets|libqt6gui|python3-pyside|lightdm|xserver-xorg-core)' || :)"
 echo NO_BROWSER_PACKAGES_OK
 grep -q ' quiet splash ' /boot/firmware/cmdline.txt
 grep -q ' resize ' /boot/firmware/cmdline.txt
@@ -40,23 +48,8 @@ done
 for user in root deskpet deskpet-display; do
     getent shadow "$user" | cut -d: -f2 | grep -q '^[!*]'
 done
-cd /opt/deskpet/current
-python3 -B -s - <<'PY'
-from deskpet import VERSION
-from deskpet.app import DeskPet
-from deskpet.realtime import session
-import platform,websockets
-from PySide6 import QtCore,QtWidgets,QtSvg
-from deskpet.native_ui import MomoWindow
-from deskpet.native_setup import WelcomePage
-from deskpet.native_dock import Dock
-from deskpet.native_material import Transition
-from deskpet.native_options import SettingsPage
-from deskpet.native_book import BookPage
-from deskpet.native_chat import ChatPage
-print("QT_WIDGETS",QtCore.qVersion(),MomoWindow.__name__)
-assert platform.machine()=="aarch64"
-assert session(True,True)["audio"]["input"]["format"]["rate"]==24000
-print("ARM runtime",VERSION,platform.python_version(),"websockets",websockets.__version__)
-PY
-echo 'ARM_STATIC_OK'
+for f in /opt/deskpet/current/momo /usr/local/lib/deskpet/{deskpet-admin,deskpet-control,deskpet-update}; do
+    if ldd "$f" 2>&1 |grep -E 'not found|libpython|libQt|libwebkit'; then exit 8; fi
+done
+echo NATIVE_RUST_EXECUTABLES_OK
+echo ARM_STATIC_OK

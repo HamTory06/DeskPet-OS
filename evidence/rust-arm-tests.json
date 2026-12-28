@@ -1,0 +1,77 @@
+{
+  "arch": "aarch64",
+  "kernel": "QEMU Cloud",
+  "network": "loopback only",
+  "nativeViews": 6,
+  "suites": {
+    "agent-deskpet_agent-lib": {
+      "passed": 67,
+      "ignored": 0
+    },
+    "agent-public_mcp-test": {
+      "passed": 0,
+      "ignored": 1
+    },
+    "device-deskpet-admin-bin": {
+      "passed": 1,
+      "ignored": 0
+    },
+    "device-deskpet-control-bin": {
+      "passed": 0,
+      "ignored": 0
+    },
+    "device-deskpet_device-lib": {
+      "passed": 14,
+      "ignored": 0
+    },
+    "panel-deskpet_panel-lib": {
+      "passed": 36,
+      "ignored": 0
+    },
+    "planner-deskpet_planner-lib": {
+      "passed": 40,
+      "ignored": 0
+    },
+    "providers-deskpet_providers-lib": {
+      "passed": 7,
+      "ignored": 0
+    },
+    "runtime-device_flow-test": {
+      "passed": 8,
+      "ignored": 0
+    },
+    "runtime-momo-bin": {
+      "passed": 0,
+      "ignored": 0
+    },
+    "runtime-momo-lib": {
+      "passed": 1,
+      "ignored": 0
+    },
+    "runtime-os_agent-test": {
+      "passed": 14,
+      "ignored": 0
+    },
+    "runtime-panel_bridge-test": {
+      "passed": 8,
+      "ignored": 0
+    },
+    "system-deskpet_system-lib": {
+      "passed": 21,
+      "ignored": 0
+    },
+    "update-deskpet-update-bin": {
+      "passed": 26,
+      "ignored": 0
+    }
+  },
+  "totalPassed": 243,
+  "totalIgnored": 1,
+  "imageSha256": "19cbcd3703ba01d8bd6132bad0128992edc8d6857b1b0a0551ec1583b799ab6f",
+  "compared": {
+    "imageCount": 6,
+    "equalPng": 6,
+    "version": "1.0.1",
+    "binary": "d03d0244560e081ae2f61ae4902daf1d1da775e3a351d2342fe0b6b2ac8a9d70"
+  }
+}

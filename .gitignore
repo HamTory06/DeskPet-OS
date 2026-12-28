@@ -43,7 +43,6 @@ dist/
 *.whl
 *.tar.gz
 *.zip
-!vendor/websockets-17.1.zip
 *.log
 !evidence/*.log
 !evidence/**/*.log
@@ -58,3 +57,18 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local Rust/ARM artefacts. Rebuild via the release toolchain.
+/payload/
+**/target/
+**/*.pdb
+**/dist/
+*.gguf
+*.onnx
+credentials.json
+connections.bin
+*.dmp
+**/scratch/
+
+/fixtures/next-momo
+/rust/candidate-*/

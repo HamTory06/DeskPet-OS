@@ -74,6 +74,7 @@ def run(img,source,work):
     shutil.copyfile(HERE/"pi_ram_check.sh",extra/"accept.sh")
     shutil.copyfile(HERE/"pi_ram_boot.sh",extra/"start")
     (extra/"start").chmod(0o755)
+    shutil.copyfile(HERE/"guest_client.py",extra/"guest_client.py")
     with gzip.open(source/"kernel_2712.img","rb") as src,(work/"Image").open("xb") as dest:
         shutil.copyfileobj(src,dest,1<<20)
     subprocess.run(["zstd","-q","-1","-T4",str(img),"-o",str(extra/"card.zst")],check=True)

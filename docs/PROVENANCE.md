@@ -13,10 +13,12 @@
 
 ZIP CRC와 PC ZIP 내부 pyz 원본의 동일성, 5개 Python 모듈과 PC 작업본의 일치, R3.3 ZIP 내부 BOM·배선의 일치를 확인했다. 3D 제작 원본은 기존 R3.3 패키지에 두고 OS 소스에는 장치 검증용 표와 전면 창 형상만 복사했다.
 
-- PC 0.4.0의 Realtime 함수 실행 루프, 제한된 대화 복원, 한국어 도구 규칙, 마이크로달러 사용량 처리, 수첩과 MCP 개념, 순수 Python websockets 17.1 배포본을 이어 쓴다. 기존 키나 사용자 DB는 읽어 오지 않는다.
-- OS 0.2의 rpicam-still 메모리 출력과 BCM17 처리를 새 하드웨어 계층에 적용한다. 데스크톱 자동 시작 방식은 전용 세션과 서비스로 교체한다. 마이크·스피커에는 Pi의 ALSA와 Windows의 WinMM을 사용한다. Qt Widgets와 QPainter로 모모의 얼굴, 수첩, 설정, 독과 한글 자판을 직접 그린다.
+- PC 0.4.0의 한국어 요청 규칙, 수첩 DB·도구 계약, 대화 참조, 마이크 입력과 검색 오류 사례를 재사용했습니다. 이전 앱의 임의 사용자 폴더나 키를 수집하지 않습니다. 같은 프로필에서 발견한 호환 수첩은 스키마와 무결성을 확인합니다.
+- Pi 0.2의 rpicam-still 메모리 출력과 BCM17 기준 배선을 새 하드웨어 계층에 적용했습니다. 시스템 서비스와 독립 화면 세션을 분리했고 Pi의 ALSA와 Windows의 WinMM을 각각 사용합니다. Rust의 winit, tiny-skia, softbuffer가 Wayland와 Win32 창을 그립니다.
+- 한국어 수첩과 모의 음성·MCP 회귀 입력은 새 Rust 테스트로 옮겼습니다. 화면의 터치 대상, 짧은 상태 변화, 사용자가 줄일 수 있는 효과, 실제 동작하는 창 제어는 [디자인 참고 자료](https://github.com/emilkowalski/skills)를 확인하고 800×480 화면에 맞게 설계했습니다.
 - 공식 [Raspberry Pi OS 64비트 배포](https://www.raspberrypi.com/software/operating-systems/) 및 [Imager 목록](https://downloads.raspberrypi.com/os_list_imagingutility_v4.json)의 2026-12-24 Raspberry Pi OS Lite 64비트 Trixie, 커널 6.18을 기준으로 한다. 원본 압축 및 해제 파일의 해시는 빌더에 고정한다.
-- [Realtime 모델](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini)과 [표준 요금](https://developers.openai.com/api/docs/pricing)에서 기존 모델의 음성·텍스트 입출력과 가격을 확인했다. [Realtime 클라이언트 이벤트](https://developers.openai.com/api/reference/resources/realtime/client-events), [서버 이벤트](https://developers.openai.com/api/reference/resources/realtime/server-events), [발화 감지](https://developers.openai.com/api/docs/guides/realtime-vad)를 따른다. 단가와 모델 제공 여부는 바뀔 수 있으므로 배포 변경 전 다시 대조한다.
+- [OpenAI Realtime 모델](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini), [클라이언트 이벤트](https://developers.openai.com/api/reference/resources/realtime/client-events), [서버 이벤트](https://developers.openai.com/api/reference/resources/realtime/server-events), [발화 감지](https://developers.openai.com/api/docs/guides/realtime-vad) 자료와 전사·도구 호출 스키마를 대조했습니다. 실제 계정의 모델 접근 권한과 서버 동작은 계정과 모델 버전에 따라 달라집니다.
+- [Claude Messages](https://platform.claude.com/docs/en/api/messages/create), [Gemini](https://ai.google.dev/gemini-api/docs/openai), [LM Studio](https://lmstudio.ai/docs/developer/openai-compat), [Ollama](https://docs.ollama.com/api/openai-compatibility)와 [OAuth 2.0 기기 인증](https://www.rfc-editor.org/rfc/rfc8628.html)의 연결 형식은 [AI 연결 안내](CONNECTIONS.md)에 정리했습니다.
 
 추가 인수인계 파일 DeskPet-AI-Handoff-R3.3.zip(SHA-256 948851223aa8a83cf4df45a5e60c61a139b0702fad2ae5013cea7408e96e2d9a)의 00_START_HERE.md, 01_PROMPT_KO.md를 순서대로 읽었다. SHA256SUMS.txt에 실린 118건이 모두 맞았다. 내장 R3.3 항목 37개, Pi 0.2 항목 10개, PC pyz 항목 60개는 각각 초기 원본과 일치한다.
 

@@ -1,2 +1,0 @@
-{"tested":"2026-12-28T12:43:07.4453434+09:00","source":"tavily","response":{"ok":false,"diagnostics":[{"provider":"tavily","code":"quota","message":"검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요. 60초 후에 다시 시도해 주세요.","retry_after":60}]}}
-{"tested":"2026-12-28T12:43:09.0017941+09:00","source":"exa","response":{"ok":false,"diagnostics":[{"provider":"exa","code":"quota","message":"검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요."}]}}

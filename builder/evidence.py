@@ -34,10 +34,10 @@ def collect(work, out, snapshots=True):
         reports=[]
         for line in s.splitlines():
             if re.match(r"^(DESKPET_|EXISTING_|TEST (?:START|FAILURE)|ARM_|KIOSK_OK|REBOOT_READBACK|"
-                        r"ALSA_LOOP_OK|QT_DEVICE_OK|Ran [0-9]+ tests|OK$|DOCTOR_OK|POWER_|IMAGER_|UNITS_OK|REMOTE_SERVICE|"
+                        r"ARM_SUITE |test result: ok|OK$|DOCTOR_OK|POWER_|IMAGER_|UNITS_OK|REMOTE_SERVICE|"
                         r"ActiveState=|SubState=|MainPID=|NRestarts=|MemoryCurrent=|CPUUsageNSec=|"
                         r"status: |extended_status:|errors: \[\]|recoverable_errors: \{\}|0 loaded units|"
-                        r"NO_BROWSER_|NATIVE_QT_|QT_WIDGETS|NATIVE_BASE|Native Qt |QA |SOAK_BEGIN |SOAK_SAMPLE |SOAK_SUMMARY |  Transform:|    480x800 |"
+                        r"NO_BROWSER_|NATIVE_RUST_|RUST_CONNECTIONS|NATIVE_BASE|QA |SOAK_BEGIN |SOAK_SAMPLE |SOAK_SUMMARY |  Transform:|    480x800 |"
                         r"/boot/firmware/.*: OK$|/etc/.*: OK$|Noto Sans CJK KR|"
                         r"imagerfixture:1000:|\[ *[0-9.]+\] reboot: Power down)",line):
                 reports.append(line.strip())

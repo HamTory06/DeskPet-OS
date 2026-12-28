@@ -12,7 +12,10 @@ cat > etc/systemd/system/deskpet-kiosk.service.d/99-virtual-display.conf <<'EOF'
 Environment=WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1
 EOF
 mkdir -p usr/local/share/deskpet-probe
-cp run/build/probe.sh run/build/check.sh usr/local/share/deskpet-probe/
+cp run/build/probe.sh run/build/check.sh run/build/guest_client.py usr/local/share/deskpet-probe/
+if [ -f run/build/next-momo ]; then
+    cp run/build/next-momo usr/local/share/deskpet-probe/next-momo
+fi
 cat > etc/systemd/system/deskpet-probe.service <<'EOF'
 [Unit]
 Description=Disposable virtual appliance acceptance

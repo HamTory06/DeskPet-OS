@@ -111,6 +111,22 @@ class Checks(unittest.TestCase):
         self.assertEqual(sum(s["size"] for s in rows),117551706)
         self.assertEqual(sum(s["scope"]=="guest" for s in rows),2)
 
+    def test_guest_uses_the_installed_rust_release_in_place(self):
+        source=(runtime.HERE/"guest-init").read_text()
+        probe=(runtime.HERE/"viewer-qa").read_text()
+        self.assertIn('DESKPET_VIRTUAL_OUTPUT=1',source)
+        self.assertIn('linux,dummy-virt',source)
+        self.assertIn('releases/1.0.1',source)
+        self.assertIn('MOMO_VIEWER_RELEASE_MISMATCH',source)
+        self.assertNotIn('ExecStart=/opt/deskpet/',source)
+        for label in ('MOMO_QA_NATIVE Rust 1.0.1 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
+            self.assertIn(label,probe)
+        self.assertFalse(any(line.strip().startswith(('python','/usr/bin/python')) for line in (source+probe).splitlines()))
+
+    def test_published_artifact_names(self):
+        self.assertEqual(viewer.RELEASE,"DeskPet-OS-1.0-arm64.img.xz")
+        self.assertEqual(viewer.MANIFEST,"DeskPet-OS-1.0.rpi-imager-manifest")
+
 
 if __name__=="__main__":
     unittest.main()

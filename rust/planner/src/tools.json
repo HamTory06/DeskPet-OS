@@ -1,0 +1,238 @@
+[
+  {
+    "type": "function",
+    "name": "desk_list",
+    "description": "수첩 조회. 변경 전 대상을 조회하고 여러 후보가 있으면 물어보세요. 불필요한 개인정보 조회 금지.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "all",
+            "today",
+            "tomorrow",
+            "upcoming",
+            "overdue",
+            "open",
+            "done"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "event",
+            "task",
+            "note",
+            "memory",
+            "alarm",
+            "timer",
+            "briefing"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "day": {
+          "type": "string",
+          "description": "특정 날짜 YYYY-MM-DD 또는 빈 문자열. scope=all과 사용"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "desk_add",
+    "description": "명시적으로 요청한 항목 한 개 등록. 날짜 없는 note, memory는 알림 없음. event는 날짜 필수, alarm과 briefing은 시각 필수. 반복은 첫 날짜 기준. 카운트다운은 timer 사용.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "event",
+            "task",
+            "note",
+            "memory",
+            "alarm",
+            "timer",
+            "briefing"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "at": {
+          "type": "string",
+          "description": "한국 시각 YYYY-MM-DDTHH:MM, 종일 YYYY-MM-DD, 날짜 없음은 빈 문자열"
+        },
+        "lead": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 10080,
+          "description": "미리 알릴 분, 끄기 -1, 정각 0. 알람과 브리핑은 0"
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "none",
+            "daily",
+            "weekdays",
+            "weekly",
+            "monthly"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "desk_edit",
+    "description": "조회한 항목 수정. 바꿀 필드만 전달. 반복 일정은 시리즈 전체에 적용.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "조회한 항목의 버전"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "event",
+            "task",
+            "note",
+            "memory",
+            "alarm",
+            "timer",
+            "briefing"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "at": {
+          "type": "string",
+          "description": "한국 시각 YYYY-MM-DDTHH:MM, 종일 YYYY-MM-DD, 날짜 없음은 빈 문자열"
+        },
+        "lead": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 10080,
+          "description": "미리 알릴 분, 끄기 -1, 정각 0. 알람과 브리핑은 0"
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "none",
+            "daily",
+            "weekdays",
+            "weekly",
+            "monthly"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "desk_action",
+    "description": "조회한 항목 완료, 다시 열기, 삭제. 반복 일정 전체에 적용. 사용자 확인 필요.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "조회한 항목의 버전"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "done",
+            "reopen",
+            "delete"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "briefing",
+    "description": "오늘이나 내일의 일정과 할 일 요약. 날씨와 뉴스는 별도 검색 필요.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "today",
+            "tomorrow"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "timer",
+    "description": "지금부터 초 단위 타이머 시작. 1초에서 7일까지.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

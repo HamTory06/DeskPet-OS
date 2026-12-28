@@ -1,0 +1,367 @@
+{
+  "contract": {
+    "bom_lines": 28,
+    "nets": 7,
+    "external_power_inputs": 1,
+    "face_opening_mm": [
+      88.2,
+      53.6
+    ],
+    "lens_window_diameter_mm": 15.3
+  },
+  "hardware_acceptance": "실물 확인 필요",
+  "scope": "원본, 경로, GLB, CSV, SCAD, STL 전체",
+  "release_sha256": "8abb2d6e91365fe9a41057272d7671dcf5be7d0e74dadcd100eeb3b404078b6c",
+  "glb": {
+    "parts": 86,
+    "vertices": 817038,
+    "triangles": 1620492,
+    "size_mm": [
+      140.9574,
+      102.9877,
+      168.2631
+    ],
+    "height_margin_mm": 1.7369
+  },
+  "reports": {
+    "pairs": 378,
+    "reported_sampled": 54,
+    "reported_separated": 324,
+    "glb_aabb_separated": 324,
+    "peak_reported_mm": 0.0,
+    "lcd_steps": 177,
+    "bolt_axes": 4,
+    "plug_steps": 82
+  },
+  "paths": {
+    "W0": {
+      "label": "DSI 화면",
+      "centerline_mm": 109.588,
+      "nominal_minus_line_mm": 190.412,
+      "neck_xy_mm": [
+        6.857,
+        6.964
+      ],
+      "line_clearance_mm": 5.464
+    },
+    "W1": {
+      "label": "CSI 카메라",
+      "centerline_mm": 151.611,
+      "nominal_minus_line_mm": 148.389,
+      "neck_xy_mm": [
+        4.445,
+        12.075
+      ],
+      "line_clearance_mm": 4.425
+    },
+    "W2": {
+      "label": "USB 오디오",
+      "centerline_mm": 156.327,
+      "nominal_minus_line_mm": 43.673,
+      "neck_xy_mm": [
+        -18.614,
+        9.008
+      ],
+      "line_clearance_mm": 4.886
+    },
+    "W3": {
+      "label": "GPIO 터치",
+      "centerline_mm": 143.021,
+      "neck_xy_mm": [
+        -5.498,
+        6.964
+      ],
+      "line_clearance_mm": 5.464
+    },
+    "W4": {
+      "label": "스피커",
+      "centerline_mm": 21.666
+    }
+  },
+  "ventilation": [
+    {
+      "group": "몸통 통풍",
+      "holes": 183,
+      "diameter_mm": 2.3,
+      "nominal_mm2": 760.32,
+      "reported_mm2": 729.37,
+      "reported_min_mm2": 3.89,
+      "gain_percent": 23.3,
+      "recomputed_mm2": 729.373,
+      "min_hole_mm2": 3.893
+    },
+    {
+      "group": "머리 통풍",
+      "holes": 142,
+      "diameter_mm": 2.2,
+      "nominal_mm2": 539.79,
+      "reported_mm2": 532.2,
+      "reported_min_mm2": 3.74,
+      "gain_percent": 45.6,
+      "recomputed_mm2": 532.197,
+      "min_hole_mm2": 3.735
+    },
+    {
+      "group": "마이크",
+      "holes": 90,
+      "diameter_mm": 2.1,
+      "nominal_mm2": 311.72,
+      "reported_mm2": 306.93,
+      "reported_min_mm2": 3.4,
+      "gain_percent": 14.4,
+      "recomputed_mm2": 306.933,
+      "min_hole_mm2": 3.395
+    },
+    {
+      "group": "스피커",
+      "holes": 109,
+      "diameter_mm": 2.2,
+      "nominal_mm2": 414.34,
+      "reported_mm2": 407.99,
+      "reported_min_mm2": 3.71,
+      "gain_percent": 66.9,
+      "recomputed_mm2": 407.993,
+      "min_hole_mm2": 3.708
+    }
+  ],
+  "mesh": {
+    "stl": [
+      {
+        "part": "B01",
+        "vertices": 190882,
+        "facets": 381792,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          110.6,
+          94.6,
+          2.8
+        ],
+        "volume_cm3": 24.837
+      },
+      {
+        "part": "B02",
+        "vertices": 492295,
+        "facets": 985360,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          118.9982,
+          102.9982,
+          60.84
+        ],
+        "volume_cm3": 65.352
+      },
+      {
+        "part": "B03",
+        "vertices": 34422,
+        "facets": 68844,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          21.8,
+          10.8695,
+          15.8
+        ],
+        "volume_cm3": 0.906
+      },
+      {
+        "part": "H01",
+        "vertices": 705739,
+        "facets": 1411504,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          136.0,
+          75.25,
+          104.0
+        ],
+        "volume_cm3": 117.018
+      },
+      {
+        "part": "H02",
+        "vertices": 209390,
+        "facets": 418812,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          123.0,
+          9.95,
+          90.0
+        ],
+        "volume_cm3": 25.243
+      },
+      {
+        "part": "H03",
+        "vertices": 44962,
+        "facets": 89928,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          15.5,
+          4.6,
+          52.0
+        ],
+        "volume_cm3": 2.295
+      },
+      {
+        "part": "H04",
+        "vertices": 44964,
+        "facets": 89932,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          15.5,
+          4.6,
+          52.0
+        ],
+        "volume_cm3": 2.296
+      },
+      {
+        "part": "H05",
+        "vertices": 465300,
+        "facets": 931960,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          124.0,
+          1.4,
+          91.0
+        ],
+        "volume_cm3": 13.209
+      },
+      {
+        "part": "T00",
+        "vertices": 259482,
+        "facets": 518964,
+        "components": 1,
+        "unmatched_edges": 0,
+        "size_mm": [
+          76.0,
+          28.0,
+          10.0
+        ],
+        "volume_cm3": 20.229
+      }
+    ],
+    "facets": 4897096,
+    "assembly_mm": [
+      140.965,
+      102.9982,
+      168.2765
+    ],
+    "height_margin_mm": 1.7235,
+    "sweep_clearance_Linf_mm": {
+      "lcd_1": 0.56921,
+      "lcd_2": 0.83785,
+      "lcd_3": 0.23968,
+      "power": 0.30516,
+      "audio": 0.82131
+    }
+  },
+  "warnings": [
+    "간략화한 Active Cooler와 실제 부품 크기, FFC 폭·곡률·단자 방향을 확인하세요.",
+    "R3.3 LCD 외곽 두께 13mm 가정은 후면 부품과 배선 여유를 보증하지 않습니다.",
+    "제조사 STEP 후면 돌출부와 고정 바 사이에 간섭 후보가 있습니다.",
+    "창 중심이 치우쳐 한쪽 화면이 일부 가려질 수 있습니다.",
+    "오디오 보드의 후면 돌출부와 마이크 음향 포트 위치를 대조하세요.",
+    "USB-C 소켓 단면을 곧게 연장하면 H02를 만납니다. 실제 플러그와 배선을 대조하세요."
+  ],
+  "panel": {
+    "file_sha256": "b3c6a1d6bee45e0f3f53563d93b8ff1c9fc03eeb846dc22afd9d68c859a0bee5",
+    "shape_vertices": 730,
+    "vertex_bounds_width_height_depth_mm": [
+      104.37,
+      65.44,
+      15.775
+    ],
+    "extra_depth_vs_model_mm": 2.775,
+    "window_x_offset_mm": 2.185,
+    "max_nominal_rail_shift_mm": 0.515,
+    "mask_crop_risk_mm": 1.585,
+    "mask_crop_equivalent_px": 14.57,
+    "landscape_alternatives": {
+      "H03": {
+        "tested_points": 730,
+        "inside_points": 4,
+        "xyz_mm_by_part": {
+          "H01": [],
+          "H03": [
+            [
+              -46.25,
+              -18.875,
+              12.16
+            ],
+            [
+              -46.25,
+              -18.875,
+              12.66
+            ],
+            [
+              -45.75,
+              -18.875,
+              12.16
+            ],
+            [
+              -45.75,
+              -18.875,
+              12.66
+            ]
+          ],
+          "H04": []
+        }
+      },
+      "H04": {
+        "tested_points": 730,
+        "inside_points": 2,
+        "xyz_mm_by_part": {
+          "H01": [],
+          "H03": [],
+          "H04": [
+            [
+              46.25,
+              -18.875,
+              -32.86
+            ],
+            [
+              45.75,
+              -18.875,
+              -32.86
+            ]
+          ]
+        }
+      }
+    },
+    "interference_candidate": true
+  },
+  "respeaker": {
+    "file_sha256": "4a9585d0177dbcfc0efa7d740c8731d0848484c89ee47e4a0cc919afd65d1528",
+    "placed_vertices": 15948,
+    "pcb_vertex_bounds_mm": [
+      82.0239,
+      34.007,
+      1.51
+    ],
+    "board_and_components_vertex_bounds_mm": [
+      83.602,
+      34.007,
+      10.93
+    ],
+    "extra_depth_vs_model_mm": 0.93,
+    "microphone_package_pitch_mm": 71.0,
+    "grille_pitch_mm": 64,
+    "lateral_diff_per_side_mm": 3.5,
+    "left_usb_c_hypotheses": {
+      "-1": {
+        "board_points_inside_H02": 0,
+        "gap_to_nominal_guide_x_mm": 1.8824,
+        "straight_receptacle_projection_hits_H02": true
+      },
+      "1": {
+        "board_points_inside_H02": 0,
+        "gap_to_nominal_guide_x_mm": 1.8824,
+        "straight_receptacle_projection_hits_H02": true
+      }
+    }
+  }
+}

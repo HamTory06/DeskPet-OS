@@ -1,0 +1,13 @@
+IDENTITY_OK: persisted across reboot, distinct on independent first boot
+fsck.fat 4.2 (2021-01-31)
+partition: 442 files, 166536/1032408 clusters
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 77787/251904 files (0.1% non-contiguous), 643089/1046528 blocks
+DOS layout, FAT32 and ext4 verified
+Created DeskPet-OS-1.0-arm64.img.xz DeskPet-OS-1.0.rpi-imager-manifest
+RAW_SHA256 161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30 XZ_SHA256 1e8f3a5a9b84cf59776d37297914b0cc081eaace0e75ec6c9c415cfb9f4be6e7

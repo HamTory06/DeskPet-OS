@@ -1,0 +1,44 @@
+{
+  "release": {
+    "manifest_sha256": "0815502457ff9502a14564eac773af379e25dadc618ce4f6fba3e98928f4255b",
+    "url_scheme": "file",
+    "schemas": {
+      "v2.0.12": {
+        "draft": 7,
+        "sha256": "c3e323aa297e9ef3f386f522abb4497db5eb9a1ca5f7f3c7a3b1f9a75862ac85",
+        "valid": true
+      },
+      "v2.1.0": {
+        "draft": 7,
+        "sha256": "ca63312ada48a4a662043dc6f0492e226dda1183caddf83ad9a971cb8fefcf02",
+        "valid": true
+      }
+    }
+  },
+  "repointed": {
+    "manifest_sha256": "0815502457ff9502a14564eac773af379e25dadc618ce4f6fba3e98928f4255b",
+    "url_scheme": "file",
+    "schemas": {
+      "v2.0.12": {
+        "draft": 7,
+        "sha256": "c3e323aa297e9ef3f386f522abb4497db5eb9a1ca5f7f3c7a3b1f9a75862ac85",
+        "valid": true
+      },
+      "v2.1.0": {
+        "draft": 7,
+        "sha256": "ca63312ada48a4a662043dc6f0492e226dda1183caddf83ad9a971cb8fefcf02",
+        "valid": true
+      }
+    }
+  },
+  "image": {
+    "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+    "xz_sha256": "1e8f3a5a9b84cf59776d37297914b0cc081eaace0e75ec6c9c415cfb9f4be6e7",
+    "bytes": 817402444,
+    "extract_size": 4831838208,
+    "init_format": "cloudinit-rpi",
+    "device": [
+      "pi5-64bit"
+    ]
+  }
+}

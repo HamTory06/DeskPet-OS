@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-28T12:46:30+09:00",
+  "elapsed": 5.57,
+  "providers": [
+    "tavily",
+    "exa",
+    "firecrawl"
+  ],
+  "message": "firecrawl 검색 · 자료 4건 · 조회 2026-12-28 12:46 KST\ntavily · 검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요. 60초 후에 다시 시도해 주세요.\nexa · 검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요.\n최근 자료인지 확인이 필요해요",
+  "sources": [
+    {
+      "domain": "www.weather.go.kr",
+      "text_length": 126,
+      "freshness": "unknown",
+      "published": "",
+      "location_found": false
+    },
+    {
+      "domain": "www.weather.go.kr",
+      "text_length": 93,
+      "freshness": "unknown",
+      "published": "",
+      "location_found": false
+    },
+    {
+      "domain": "www.kma.go.kr",
+      "text_length": 96,
+      "freshness": "unknown",
+      "published": "",
+      "location_found": false
+    },
+    {
+      "domain": "www.weather.go.kr",
+      "text_length": 700,
+      "freshness": "unknown",
+      "published": "",
+      "location_found": false
+    }
+  ],
+  "tokens": 0,
+  "items": 0
+}

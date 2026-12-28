@@ -1,0 +1,37 @@
+{
+  "measured_utc": "2026-12-28T06:21:24.520316+00:00",
+  "python": "3.12.3",
+  "tests": [
+    "test_bad_deb_never_overwritten",
+    "test_expansion_rejects_oversize",
+    "test_extracted_image_uses_only_raw_hash",
+    "test_guest_env",
+    "test_invalid_layout",
+    "test_manifest_and_modification",
+    "test_manifest_hash_not_used_as_an_image_path",
+    "test_missing_or_conflicting_hash_rejected",
+    "test_no_device_or_symlink",
+    "test_packages_locked"
+  ],
+  "scripts": {
+    "Launcher.cs": "406d27918649660c7fc6fe545e77a045bf9d1b887f525a8e86ab61e732d98ff4",
+    "Start-DeskPet-VM.cmd": "a126f1d8cc4a73bc2fc05ee999add742c3dc06b16b8ab537a8c062135260eeb0",
+    "build-launcher.cmd": "b5c936f557577997eb1b28b43b6437c57c8510ca96d187404e0660d332c617fe",
+    "guest-init": "7bd956659f247cb2c77f7165274f399ab481d2827d0246db8d5409fb71f54245",
+    "packages.json": "43720c8fdee4b904a7043f89ff8b466834472efe23608e1bcf800ecaa801678d",
+    "qa_input.py": "944179c834231f7808630b0603cdebdfbafc7d82d33cbb133e0e6e2e80880855",
+    "test_viewer.py": "f2bba6e57e9b223ff452c51ac30cc2e7e18253327c3a96c896888647420581c0",
+    "viewer-kiosk.py": "760c340f8aafcb383a637fc4cca529afe4ae2f58a7c19c4c7d62915aedfb9976",
+    "viewer-qa": "2fac7cc1ef93c06cf6f60650050de8dfe057bd80c5d60c49914fef159c8364f6",
+    "viewer.py": "e58ff95aa2a204f79357e5404521d898867b3f9ae85cdb7268b71ff90dadf9b5",
+    "vm_runtime.py": "55cf4256fb9f1f49da53c31ec80823f05fcd50b94ef85a9e0ffc727374a60787"
+  },
+  "verified_packages": 43,
+  "package_bytes": 117551706,
+  "launcher": {
+    "sha256": "c74026ef46e5192f82fbef62e494b632f2dbbbc4ab86baa880250193b617ab96",
+    "size": 48128,
+    "pe": "AMD64 GUI",
+    "authenticode": false
+  }
+}

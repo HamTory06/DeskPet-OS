@@ -1,0 +1,46 @@
+[Unit]
+Description=DeskPet OS 1.0 - Momo assistant
+Requires=deskpet-control.socket deskpet-recover.service
+After=local-fs.target deskpet-control.socket deskpet-recover.service
+Wants=NetworkManager.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=deskpet
+Group=deskpet-view
+SupplementaryGroups=deskpet gpio video render
+WorkingDirectory=/opt/deskpet/current
+ExecStart=/usr/bin/python3 -B -s -m deskpet --service
+StateDirectory=deskpet
+StateDirectoryMode=0700
+RuntimeDirectory=deskpet-session
+RuntimeDirectoryMode=0750
+Environment=LANG=ko_KR.UTF-8 TZ=Asia/Seoul PYTHONNOUSERSITE=1
+Restart=always
+RestartSec=2
+TimeoutStopSec=12
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=450M
+TasksMax=96
+
+[Install]
+WantedBy=deskpet.target

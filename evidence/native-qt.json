@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-28T06:19:32+00:00",
+  "qt": "6.12.1",
+  "python": "3.14.11",
+  "machine": "AMD64",
+  "system": "win32",
+  "platform": "offscreen",
+  "app_version": "1.0",
+  "screen": [
+    800,
+    480
+  ],
+  "actions": 764,
+  "interrupted_dock": [
+    0.556404,
+    0.556404
+  ],
+  "restored_draft": true,
+  "model_requests": 0,
+  "physical_audio": false,
+  "widgets": [
+    23,
+    23,
+    23
+  ],
+  "rounds": 150,
+  "exceptions": []
+}

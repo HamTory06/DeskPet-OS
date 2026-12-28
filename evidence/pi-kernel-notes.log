@@ -1,0 +1,4 @@
+Begin: Disarming watchdog... ... Warning: Watchdog device not found
+0 loaded units listed.
+[  112.952785] systemd-shutdown[1]: Unable to finalize remaining loop devices, ignoring.
+[  112.967012] reboot: Power down

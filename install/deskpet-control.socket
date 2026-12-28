@@ -1,0 +1,13 @@
+[Unit]
+Description=DeskPet private hardware control socket
+
+[Socket]
+ListenStream=/run/deskpet-control.sock
+SocketMode=0600
+SocketUser=deskpet
+Accept=yes
+MaxConnections=5
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

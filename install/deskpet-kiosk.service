@@ -1,0 +1,43 @@
+[Unit]
+PartOf=deskpet.target
+Description=DeskPet dedicated Wayland display and voice interface
+Wants=deskpet.service systemd-logind.service
+After=deskpet.service systemd-user-sessions.service systemd-logind.service plymouth-quit.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=deskpet-display
+Group=deskpet-display
+SupplementaryGroups=deskpet-view audio render
+PAMName=deskpet
+TTYPath=/dev/tty1
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+WorkingDirectory=/var/lib/deskpet-display
+StateDirectory=deskpet-display
+StateDirectoryMode=0700
+Environment=LANG=ko_KR.UTF-8 TZ=Asia/Seoul XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SEAT=seat0 XDG_VTNR=1 XDG_CURRENT_DESKTOP=labwc
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskpet/kiosk.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=12
+UMask=0077
+PrivateTmp=yes
+LimitCORE=0
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ProtectSystem=full
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+MemoryMax=660M
+TasksMax=128
+
+[Install]
+WantedBy=deskpet.target

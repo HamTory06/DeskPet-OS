@@ -1,0 +1,15 @@
+[Unit]
+Description=Initial DeskPet radio availability
+Wants=NetworkManager.service
+After=NetworkManager.service systemd-rfkill.service
+ConditionPathExists=!/var/lib/deskpet-radio/ready
+
+[Service]
+Type=oneshot
+StateDirectory=deskpet-radio
+ExecStart=/usr/local/lib/deskpet/radio.sh
+ExecStartPost=/usr/bin/touch /var/lib/deskpet-radio/ready
+TimeoutStartSec=20
+
+[Install]
+WantedBy=deskpet.target

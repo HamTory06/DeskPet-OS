@@ -1,0 +1,8 @@
+﻿망,출발,도착,검증
+IN,PS1,Pi 5 USB-C,후면 단일 외부 입력. R2의 20V 분기와 HAT 제거
+FAN,Pi 5 FAN,공식 Active Cooler,전용 팬 헤더 사용
+DSI,Pi CAM/DISP1,Waveshare DSI,표시 전용 FFC 사용. 추가 전원이 필요한 리비전이면 제조사 지정 내부 급전 확인 후 연결
+CSI,Pi CAM/DISP0,Camera Module 3,CSI 전용 22↔15. DSI FFC와 별개
+AUDIO,Pi USB-A,reSpeaker Lite USB,USB 오디오 모드. 동시 외부 급전 금지
+SPK,reSpeaker Lite SPK±,3968 스피커 두 단자,스피커 음극을 GND와 묶지 않음
+TOUCH,Pi 헤더 1·6·11번 대응점,AT42QT1010 VIN·GND·OUT,3.3V · GND · BCM17. 저상 플러그 사용

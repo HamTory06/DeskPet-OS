@@ -1,0 +1,52 @@
+#!/bin/sh
+# Only runs in the disposable QEMU virtual machine.
+[ "$$" = 1 ] || exit 1
+export PATH=/bin
+/bin/busybox --install -s /bin
+exec </dev/console >/dev/console 2>&1
+abort() {
+    echo "DESKPET_VM_FAILED"
+    sync
+    poweroff -f
+}
+set -e
+trap abort EXIT
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mode=$(sed -n 's/.*deskpet.mode=\([^ ]*\).*/\1/p' /proc/cmdline)
+echo "DESKPET_VM_ENTER $mode $(uname -m)"
+for m in /modules/*.ko; do insmod "$m"; done
+i=0
+while [ ! -b /dev/vda2 ] || [ ! -b /dev/vdb ]; do
+    i=$((i+1))
+    [ "$i" -lt 80 ] || exit 1
+    sleep 0.1
+done
+mount -t ext4 /dev/vda2 /root
+mount -t vfat /dev/vda1 /root/boot/firmware
+mount -t tmpfs -o mode=755 tmpfs /root/run
+mkdir -p /root/run/build /root/run/lock
+tar -xf /dev/vdb -C /root/run/build
+if [ "$mode" = probe ] || [ "$mode" = imager ] || [ "$mode" = reboot ] || [ "$mode" = smoke ]; then
+    /bin/sh /root/run/build/inject.sh "$mode"
+    umount /root/boot/firmware
+    umount /root/run
+    for m in proc sys dev; do mount -o move /$m /root/$m; done
+    trap - EXIT
+    exec switch_root /root /sbin/init
+fi
+for m in proc sys dev; do mount -o bind /$m /root/$m; done
+mkdir -p /root/dev/pts /root/dev/shm
+mount -t devpts devpts /root/dev/pts
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C.UTF-8
+chroot /root /bin/bash /run/build/guest.sh "$mode"
+export PATH=/bin
+sync
+umount /root/dev/pts
+for m in dev sys proc run boot/firmware; do umount /root/$m; done
+umount /root
+sync
+echo "DESKPET_VM_OK $mode"
+trap - EXIT
+poweroff -f

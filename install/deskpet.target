@@ -1,0 +1,8 @@
+[Unit]
+Description=DeskPet OS 1.0 - Momo appliance
+Documentation=man:systemd.special(7)
+Requires=multi-user.target
+Wants=deskpet.service deskpet-kiosk.service deskpet-radio.service
+After=multi-user.target deskpet.service deskpet-kiosk.service
+Conflicts=rescue.service rescue.target
+AllowIsolate=yes

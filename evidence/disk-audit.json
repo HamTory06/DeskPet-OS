@@ -1,0 +1,73 @@
+{
+  "boot_sha256": {
+    "bcm2712-rpi-5-b.dtb": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2",
+    "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+    "initramfs_2712": "15face068fc9ff15f0f7d6cdc2f28c3164ed81e4c8879ca9d41578c6568b6b80",
+    "config.txt": "9f0c63c2e250f4d5fe293b74a64e90888ce34156938df1488eb318d30e833d6d",
+    "cmdline.txt": "b2125d9a5c674e85e7f3b3f6662a617f2c9b9710a31dbc21fdc35f1deba4cb32",
+    "overlays/vc4-kms-dsi-waveshare-panel.dtbo": "c8d19996164686153b3855f38868a1833e68428c1c8c9f77e61af4f64110ab35",
+    "user-data": "ec0dbce4bf248c54e842d13814c65dce8a056b096792b86cc0c312484487b626",
+    "network-config": "b7c620dbe384df8eccdb831f78715f4219bbe3f876ba1df27550be6492dc03e7",
+    "meta-data": "542f08037a09de6aa35e454c5f5f0dfad7d2a02866ea47a7a374ddf84a1aca30"
+  },
+  "modules": [
+    "6.18.65+rpt-rpi-2712",
+    "6.18.65+rpt-rpi-v8"
+  ],
+  "platform": {
+    "usr/bin/python3.13": "ELF64 AArch64",
+    "usr/bin/labwc": "ELF64 AArch64",
+    "usr/lib/aarch64-linux-gnu/libQt6Widgets.so.6": "ELF64 AArch64",
+    "usr/lib/systemd/systemd": "ELF64 AArch64"
+  },
+  "identity": "uninitialized, D-Bus linked, no system or network seed",
+  "accounts": {
+    "root": "locked",
+    "pi": "locked",
+    "deskpet": "locked",
+    "deskpet-display": "locked"
+  },
+  "private_state": "empty",
+  "matched_source_files": 54,
+  "deployed_tree_sha256": "de4c136d491c3fb6fd6e11e8103c3df36a6679234198518e2e8d90e4b85e22c8",
+  "empty_world_writable_set": true,
+  "native": {
+    "renderer": "Qt 6 Widgets",
+    "boot_target": "deskpet.target",
+    "control": "AF_UNIX",
+    "browser_packages": [],
+    "installed_html_js_css": 0
+  },
+  "package_count": 764,
+  "package_set_sha256": "2e02f903d2eded5b520cda31f63f0d162081697af6710ed0e60648626099367a",
+  "packages": {
+    "alsa-utils:arm64": "1.2.14-1+rpt1",
+    "cloud-init:all": "25.2-1~bpo13+1+rpt20",
+    "fonts-noto-cjk:all": "1:20240730+repack1-1",
+    "labwc:arm64": "0.20.2-1~bpo13+1",
+    "libwlroots-0.20:arm64": "0.20.2-1+rpt5",
+    "linux-image-rpi-2712:arm64": "1:6.18.65-1+rpt1",
+    "network-manager:arm64": "1.52.1-1+rpt5",
+    "python3:arm64": "3.13.5-1",
+    "python3-libgpiod:arm64": "2.2.1-2+deb13u1",
+    "python3-pyside6.qtsvg:arm64": "6.8.2.1-4",
+    "python3-pyside6.qtwidgets:arm64": "6.8.2.1-4",
+    "qt6-wayland:arm64": "6.8.2-4",
+    "raspi-firmware:all": "1:1.20260915-1",
+    "rpicam-apps-lite:all": "1.15.0-1",
+    "systemd:arm64": "257.13-1~deb13u1"
+  },
+  "free_MiB": 1376,
+  "partitions": [
+    {
+      "start": 16384,
+      "size": 1048576,
+      "type": "c"
+    },
+    {
+      "start": 1064960,
+      "size": 8372224,
+      "type": "83"
+    }
+  ]
+}

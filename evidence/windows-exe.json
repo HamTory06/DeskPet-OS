@@ -1,0 +1,26 @@
+{
+  "kind": "native Windows executable",
+  "time": "2026-12-28T15:13:51.5167968+09:00",
+  "exe_SHA256": "3ae5ab289c0243917b791a5a6aedc77f71628027cad981b6e07c61a7059ec3b0",
+  "sha256_package": "968b0ea3c05d654b4990c8b57be22bc4b779619de3aaa28d7c00e77dea45ff0c",
+  "hardware_audio": false,
+  "tcp_sockets": 0,
+  "browser_dlls": 0,
+  "sqlite": [
+    "notebook.sqlite3",
+    "usage.sqlite3"
+  ],
+  "runtime": [
+    "pyside6.abi3.dll",
+    "python314.dll",
+    "qoffscreen.dll",
+    "Qt6Core.dll",
+    "Qt6Gui.dll",
+    "Qt6Svg.dll",
+    "Qt6Widgets.dll",
+    "shiboken6.abi3.dll"
+  ],
+  "rss": 68.13,
+  "parent_shell_for_app": false,
+  "ui_platform": "offscreen"
+}

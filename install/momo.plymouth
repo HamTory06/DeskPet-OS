@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=DeskPet OS 1.0
+Description=Momo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/momo
+ScriptFile=/usr/share/plymouth/themes/momo/momo.script

@@ -1,0 +1,27 @@
+[Unit]
+Description=DeskPet restricted device control
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskpet/control.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+User=root
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+RuntimeMaxSec=43
+MemoryMax=64M
+TasksMax=6

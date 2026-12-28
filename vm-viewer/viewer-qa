@@ -1,0 +1,88 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 SYSTEMD_PAGER=cat SYSTEMD_COLORS=0
+grep -qw 'deskpet.viewer=1' /proc/cmdline
+grep -qa 'linux,dummy-virt' /sys/firmware/devicetree/base/compatible
+test "$(findmnt -n -o SOURCE /)" = /dev/vda2
+cd /opt/deskpet/current
+echo "MOMO_QA_START $(uname -m)"
+idnum=$(id -u deskpet-display)
+report() {
+    systemctl is-active deskpet.service deskpet-kiosk.service deskpet.target || :
+    systemctl --failed --plain --no-legend | head -12 || :
+    journalctl -b -u deskpet.service -u deskpet-kiosk.service -u deskpet-recover.service \
+        -n 25 --no-pager -o cat || :
+    journalctl -b _UID="$idnum" -n 12 --no-pager -o cat || :
+    ls -l /dev/dri /dev/input || :
+    loginctl list-sessions --no-legend || :
+}
+on_exit() {
+    rc=$?
+    if [ "$rc" != 0 ]; then
+        echo MOMO_QA_FAILED
+        if grep -qw 'deskpet.qa=1' /proc/cmdline; then report; fi
+    fi
+}
+trap on_exit EXIT
+for n in 1 2 3 4; do
+    if python3 -B - <<'PY'
+from deskpet.ipc import Client
+import time
+for _ in range(16):
+    try:
+        if Client().request("health").get("display"):
+            raise SystemExit(0)
+    except Exception:
+        pass
+    time.sleep(1)
+raise SystemExit(1)
+PY
+    then break; fi
+    if grep -qw 'deskpet.qa=1' /proc/cmdline; then report; fi
+done
+systemctl is-active --quiet deskpet.target
+systemctl is-active --quiet deskpet.service
+systemctl is-active --quiet deskpet-kiosk.service
+panel=$(pgrep -u "$idnum" -f '^/usr/bin/python3 -B -s -m deskpet --panel$' | head -1)
+test -n "$panel"
+grep -q 'libQt6Widgets.so' "/proc/$panel/maps"
+grep -q 'libQt6Gui.so' "/proc/$panel/maps"
+if grep -qiE 'Qt.*WebEngine|webkit|chromium|firefox' "/proc/$panel/maps"; then exit 3; fi
+test "$idnum" != 0
+test "$(id -u deskpet)" != 0
+test -S /run/deskpet-session/momo.sock
+test "$(stat -c %a /run/deskpet-session/momo.sock)" = 660
+test -z "$(ss -Hlnpt | grep -E 'python|:9174\b'||:)"
+echo "MOMO_QA_NATIVE Qt6Widgets AF_UNIX"
+runuser -u deskpet-display -- env XDG_RUNTIME_DIR="/run/user/$idnum" WAYLAND_DISPLAY=wayland-0 wlr-randr
+python3 -B - <<'PY'
+from deskpet.ipc import Client
+from pathlib import Path
+client = Client()
+assert client.request("health").get("display")
+assert sorted(x.name for x in Path("/sys/class/net").iterdir()) == ["lo"]
+assert not any(Path("/dev").glob("video*"))
+assert not Path("/dev/snd").exists()
+print("MOMO_QA_READY no-nic no-camera no-audio", flush=True)
+if "deskpet.qa=1" in Path("/proc/cmdline").read_text().split():
+    import time
+    previous=None
+    checked_note=False
+    for _ in range(380):
+        try:
+            s=client.request("state")
+        except Exception:
+            break
+        assert not s["simulator"] and not s["config"]["openai"]
+        assert not s["config"]["mic"] and not s["config"]["camera"]
+        assert s["budget"]["requests"]==0 and s["budget"]["tokens"]==0
+        state=(int(s["setup"]),len(s["items"]),(s.get("pending") or {}).get("kind","none"))
+        if state!=previous:
+            print("MOMO_QA_STATE", *state, flush=True)
+            previous=state
+        if (not checked_note and len(s["items"])==1 and
+                s["items"][0]["kind"]=="note" and s["items"][0]["title"]=="모모"):
+            print("MOMO_QA_NOTE_OK", flush=True)
+            checked_note=True
+        time.sleep(.6)
+PY

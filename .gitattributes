@@ -1,0 +1,6 @@
+# Preserve the exact installer, license and evidence bytes on every host.
+* -text
+*.png binary
+*.ico binary
+*.zip binary
+*.py diff=python

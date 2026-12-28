@@ -1,0 +1,1916 @@
+{
+  "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+  "kernel": "6.12.122+deb13-arm64",
+  "host": "Ubuntu 24.04 on WSL2, unprivileged QEMU 8.2.2, SDL dummy, nice 17, 3 vCPUs, 2048 MiB RAM",
+  "boundary_ko": "가상 GPU·가상 직접 터치, ARM64 게스트. 실제 Pi, DSI, GT911, 하드웨어 터치센서의 동작과 터치 시간은 확인하지 않았다. 가상 머신에 호스트 입력, 실물 장치, 네트워크와 공유 폴더를 연결하지 않았다.",
+  "method_ko": "해시를 검증한 원본은 읽기 전용 backing으로 연결했다. 가상 손가락을 대기 전 표적 위치는 QMP의 480×800 GPU 화면에서 확인했다. 각 노출값은 Wayland 800×480 좌표다. 자체 2px 기준은 위치 확인 화면의 정수화된 점과 표적 사이 거리로 판정한다.",
+  "result_ko": "기본 90°는 설치 앱 경로와 별도 진단에서 동일한 5점과 결과 이미지를 얻었다. 270°는 방향이 맞았지만 보통 해상도에서 중앙의 표시 좌표가 2.236px 벗어났다. 별도 10배 좌표 센서에서는 0px로 감소했다. 보정 제거 대조군은 네 모서리에서 모두 오차가 검출됐다.",
+  "procedure": "tests/touch_qa/README.md",
+  "captures": [
+    {
+      "filename": "touch-scanout-90.png",
+      "sha256": "3aa854c37a77b7d28df47ca2a7c36f23db617daf50fb6dec2f49de12c827bab3",
+      "description_ko": "가상 GPU의 90° 세로 출력 원본"
+    },
+    {
+      "filename": "touch-scanout-270.png",
+      "sha256": "62d9170c5b1adfc7501b570839f0cf9e3a3a7e8bc534a19ed635cdf857a44d5e",
+      "description_ko": "가상 GPU의 270° 세로 출력 원본"
+    },
+    {
+      "filename": "touch-arm-dock.png",
+      "sha256": "85242754bbb4914e4ee5c34bf2a75dcf51a2b13a47fad7ff716018d399ba6d07",
+      "description_ko": "설치본에서 가상 손가락으로 오프라인 시작 후 열린 Dock"
+    },
+    {
+      "filename": "touch-arm-settings.png",
+      "sha256": "648f71c60f0e02894bc54ed6d22cd1b8f2e5dc9901e644c138b6c29440f8942a",
+      "description_ko": "Dock과 설정 항목을 가상 손가락으로 누른 뒤 열린 화면과 소리"
+    },
+    {
+      "filename": "touch-arm-90.png",
+      "sha256": "d06425715163d4957f5b4bfdf110dbcef0401c399cf5ca2d816af328b671cbf1",
+      "description_ko": "설치본 90° 기본 5점 검사 결과"
+    },
+    {
+      "filename": "touch-arm-270.png",
+      "sha256": "646d6d7ea11f802c0c7ca07e6f224f592a14bacd28d32d0379e5e87b8762e635",
+      "description_ko": "270° 가상 검사 창에서 중앙 정수 오차가 자체 2px 기준을 초과"
+    },
+    {
+      "filename": "touch-control.png",
+      "sha256": "7dccc550f2d04b11fd56c9df8c7d22a94992923f4a02f01321a369bc6e7103cc",
+      "description_ko": "90° 보정을 제거한 대조 시험으로 일부러 발생시킨 오차"
+    },
+    {
+      "filename": "touch-fine-270.png",
+      "sha256": "b45d7e26dc038d845816260a86d6e7f5eb900f2914877586f70a18bf71ca9e97",
+      "description_ko": "270° 입력 좌표 단위만 10배 세분화한 비교"
+    }
+  ],
+  "cases": {
+    "90": {
+      "rotation": 90,
+      "qt": "6.8.2",
+      "qpa": "wayland",
+      "window": [
+        800,
+        480
+      ],
+      "panel": [
+        800,
+        480
+      ],
+      "controls": [
+        [
+          58,
+          58
+        ],
+        [
+          742,
+          58
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          58,
+          422
+        ],
+        [
+          742,
+          422
+        ]
+      ],
+      "touch_begins": [
+        [
+          56.668,
+          57.602,
+          "TouchScreen"
+        ],
+        [
+          741.668,
+          57.602,
+          "TouchScreen"
+        ],
+        [
+          400.0,
+          240.0,
+          "TouchScreen"
+        ],
+        [
+          56.668,
+          421.801,
+          "TouchScreen"
+        ],
+        [
+          741.668,
+          421.801,
+          "TouchScreen"
+        ]
+      ],
+      "mouse_releases": [
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt"
+      ],
+      "readings": [
+        [
+          57.0,
+          58.0
+        ],
+        [
+          742.0,
+          58.0
+        ],
+        [
+          400.0,
+          240.0
+        ],
+        [
+          57.0,
+          422.0
+        ],
+        [
+          742.0,
+          422.0
+        ]
+      ],
+      "distances": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "output": [
+        "480x800 px, 74.999001 Hz (preferred, current)",
+        "Transform: 90"
+      ],
+      "matrix": "0 -1 1 1 0 0",
+      "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+      "time_utc": "2026-12-28T06:26:13+00:00",
+      "physical_px": [
+        480,
+        800
+      ],
+      "scanout": [
+        {
+          "sample": 1,
+          "virtual_contact_px": [
+            58,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 2,
+          "virtual_contact_px": [
+            58,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 3,
+          "virtual_contact_px": [
+            240,
+            400
+          ],
+          "scanout_candidates": [
+            [
+              240.12,
+              399.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 4,
+          "virtual_contact_px": [
+            422,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 5,
+          "virtual_contact_px": [
+            422,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        }
+      ],
+      "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+      "control": "production",
+      "firmware": "QEMU virt",
+      "kernel": "6.12.122+deb13-arm64",
+      "max_error_px": 1.0,
+      "mean_error_px": 0.4,
+      "max_qt_touch_begin_px": 1.3902,
+      "mean_qt_touch_begin_px": 0.7285,
+      "diagnostic_points_within_2px": 5,
+      "input_units_per_pixel": 1,
+      "check": "all five diagnostic display error distances <= 2 px",
+      "accepted": true,
+      "time_kst": "2026-12-28T15:26:13+09:00",
+      "qcow2_checked": true,
+      "checked_raw_sha256_before_after": true,
+      "guest_serial_log_sha256": "782a6ec012022cd84fe9aceb70daa8268f5a8fde931b8edfc73a48f5f50cddd6"
+    },
+    "270": {
+      "rotation": 270,
+      "qt": "6.8.2",
+      "qpa": "wayland",
+      "window": [
+        800,
+        480
+      ],
+      "panel": [
+        800,
+        480
+      ],
+      "controls": [
+        [
+          58,
+          58
+        ],
+        [
+          742,
+          58
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          58,
+          422
+        ],
+        [
+          742,
+          422
+        ]
+      ],
+      "touch_begins": [
+        [
+          56.668,
+          57.602,
+          "TouchScreen"
+        ],
+        [
+          741.668,
+          57.602,
+          "TouchScreen"
+        ],
+        [
+          398.332,
+          239.398,
+          "TouchScreen"
+        ],
+        [
+          56.668,
+          421.801,
+          "TouchScreen"
+        ],
+        [
+          741.668,
+          421.801,
+          "TouchScreen"
+        ]
+      ],
+      "mouse_releases": [
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt"
+      ],
+      "readings": [
+        [
+          57.0,
+          58.0
+        ],
+        [
+          742.0,
+          58.0
+        ],
+        [
+          398.0,
+          239.0
+        ],
+        [
+          57.0,
+          422.0
+        ],
+        [
+          742.0,
+          422.0
+        ]
+      ],
+      "distances": [
+        1.0,
+        0.0,
+        2.23606797749979,
+        1.0,
+        0.0
+      ],
+      "output": [
+        "480x800 px, 74.999001 Hz (preferred, current)",
+        "Transform: 270"
+      ],
+      "matrix": "0 1 0 -1 0 1",
+      "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+      "time_utc": "2026-12-28T06:28:09+00:00",
+      "physical_px": [
+        480,
+        800
+      ],
+      "scanout": [
+        {
+          "sample": 1,
+          "virtual_contact_px": [
+            422,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              421.88,
+              58.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 2,
+          "virtual_contact_px": [
+            422,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              421.88,
+              742.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 3,
+          "virtual_contact_px": [
+            240,
+            400
+          ],
+          "scanout_candidates": [
+            [
+              239.88,
+              400.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 4,
+          "virtual_contact_px": [
+            58,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              57.88,
+              58.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 5,
+          "virtual_contact_px": [
+            58,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              57.88,
+              742.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        }
+      ],
+      "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+      "control": "production",
+      "firmware": "QEMU virt",
+      "kernel": "6.12.122+deb13-arm64",
+      "max_error_px": 2.236,
+      "mean_error_px": 0.847,
+      "max_qt_touch_begin_px": 1.7733,
+      "mean_qt_touch_begin_px": 1.0831,
+      "diagnostic_points_within_2px": 4,
+      "input_units_per_pixel": 1,
+      "check": "all five diagnostic display error distances <= 2 px",
+      "accepted": false,
+      "time_kst": "2026-12-28T15:28:09+09:00",
+      "qcow2_checked": true,
+      "checked_raw_sha256_before_after": true,
+      "guest_serial_log_sha256": "6ff5ca66a6b76de2af716f1023f922210693e1f3784c08513756d499bcb5bc02"
+    },
+    "no_matrix": {
+      "rotation": 90,
+      "qt": "6.8.2",
+      "qpa": "wayland",
+      "window": [
+        800,
+        480
+      ],
+      "panel": [
+        800,
+        480
+      ],
+      "controls": [
+        [
+          58,
+          58
+        ],
+        [
+          742,
+          58
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          58,
+          422
+        ],
+        [
+          742,
+          422
+        ]
+      ],
+      "touch_begins": [
+        [
+          96.668,
+          445.199,
+          "TouchScreen"
+        ],
+        [
+          96.668,
+          34.801,
+          "TouchScreen"
+        ],
+        [
+          400.0,
+          240.0,
+          "TouchScreen"
+        ],
+        [
+          703.332,
+          445.199,
+          "TouchScreen"
+        ],
+        [
+          703.332,
+          34.801,
+          "TouchScreen"
+        ]
+      ],
+      "mouse_releases": [
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt"
+      ],
+      "readings": [
+        [
+          97.0,
+          445.0
+        ],
+        [
+          97.0,
+          35.0
+        ],
+        [
+          400.0,
+          240.0
+        ],
+        [
+          703.0,
+          445.0
+        ],
+        [
+          703.0,
+          35.0
+        ]
+      ],
+      "distances": [
+        388.96015220071064,
+        645.4099472428358,
+        0.0,
+        645.4099472428358,
+        388.96015220071064
+      ],
+      "output": [
+        "480x800 px, 74.999001 Hz (preferred, current)",
+        "Transform: 90"
+      ],
+      "matrix": "1 0 0 0 1 0",
+      "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+      "time_utc": "2026-12-28T06:30:03+00:00",
+      "physical_px": [
+        480,
+        800
+      ],
+      "scanout": [
+        {
+          "sample": 1,
+          "virtual_contact_px": [
+            58,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 2,
+          "virtual_contact_px": [
+            58,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 3,
+          "virtual_contact_px": [
+            240,
+            400
+          ],
+          "scanout_candidates": [
+            [
+              240.12,
+              399.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 4,
+          "virtual_contact_px": [
+            422,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 5,
+          "virtual_contact_px": [
+            422,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        }
+      ],
+      "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+      "control": "identity",
+      "firmware": "QEMU virt",
+      "kernel": "6.12.122+deb13-arm64",
+      "max_error_px": 645.41,
+      "mean_error_px": 413.748,
+      "max_qt_touch_begin_px": 645.7489,
+      "mean_qt_touch_begin_px": 413.9495,
+      "diagnostic_points_within_2px": 1,
+      "input_units_per_pixel": 1,
+      "check": "identity matrix must miss all four corners by more than 50 px",
+      "accepted": true,
+      "time_kst": "2026-12-28T15:30:03+09:00",
+      "qcow2_checked": true,
+      "checked_raw_sha256_before_after": true,
+      "guest_serial_log_sha256": "2bb1f40cdfcb00de9b504b51a3168a768a303ce172a511555697ebc90b8a8150"
+    },
+    "fine_270": {
+      "rotation": 270,
+      "qt": "6.8.2",
+      "qpa": "wayland",
+      "window": [
+        800,
+        480
+      ],
+      "panel": [
+        800,
+        480
+      ],
+      "controls": [
+        [
+          58,
+          58
+        ],
+        [
+          742,
+          58
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          58,
+          422
+        ],
+        [
+          742,
+          422
+        ]
+      ],
+      "touch_begins": [
+        [
+          58.0,
+          57.961,
+          "TouchScreen"
+        ],
+        [
+          742.0,
+          57.961,
+          "TouchScreen"
+        ],
+        [
+          400.0,
+          239.941,
+          "TouchScreen"
+        ],
+        [
+          58.0,
+          421.98,
+          "TouchScreen"
+        ],
+        [
+          742.0,
+          421.98,
+          "TouchScreen"
+        ]
+      ],
+      "mouse_releases": [
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt",
+        "MouseEventSynthesizedByQt"
+      ],
+      "readings": [
+        [
+          58.0,
+          58.0
+        ],
+        [
+          742.0,
+          58.0
+        ],
+        [
+          400.0,
+          240.0
+        ],
+        [
+          58.0,
+          422.0
+        ],
+        [
+          742.0,
+          422.0
+        ]
+      ],
+      "distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "output": [
+        "480x800 px, 74.999001 Hz (preferred, current)",
+        "Transform: 270"
+      ],
+      "matrix": "0 1 0 -1 0 1",
+      "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+      "time_utc": "2026-12-28T06:31:50+00:00",
+      "physical_px": [
+        480,
+        800
+      ],
+      "scanout": [
+        {
+          "sample": 1,
+          "virtual_contact_px": [
+            422,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              421.88,
+              58.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 2,
+          "virtual_contact_px": [
+            422,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              421.88,
+              742.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 3,
+          "virtual_contact_px": [
+            240,
+            400
+          ],
+          "scanout_candidates": [
+            [
+              239.88,
+              400.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 4,
+          "virtual_contact_px": [
+            58,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              57.88,
+              58.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 5,
+          "virtual_contact_px": [
+            58,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              57.88,
+              742.12,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        }
+      ],
+      "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+      "input_units_per_pixel": 10,
+      "control": "production",
+      "firmware": "QEMU virt",
+      "kernel": "6.12.122+deb13-arm64",
+      "touch_error_px": [
+        0.039,
+        0.039,
+        0.059,
+        0.02,
+        0.02
+      ],
+      "max_error_px": 0.0,
+      "mean_error_px": 0.0,
+      "accepted": true,
+      "check": "all five diagnostic display error distances <= 2 px",
+      "max_qt_touch_begin_px": 0.059,
+      "mean_qt_touch_begin_px": 0.0354,
+      "diagnostic_points_within_2px": 5,
+      "time_kst": "2026-12-28T15:31:50+09:00",
+      "qcow2_checked": true,
+      "checked_raw_sha256_before_after": true,
+      "guest_serial_log_sha256": "44dcaf6a2974944e55bcd3c4fd31b6a20c115a30c089cb976a69ed7a1e9a08c6"
+    },
+    "installed_panel": {
+      "rotation": 90,
+      "qpa": "wayland",
+      "window": [
+        800,
+        480
+      ],
+      "panel": [
+        800,
+        480
+      ],
+      "controls": [
+        [
+          58,
+          58
+        ],
+        [
+          742,
+          58
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          58,
+          422
+        ],
+        [
+          742,
+          422
+        ]
+      ],
+      "feedback_px": [
+        [
+          57.0,
+          58.0
+        ],
+        [
+          742.0,
+          58.0
+        ],
+        [
+          400.0,
+          240.0
+        ],
+        [
+          57.0,
+          422.0
+        ],
+        [
+          742.0,
+          422.0
+        ]
+      ],
+      "matrix": "0 -1 1 1 0 0",
+      "setup_by_touch": true,
+      "panel_command": "/usr/bin/python3 -B -s -m deskpet --panel",
+      "model_requests": 0,
+      "touches": 9,
+      "output": [
+        "480x800 px, 74.999001 Hz (preferred, current)",
+        "Transform: 90"
+      ],
+      "time_utc": "2026-12-28T06:33:54+00:00",
+      "physical_px": [
+        480,
+        800
+      ],
+      "scanout": [
+        {
+          "sample": 1,
+          "virtual_contact_px": [
+            58,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 2,
+          "virtual_contact_px": [
+            58,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              58.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 3,
+          "virtual_contact_px": [
+            240,
+            400
+          ],
+          "scanout_candidates": [
+            [
+              240.12,
+              399.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 4,
+          "virtual_contact_px": [
+            422,
+            742
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              741.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        },
+        {
+          "sample": 5,
+          "virtual_contact_px": [
+            422,
+            58
+          ],
+          "scanout_candidates": [
+            [
+              422.12,
+              57.88,
+              464
+            ]
+          ],
+          "physical_error_px": 0.17
+        }
+      ],
+      "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+      "input_units_per_pixel": 1,
+      "control": "production",
+      "firmware": "QEMU virt",
+      "kernel": "6.12.122+deb13-arm64",
+      "screen_markers_within_2px": true,
+      "accepted": true,
+      "check": "native panel including setup and dock",
+      "screen_markers_max_px": 1.0,
+      "screen_markers_mean_px": 0.4,
+      "stages": [
+        "welcome",
+        "dock",
+        "settings",
+        "display",
+        "mark-1",
+        "mark-2",
+        "mark-3",
+        "mark-4",
+        "mark-5"
+      ],
+      "time_kst": "2026-12-28T15:33:54+09:00",
+      "qcow2_checked": true,
+      "checked_raw_sha256_before_after": true,
+      "guest_serial_log_sha256": "e221bd3f72e58f6540854732acc6607755dd35b45cd1e05a92eeb2ef99bcbe7a"
+    }
+  },
+  "replications": {
+    "90": {
+      "settings": {
+        "kernel": "6.12.122+deb13-arm64",
+        "qt": "6.8.2",
+        "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+        "rotation": 90,
+        "control": "production",
+        "matrix": "0 -1 1 1 0 0",
+        "controls": [
+          [
+            58,
+            58
+          ],
+          [
+            742,
+            58
+          ],
+          [
+            400,
+            240
+          ],
+          [
+            58,
+            422
+          ],
+          [
+            742,
+            422
+          ]
+        ],
+        "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+        "units_per_pixel": 1,
+        "contact_px": [
+          [
+            58,
+            742
+          ],
+          [
+            58,
+            58
+          ],
+          [
+            240,
+            400
+          ],
+          [
+            422,
+            742
+          ],
+          [
+            422,
+            58
+          ]
+        ]
+      },
+      "first": {
+        "at": "2026-12-28T06:26:13+00:00",
+        "result_sha256": "9fd4d649b3e74e1aa2644a24052d2525e49b15212e16c18255e63ff0f6571e85",
+        "qt_touch_px": [
+          [
+            56.668,
+            57.602
+          ],
+          [
+            741.668,
+            57.602
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            56.668,
+            421.801
+          ],
+          [
+            741.668,
+            421.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            57.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            57.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            58.12,
+            741.88
+          ],
+          [
+            58.12,
+            57.88
+          ],
+          [
+            240.12,
+            399.88
+          ],
+          [
+            422.12,
+            741.88
+          ],
+          [
+            422.12,
+            57.88
+          ]
+        ],
+        "diagnostic_max_error_px": 1.0,
+        "diagnostic_mean_error_px": 0.4,
+        "touch_event_max_error_px": 1.3902,
+        "test_passed": true
+      },
+      "repeat": {
+        "at": "2026-12-28T06:36:48+00:00",
+        "result_sha256": "58efa7018874ccddb530c478b9cda117851e4687715d415604c29c0b55b3664c",
+        "qt_touch_px": [
+          [
+            56.668,
+            57.602
+          ],
+          [
+            741.668,
+            57.602
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            56.668,
+            421.801
+          ],
+          [
+            741.668,
+            421.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            57.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            57.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            58.12,
+            741.88
+          ],
+          [
+            58.12,
+            57.88
+          ],
+          [
+            240.12,
+            399.88
+          ],
+          [
+            422.12,
+            741.88
+          ],
+          [
+            422.12,
+            57.88
+          ]
+        ],
+        "diagnostic_max_error_px": 1.0,
+        "diagnostic_mean_error_px": 0.4,
+        "touch_event_max_error_px": 1.3902,
+        "test_passed": true,
+        "serial_log_sha256": "c3768275181544d35005176448bf7e34e56c9bff98e8b587489a112921708c64",
+        "time_kst": "2026-12-28T15:36:48+09:00",
+        "same_result_png": true,
+        "qcow2_checked": true,
+        "checked_raw_sha256_before_after": true
+      },
+      "max_delta_px": {
+        "scanout_px": 0.0,
+        "qt_touch_px": 0.0,
+        "diagnostic_px": 0.0
+      },
+      "same_verdict": true,
+      "exact_coordinate_repeat": true
+    },
+    "270": {
+      "settings": {
+        "kernel": "6.12.122+deb13-arm64",
+        "qt": "6.8.2",
+        "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+        "rotation": 270,
+        "control": "production",
+        "matrix": "0 1 0 -1 0 1",
+        "controls": [
+          [
+            58,
+            58
+          ],
+          [
+            742,
+            58
+          ],
+          [
+            400,
+            240
+          ],
+          [
+            58,
+            422
+          ],
+          [
+            742,
+            422
+          ]
+        ],
+        "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+        "units_per_pixel": 1,
+        "contact_px": [
+          [
+            422,
+            58
+          ],
+          [
+            422,
+            742
+          ],
+          [
+            240,
+            400
+          ],
+          [
+            58,
+            58
+          ],
+          [
+            58,
+            742
+          ]
+        ]
+      },
+      "first": {
+        "at": "2026-12-28T06:28:09+00:00",
+        "result_sha256": "ee3e08835b7e550300ac735a2397be4ed35abcc12eb50e7c6fa05887b3efead9",
+        "qt_touch_px": [
+          [
+            56.668,
+            57.602
+          ],
+          [
+            741.668,
+            57.602
+          ],
+          [
+            398.332,
+            239.398
+          ],
+          [
+            56.668,
+            421.801
+          ],
+          [
+            741.668,
+            421.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            57.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            398.0,
+            239.0
+          ],
+          [
+            57.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            421.88,
+            58.12
+          ],
+          [
+            421.88,
+            742.12
+          ],
+          [
+            239.88,
+            400.12
+          ],
+          [
+            57.88,
+            58.12
+          ],
+          [
+            57.88,
+            742.12
+          ]
+        ],
+        "diagnostic_max_error_px": 2.2361,
+        "diagnostic_mean_error_px": 0.8472,
+        "touch_event_max_error_px": 1.7733,
+        "test_passed": false
+      },
+      "repeat": {
+        "at": "2026-12-28T06:38:26+00:00",
+        "result_sha256": "848530bf206181957cfdb4c2194f7b873e85c4d7684a27dbd64b716cd8675054",
+        "qt_touch_px": [
+          [
+            56.668,
+            57.602
+          ],
+          [
+            741.668,
+            57.602
+          ],
+          [
+            398.332,
+            239.398
+          ],
+          [
+            56.668,
+            421.801
+          ],
+          [
+            741.668,
+            421.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            57.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            398.0,
+            239.0
+          ],
+          [
+            57.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            421.88,
+            58.12
+          ],
+          [
+            421.88,
+            742.12
+          ],
+          [
+            239.88,
+            400.12
+          ],
+          [
+            57.88,
+            58.12
+          ],
+          [
+            57.88,
+            742.12
+          ]
+        ],
+        "diagnostic_max_error_px": 2.2361,
+        "diagnostic_mean_error_px": 0.8472,
+        "touch_event_max_error_px": 1.7733,
+        "test_passed": false,
+        "serial_log_sha256": "cfbbc4d2d98302ff32e2279f37a7178fe70ef43bd0c0e486f4fbf4a717aaf648",
+        "time_kst": "2026-12-28T15:38:26+09:00",
+        "same_result_png": true,
+        "qcow2_checked": true,
+        "checked_raw_sha256_before_after": true
+      },
+      "max_delta_px": {
+        "scanout_px": 0.0,
+        "qt_touch_px": 0.0,
+        "diagnostic_px": 0.0
+      },
+      "same_verdict": true,
+      "exact_coordinate_repeat": true
+    },
+    "no_matrix": {
+      "settings": {
+        "kernel": "6.12.122+deb13-arm64",
+        "qt": "6.8.2",
+        "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+        "rotation": 90,
+        "control": "identity",
+        "matrix": "1 0 0 0 1 0",
+        "controls": [
+          [
+            58,
+            58
+          ],
+          [
+            742,
+            58
+          ],
+          [
+            400,
+            240
+          ],
+          [
+            58,
+            422
+          ],
+          [
+            742,
+            422
+          ]
+        ],
+        "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+        "units_per_pixel": 1,
+        "contact_px": [
+          [
+            58,
+            742
+          ],
+          [
+            58,
+            58
+          ],
+          [
+            240,
+            400
+          ],
+          [
+            422,
+            742
+          ],
+          [
+            422,
+            58
+          ]
+        ]
+      },
+      "first": {
+        "at": "2026-12-28T06:30:03+00:00",
+        "result_sha256": "ec287c92df3cbc84a4858dda98a8a3142e3df443f4d65d810b37c0e3b7aeaeaa",
+        "qt_touch_px": [
+          [
+            96.668,
+            445.199
+          ],
+          [
+            96.668,
+            34.801
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            703.332,
+            445.199
+          ],
+          [
+            703.332,
+            34.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            97.0,
+            445.0
+          ],
+          [
+            97.0,
+            35.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            703.0,
+            445.0
+          ],
+          [
+            703.0,
+            35.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            58.12,
+            741.88
+          ],
+          [
+            58.12,
+            57.88
+          ],
+          [
+            240.12,
+            399.88
+          ],
+          [
+            422.12,
+            741.88
+          ],
+          [
+            422.12,
+            57.88
+          ]
+        ],
+        "diagnostic_max_error_px": 645.4099,
+        "diagnostic_mean_error_px": 413.748,
+        "touch_event_max_error_px": 645.7489,
+        "test_passed": true
+      },
+      "repeat": {
+        "at": "2026-12-28T06:40:06+00:00",
+        "result_sha256": "d8fb1012dc15fcc858129b446d5ba728cb1dbf39544cffca8cc99b1e93c90129",
+        "qt_touch_px": [
+          [
+            96.668,
+            445.199
+          ],
+          [
+            96.668,
+            34.801
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            703.332,
+            445.199
+          ],
+          [
+            703.332,
+            34.801
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            97.0,
+            445.0
+          ],
+          [
+            97.0,
+            35.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            703.0,
+            445.0
+          ],
+          [
+            703.0,
+            35.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            58.12,
+            741.88
+          ],
+          [
+            58.12,
+            57.88
+          ],
+          [
+            240.12,
+            399.88
+          ],
+          [
+            422.12,
+            741.88
+          ],
+          [
+            422.12,
+            57.88
+          ]
+        ],
+        "diagnostic_max_error_px": 645.4099,
+        "diagnostic_mean_error_px": 413.748,
+        "touch_event_max_error_px": 645.7489,
+        "test_passed": true,
+        "serial_log_sha256": "8d216804f9a7b24cad8e8016ba837b1dc0280513e259661248301571f60253cd",
+        "time_kst": "2026-12-28T15:40:06+09:00",
+        "same_result_png": true,
+        "qcow2_checked": true,
+        "checked_raw_sha256_before_after": true
+      },
+      "max_delta_px": {
+        "scanout_px": 0.0,
+        "qt_touch_px": 0.0,
+        "diagnostic_px": 0.0
+      },
+      "same_verdict": true,
+      "exact_coordinate_repeat": true
+    },
+    "fine_270": {
+      "settings": {
+        "kernel": "6.12.122+deb13-arm64",
+        "qt": "6.8.2",
+        "raw_sha256": "161317ac11996cb063b8f759bf8fc456aa524c075da6c4798c402f3599ef3e30",
+        "rotation": 270,
+        "control": "production",
+        "matrix": "0 1 0 -1 0 1",
+        "controls": [
+          [
+            58,
+            58
+          ],
+          [
+            742,
+            58
+          ],
+          [
+            400,
+            240
+          ],
+          [
+            58,
+            422
+          ],
+          [
+            742,
+            422
+          ]
+        ],
+        "packages": "labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1 qt6-wayland=6.8.2-4",
+        "units_per_pixel": 10,
+        "contact_px": [
+          [
+            422,
+            58
+          ],
+          [
+            422,
+            742
+          ],
+          [
+            240,
+            400
+          ],
+          [
+            58,
+            58
+          ],
+          [
+            58,
+            742
+          ]
+        ]
+      },
+      "first": {
+        "at": "2026-12-28T06:31:50+00:00",
+        "result_sha256": "7c22551878e82813d0cefaf02236ac073288127fd2c8fd43fce95c86362e641d",
+        "qt_touch_px": [
+          [
+            58.0,
+            57.961
+          ],
+          [
+            742.0,
+            57.961
+          ],
+          [
+            400.0,
+            239.941
+          ],
+          [
+            58.0,
+            421.98
+          ],
+          [
+            742.0,
+            421.98
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            58.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            58.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            421.88,
+            58.12
+          ],
+          [
+            421.88,
+            742.12
+          ],
+          [
+            239.88,
+            400.12
+          ],
+          [
+            57.88,
+            58.12
+          ],
+          [
+            57.88,
+            742.12
+          ]
+        ],
+        "diagnostic_max_error_px": 0.0,
+        "diagnostic_mean_error_px": 0.0,
+        "touch_event_max_error_px": 0.059,
+        "test_passed": true
+      },
+      "repeat": {
+        "at": "2026-12-28T06:41:45+00:00",
+        "result_sha256": "dd907b8a0b40e450745e048510d4e46163f52c5eb7b9b2fa8b5b3bb22ffd9a85",
+        "qt_touch_px": [
+          [
+            58.0,
+            57.961
+          ],
+          [
+            742.0,
+            57.961
+          ],
+          [
+            400.0,
+            239.941
+          ],
+          [
+            58.0,
+            421.98
+          ],
+          [
+            742.0,
+            421.98
+          ]
+        ],
+        "diagnostic_px": [
+          [
+            58.0,
+            58.0
+          ],
+          [
+            742.0,
+            58.0
+          ],
+          [
+            400.0,
+            240.0
+          ],
+          [
+            58.0,
+            422.0
+          ],
+          [
+            742.0,
+            422.0
+          ]
+        ],
+        "scanout_px": [
+          [
+            421.88,
+            58.12
+          ],
+          [
+            421.88,
+            742.12
+          ],
+          [
+            239.88,
+            400.12
+          ],
+          [
+            57.88,
+            58.12
+          ],
+          [
+            57.88,
+            742.12
+          ]
+        ],
+        "diagnostic_max_error_px": 0.0,
+        "diagnostic_mean_error_px": 0.0,
+        "touch_event_max_error_px": 0.059,
+        "test_passed": true,
+        "serial_log_sha256": "875144e6ead6ec235d9f48a5f0e885d6aa68967450a18df3b7fd9e43954951bf",
+        "time_kst": "2026-12-28T15:41:45+09:00",
+        "same_result_png": true,
+        "qcow2_checked": true,
+        "checked_raw_sha256_before_after": true
+      },
+      "max_delta_px": {
+        "scanout_px": 0.0,
+        "qt_touch_px": 0.0,
+        "diagnostic_px": 0.0
+      },
+      "same_verdict": true,
+      "exact_coordinate_repeat": true
+    }
+  },
+  "replication_ko": "동일한 원본 이미지를 사용해 90°, 270°, 보정 제거, 270° 좌표 세분화의 네 가지 조건을 각각 새 qcow2로 두 번 부팅했다. 원시 가상 접점과 가상 GPU 표적, Qt 터치 시작과 진단 화면의 좌표를 각 조건 안에서 별도로 비교했다. 2px는 가상 시험만을 위한 자체 정확성 지표다.",
+  "boot_count": 9,
+  "diagnostic_contacts": 40,
+  "appliance_contacts": 9,
+  "conclusions": {
+    "matched_pairs": 4,
+    "maximum_paired_delta_px": 0.0,
+    "physical_board_tested": false,
+    "simulation_only": true
+  }
+}

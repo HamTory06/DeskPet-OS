@@ -1,0 +1,14 @@
+**
+!builder/
+!builder/**
+!deskpet/
+!deskpet/**
+!install/
+!install/**
+!vendor/
+!vendor/**
+**/__pycache__
+**/.git
+**/device.keys
+**/*.sqlite3*
+**/*.pem

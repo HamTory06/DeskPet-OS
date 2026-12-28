@@ -1,0 +1,1 @@
+{"model": "gpt-realtime-2.1-mini", "requests_with_key": 0, "response_create": 0, "model_http_status": 401, "websocket_upgrade": true, "event": "error", "authentication_required": true}

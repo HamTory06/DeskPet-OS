@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import lzma
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -117,10 +118,10 @@ class Checks(unittest.TestCase):
         probe=(runtime.HERE/"viewer-qa").read_text()
         self.assertIn('DESKPET_VIRTUAL_OUTPUT=1',source)
         self.assertIn('linux,dummy-virt',source)
-        self.assertIn('releases/1.0.2',source)
+        self.assertIn('releases/1.0.3',source)
         self.assertIn('MOMO_VIEWER_RELEASE_MISMATCH',source)
         self.assertNotIn('ExecStart=/opt/deskpet/',source)
-        for label in ('MOMO_QA_NATIVE Rust 1.0.2 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
+        for label in ('MOMO_QA_NATIVE Rust 1.0.3 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
             self.assertIn(label,probe)
         self.assertFalse(any(line.strip().startswith(('python','/usr/bin/python')) for line in (source+probe).splitlines()))
 
@@ -243,6 +244,39 @@ class Checks(unittest.TestCase):
             self.assertEqual(y + view.dy, 35)
             self.assertEqual(shade, "a1a5af")
             self.assertEqual(patches[1:], ((103, 236, "fbfbfd"), (697, 236, "fbfbfd")))
+
+    @unittest.skipUnless(sys.platform == "linux", "the guest uses Bash")
+    def test_observer_waits_for_the_last_power_dialog_but_never_reads_during_teardown(self):
+        # Replay the actual state checks with a finite input stream, no UNIX
+        # socket, shell command from the fixture, virtual machine or signals.
+        source=(runtime.HERE/"viewer-qa").read_text(encoding="utf-8")
+        loop=source[source.index("previous=\nnoted=no"):]
+        script=("set -euo pipefail\nmode=800x480\n"+loop.split("    if ! data=",1)[0]+
+                "    IFS= read -r data || exit 17\n    test -n "+loop.split("    test -n ",1)[1])
+        script=script.replace("    sleep .4","    :")
+        def run(states):
+            rows=[]
+            for setup,n,pending in states:
+                row=dict(simulator=False,version="1.0.3",native="rust",camera=False,mic=False,
+                         openai=False,setup=bool(setup),language="ko",embeddedAssistant=True,
+                         provider="openbot",items=[dict(kind="note",title="모모")] if n else [],
+                         pending=dict(kind=pending) if pending else None,history=[],
+                         capabilities=[dict(id="os_control.displayAspect")]+
+                                      [dict(id="os_status.test"+chr(97+i//26)+chr(97+i%26)) for i in range(88)])
+                rows.append(json.dumps(row,ensure_ascii=False,separators=(",",":")))
+            rows.append('{"invalid":"already closing"}')
+            return subprocess.run(["bash","-c",script],input="\n".join(rows)+"\n",
+                                  text=True,capture_output=True,timeout=8)
+        home=(1,1,None)
+        power=(1,1,"power")
+        fresh=[(0,0,None),(1,0,None),home,power,home]
+        self.assertNotEqual(run(fresh).returncode,0)  # Cancel alone is not completion.
+        self.assertNotEqual(run([home,(1,1,"unrecognized")]).returncode,0)
+        for seq,expected in ((fresh+[power,home],2),([home,power,home],1)):
+            result=run(seq)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn(f"MOMO_QA_OBSERVER_DONE {expected}",result.stdout)
+            self.assertEqual(result.stdout.count("MOMO_QA_STATE 1 1 power"),expected)
 
     def test_openbot_probe_reads_fixed_state_without_starting_an_engine(self):
         code=(runtime.HERE/"viewer-qa").read_text(encoding="utf-8")

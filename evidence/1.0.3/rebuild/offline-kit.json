@@ -1,0 +1,32 @@
+{
+  "verified": true,
+  "release": "v1.0.3",
+  "kit_sha256": "29e753e407f765112348dece979f075e0bcdde56882ef608b4d7daa6e99cd55c",
+  "kit_members": 188,
+  "cache_files": 109,
+  "cache_misses": 0,
+  "downloaded_during_rebuild": 0,
+  "host_network_namespace": "isolated, lo only",
+  "builder_uid": "unprivileged",
+  "release_sha256": "4eb2195dd28312cffc710ab1816201d74df19907ac4c3ede89ac4fb5c50c90d8",
+  "raw_sha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "rebuild_raw_sha256": "ea7c4b59e437498e53429ae84b408ec01a00e0f8dfe1b801079f928d1266e5d3",
+  "rebuild_xz_sha256": "a6c982c51d6320ef3000841aca3c56af35843ea92b6dadbdeae02d1c4de52219",
+  "rebuild_xz_bytes": 1445227784,
+  "raw_bytes": 4831838208,
+  "xz_roundtrip": true,
+  "separate_working_directory": true,
+  "start": "2026-12-29T18:34:42+09:00",
+  "end": "2026-12-29T18:57:50+09:00",
+  "guest_boot_modes": [
+    "prepare",
+    "check",
+    "install",
+    "probe",
+    "reboot",
+    "imager"
+  ],
+  "log_sha256": "2d58a6770c753e8ec543fb0fe64a278c9396252cefe214bb632cd252ce671cb5",
+  "comparison_file": "comparison.json",
+  "note": "Read-only comparison of package identities, deployed files, ownership and variable build outputs."
+}

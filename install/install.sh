@@ -24,7 +24,7 @@ test -f /boot/firmware/bcm2712-rpi-5-b.dtb
 for app in momo deskpet-admin deskpet-update deskpet-control; do
     test -f "payload/$app" && test ! -L "payload/$app" || exit 2
 done
-test "$(cat payload/VERSION)" = 1.0.2
+test "$(cat payload/VERSION)" = 1.0.3
 test -s install/portrait.png && test -s install/momo.png
 # An existing Pi can use its own remote engine without these two large files.
 # The factory image always contains a complete native inference path.
@@ -90,7 +90,7 @@ test -s /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
 "$admin" check-boot
 install -d -m 0755 /usr/local/lib/deskpet /etc/deskpet /opt/deskpet/releases
 install -d -o root -g root -m 0700 /opt/deskpet/.ota /var/lib/deskpet-updates
-target=/opt/deskpet/releases/1.0.2
+target=/opt/deskpet/releases/1.0.3
 test ! -e "$target"
 if [ "$image" = 0 ]; then
     test ! -e /etc/pam.d/deskpet && test ! -e /etc/systemd/system/deskpet.service || {
@@ -128,7 +128,7 @@ for f in payload/licenses/*; do
     test -f "$f" && test ! -L "$f"
     case "$f" in *.txt|*.md|*.json) install -m 0644 "$f" "$target/licenses/" ;; *) exit 5 ;; esac
 done
-ln -s releases/1.0.2 /opt/deskpet/current
+ln -s releases/1.0.3 /opt/deskpet/current
 install -m 0755 payload/{deskpet-control,deskpet-update,deskpet-admin} install/radio.sh /usr/local/lib/deskpet/
 install -m 0644 install/deskpet-pam.conf /etc/pam.d/deskpet
 install -m 0644 install/*.service install/*.socket install/*.target /etc/systemd/system/
@@ -210,8 +210,8 @@ for file in momo.script portrait.png resize_early panel-waveshare-dsi.ko; do
 done
 rm -f /run/deskpet-initrd-list
 cd /opt/deskpet/current
-test "$(runuser -u deskpet -- ./momo --version)" = "1.0.2"
-echo "NATIVE_RUST_INSTALLED 1.0.2"
+test "$(runuser -u deskpet -- ./momo --version)" = "1.0.3"
+echo "NATIVE_RUST_INSTALLED 1.0.3"
 if [ "$image" = 1 ]; then
     # Package postinst scripts can generate a second machine ID in /var/lib/dbus.
     # A generic disk must not seed the identity of every device flashed from it.

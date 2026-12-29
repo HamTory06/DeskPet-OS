@@ -1,0 +1,473 @@
+{
+  "format": "deskpet-render-check-1",
+  "started_utc": "2026-12-29T08:29:13+00:00",
+  "completed_utc": "2026-12-29T08:32:14+00:00",
+  "sha256": "d1c8b53042170ca00b2ddb796a99aacc3c1d187675e47f658fbd5afee762eee6",
+  "version": {
+    "file": "1.0.3.0",
+    "product": "1.0.3.0"
+  },
+  "renderer_test_sha256": "f923d8212db29fb9ddd7ce7787f1b96f7724603a563cb7f921e1092ff2a39a81",
+  "audit_test_sha256": "f923d8212db29fb9ddd7ce7787f1b96f7724603a563cb7f921e1092ff2a39a81",
+  "baseline_sha256": null,
+  "status": "passed",
+  "scope_ko": "Windows 실행 파일의 --render 기능만 사용했다. 사용자 프로필·실제 계정·키보드 입력·창·모니터 설정은 사용하지 않았다. 장면 속 일정과 모델 설정은 모두 시험용이다.",
+  "method_ko": "PNG의 원래 픽셀에서 창 경계, 팝업의 범위와 중심, 글자와 아이콘의 밝기 차이, 달력 셀, 자판 첫 줄, 스크롤 손잡이, 기기 내장 모델 선택 상태를 검사했다. 화면 가장자리의 픽셀은 같은 장면의 네 언어 간에 비교했다.",
+  "limits_ko": "값은 저장한 화면에서 측정했다. 실제 터치와 마우스 반응, DPI 전환·전체 화면 동작, 화면 케이블이나 실물 가독성은 별도 검증이 필요하다. 글자 픽셀 검사는 OCR이나 번역 검수가 아니다.",
+  "scenes": [
+    "welcome",
+    "face",
+    "dock",
+    "wifi",
+    "api",
+    "settings",
+    "privacy",
+    "connections",
+    "search",
+    "health",
+    "system",
+    "book",
+    "editor",
+    "calendar",
+    "chat",
+    "keyboard",
+    "permissions",
+    "alert",
+    "housing",
+    "touch",
+    "gateway",
+    "oauth",
+    "headers",
+    "claude",
+    "gemini",
+    "lmstudio",
+    "ollama",
+    "control",
+    "abilities",
+    "listening",
+    "speaking",
+    "ai-openbot",
+    "ai-local",
+    "ai-local-ready"
+  ],
+  "alternate_scenes": [
+    "welcome",
+    "dock",
+    "settings",
+    "control",
+    "abilities",
+    "face",
+    "chat",
+    "keyboard",
+    "permissions",
+    "calendar",
+    "book",
+    "connections",
+    "touch",
+    "editor",
+    "alert",
+    "headers",
+    "ai-openbot",
+    "ai-local",
+    "ai-local-ready",
+    "api"
+  ],
+  "metrics": {
+    "status": "passed",
+    "total_png": 1892,
+    "non_duplicate_inputs": 1756,
+    "modes": [
+      "800x480",
+      "320x240",
+      "480x800",
+      "1127x677",
+      "1920x1080",
+      "1024x1024",
+      "640x480",
+      "800x600",
+      "1024x600",
+      "1024x768",
+      "1280x720",
+      "1280x800",
+      "1366x768",
+      "1600x900",
+      "1920x1200",
+      "2560x1440",
+      "3440x1440",
+      "3840x2160",
+      "720x1280",
+      "1080x1920"
+    ],
+    "layout": "adaptive",
+    "aspect_dialog_png": 80,
+    "profile_files": 0,
+    "modal_surfaces": 240,
+    "max_modal_center_delta_px": 0.5,
+    "scrollbar_present_at_end": 68,
+    "scrollbar_not_needed": 12,
+    "max_frame_edge_delta_px": 1,
+    "app_frame_count": 685,
+    "touch_mark_count": 425,
+    "first_row_key_glyphs": 800,
+    "calendar_cells": 3360,
+    "max_calendar_selection_delta_px": 0.654,
+    "boundaries": [
+      "321x241",
+      "4096x2160",
+      "2160x4096",
+      "4096x240",
+      "320x4096"
+    ],
+    "invalid_modes_rejected": [
+      "319x240",
+      "320x239",
+      "4097x240",
+      "320x4097",
+      "4096x2161",
+      "2161x4096",
+      "0x0",
+      "0800x480",
+      "800X480",
+      "auto",
+      "800x480x2"
+    ],
+    "edge_locale_groups": 434,
+    "edge_invariant_groups": 434,
+    "local_profile_state_groups": 80,
+    "mode_pixel_comparisons": {},
+    "base_scenes": 34,
+    "core_scenes": 20,
+    "languages": [
+      "ko",
+      "en",
+      "ja",
+      "zh-CN"
+    ],
+    "default_matches_explicit": 136,
+    "previous_outputs_checked": 0,
+    "previous_outputs_identical": 0,
+    "previous_outputs_changed": [],
+    "consistent_outer_wallpapers": 3,
+    "outer_wallpaper_modes": 3,
+    "label_footprints": 9301,
+    "locale_comparisons": 400,
+    "max_face_edge_delta_px": 1.75,
+    "max_touch_mark_center_delta_px": 1.0226,
+    "visual_review": [],
+    "failures": []
+  },
+  "geometry": {
+    "800x480": {
+      "frame_px": [
+        780,
+        460
+      ],
+      "max_edge_delta_px": 0
+    },
+    "320x240": {
+      "frame_px": [
+        312,
+        232
+      ],
+      "max_edge_delta_px": 0
+    },
+    "480x800": {
+      "frame_px": [
+        468,
+        786
+      ],
+      "max_edge_delta_px": 1
+    },
+    "1127x677": {
+      "frame_px": [
+        1099,
+        647
+      ],
+      "max_edge_delta_px": 1
+    },
+    "1920x1080": {
+      "frame_px": [
+        1872,
+        1034
+      ],
+      "max_edge_delta_px": 1
+    },
+    "1024x1024": {
+      "frame_px": [
+        998,
+        998
+      ],
+      "max_edge_delta_px": 0
+    },
+    "640x480": {
+      "frame_px": [
+        624,
+        464
+      ],
+      "max_edge_delta_px": 0
+    },
+    "800x600": {
+      "frame_px": [
+        780,
+        580
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1024x600": {
+      "frame_px": [
+        998,
+        574
+      ],
+      "max_edge_delta_px": 1
+    },
+    "1024x768": {
+      "frame_px": [
+        998,
+        742
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1280x720": {
+      "frame_px": [
+        1248,
+        690
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1280x800": {
+      "frame_px": [
+        1248,
+        768
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1366x768": {
+      "frame_px": [
+        1330,
+        736
+      ],
+      "max_edge_delta_px": 1
+    },
+    "1600x900": {
+      "frame_px": [
+        1560,
+        862
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1920x1200": {
+      "frame_px": [
+        1872,
+        1152
+      ],
+      "max_edge_delta_px": 0
+    },
+    "2560x1440": {
+      "frame_px": [
+        2496,
+        1380
+      ],
+      "max_edge_delta_px": 0
+    },
+    "3440x1440": {
+      "frame_px": [
+        3378,
+        1380
+      ],
+      "max_edge_delta_px": 0
+    },
+    "3840x2160": {
+      "frame_px": [
+        3744,
+        2070
+      ],
+      "max_edge_delta_px": 0
+    },
+    "720x1280": {
+      "frame_px": [
+        702,
+        1262
+      ],
+      "max_edge_delta_px": 0
+    },
+    "1080x1920": {
+      "frame_px": [
+        1052,
+        1892
+      ],
+      "max_edge_delta_px": 1
+    },
+    "321x241": {
+      "frame_px": [
+        313,
+        233
+      ],
+      "max_edge_delta_px": 0
+    },
+    "4096x2160": {
+      "frame_px": [
+        4004,
+        2070
+      ],
+      "max_edge_delta_px": 1
+    },
+    "2160x4096": {
+      "frame_px": [
+        2106,
+        3812
+      ],
+      "max_edge_delta_px": 0
+    },
+    "4096x240": {
+      "frame_px": [
+        570,
+        230
+      ],
+      "max_edge_delta_px": 0
+    },
+    "320x4096": {
+      "frame_px": [
+        312,
+        564
+      ],
+      "max_edge_delta_px": 0
+    }
+  },
+  "controls_detected": 0,
+  "controls_tested": 0,
+  "control_note_ko": "비교용 예전 화면의 설정 창과 터치 표적이 새 배치 기준에 맞지 않는지 별도로 점검했다.",
+  "data_files": {
+    "render.json": "cb0b513c948af6a6fb2426e85a2fa793b2468708721645e1de73c8e5b5d98f96",
+    "audit.json": "52ab1b4c8bd6b434aac8ad82b77d8698e89591fcb4ef6e6f5e6f186d7d64b7dc",
+    "regression.json": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+    "files.jsonl": "a1081af71b0e6fb2bac1e5513160ddf3a982bcb32d32bbd1b4553a8048ca7510",
+    "mode-comparison.json": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+    "checks.json": "a7aa4b66ab54a087b95519a9ef83f559a981afcb549575030a16d3580cb3c28c"
+  },
+  "images": {
+    "800x480-welcome.png": {
+      "source": "800x480/welcome.png",
+      "sha256": "637f1cb95bba552ae2045c344cd360b41acf8d13f0bf5d59e59902d64294ecb1"
+    },
+    "800x480-settings.png": {
+      "source": "800x480/settings.png",
+      "sha256": "1bd4e7377b241fa98643f15daef8771bf135ed676ac174451beda1ea10b511b8"
+    },
+    "800x480-aspect.png": {
+      "source": "800x480/aspect.png",
+      "sha256": "2d49cd074a9f97c4d175671fa78661d06b04f1d04c1e845bb6562b5daea91486"
+    },
+    "800x480-ai-openbot.png": {
+      "source": "800x480/ai-openbot.png",
+      "sha256": "90fc237bcd165d1ec4d3b11171f7fee92213ea030109b22c1140fc4b2b6ee884"
+    },
+    "800x480-ai-local.png": {
+      "source": "800x480/ai-local.png",
+      "sha256": "3716b8e8d221b72c4a32bb16187c2aaa08992e6a901d9eaa07e794c5d9d65e5e"
+    },
+    "800x480-ai-local-ready.png": {
+      "source": "800x480/ai-local-ready.png",
+      "sha256": "83fcde75d92b1e3a31408a2e484f0469adeeee4dd18c430dccc9fb1c648ac03a"
+    },
+    "320x240-settings.png": {
+      "source": "320x240/settings.png",
+      "sha256": "1e73399a2e5ad31669e6fe1fd2db3eae7573cf450a9d8a816f8782ed62235215"
+    },
+    "640x480-abilities-ja.png": {
+      "source": "640x480/abilities-ja.png",
+      "sha256": "fbc4132c2f627a6ed325daf441c0264269364d470d4498f2a1127d204aee5385"
+    },
+    "800x600-chat-en.png": {
+      "source": "800x600/chat-en.png",
+      "sha256": "bb7678dddaa79aaf93dbc78a7f12b6192c229ec42bb4da61554f8826246cd18e"
+    },
+    "1024x600-headers.png": {
+      "source": "1024x600/headers.png",
+      "sha256": "f950386b6325228491909b059b8ca8c68e026995ae44ae0ea6259eb354300658"
+    },
+    "1024x768-book.png": {
+      "source": "1024x768/book.png",
+      "sha256": "36c22e250a20a551409a8af1c1fb6085d49496740d2de3bed0594e819595bc66"
+    },
+    "1280x720-control.png": {
+      "source": "1280x720/control.png",
+      "sha256": "4bd4d2ef8e9242d9ca94d66fb8e1873e47bb58991aafabec447ec0123855edb3"
+    },
+    "1280x800-permissions-en.png": {
+      "source": "1280x800/permissions-en.png",
+      "sha256": "3e90fb9c5520d4a3bf8a6d6580643a40f8206f345dd3ac20237d5e36b993a9f6"
+    },
+    "1366x768-settings.png": {
+      "source": "1366x768/settings.png",
+      "sha256": "7c008a97e7c239bb3dc7e2df4529efe644060b1c9af5fbfe3862ce858b63906b"
+    },
+    "1600x900-editor.png": {
+      "source": "1600x900/editor.png",
+      "sha256": "658c04f9ac3d29f3a348dc0ca2869f13e5a31a10f7d239e17d000c0088fd4754"
+    },
+    "1920x1080-settings-en.png": {
+      "source": "1920x1080/settings-en.png",
+      "sha256": "ef94c2f988842cbfb3adc9cd3f716b3e01c8df6967f71767baea3e7a05d5ee71"
+    },
+    "1920x1200-calendar-zh-CN.png": {
+      "source": "1920x1200/calendar-zh-CN.png",
+      "sha256": "8b403bfabea87b6e7cba4e0f852d05b91ad7636ce22bc639555141953fdca6b4"
+    },
+    "2560x1440-dock.png": {
+      "source": "2560x1440/dock.png",
+      "sha256": "9a7d64ce1af2bb7e2bcf7d03e70446dd207e52d90569b9653098ca44efaf2c75"
+    },
+    "3440x1440-settings.png": {
+      "source": "3440x1440/settings.png",
+      "sha256": "69e8cf9d55b62a4b3acb417965603afe6875a46ad34aa61dd4a6441667287abc"
+    },
+    "3440x1440-abilities.png": {
+      "source": "3440x1440/abilities.png",
+      "sha256": "6bdd5cf64e0d32dd68d8725f98bc977155133fde74c1f17905da2e166ede6da8"
+    },
+    "3840x2160-welcome.png": {
+      "source": "3840x2160/welcome.png",
+      "sha256": "8c3ed11ccb4a6952ec0171747fe962659a8ffa32c4b4917f7c929f52e2ce1cc7"
+    },
+    "480x800-welcome.png": {
+      "source": "480x800/welcome.png",
+      "sha256": "eea438dbb5775dfc211f3e3c4e67def66716994535dfa35e5eca5c813e733a19"
+    },
+    "480x800-settings.png": {
+      "source": "480x800/settings.png",
+      "sha256": "0249e48379855e7bcece2918a68d9f3d8581f009d90e5b6d9733b3b078f6b40a"
+    },
+    "480x800-control.png": {
+      "source": "480x800/control.png",
+      "sha256": "af391282f8ad74cd572fdcc0d4fe33a91c5bf79f0d91ded0dec26ee981db33b7"
+    },
+    "720x1280-keyboard-zh-CN.png": {
+      "source": "720x1280/keyboard-zh-CN.png",
+      "sha256": "f62e781e07b995e3618924bc4d2bb6a51e919a90c66c2053b2cc5829ffbc347b"
+    },
+    "720x1280-ai-local-ready-ja.png": {
+      "source": "720x1280/ai-local-ready-ja.png",
+      "sha256": "caff7ef29681e880db1addef962902f7a6e2c346c3008594535214050c36ea54"
+    },
+    "1080x1920-aspect.png": {
+      "source": "1080x1920/aspect.png",
+      "sha256": "705699ea9eb0025128d21782eaca60d506006e29f82b1b1b6fb50db670cb1053"
+    },
+    "1080x1920-calendar-en.png": {
+      "source": "1080x1920/calendar-en.png",
+      "sha256": "b7fa789737b369866fe1c752d7de4c64410a133761bfef9655e3ed345ad0dc80"
+    },
+    "1080x1920-touch.png": {
+      "source": "1080x1920/touch.png",
+      "sha256": "007648518a8850e7e2af42845328098734e58bd9633b0a676426a8e1eaaeb824"
+    },
+    "1127x677-settings.png": {
+      "source": "1127x677/settings.png",
+      "sha256": "664bee2ffb970f1caa0b0cfda96f342bda119a8add9a5f8f0b99774d63728252"
+    },
+    "1024x1024-calendar.png": {
+      "source": "1024x1024/calendar.png",
+      "sha256": "382a897c9f7d6e20d7f47cadf4fff942d0e254192946fd14fdda9584d6b4e555"
+    }
+  }
+}

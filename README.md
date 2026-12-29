@@ -1,12 +1,20 @@
 # DeskPet OS 1.0
 
-**모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.2 · 내장 OpenBot · DSI 및 HDMI · 한국어 / English / 日本語 / 简体中文
+**모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.3 · 내장 OpenBot · DSI 및 HDMI · 한국어 / English / 日本語 / 简体中文
 
-[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
+[한국어로 시작](docs/FIRST_RUN.md) · [English](docs/QUICK_START.md#english) · [日本語](docs/QUICK_START.md#日本語) · [简体中文](docs/QUICK_START.md#简体中文)
 
-![DeskPet OS 1.0 첫 설정 화면](evidence/rust-welcome.png)
+[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
+
+![DeskPet OS 1.0 첫 설정 화면](evidence/1.0.3/setup/00-welcome.png)
 
 전원을 켜면 모모가 전체 화면으로 시작합니다. 키보드와 마우스 없이 언어를 고르고, 오프라인으로 바로 쓸 수 있습니다. 얼굴을 누르면 독이 열립니다. 오른쪽 위 제어 센터에서 밝기·음량·기기 설정을 바꾸거나 모모에게 할 일을 부탁하세요.
+
+## 1.0.3에서 바뀐 점
+
+Wi-Fi를 설정하지 않아도 **내장 AI**로 글을 주고받을 수 있습니다. 저장된 기기 연결과 대화 권한이 모두 있을 때 홈에는 ‘내장 AI · 인터넷 없음’이 표시되고 모모가 평소 표정을 짓습니다. 대화창에서는 기기 안에서 처리하는지, 외부 검색에 확인이 필요한지 알 수 있습니다. 원격 서버를 고르거나 연결을 아직 저장하지 않았다면 내장 모델로 표시하지 않습니다.
+
+![내장 AI를 허용한 뒤의 오프라인 홈](evidence/1.0.3/setup/11-home.png)
 
 ## 기기에서 바로 시작하기
 
@@ -16,9 +24,9 @@
 
 | 내장 모델 선택 | 지원 해상도와 비율 |
 |---|---|
-| ![모모와 기기에서 대화](evidence/screens/800x480-ai-local-ready.png) | ![비율별 추천 해상도](evidence/screens/800x480-aspect.png) |
+| ![모모와 기기에서 대화](evidence/1.0.3/screens/800x480-ai-local-ready.png) | ![비율별 추천 해상도](evidence/1.0.3/screens/800x480-aspect.png) |
 
-실제 ARM64 가상 기기의 [4:3 비율 선택](evidence/vm/vm-1024x768-08d-aspect.png), [16:9 첫 설정](evidence/vm/vm-1280x720-01-welcome.png), [세로 모니터](evidence/display/09-welcome-portrait-720x1280.png), [울트라와이드](evidence/display/10-welcome-ultrawide-2560x1080.png) 화면도 볼 수 있습니다.
+설치 이미지로 부팅한 ARM64 가상 기기에서 [4:3 비율 선택](evidence/1.0.3/vm/1024x768-08d-aspect.png), [16:9 첫 설정](evidence/1.0.3/vm/1280x720-01-welcome.png), [세로 모니터](evidence/1.0.3/vm/720x1280-01-welcome.png), [울트라와이드](evidence/1.0.3/vm/2560x1080-01-welcome.png) 화면을 확인할 수 있습니다.
 
 ## 시작 방법
 
@@ -32,7 +40,7 @@
 | 소스 확인 및 수정 | `DeskPet-OS-1.0-source.zip` |
 | 이미지 재빌드 | `DeskPet-OS-1.0-builder.zip` 또는 캐시 포함 `DeskPet-OS-1.0-builder-offline.zip` |
 
-같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.2**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2)은 저장소 접근 권한이 있는 사용자에게 제공됩니다.
+같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.3**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3)은 저장소 접근 권한이 있는 사용자에게 제공됩니다.
 
 ### Windows에서 먼저 써 보기
 
@@ -45,13 +53,15 @@
 3. [Raspberry Pi Imager](https://www.raspberrypi.com/software/)에서 Pi 5와 **사용자 지정 이미지**를 고르고 `.img.xz`를 선택하세요. **선택한 카드의 기존 데이터가 지워집니다.** 백업과 대상 카드의 용량·이름을 확인한 뒤 기록하고 검증합니다.
 4. 카드를 장착하고 전원을 연결한 뒤 초기 파일시스템 확장과 첫 부팅을 기다립니다. 첫 화면에서 언어를 고르고 **설정 시작** 또는 **오프라인으로 시작**을 선택하세요. 한국어와 서울 시간대가 기본값입니다.
 
-Imager에서 DeskPet 전용 목록과 초기 설정을 사용하려면 이미지, `DeskPet-OS-1.0.rpi-imager-manifest`, `New-LocalManifest.ps1`을 같은 위치에 두세요. Windows에서 `.\New-LocalManifest.ps1`을 실행하면 검증 후 현재 폴더용 `DeskPet-OS-1.0-local.rpi-imager-manifest`를 만듭니다. Imager에서 이 로컬 저장소를 사용하세요. 이미지만 직접 골라도 첫 설정을 진행할 수 있습니다. 기본 이미지에는 고정 암호나 SSH 원격 로그인 경로가 없습니다.
+[Imager 2.1.0의 전용 목록](evidence/1.0.3/boot/imager-2.1.png)과 초기 설정을 사용하려면 이미지, `DeskPet-OS-1.0.rpi-imager-manifest`, `New-LocalManifest.ps1`을 같은 위치에 두세요. Windows에서 `.\New-LocalManifest.ps1`을 실행하면 검증 후 현재 폴더용 `DeskPet-OS-1.0-local.rpi-imager-manifest`를 만듭니다. Imager에서 이 로컬 저장소를 사용하세요. 이미지만 직접 골라도 첫 설정을 진행할 수 있습니다. 기본 이미지에는 고정 암호나 SSH 원격 로그인 경로가 없습니다.
 
-기존 설치 환경에 앱과 부팅 경로를 추가하려면 [기존 OS 설치 및 복원](install/README.md)을 먼저 읽으세요. 새 이미지를 기록한 경우 이 단계를 건너뜁니다.
+기존 Raspberry Pi OS Lite에 앱과 부팅 경로를 추가하려면 [기존 OS 설치 및 복원](install/README.md)을 먼저 읽으세요. 새 이미지를 기록한 경우 이 단계를 건너뜁니다.
+
+**이미 DeskPet을 사용하고 있다면** 현재 수첩이 든 카드를 보존하세요. 다른 microSD에 새 이미지를 기록하면 기존 카드로 돌아갈 수 있습니다. 앱만 갱신하려면 관리자가 준비한 [서명된 업데이트](docs/OTA.md)가 필요합니다. 1.0.2에서 1.0.3으로 전환하고 복귀하는 과정은 [격리된 가상 기기](tests/update_qa/README.md)에서 시험했습니다. 배포용 설치 패키지를 기존 DeskPet 위에 덮어쓰지 마세요.
 
 ## 모모에게 부탁하기
 
-![제어 센터](evidence/rust-control.png)
+![제어 센터](evidence/1.0.3/vm/800x480-04a-control.png)
 
 **제어 센터 → 모모가 할 수 있는 일**에서 명령을 검색하세요. 빠른 명령을 선택하면 대화창에 초안이 열립니다. 대상과 값을 확인하고 보내기를 누르세요. 화면을 열면 패널이 표시를 확인하고, 설정 변경은 저장 결과를 다시 확인합니다.
 

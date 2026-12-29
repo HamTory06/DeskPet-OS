@@ -21,8 +21,8 @@ grep -q 'systemd.unit=deskpet.target' /boot/firmware/cmdline.txt
 grep -qx 'PRETTY_NAME="DeskPet OS 1.0"' /etc/os-release
 test -f /etc/systemd/system/deskpet.target
 test -x /opt/deskpet/current/momo
-test "$(cat /opt/deskpet/current/VERSION)" = 1.0.2
-test "$(runuser -u deskpet -- /opt/deskpet/current/momo --version)" = 1.0.2
+test "$(cat /opt/deskpet/current/VERSION)" = 1.0.3
+test "$(runuser -u deskpet -- /opt/deskpet/current/momo --version)" = 1.0.3
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -x /usr/local/lib/deskpet/deskpet-update
 test -x /usr/local/lib/deskpet/deskpet-control

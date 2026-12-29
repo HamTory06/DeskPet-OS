@@ -77,7 +77,7 @@ def component(unit,principal):
 
 wait_view()
 s=state()
-assert not s["simulator"] and s["native"]=="rust" and s["version"]=="1.0.2"
+assert not s["simulator"] and s["native"]=="rust" and s["version"]=="1.0.3"
 assert s["config"]["embeddedAssistant"] and len(s["config"]["profiles"])==7 and not s["config"]["share"]
 assert not s["setup"] and not s["items"]
 quiet()

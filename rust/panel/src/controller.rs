@@ -181,12 +181,12 @@ impl Model {
         } else {
             let active = &self.config()["ai"];
             let engine = self.active_ai() == "openbot";
-            let local = engine && active.yes("on_device");
+            let local = self.embedded_profile();
             let body = format!(
                 "{} · {}\n{}\n\n{}",
                 crate::connection::display_provider(self.active_ai()),
-                active.txt("model"),
-                if local {self.tr("이 기기에서만 실행")}else{active.txt("base_url")},
+                if local { "Qwen3 0.6B" } else { active.txt("model") },
+                if local { self.tr("이 기기에서만 실행") } else { active.txt("base_url") },
                 self.tr(if local {
                     "모모가 이 기기에서 대화와 문맥을 처리해요. 외부 검색은 따로 확인해요."
                 } else if engine {

@@ -26,7 +26,7 @@ if grep -qw 'deskpet.qa=1' /proc/cmdline; then diagnostic=yes; fi
 on_exit() {
     rc=$?
     if [ "$rc" != 0 ]; then
-        echo MOMO_QA_FAILED
+        echo "MOMO_QA_FAILED status=$rc line=${BASH_LINENO[0]:-0}"
         if [ "$diagnostic" = yes ]; then
             systemctl is-active deskpet.target deskpet.service deskpet-kiosk.service || :
             systemctl --failed --plain --no-legend | head -12 || :
@@ -41,18 +41,18 @@ on_exit() {
 trap on_exit EXIT
 test "$app_uid" != 0
 test "$display_uid" != 0
-test "$(readlink /opt/deskpet/current)" = releases/1.0.2
-test "$(cat /opt/deskpet/current/VERSION)" = 1.0.2
+test "$(readlink /opt/deskpet/current)" = releases/1.0.3
+test "$(cat /opt/deskpet/current/VERSION)" = 1.0.3
 test "$(stat -c %u:%a "$momo")" = 0:755
 test "$(od -An -tx1 -N6 "$momo" | tr -d ' \n')" = 7f454c460201
 test "$(od -An -tx1 -j18 -N2 "$momo" | tr -d ' \n')" = b700
-test "$(runuser -u deskpet -- "$momo" --version)" = 1.0.2
+test "$(runuser -u deskpet -- "$momo" --version)" = 1.0.3
 
 ready=no
 for _ in {1..110}; do
     if [ -S "$ipc" ] && health=$(timeout 10 runuser -u deskpet -- "$momo" --health 2>/dev/null); then
         if [[ $health == *'"ok":true'* && $health == *'"display":true'* &&
-              $health == *'"version":"1.0.2"'* && $health == *'"native":"rust"'* ]]; then
+              $health == *'"version":"1.0.3"'* && $health == *'"native":"rust"'* ]]; then
             ready=yes
             break
         fi
@@ -81,7 +81,7 @@ check_momo "$app_uid" service
 check_momo "$display_uid" present
 check_momo "$display_uid" panel
 pgrep -u "$display_uid" -x labwc >/dev/null
-echo "MOMO_QA_NATIVE Rust 1.0.2 AF_UNIX"
+echo "MOMO_QA_NATIVE Rust 1.0.3 AF_UNIX"
 echo "MOMO_QA_RELEASE $(sha256sum "$momo" | cut -d' ' -f1)"
 display=$(runuser -u deskpet-display -- env XDG_RUNTIME_DIR="/run/user/$display_uid" WAYLAND_DISPLAY=wayland-0 wlr-randr)
 grep -Eq '^(Virtual|Unknown)-[0-9]+' <<<"$display"
@@ -116,6 +116,10 @@ noted=no
 last_locale=
 catalogue=no
 receipt=no
+power_prompts=0
+# A fresh guest cancels shutdown and then reboots. A restored guest
+# checks the saved note and shuts down on its first power dialog.
+last_prompt=2
 seen_display=no
 display_rx='"displayInfo":\{[^{}]*\}'
 width_rx="\"width\":${mode%x*}[,}]"
@@ -128,7 +132,7 @@ for _ in {1..360}; do
     test -n "$data" || break
     test "${#data}" -le 65536
     [[ $data != *$'\n'* && $data == *'"simulator":false'* &&
-       $data == *'"version":"1.0.2"'* && $data == *'"native":"rust"'* &&
+       $data == *'"version":"1.0.3"'* && $data == *'"native":"rust"'* &&
        $data == *'"camera":false'* && $data == *'"mic":false'* &&
        $data == *'"openai":false'* ]]
     if [ "$catalogue" = no ]; then
@@ -176,6 +180,15 @@ for _ in {1..360}; do
     state="$setup $n $pending"
     if [ "$state" != "$previous" ]; then
         echo "MOMO_QA_STATE $state"
+        if [[ -z $previous && $state == "1 1 none" ]]; then last_prompt=1; fi
+        if [[ $state == "1 1 power" ]]; then power_prompts=$((power_prompts + 1)); fi
+        # The observer has no work after the final acknowledgment. Reading
+        # another snapshot can race the stop of the guest's private socket.
+        # The host still requires a real QMP reset, note readback and shutdown.
+        if [[ $previous == "1 1 power" && $state == "1 1 none" && $power_prompts == "$last_prompt" ]]; then
+            echo "MOMO_QA_OBSERVER_DONE $power_prompts"
+            exit 0
+        fi
         previous=$state
     fi
     if [ "$last_locale" != "$locale" ]; then
@@ -186,7 +199,7 @@ for _ in {1..360}; do
         if [[ $data == *'"history":[]'* ]]; then
             echo MOMO_QA_IDLE_NO_REQUEST
         elif [[ $data == *'"text":"기기 상태 알려줘"'* && $data == *'"role":"user"'* &&
-                $data == *'"role":"assistant"'* && $data == *'"text":"DeskPet OS 1.0.2'* &&
+                $data == *'"role":"assistant"'* && $data == *'"text":"DeskPet OS 1.0.3'* &&
                 $data == *'CPU '* && $data == *'RAM '* ]]; then
             echo MOMO_QA_LOCAL_HEALTH_REPLY
             receipt=yes

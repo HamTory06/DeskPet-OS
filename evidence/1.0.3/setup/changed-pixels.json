@@ -1,0 +1,52 @@
+[
+  {
+    "scene": "00-welcome",
+    "differentPixels": 361,
+    "boundsXYXY": [
+      138,
+      186,
+      233,
+      238
+    ]
+  },
+  {
+    "scene": "11-home",
+    "differentPixels": 15607,
+    "boundsXYXY": [
+      137,
+      26,
+      674,
+      335
+    ]
+  },
+  {
+    "scene": "19-restart",
+    "differentPixels": 87,
+    "boundsXYXY": [
+      130,
+      384,
+      138,
+      396
+    ]
+  },
+  {
+    "scene": "20-booted",
+    "differentPixels": 22734,
+    "boundsXYXY": [
+      136,
+      83,
+      677,
+      356
+    ]
+  },
+  {
+    "scene": "28-shutdown",
+    "differentPixels": 87,
+    "boundsXYXY": [
+      130,
+      384,
+      138,
+      396
+    ]
+  }
+]

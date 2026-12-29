@@ -1,0 +1,96 @@
+{
+  "matchedControl": true,
+  "modifiedFilesOnDisk": 0,
+  "rejected": [
+    {
+      "group": "entry",
+      "file": "description",
+      "check": "Wrong Imager release"
+    },
+    {
+      "group": "entry",
+      "file": "extract_sha256",
+      "check": "Boot checks"
+    },
+    {
+      "group": "downloads",
+      "file": "Verify-Release.ps1",
+      "check": "Published utilities"
+    },
+    {
+      "group": "downloads",
+      "file": "DeskPet-VM-Windows.zip",
+      "check": "Verified VM ZIP"
+    },
+    {
+      "group": "sim",
+      "file": "DeskPet-Simulator.exe",
+      "check": "Windows simulator"
+    },
+    {
+      "group": "sim",
+      "file": "README.md",
+      "check": "Windows simulator"
+    },
+    {
+      "group": "builder",
+      "file": "payload/momo",
+      "check": "Native inputs"
+    },
+    {
+      "group": "builder",
+      "file": "fixtures/next-momo",
+      "check": "Native inputs"
+    },
+    {
+      "group": "builder",
+      "file": "install/install.sh",
+      "check": "Builder sources"
+    },
+    {
+      "group": "installer",
+      "file": "payload/deskpet-admin",
+      "check": "On-card installation"
+    },
+    {
+      "group": "installer",
+      "file": "README.md",
+      "check": "install documentation"
+    },
+    {
+      "group": "viewer",
+      "file": "vm-viewer/Start-DeskPet-VM.exe",
+      "check": "VM launcher"
+    },
+    {
+      "group": "viewer",
+      "file": "vm-viewer/viewer-qa",
+      "check": "VM inputs"
+    },
+    {
+      "group": "viewer",
+      "file": "docs/PLANNER.md",
+      "check": "VM source and manuals"
+    },
+    {
+      "group": "agent",
+      "file": "server.mjs",
+      "check": "OpenBot release"
+    },
+    {
+      "group": "agent",
+      "file": "Momo-Start.cmd",
+      "check": "OpenBot release"
+    },
+    {
+      "group": "source",
+      "file": "openbot/engine/vendor/LICENSE",
+      "check": "OpenBot release"
+    },
+    {
+      "group": "source",
+      "file": "openbot/engine/vendor/agent-langgraph-ts/src/capabilities.ts",
+      "check": "OpenBot upstream lock"
+    }
+  ]
+}

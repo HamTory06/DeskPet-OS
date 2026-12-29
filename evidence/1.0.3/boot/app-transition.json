@@ -1,0 +1,184 @@
+{
+  "startUtc": "2026-12-29T10:05:58.121833+00:00",
+  "endUtc": "2026-12-29T10:10:46.012730+00:00",
+  "previousRawSha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "candidateMomoSha256": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+  "inputUnchanged": true,
+  "scope": "QEMU AArch64 disposable app-only update with an ephemeral signing key",
+  "externalNICs": 0,
+  "physicalDevices": 0,
+  "boots": [
+    {
+      "phase": "apply",
+      "elapsed_s": 113.93,
+      "consoleSha256": "50570affd6b996b19f44aa53c19f4b0d41c71ba61e5e46c2d707632f3a187775",
+      "guestPoweroff": true,
+      "overlayClean": true
+    },
+    {
+      "phase": "return",
+      "elapsed_s": 99.37,
+      "consoleSha256": "4855e926bb701f21a1262adf4632bda831bf10e613a32021e00b742ccd9b5710",
+      "guestPoweroff": true,
+      "overlayClean": true
+    },
+    {
+      "phase": "verify",
+      "elapsed_s": 76.86,
+      "consoleSha256": "2edffb6d411bdddf210693b6c619319b53ed2505a04bd676f962b9d38df6781a",
+      "guestPoweroff": true,
+      "overlayClean": true
+    }
+  ],
+  "observations": [
+    {
+      "step": "boot",
+      "phase": "apply"
+    },
+    {
+      "step": "before",
+      "version": "1.0.2",
+      "executable": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+      "item": 1,
+      "at": "2026-12-30T15:00",
+      "reminder": "2026-12-30T14:30:00",
+      "rev": 2,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "verified",
+      "fromVersion": "1.0.2",
+      "toVersion": "1.0.3",
+      "privateKeyRetained": false
+    },
+    {
+      "step": "declined-upgrade",
+      "accepted": false,
+      "active": "1.0.2"
+    },
+    {
+      "step": "still-original",
+      "version": "1.0.2",
+      "executable": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+      "item": 1,
+      "at": "2026-12-30T15:00",
+      "reminder": "2026-12-30T14:30:00",
+      "rev": 2,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "accepted-upgrade",
+      "accepted": true,
+      "active": "1.0.3"
+    },
+    {
+      "step": "upgraded",
+      "version": "1.0.3",
+      "executable": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+      "item": 1,
+      "at": "2026-12-30T15:00",
+      "reminder": "2026-12-30T14:30:00",
+      "rev": 2,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "boot",
+      "phase": "return"
+    },
+    {
+      "step": "upgraded-reboot",
+      "version": "1.0.3",
+      "executable": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+      "item": 1,
+      "at": "2026-12-30T15:00",
+      "reminder": "2026-12-30T14:30:00",
+      "rev": 2,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "engine-check",
+      "models": [
+        "auto",
+        "qwen3-momo"
+      ]
+    },
+    {
+      "step": "edited",
+      "version": "1.0.3",
+      "executable": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+      "item": 1,
+      "at": "2026-12-30T16:00",
+      "reminder": "2026-12-30T15:30:00",
+      "rev": 3,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "declined-rollback",
+      "accepted": false,
+      "active": "1.0.3"
+    },
+    {
+      "step": "still-upgraded",
+      "version": "1.0.3",
+      "executable": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+      "item": 1,
+      "at": "2026-12-30T16:00",
+      "reminder": "2026-12-30T15:30:00",
+      "rev": 3,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "accepted-rollback",
+      "accepted": true,
+      "active": "1.0.2"
+    },
+    {
+      "step": "rolled-back",
+      "version": "1.0.2",
+      "executable": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+      "item": 1,
+      "at": "2026-12-30T16:00",
+      "reminder": "2026-12-30T15:30:00",
+      "rev": 3,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    },
+    {
+      "step": "boot",
+      "phase": "verify"
+    },
+    {
+      "step": "rollback-reboot",
+      "version": "1.0.2",
+      "executable": "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
+      "item": 1,
+      "at": "2026-12-30T16:00",
+      "reminder": "2026-12-30T15:30:00",
+      "rev": 3,
+      "volume": 36,
+      "private": true,
+      "embedded": true,
+      "serviceAndPanel": true
+    }
+  ]
+}

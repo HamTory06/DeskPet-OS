@@ -1,0 +1,227 @@
+{
+  "rotation": 270,
+  "backend": "rust-wayland",
+  "window": [
+    800,
+    480
+  ],
+  "panel": [
+    800,
+    480
+  ],
+  "commands": {
+    "service": "/opt/deskpet/current/momo --service",
+    "present": "/opt/deskpet/current/momo --present",
+    "panel": "/opt/deskpet/current/momo --panel"
+  },
+  "native_sha256": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+  "controls": [
+    [
+      58,
+      58
+    ],
+    [
+      742,
+      58
+    ],
+    [
+      400,
+      240
+    ],
+    [
+      58,
+      422
+    ],
+    [
+      742,
+      422
+    ]
+  ],
+  "matrix": "0 1 0 -1 0 1",
+  "production_matrix": "0 1 0 -1 0 1",
+  "setup_by_touch": true,
+  "touches": [
+    [
+      526.66796875,
+      330.6015625
+    ],
+    [
+      603.33203125,
+      405.0
+    ],
+    [
+      76.66796875,
+      267.6015625
+    ],
+    [
+      693.33203125,
+      426.6015625
+    ],
+    [
+      56.66796875,
+      57.6015625
+    ],
+    [
+      741.66796875,
+      57.6015625
+    ],
+    [
+      398.33203125,
+      239.3984375
+    ],
+    [
+      56.66796875,
+      421.80078125
+    ],
+    [
+      741.66796875,
+      421.80078125
+    ]
+  ],
+  "readings": [
+    [
+      56.6667,
+      57.5972
+    ],
+    [
+      741.6667,
+      57.5972
+    ],
+    [
+      398.3333,
+      239.4028
+    ],
+    [
+      56.6184,
+      421.8421
+    ],
+    [
+      741.6184,
+      421.8421
+    ]
+  ],
+  "distances": [
+    1.3903451702303327,
+    0.5186493925406762,
+    1.7731320290330363,
+    1.3468464505384885,
+    0.38721164926707075
+  ],
+  "output": [
+    "480x800 px, 74.999001 Hz (preferred, current)",
+    "Transform: 270"
+  ],
+  "display_info": {
+    "aspectRatio": "5:3",
+    "fallback": false,
+    "height": 480,
+    "kind": "dsi",
+    "modes": [
+      "800x480"
+    ],
+    "output": "DSI-1",
+    "outputs": [
+      "dsi"
+    ],
+    "rotation": 270,
+    "supportedRatios": [
+      "5:3"
+    ],
+    "width": 800
+  },
+  "packages": "grim=1.4.0+ds-2+b2 labwc=0.20.2-1~bpo13+1 libevdev2=1.13.4+dfsg-1 libinput10=1.28.1-1+rpt1+deb13u1",
+  "time_utc": "2026-12-29T08:51:54+00:00",
+  "physical_px": [
+    480,
+    800
+  ],
+  "scanout": [
+    {
+      "sample": 1,
+      "virtual_contact_px": [
+        422,
+        58
+      ],
+      "scanout_candidates": [
+        [
+          421.89,
+          58.11,
+          464
+        ]
+      ],
+      "physical_error_px": 0.156
+    },
+    {
+      "sample": 2,
+      "virtual_contact_px": [
+        422,
+        742
+      ],
+      "scanout_candidates": [
+        [
+          421.89,
+          742.11,
+          464
+        ]
+      ],
+      "physical_error_px": 0.156
+    },
+    {
+      "sample": 3,
+      "virtual_contact_px": [
+        240,
+        400
+      ],
+      "scanout_candidates": [
+        [
+          239.89,
+          400.11,
+          464
+        ]
+      ],
+      "physical_error_px": 0.156
+    },
+    {
+      "sample": 4,
+      "virtual_contact_px": [
+        58,
+        58
+      ],
+      "scanout_candidates": [
+        [
+          57.89,
+          58.11,
+          464
+        ]
+      ],
+      "physical_error_px": 0.156
+    },
+    {
+      "sample": 5,
+      "virtual_contact_px": [
+        58,
+        742
+      ],
+      "scanout_candidates": [
+        [
+          57.89,
+          742.11,
+          464
+        ]
+      ],
+      "physical_error_px": 0.156
+    }
+  ],
+  "raw_sha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "input_units_per_pixel": 1,
+  "control": "production",
+  "firmware": "QEMU virt",
+  "kernel": "6.12.122+deb13-arm64",
+  "preview_sha256": null,
+  "max_error_px": 1.7731,
+  "mean_error_px": 1.0832,
+  "feedback_max_px": 1.7705,
+  "feedback_mean_px": 1.0979,
+  "accepted": true,
+  "check": "production matrix, strict 2px Wayland diagnostic limit"
+}

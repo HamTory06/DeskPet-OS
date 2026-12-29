@@ -593,5 +593,25 @@
     "{0} × {1} pixels · Your settings stay the same.",
     "{0} × {1} 画面 · 設定は変わりません。",
     "当前屏幕 {0} × {1} · 不更改设置。"
+  ],
+  "  ·  내장 AI": [
+    "  ·  On-device AI",
+    "  ·  内蔵AI",
+    "  ·  本地 AI"
+  ],
+  "  ·  내장 AI  ·  인터넷 없음": [
+    "  ·  On-device AI  ·  Offline",
+    "  ·  内蔵AI  ·  オフライン",
+    "  ·  本地 AI  ·  离线"
+  ],
+  "내장 AI · 이 기기에서 대화해요. 외부 검색은 따로 확인해요.": [
+    "On-device AI · Chats stay on this device. Web searches need your approval.",
+    "内蔵AI · 端末内で会話します。外部検索には別途確認が必要です。",
+    "本地 AI · 对话在这台设备上处理。联网搜索前会另行确认。"
+  ],
+  "내장 AI · 처음 답할 때는 모델을 불러오는 시간이 필요해요.": [
+    "On-device AI · The first reply may take longer while the model loads.",
+    "内蔵AI · 初回はモデルの読み込みに少し時間がかかります。",
+    "本地 AI · 首次回复需要一些时间加载模型。"
   ]
 }

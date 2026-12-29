@@ -1,0 +1,72 @@
+[
+  {
+    "sample": 1,
+    "virtual_contact_px": [
+      422,
+      58
+    ],
+    "scanout_candidates": [
+      [
+        421.89,
+        58.11,
+        464
+      ]
+    ]
+  },
+  {
+    "sample": 2,
+    "virtual_contact_px": [
+      422,
+      742
+    ],
+    "scanout_candidates": [
+      [
+        421.89,
+        742.11,
+        464
+      ]
+    ]
+  },
+  {
+    "sample": 3,
+    "virtual_contact_px": [
+      240,
+      400
+    ],
+    "scanout_candidates": [
+      [
+        239.89,
+        400.11,
+        464
+      ]
+    ]
+  },
+  {
+    "sample": 4,
+    "virtual_contact_px": [
+      58,
+      58
+    ],
+    "scanout_candidates": [
+      [
+        57.89,
+        58.11,
+        464
+      ]
+    ]
+  },
+  {
+    "sample": 5,
+    "virtual_contact_px": [
+      58,
+      742
+    ],
+    "scanout_candidates": [
+      [
+        57.89,
+        742.11,
+        464
+      ]
+    ]
+  }
+]

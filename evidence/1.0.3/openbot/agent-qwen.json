@@ -1,0 +1,48 @@
+{
+  "mode": "model",
+  "probeSha256": "8dbc73f6f5e5ae9b15780c3f53f855dab8cb6f3ae8b543e2391dfb5e22ddd2f3",
+  "workerSha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+  "nodeSha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+  "endpoint": "loopback",
+  "ready": true,
+  "modelSha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "modelServerSha256": "6f7b1781e8ebcdfe3ad5af937edae9f8852396d8edb8f61bb6fdfd4742f90e79",
+  "results": [
+    {
+      "language": "ko",
+      "test": "greeting",
+      "text": "오늘도 건강하고 성장하세요."
+    },
+    {
+      "language": "en",
+      "test": "greeting",
+      "text": "Hi there! 😊 Have a great day!"
+    },
+    {
+      "language": "ja",
+      "test": "greeting",
+      "text": "朝の良いスタート！"
+    },
+    {
+      "language": "zh-CN",
+      "test": "greeting",
+      "text": "早安，新的一天好呀！"
+    },
+    {
+      "actual": 28,
+      "approved": false,
+      "offered": true,
+      "test": "requested-volume",
+      "text": "Declined. Nothing was changed."
+    },
+    {
+      "actual": 39,
+      "approved": true,
+      "offered": true,
+      "test": "requested-volume",
+      "text": "Adjust volume · 39%"
+    }
+  ],
+  "exitCode": 0,
+  "wallSeconds": 9.562
+}

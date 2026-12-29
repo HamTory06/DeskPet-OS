@@ -1,0 +1,70 @@
+{
+  "version": "1.0.3",
+  "momoSha256": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+  "rawSha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "viewerZipSha256": "12389eca2cd0e451d0efaa699ba0bf7a552262c1602fcbc674d82f0d3534f9f4",
+  "network": "loopback only",
+  "usesPhysicalDevices": false,
+  "tests": [
+    {
+      "resolution": "1280x720",
+      "firstFrame_s": 86.35,
+      "elapsed_s": 276.97,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "c9d7c8c898b53bfda6753bcd92210e52ee5fba3d734c1b2b5a9f533d4c8ab487"
+    },
+    {
+      "resolution": "800x480",
+      "firstFrame_s": 81.96,
+      "elapsed_s": 249.9,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "3a44e577dc0ebdc4660f74dea1c09e08f2258b342dad2b7f0e461be50077ea40"
+    },
+    {
+      "resolution": "1024x768",
+      "firstFrame_s": 77.16,
+      "elapsed_s": 222.59,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "047b4f68344726d7b5cb3252d38a4fa1426db88aabc316bd4300551b3bb6945a"
+    },
+    {
+      "resolution": "720x1280",
+      "firstFrame_s": 81.66,
+      "elapsed_s": 237.59,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "160e901a5eeec983b73f168f0238161d6d8e15f58149526d76de3c9b18b760a8"
+    },
+    {
+      "resolution": "2560x1080",
+      "firstFrame_s": 84.32,
+      "elapsed_s": 268.43,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "11d27821528a1df5f929821ab2bb1a8ab6810682a167e0788dfa482563524b5a"
+    },
+    {
+      "resolution": "480x800",
+      "firstFrame_s": 78.19,
+      "elapsed_s": 232.49,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "784b4a969497c8b10c8602ce50fbf331b16a67c0c504184e58d6b4f26b44925f"
+    }
+  ]
+}

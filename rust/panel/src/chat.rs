@@ -338,6 +338,12 @@ impl View<'_> {
             m.fill("직접 검색 · {0} · 검색어 전송 전 확인", &[provider])
         } else if blocked {
             "수첩 사용 중지 · 직접 검색에서 공개 자료를 조회할 수 있어요.".into()
+        } else if m.embedded_chat() {
+            m.tr(if m.busy() {
+                "내장 AI · 처음 답할 때는 모델을 불러오는 시간이 필요해요."
+            } else {
+                "내장 AI · 이 기기에서 대화해요. 외부 검색은 따로 확인해요."
+            }).to_owned()
         } else if cfg.yes("share") {
             format!(
                 "{} · {}",
@@ -356,6 +362,8 @@ impl View<'_> {
         self.c.icon(
             if m.search {
                 "magnifying-glass"
+            } else if m.embedded_chat() {
+                "cpu"
             } else if cfg.yes("share") {
                 "waveform"
             } else {

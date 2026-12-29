@@ -1,0 +1,605 @@
+{
+  "arch": "aarch64",
+  "backend": "kms",
+  "completed": "2026-12-29T09:07:42.545397+00:00",
+  "external_nics": 0,
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "input_sha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "inventory_only": false,
+  "kms_native": null,
+  "preview": false,
+  "ram_mib": 2048,
+  "started": "2026-12-29T09:05:28.497466+00:00",
+  "test": {
+    "elapsed_s": 132.07,
+    "events": [
+      {
+        "event": "guard"
+      },
+      {
+        "enabled": true,
+        "event": "inventory",
+        "modes": [
+          {
+            "current": true,
+            "height": 1280,
+            "preferred": true,
+            "refresh": 74.992996,
+            "width": 720
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 5120
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 4096
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 59.939999,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 1440,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 2560
+          },
+          {
+            "current": false,
+            "height": 1392,
+            "preferred": false,
+            "refresh": 59.994999,
+            "width": 1856
+          },
+          {
+            "current": false,
+            "height": 1344,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1792
+          },
+          {
+            "current": false,
+            "height": 1152,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 2048
+          },
+          {
+            "current": false,
+            "height": 1200,
+            "preferred": false,
+            "refresh": 59.884998,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1200,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1600
+          },
+          {
+            "current": false,
+            "height": 1050,
+            "preferred": false,
+            "refresh": 59.953999,
+            "width": 1680
+          },
+          {
+            "current": false,
+            "height": 1050,
+            "preferred": false,
+            "refresh": 59.978001,
+            "width": 1400
+          },
+          {
+            "current": false,
+            "height": 1024,
+            "preferred": false,
+            "refresh": 60.02,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 900,
+            "preferred": false,
+            "refresh": 59.887001,
+            "width": 1440
+          },
+          {
+            "current": false,
+            "height": 960,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 60.014999,
+            "width": 1360
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 59.869999,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 60.004002,
+            "width": 1024
+          },
+          {
+            "current": false,
+            "height": 600,
+            "preferred": false,
+            "refresh": 60.317001,
+            "width": 800
+          },
+          {
+            "current": false,
+            "height": 480,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 640
+          },
+          {
+            "current": false,
+            "height": 480,
+            "preferred": false,
+            "refresh": 59.939999,
+            "width": 640
+          }
+        ],
+        "name": "Virtual-1",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": 1.0,
+        "transform": "normal"
+      },
+      {
+        "active": "720x1280",
+        "event": "drm",
+        "modes": [
+          "720x1280",
+          "5120x2160",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ]
+      },
+      {
+        "dark_fraction": null,
+        "distinct": 241,
+        "event": "screen",
+        "eye_samples": null,
+        "height": 1280,
+        "sha256": "c839ce13e0166d0b4770555d62a1d42d91778503f0d605ef13e79d6a81265e4a",
+        "width": 720
+      },
+      {
+        "event": "frame",
+        "file": "01-720x1280-0.png",
+        "rotation": 0,
+        "sha256": "a9953f557d743c70d518e89f95ceda35f7a0883043b53846e3e0b640803bff60",
+        "size": "720x1280",
+        "stage": "screen"
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:16",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 240,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "720x1280",
+        "modes": [
+          "720x1280",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": false,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "c94dd52c10ff8662975bbba3489b915b46bb1fcb3de4567b2648148722b762d5",
+        "stage": "initial",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:16",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "unsupported_rejected"
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "auto"
+        }
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "reduceMotion": true
+        }
+      },
+      {
+        "event": "stable",
+        "seconds": 4.5,
+        "stage": "no-op and unrelated changes"
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "rotation": 270
+        }
+      },
+      {
+        "event": "stable",
+        "seconds": 4.5,
+        "stage": "rotation on external display"
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:16",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 241,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "720x1280",
+        "modes": [
+          "720x1280",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": false,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "f4055d0fdb91f8a0335ce5eb1e888658e54e8ab112d7a02e64c8d1db1f42b2b5",
+        "stage": "no external rotation",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:16",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1024x768"
+        }
+      },
+      {
+        "event": "frame",
+        "file": "02-1024x768-0.png",
+        "rotation": 0,
+        "sha256": "fe0a4903df09aa1c6431b9fd1fe2e6319e92c9d0f81abac3d2f39bd2e36176cd",
+        "size": "1024x768",
+        "stage": "screen"
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "4:3",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 256,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1024x768",
+        "modes": [
+          "1024x768",
+          "720x1280",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "f8fdaca3c52c3e84137d0a6342126c2b8fdf6f01a371e9438a5e430987ffbbcd",
+        "stage": "manual",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "4:3",
+          "9:16",
+          "256:135",
+          "16:9",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1920x1080"
+        }
+      },
+      {
+        "event": "frame",
+        "file": "03-1920x1080-0.png",
+        "rotation": 0,
+        "sha256": "2d45040446376409b1b97b6bf91363613fdc48a62569c0aac6093f424d381dfa",
+        "size": "1920x1080",
+        "stage": "screen"
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "16:9",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 255,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1920x1080",
+        "modes": [
+          "1920x1080",
+          "720x1280",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "3e28fc2e1ccce5f3473260e2971b53480741906fa51c4e544d5b5c482623032f",
+        "stage": "manual",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "16:9",
+          "9:16",
+          "256:135",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "auto"
+        }
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:16",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 241,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "720x1280",
+        "modes": [
+          "720x1280",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "f4055d0fdb91f8a0335ce5eb1e888658e54e8ab112d7a02e64c8d1db1f42b2b5",
+        "stage": "return auto",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:16",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "stable",
+        "seconds": 5.5,
+        "stage": "final"
+      },
+      {
+        "event": "passed",
+        "scope": "runtime",
+        "stable_roles": [
+          "service",
+          "present",
+          "labwc"
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "unchanged": true,
+  "virtual_mode": "720x1280",
+  "with_openbot": false
+}

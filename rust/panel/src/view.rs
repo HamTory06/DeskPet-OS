@@ -710,7 +710,13 @@ impl View<'_> {
                         &d.day().to_string(),
                         m.tr(dow(d.weekday().num_days_from_monday())),
                         &d.format("%H:%M").to_string(),
-                        if online {
+                        if m.embedded_chat() {
+                            if online {
+                                m.tr("  ·  내장 AI")
+                            } else {
+                                m.tr("  ·  내장 AI  ·  인터넷 없음")
+                            }
+                        } else if online {
                             ""
                         } else {
                             m.tr("  ·  오프라인")

@@ -811,7 +811,7 @@ impl View<'_> {
                 INK,
             );
             let note = if backup {
-                "화면과 소리 설정을 백업해요. 복원 시 마이크, 카메라와 OpenAI 전송은 꺼져요."
+                "화면과 소리 설정을 백업해요. 복원하면 마이크, 카메라와 AI 대화 권한이 꺼져요."
             } else if self.m.simulator {
                 "PC 전원을 변경하지 않는 시험 모드예요."
             } else {

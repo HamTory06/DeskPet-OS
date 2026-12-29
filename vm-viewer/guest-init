@@ -30,8 +30,8 @@ mount -t ext4 /dev/vda2 /root
 cd /root
 test -e boot/firmware || exit 1
 test -s etc/systemd/system/deskpet.target
-if [ "$(readlink opt/deskpet/current)" != releases/1.0.2 ] ||
-   [ "$(cat opt/deskpet/current/VERSION 2>/dev/null)" != 1.0.2 ] ||
+if [ "$(readlink opt/deskpet/current)" != releases/1.0.3 ] ||
+   [ "$(cat opt/deskpet/current/VERSION 2>/dev/null)" != 1.0.3 ] ||
    [ ! -x opt/deskpet/current/momo ]; then
     echo "MOMO_VIEWER_RELEASE_MISMATCH"
     exit 2

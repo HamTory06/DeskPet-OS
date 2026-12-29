@@ -493,3 +493,77 @@ fn onboard_shortcut_only_prepares_a_local_draft() {
     assert!(has(&s, Entry(Target::Ai("secret"))));
     idle(&s);
 }
+
+#[test]
+fn offline_face_requires_a_saved_active_on_device_permission() {
+    let mut m = demo::scene("local-home", false).unwrap();
+    assert!(m.embedded_chat());
+    assert_eq!(m.current_mood(), "idle");
+    for (field, bad) in [
+        ("provider", json!("gateway")),
+        ("key_set", json!(false)),
+        ("on_device", json!(false)),
+        ("base_url", json!("https://relay.invalid")),
+        ("model", json!("external-model")),
+    ] {
+        let saved = m.state["config"]["ai"][field].take();
+        m.state["config"]["ai"][field] = bad;
+        assert!(!m.embedded_chat(), "{field}");
+        assert_eq!(m.current_mood(), "offline");
+        m.state["config"]["ai"][field] = saved;
+    }
+    m.state["config"]["share"] = json!(false);
+    assert!(!m.embedded_chat());
+    assert_eq!(m.current_mood(), "offline");
+    m.state["config"]["share"] = json!(true);
+    m.connected = false;
+    assert!(!m.embedded_chat());
+    assert_eq!(m.current_mood(), "offline");
+    m.connected = true;
+    m.alert = Some(json!({"title":"timer"}));
+    assert_eq!(m.current_mood(), "alert");
+}
+
+#[test]
+fn privacy_labels_distinguish_embedded_chat_from_a_portable_or_remote_engine() {
+    for tag in ["ko", "en", "ja", "zh-CN"] {
+        let mut r = Rig::new(false, true);
+        for scene in ["local-chat", "local-wait"] {
+            r.e.model = demo::scene(&format!("{scene}-{tag}"), false).unwrap();
+            r.step(500);
+            let expected = r.e.model.tr(if scene == "local-wait" {
+                "내장 AI · 처음 답할 때는 모델을 불러오는 시간이 필요해요."
+            } else {
+                "내장 AI · 이 기기에서 대화해요. 외부 검색은 따로 확인해요."
+            });
+            assert!(r.e.canvas.labels.iter().any(|s| s == expected), "{scene}-{tag}");
+        }
+        let mut m = demo::scene(&format!("local-home-{tag}"), false).unwrap();
+        m.state["config"]["share"] = json!(false);
+        m.dispatch(S("toggle", "share".into()));
+        let Some(Dialog::Confirm { body, .. }) = &m.dialog else { panic!("missing consent") };
+        assert!(body.contains("Qwen3 0.6B") && !body.contains(" · auto"));
+        assert!(body.contains(m.tr("이 기기에서만 실행")));
+        let mut p = demo::scene(&format!("ai-openbot-{tag}"), true).unwrap();
+        p.state["config"]["ai"]["key_set"] = json!(true);
+        p.dispatch(S("toggle", "share".into()));
+        let Some(Dialog::Confirm { body, .. }) = &p.dialog else { panic!("missing engine prompt") };
+        assert!(body.contains(LOCAL) && !body.contains("Qwen3 0.6B"));
+    }
+}
+
+#[test]
+fn embedded_mode_is_based_on_the_applied_profile_and_not_a_picker_draft() {
+    let mut s = Rig::new(false, true);
+    s.e.model = demo::scene("local-home", false).unwrap();
+    s.e.model.state["config"]["embeddedAssistant"] = json!(false);
+    assert!(!s.e.model.embedded_profile());
+    s.e.model.state["config"]["embeddedAssistant"] = json!(true);
+    assert!(s.e.model.embedded_profile());
+    s.e.model.ai.profile["provider"] = json!("openai");
+    assert!(s.e.model.embedded_chat());
+    s.e.model.state["config"]["ai"]["provider"] = json!("openai");
+    s.e.model.ai.profile["provider"] = json!("openbot");
+    assert!(!s.e.model.embedded_chat());
+    idle(&s);
+}

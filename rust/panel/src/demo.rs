@@ -94,7 +94,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
     m.time = DateTime::parse_from_rfc3339("2026-12-28T09:41:00+09:00").unwrap();
     let profile = match name {
         "oauth" | "gateway" | "headers" => "gateway",
-        "ai-openbot" | "openbot" | "ai-local" | "ai-local-ready" => "openbot",
+        "ai-openbot" | "openbot" | "ai-local" | "ai-local-ready" | "local-home" | "local-chat" | "local-wait" => "openbot",
         "claude" | "gemini" | "lmstudio" | "ollama" => name,
         _ => "openai",
     };
@@ -118,9 +118,15 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
         .clone();
     m.state["config"]["profiles"] = json!(presets);
     m.state["config"]["ai"] = selected;
-    if matches!(name, "ai-local" | "ai-local-ready") {
+    if matches!(name, "ai-local" | "ai-local-ready" | "local-home" | "local-chat" | "local-wait") {
         m.state["config"]["embeddedAssistant"] = json!(true);
-        let ready = name == "ai-local-ready";
+        let ready = name != "ai-local";
+        if name.starts_with("local-") {
+            m.state["online"] = json!(false);
+            m.state["history"] = json!([]);
+            m.state["busy"] = json!(name == "local-wait");
+            m.state["phase"] = json!(if name == "local-wait" { "thinking" } else { "idle" });
+        }
         m.state["config"]["ai"]["on_device"] = json!(ready);
         m.state["config"]["ai"]["key_set"] = json!(ready);
         m.state["config"]["share"] = json!(ready);
@@ -143,7 +149,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
         "capabilities" | "abilities" => Page::Abilities,
         "welcome" | "start" => Page::Welcome,
         "face" | "idle" => Page::Face,
-        "dock" => {
+        "dock" | "local-home" => {
             m.set_dock(true);
             Page::Face
         }
@@ -183,7 +189,7 @@ pub(crate) fn scene(name: &str, simulator: bool) -> Result<Model, String> {
             }
             Page::Book
         }
-        "chat" => Page::Chat,
+        "chat" | "local-chat" | "local-wait" => Page::Chat,
         "keyboard" => {
             let (value, mode) = match tag {
                 "en" => ("Momo", Lang::Latin),

@@ -1,0 +1,25 @@
+{
+  "program": "Raspberry Pi Imager",
+  "checked": {
+    "2.0.12-published": {
+      "schema_sha256": "c3e323aa297e9ef3f386f522abb4497db5eb9a1ca5f7f3c7a3b1f9a75862ac85",
+      "errors": 0
+    },
+    "2.0.12-relocated": {
+      "schema_sha256": "c3e323aa297e9ef3f386f522abb4497db5eb9a1ca5f7f3c7a3b1f9a75862ac85",
+      "errors": 0
+    },
+    "2.1.0-published": {
+      "schema_sha256": "ca63312ada48a4a662043dc6f0492e226dda1183caddf83ad9a971cb8fefcf02",
+      "errors": 0
+    },
+    "2.1.0-relocated": {
+      "schema_sha256": "ca63312ada48a4a662043dc6f0492e226dda1183caddf83ad9a971cb8fefcf02",
+      "errors": 0
+    }
+  },
+  "media_writes": 0,
+  "image_sha256": "4eb2195dd28312cffc710ab1816201d74df19907ac4c3ede89ac4fb5c50c90d8",
+  "size": 1445657316,
+  "name": "DeskPet OS 1.0"
+}

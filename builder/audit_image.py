@@ -115,7 +115,7 @@ def inspect(root,fw,*,inventory=None,cache=None):
     check("LANG=ko_KR.UTF-8" in (root/"etc/locale.conf").read_text(),"Locale")
     check("Theme=momo" in (root/"etc/plymouth/plymouthd.conf").read_text(),"Plymouth")
     platforms={}
-    for binary in ("opt/deskpet/releases/1.0.2/momo","opt/deskpet-openbot/node","opt/deskpet-model/llama-server","usr/bin/labwc","usr/local/lib/deskpet/deskpet-control","usr/local/lib/deskpet/deskpet-update","usr/local/lib/deskpet/deskpet-admin","usr/lib/systemd/systemd"):
+    for binary in ("opt/deskpet/releases/1.0.3/momo","opt/deskpet-openbot/node","opt/deskpet-model/llama-server","usr/bin/labwc","usr/local/lib/deskpet/deskpet-control","usr/local/lib/deskpet/deskpet-update","usr/local/lib/deskpet/deskpet-admin","usr/lib/systemd/systemd"):
         with (root/binary).open("rb") as f:
             h=f.read(20)
         check(h[:6]==b"\x7fELF\x02\x01" and int.from_bytes(h[18:20],"little")==183,binary+" must be AArch64")
@@ -143,7 +143,7 @@ def inspect(root,fw,*,inventory=None,cache=None):
     for folder in (staged,history):
         check(not folder.is_symlink() and folder.is_dir() and folder.stat().st_uid==0
               and folder.stat().st_mode & 0o777==0o700 and not any(folder.iterdir()),"Unsafe or populated update folder")
-    check(not (root/"opt/deskpet/releases/1.0.3").exists(),"QA update release in image")
+    check(not (root/"opt/deskpet/releases/1.0.4").exists(),"QA update release in image")
     for n in ("deskpet-apply@.service","deskpet-rollback@.service"):
         service=(base/n).read_text()
         check("-expected" in service and "%i" in service and "SupplementaryGroups=deskpet-view" in service,
@@ -164,14 +164,14 @@ def inspect(root,fw,*,inventory=None,cache=None):
     evidence["on_device"]=local_assistant(root,cache)
     evidence["accounts"]=accounts
     evidence["private_state"]="empty"
-    check(os.readlink(root/"opt/deskpet/current")=="releases/1.0.2","Release link")
-    deployed=root/"opt/deskpet/releases/1.0.2"
+    check(os.readlink(root/"opt/deskpet/current")=="releases/1.0.3","Release link")
+    deployed=root/"opt/deskpet/releases/1.0.3"
     runtime=build.runtime_files()
     expected={n.removeprefix("payload/") for n in runtime if n.startswith("payload/licenses/") or n in ("payload/momo","payload/VERSION")}
     actual={p.relative_to(deployed).as_posix() for p in deployed.rglob("*") if p.is_file()}
     check(actual==expected,"Source/target inventory mismatch")
     pairs={"payload/"+n:deployed/n for n in actual}
-    check((deployed/"VERSION").read_text().strip()=="1.0.2","Rust version")
+    check((deployed/"VERSION").read_text().strip()=="1.0.3","Rust version")
     for bin_name in ("deskpet-admin","deskpet-control","deskpet-update"):
         pairs["payload/"+bin_name]=root/"usr/local/lib/deskpet"/bin_name
     for file in (root/"usr/local/lib/deskpet").rglob("*"):

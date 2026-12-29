@@ -143,7 +143,7 @@ python -B -X utf8 hardware/check_r33.py "../outputs/R33" --panel-zip official --
 
 ## Raspberry Pi OS 장치 트리 대조
 
-Pi OS에 든 ARM64 dtmerge와 fdtget으로 Pi 5 보드 파일을 읽었다. 이미지의 overlay_map.dtb에서 bcm2712에 대한 vc4-kms-v3d가 vc4-kms-v3d-pi5로 매핑됨을 확인하고 일반형 4_0_inch를 합쳤다. Camera Module 3을 자동 감지했을 때를 확인하기 위해 imx708,cam0 오버레이를 **검사용 복사본**에만 더했다. 배포 config.txt는 camera_auto_detect=1을 유지한다.
+1.0.3의 [장치 트리 검사 기록](../evidence/1.0.3/boot/device-tree.json)은 Pi OS에 든 ARM64 dtmerge와 fdtget으로 Pi 5 보드 파일을 읽은 결과다. 이미지의 overlay_map.dtb에서 bcm2712에 대한 vc4-kms-v3d가 vc4-kms-v3d-pi5로 매핑됨을 확인하고 일반형 4_0_inch를 합쳤다. Camera Module 3을 자동 감지했을 때를 확인하기 위해 imx708,cam0 오버레이를 **검사용 복사본**에만 더했다. 배포 config.txt는 camera_auto_detect=1을 유지한다.
 
 | 파일 | 병합 결과 |
 | --- | --- |

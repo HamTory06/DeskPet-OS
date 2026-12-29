@@ -1,0 +1,141 @@
+{
+  "version": "1.0.3",
+  "rawSha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "programSha256": "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+  "hardware": false,
+  "verifiedModeChecks": 34,
+  "logicalModes": [
+    "1024x768",
+    "1280x800",
+    "1360x768",
+    "1920x1080",
+    "2560x1080",
+    "640x480",
+    "720x1280",
+    "800x480",
+    "800x600"
+  ],
+  "inputs": 45,
+  "images": 35,
+  "scenarios": [
+    {
+      "test": "ratio",
+      "verified": [
+        "800x480",
+        "640x480"
+      ],
+      "taps": 5,
+      "seconds": 123.53,
+      "sha256": "5f69b2017b4e117acd9f9eec331155dcbdb49ef9f07814cac0dcc8c2b7d4844d"
+    },
+    {
+      "test": "tap",
+      "verified": [
+        "800x480",
+        "1920x1080"
+      ],
+      "taps": 5,
+      "seconds": 112.93,
+      "sha256": "09f7953adc895d7d571e1643430b90eba4c2a975b79eeac0b206d070a603bb18"
+    },
+    {
+      "test": "chat",
+      "verified": [
+        "800x480",
+        "1360x768",
+        "800x480"
+      ],
+      "taps": 4,
+      "seconds": 124.6,
+      "sha256": "930e227cb4286873c2df9d1d9895d4871ccbc9df167b1607eca6135f1c030e63"
+    },
+    {
+      "test": "routes",
+      "verified": [
+        "800x480",
+        "1024x768",
+        "1024x768",
+        "800x480",
+        "800x600",
+        "800x480",
+        "800x480",
+        "1024x768",
+        "800x480"
+      ],
+      "taps": 0,
+      "seconds": 176.02,
+      "sha256": "2ba3c0d0afab4be803f06c489c26e90072c41c7044e79038d2bfefe8077d784e"
+    },
+    {
+      "test": "fallback",
+      "verified": [
+        "1280x800",
+        "1280x800",
+        "1024x768",
+        "1920x1080",
+        "1280x800"
+      ],
+      "taps": 0,
+      "seconds": 129.96,
+      "sha256": "cfc6a1aef49cbed6e4e65e70b66d39e65eff61d887b50175f509468fd106a563"
+    },
+    {
+      "test": "vertical",
+      "verified": [
+        "720x1280",
+        "720x1280",
+        "1024x768",
+        "1920x1080",
+        "720x1280"
+      ],
+      "taps": 0,
+      "seconds": 132.07,
+      "sha256": "bb04838dbaa737030a4715ead5c8314558b501e956f0fa552629715bbf55a588"
+    },
+    {
+      "test": "wide",
+      "verified": [
+        "2560x1080",
+        "2560x1080",
+        "1024x768",
+        "1920x1080",
+        "2560x1080"
+      ],
+      "taps": 0,
+      "seconds": 144.33,
+      "sha256": "d5c0e056c3c3e358f3b2d628e5d2803d1561b34865aaba8f7e4c78fe5e741e72"
+    },
+    {
+      "test": "combined",
+      "verified": [
+        "800x480",
+        "1360x768",
+        "800x480"
+      ],
+      "taps": 4,
+      "seconds": 205.41,
+      "sha256": "358ac91b8e17c51812111238fb7d4381b4b499191e55517401dc3931d593240e"
+    },
+    {
+      "test": "touch-90",
+      "maxErrorPx": 1.3903,
+      "taps": 9,
+      "control": false,
+      "sha256": "2a21ba3dd0ab88fb137156ea3f65fa8e5fc48181f7d0bb13fd6dbbd1d802ab4e"
+    },
+    {
+      "test": "touch-270",
+      "maxErrorPx": 1.7731,
+      "taps": 9,
+      "control": false,
+      "sha256": "71ee801df1d5cc98267669ce61dfbec4e6c48704a9a7f79510df4566571d9090"
+    },
+    {
+      "test": "touch-control",
+      "maxErrorPx": 645.7489,
+      "taps": 9,
+      "control": true,
+      "sha256": "21ba39086fa7665168f38aba840254e220664bf34071f5f2b9b1c6ac3413f37f"
+    }
+  ]
+}

@@ -604,7 +604,7 @@ impl Model {
                 return mood;
             }
         }
-        if self.page == Page::Face && !self.state.yes("online") {
+        if self.page == Page::Face && !self.state.yes("online") && !self.embedded_chat() {
             return "offline";
         }
         "idle"

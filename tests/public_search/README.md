@@ -13,4 +13,6 @@ cargo run --manifest-path tests/public_search/Cargo.toml --release --locked -- -
 - 공급자 요청이 실패하면 모모의 자동 전환 규칙에 따릅니다. 검색어는 첫 번째 서버 외에 후속 서버도 받을 수 있습니다.
 - JSON 표준 출력에는 걸린 시간, 도구 이름, 문서 호스트, 출처 여부, 본문 길이, 발행일과 최신성 구분이 들어갑니다. 결과 본문과 개인 데이터는 기록하지 않습니다. 반환된 근거가 없으면 실패로 종료합니다.
 
-이번 릴리스의 [첫 측정](../../evidence/public-search-1.0.2.json)과 [반복 측정](../../evidence/public-search-repeat.json)에서는 Tavily와 Exa가 각각 한도 초과를 응답한 뒤 Firecrawl에서 출처 4건을 받았습니다. 공개 서버의 정책과 검색 결과에 따라 다음 측정은 달라질 수 있습니다. 정해진 실패 순서와 도구명·스키마 변경에 대한 회귀 검사는 [에이전트 단위 시험](../../rust/agent/README.md)에서 외부 접속 없이 실행합니다.
+1.0.3의 [공개 검색 기록](../../evidence/1.0.3/openbot/public-search.json)에서는 세 서버의 도구 이름과 필수 입력을 탐색했습니다. 첫 두 서버가 한도 초과를 응답했고 Firecrawl에서 출처 4건을 받았습니다. 발행일을 확인할 수 없어 4건 모두 `unknown`으로 분류했습니다. 이 시험은 검색 경로를 확인하며 각 문서 내용의 정확성을 평가하지 않습니다.
+
+1.0.2의 [첫 측정](../../evidence/public-search-1.0.2.json)과 [반복 측정](../../evidence/public-search-repeat.json)에서는 Tavily와 Exa가 각각 한도 초과를 응답한 뒤 Firecrawl에서 출처 4건을 받았습니다. 공개 서버의 정책과 검색 결과에 따라 다음 측정은 달라질 수 있습니다. 정해진 실패 순서와 도구명·스키마 변경에 대한 회귀 검사는 [에이전트 단위 시험](../../rust/agent/README.md)에서 외부 접속 없이 실행합니다.

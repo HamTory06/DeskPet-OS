@@ -17,8 +17,8 @@ BASE = Path(__file__).resolve().parents[1]
 ARM = "aarch64-unknown-linux-gnu"
 WIN = "x86_64-pc-windows-msvc"
 NATIVE = {"runtime": ["momo"], "device": ["deskpet-admin", "deskpet-control"], "update": ["deskpet-update"]}
-VERSION = "1.0.2"
-NEXT = "1.0.3"
+VERSION = "1.0.3"
+NEXT = "1.0.4"
 
 
 def text(path, body):

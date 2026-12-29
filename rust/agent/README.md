@@ -81,7 +81,7 @@ cargo test --package deskpet-agent --locked --offline --target aarch64-unknown-l
 cargo test --locked --offline --test public_mcp fixed_public_documentation_query -- --ignored --nocapture
 ```
 
-## 1.0.2에서의 검증
+## 1.0.2의 에이전트 검증 이력
 
 Windows와 ARM64에서 에이전트 단위 시험 90개씩을 통과했습니다. 설치된 내장 모델, OpenBot 실행 그래프, 기기 명령과 권한을 [별도로 검사](../../TEST_REPORT.md)했습니다. 공개 검색은 [고정 질의 재현 도구](../../tests/public_search/README.md)로 시험했습니다.
 

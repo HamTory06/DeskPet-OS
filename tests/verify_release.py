@@ -108,6 +108,67 @@ def validate_manifest(root,downloads,expand):
                 raw.update(block)
         require(count==entry["extract_size"] and raw.hexdigest()==entry["extract_sha256"],"XZ verification failed")
         print("Verified XZ, MBR partitions, full expanded SHA-256",raw.hexdigest())
+    return entry
+
+
+def same_files(label, actual, expected):
+    """Require every expected byte digest. Additional generated files are checked separately."""
+    require(bool(expected), "Empty comparison: "+label)
+    for name,value in expected.items():
+        require(value and actual.get(name)==value, label+" mismatch: "+name)
+
+
+def verify_lineage(root, downloads, entry, source, builder, installer, sim, viewer, agent):
+    """Catch mixed builds even in a downloads-only folder without a local manifest."""
+    expected_names={N+s for s in ("-source.zip","-install.tar.gz","-builder.zip","-builder-offline.zip",
+                                  "-arm64.img.xz","-arm64.img.xz.sha256",".rpi-imager-manifest")}
+    expected_names.update(("DeskPet-Simulator.zip","DeskPet-VM-Windows.zip","New-LocalManifest.ps1",
+                           "Verify-Release.ps1","DeskPet-OpenBot-1.0-win-x64.zip",
+                           "DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz"))
+    require(set(downloads)==expected_names, "Unexpected release index membership")
+    require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.3 "),
+            "Wrong Imager release")
+    prefix=N+"-source/"
+    with zipfile.ZipFile(root/(N+"-source.zip")) as package:
+        def report(path):
+            return json.loads(package.read(prefix+path))
+        native=report("evidence/1.0.3/native-rebuild.json")
+        audit=report("evidence/1.0.3/audit-final.json")
+        arm_tests=report("evidence/1.0.3/arm-tests.json")
+        vm=report("evidence/1.0.3/vm/summary.json")
+        launch=report("evidence/vm-host.json")
+        client=report("evidence/1.0.3/openbot/openbot-windows.json")
+        upstream=report("openbot/engine/upstream.lock.json")
+    require(native["version"]==vm["version"]==launch["build"]=="1.0.3", "Different app versions")
+    require(entry["extract_sha256"]==vm["rawSha256"]==arm_tests["imageSha256"],
+            "Boot checks refer to a different image")
+    same_files("Verified VM ZIP",downloads,{"DeskPet-VM-Windows.zip":vm["viewerZipSha256"]})
+    same_files("Published utilities",downloads,{k:source["builder/"+k] for k in
+               ("New-LocalManifest.ps1","Verify-Release.ps1")})
+    builds=native["components"]
+    same_files("Native inputs",builder,{k:builds[k]["sha256"] for k in
+               ["fixtures/next-momo",*("payload/"+name for name in PROGRAMS)]})
+    require(builder["payload/momo"]==vm["momoSha256"],"VM used another ARM build")
+    same_files("On-card installation",installer,audit["installed_hashes"])
+    same_files("Builder sources",builder,{n:h for n,h in source.items() if n.startswith(("builder/","install/"))})
+    for name,archive in (("install",installer),("builder",builder)):
+        same_files(name+" documentation",archive,{"README.md":source[name+"/README.md"],
+                   **{n:source[n] for n in ("NOTICE.md","docs/OTA.md","docs/OPENBOT.md")}})
+    exe=builds["dist/DeskPet-Simulator.exe"]["sha256"]
+    require(exe==client["simulatorSha256"],"Windows checks refer to a different build")
+    same_files("Windows simulator",sim,{"DeskPet-Simulator.exe":exe,
+               "README.md":source["docs/SIMULATOR.md"],"OPENBOT.md":source["docs/OPENBOT.md"]})
+    same_files("VM launcher",viewer,{"vm-viewer/Start-DeskPet-VM.exe":launch["launcher"]["sha256"]})
+    same_files("VM inputs",viewer,{"vm-viewer/"+n:h for n,h in launch["scripts"].items()})
+    same_files("VM source and manuals",source,{k:h for k,h in viewer.items()
+               if not k.startswith("vm-viewer/packages/") and k!="vm-viewer/Start-DeskPet-VM.exe"})
+    same_files("OpenBot release",agent,{"server.mjs":client["workerSha256"],
+               **{n:source["openbot/engine/"+n] for n in ("config.mjs","launch.mjs","pairing.mjs",
+                  "NOTICE.md","START.md","vendor/LICENSE","upstream.lock.json")},
+               **{n:source["openbot/engine/launchers/"+n] for n in
+                  ("Momo-Code.cmd","Momo-Setup.cmd","Momo-Start.cmd")}})
+    same_files("OpenBot upstream lock",source,{"openbot/engine/vendor/"+n:h for n,h in upstream["files"].items()})
+    print("Verified matching OS, installer, builder, agent, simulator, VM and source evidence")
 
 
 def check_links(root):
@@ -121,7 +182,7 @@ def check_links(root):
 def run(root,strict=False,expand=False,assets_only=False):
     root=Path(root).resolve()
     downloads=index(root,"SHA256SUMS")
-    validate_manifest(root,downloads,expand)
+    entry=validate_manifest(root,downloads,expand)
     source=members(root/(N+"-source.zip"),N+"-source")
     builder=members(root/(N+"-builder.zip"),N+"-builder")
     installer=members(root/(N+"-install.tar.gz"),N+"-install")
@@ -152,7 +213,7 @@ def run(root,strict=False,expand=False,assets_only=False):
         for app in PROGRAMS:
             buf=z.read(prefix+"payload/"+app)[:20]
             require(buf[:6]==b"\x7fELF\x02\x01" and int.from_bytes(buf[18:],"little")==183,"Wrong target "+app)
-        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.2","Bad version")
+        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.3","Bad version")
         lock=json.loads(z.read(prefix+"builder/lock.json"))
         hosts=json.loads(z.read(prefix+"builder/host-noble.json"))
         pinned([lock["image"],*lock["packages"]],offline,"cache/")
@@ -182,6 +243,7 @@ def run(root,strict=False,expand=False,assets_only=False):
         data=z.read("DeskPet-Simulator/DeskPet-Simulator.exe")
         off=struct.unpack_from("<I",data,60)[0]
         require(data[:2]==b"MZ" and data[off:off+6]==b"PE\x00\x00d\x86","Expected x64 PE")
+    verify_lineage(root,downloads,entry,source,builder,installer,sim,viewer,win)
     if assets_only:
         print("Download set complete")
         return

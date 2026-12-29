@@ -10,7 +10,8 @@ import tempfile
 import build
 import vm
 
-VIEWS = ("welcome","control","abilities","settings","gateway","book","ai-local","ai-openbot")
+VIEWS = ("welcome","control","abilities","settings","gateway","book","ai-local","ai-openbot",
+         "local-home","local-chat","local-wait","system")
 
 GUEST = """#!/bin/bash
 set -Eeuo pipefail
@@ -22,7 +23,7 @@ export LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Seoul RUST_BACKTRACE=0
 export HOME=/run/deskpet-qa TMPDIR=/run/deskpet-qa
 install -d -m 0700 "$HOME"
 momo=/opt/deskpet/current/momo
-test "$("$momo" --version)" = "1.0.2"
+test "$("$momo" --version)" = "1.0.3"
 test -x /usr/local/lib/deskpet/deskpet-control
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -x /usr/local/lib/deskpet/deskpet-update
@@ -54,7 +55,7 @@ echo ARM_RUST_TESTS_OK
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--work", required=True, type=Path)
-    ap.add_argument("--tests", type=Path, help="test_rust.py --arm output. If omitted, validate deployed executables and eight views only.")
+    ap.add_argument("--tests", type=Path, help="test_rust.py --arm output. If omitted, validate deployed executables and the native sample views only.")
     ap.add_argument("--compare", type=Path, help="A trusted local ARM64 build to render against the packaged executable")
     args=ap.parse_args()
     work=args.work.resolve()
@@ -108,7 +109,7 @@ def main():
             if [n for n,_ in matches]!=list(VIEWS):
                 raise RuntimeError("Missing an independent render comparison")
             report["compared"]={"imageCount":len(VIEWS),"equalPng":len(matches),"views":dict(matches),
-                                "version":"1.0.2","binary":build.sha(args.compare)}
+                                "version":"1.0.3","binary":build.sha(args.compare)}
         (work/"arm-tests.json").write_text(json.dumps(report,indent=2)+"\n")
         print("ARM_TEST_OK",report["totalPassed"],report["totalIgnored"])
 

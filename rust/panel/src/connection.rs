@@ -249,6 +249,23 @@ impl Model {
             p
         }
     }
+    /// Only the active OS-provisioned profile may claim on-device processing.
+    /// A loopback URL, a pending selection or a portable engine is insufficient.
+    pub fn embedded_profile(&self) -> bool {
+        let cfg = self.config();
+        let ai = &cfg["ai"];
+        cfg.yes("embeddedAssistant")
+            && self.active_ai() == "openbot"
+            && ai.yes("on_device")
+            && ai.yes("key_set")
+            && matches!(ai.txt("model"), "auto" | "qwen3-momo")
+            && ai.txt("base_url").trim_end_matches('/') == openbot::LOCAL
+    }
+
+    pub fn embedded_chat(&self) -> bool {
+        self.connected && self.config().yes("share") && self.embedded_profile()
+    }
+
     pub fn connection_busy(&self) -> bool {
         ["ai_apply", "ai_test", "ai_models", "ai_oauth_start"]
             .iter()

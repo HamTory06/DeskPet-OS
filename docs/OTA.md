@@ -1,4 +1,4 @@
-# DeskPet OS 1.0.2 · 앱 업데이트와 복구
+# DeskPet OS 1.0.3 · 앱 업데이트와 복구
 
 모모의 Rust 앱을 새 버전으로 바꿀 때 사용하는 관리 도구입니다. 배포자가 서명한 ZIP을 로컬 관리자가 먼저 장치에 넣습니다. 인터넷에서 파일을 자동으로 내려받지 않습니다. 앱 전환 중에는 진행 중인 대화와 검색이 끊길 수 있습니다. 커널, 펌웨어와 수첩 데이터는 이 절차의 대상에서 제외됩니다.
 
@@ -19,7 +19,7 @@
 | `/etc/deskpet/update-public.pem` | 관리자가 별도 경로로 확인한 Ed25519 공개키 |
 | `/var/lib/deskpet-updates/next.zip` | 기기에서 확인할 후보 패키지 |
 | `/var/lib/deskpet-updates/next.zip.sig` | 후보 ZIP에 대한 64바이트 분리 서명 |
-| `/opt/deskpet/releases/1.0.2/` | 설치된 앱 실행 파일, 버전 명세와 라이선스 |
+| `/opt/deskpet/releases/1.0.3/` | 설치된 앱 실행 파일, 버전 명세와 라이선스 |
 | `/opt/deskpet/current` | 현재 버전을 가리키는 상대 심볼릭 링크 |
 | `/opt/deskpet/.ota/` | 전환 잠금, 비공개 사본과 state.json 저널 |
 | `/var/lib/deskpet/` | 사용자별 수첩과 설정. 앱을 되돌릴 때에도 유지 |
@@ -28,11 +28,11 @@
 
 ## 배포자용 서명
 
-아래는 앞으로 발행할 1.0.3 릴리스의 예입니다. 서명용 컴퓨터에서 release 폴더에 ARM64 ELF64 실행 파일 **momo**, 버전 한 줄과 LF가 들어간 **VERSION**, 그리고 **licenses/** 아래 UTF-8 .txt, .md, .json 고지 문서를 준비합니다. 개인키와 출력 파일은 release 외부에 두세요. 계정 정보, API 키나 수첩 사본이 섞이지 않았는지 확인한 뒤 실행합니다.
+아래는 앞으로 발행할 1.0.4 릴리스의 예입니다. 서명용 컴퓨터에서 release 폴더에 ARM64 ELF64 실행 파일 **momo**, 버전 한 줄과 LF가 들어간 **VERSION**, 그리고 **licenses/** 아래 UTF-8 .txt, .md, .json 고지 문서를 준비합니다. 개인키와 출력 파일은 release 외부에 두세요. 계정 정보, API 키나 수첩 사본이 섞이지 않았는지 확인한 뒤 실행합니다.
 
 ~~~sh
-deskpet-update build ./release 1.0.3 ./deskpet-1.0.3.zip --key /secure/deskpet-signing.pem
-deskpet-update verify ./deskpet-1.0.3.zip --public-key ./publisher-public.pem
+deskpet-update build ./release 1.0.4 ./deskpet-1.0.4.zip --key /secure/deskpet-signing.pem
+deskpet-update verify ./deskpet-1.0.4.zip --public-key ./publisher-public.pem
 ~~~
 
 출력은 ZIP과 .zip.sig 두 파일입니다. 빌더는 기존 파일을 덮어쓰지 않습니다. 검증 전용 **--public-key** 옵션은 배포자 측 검사에만 사용합니다. 장치의 신뢰 기준을 설정할 때는 업데이트에 동봉된 키를 자동으로 받아들이지 마세요. 기기에 개인키를 복사할 필요가 없습니다.
@@ -63,7 +63,7 @@ sudo /usr/local/lib/deskpet/deskpet-update verify /var/lib/deskpet-updates/next.
 직접 정비하는 관리자에게는 다음 명령도 제공됩니다. **apply**와 **rollback**은 관리자 직접 작업용입니다. 기기 사용자의 승인 정보를 넘겨야 할 때는 위의 대상 확인 명령을 사용합니다.
 
 ~~~sh
-sudo /usr/local/lib/deskpet/deskpet-update apply /media/update/deskpet-1.0.3.zip
+sudo /usr/local/lib/deskpet/deskpet-update apply /media/update/deskpet-1.0.4.zip
 sudo /usr/local/lib/deskpet/deskpet-update status
 ~~~
 

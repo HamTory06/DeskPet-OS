@@ -1,14 +1,31 @@
 # 시험 자료 읽기
 
-[1.0.2 시험 보고서](../TEST_REPORT.md)에서 각 시험의 조건과 한계를 확인할 수 있습니다. 원본 이미지의 압축 해제 SHA-256은 `287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78`입니다. 가상 ARM64 실행은 실물 하드웨어 확인과 구분합니다.
+[1.0.3 시험 보고서](../TEST_REPORT.md)와 [설치 안내](../README.md)에서 대상 버전과 조건을 확인하세요. 화면은 전용 프로그램에서 캡처했습니다. 강제 중단과 복구를 포함한 ARM64 검사는 가상 환경에서 진행했습니다.
+
+## 1.0.3
+
+이번 배포판의 원시 이미지 SHA-256은 `145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b`입니다. 1.0.3의 자료는 아래 전용 폴더를 기준으로 읽으세요. 공통 명령 목록과 가상 부팅 도구는 같은 버전의 소스 트리에 있습니다.
+
+| 확인할 내용 | 자료 |
+|---|---|
+| 카드와 부팅 | [파티션·파일](1.0.3/audit-final.json), [부팅 검사](1.0.3/boot/arm64-checks.json), [Pi 5 커널](1.0.3/boot/pi-kernel.json), [장치 트리](1.0.3/boot/device-tree.json), [Imager](1.0.3/boot/imager-2.1.png) |
+| 첫 설정과 내장 대화 | [화면 입력](1.0.3/setup/receipt.json), [ARM64 모델](1.0.3/openbot/openbot-arm.json), [Windows 모델](1.0.3/openbot/agent-qwen.json), [승인과 거부](1.0.3/openbot/agent-qa.json) |
+| 일정과 타이머 | [한글 입력과 재시작](1.0.3/planner/receipt.json), [시간 변경](1.0.3/planner/08-move.png), [알림](1.0.3/planner/16-alert.png) |
+| 모니터와 터치 | [회전과 모드 변경](1.0.3/display/summary.json), [모델과 화면 비율](1.0.3/display/combined.json), [가상 기기 여섯 크기](1.0.3/vm/summary.json), [VM 도구](vm-host.json), [Windows 창](1.0.3/resize/report.json) |
+| 이미지 복구와 입출력 | [정전 모의](1.0.3/boot/powercut.json), [가상 Wi-Fi](1.0.3/boot/radio.json), [가상 ALSA](1.0.3/boot/alsa.json), [공개 MCP](1.0.3/openbot/public-search.json) |
+| 빌드와 회귀 시험 | [네이티브 빌드 비교](1.0.3/native-rebuild.json), [ARM64](1.0.3/arm-tests.json), [Windows](1.0.3/test-win/index.json), [화면 렌더](1.0.3/screens/render-summary.json), [다국어](1.0.3/local-ui/measurements.json) |
+
+[압축 이미지에서 재현한 입력](1.0.3/setup/xz-receipt.json)과 [원시 이미지와의 화면 비교](1.0.3/setup/paired-checks.json), [네 언어 추천 명령](1.0.3/languages/summary.json), [1.0.2에서 갱신하고 복귀한 기록](1.0.3/boot/app-transition.json)을 함께 볼 수 있습니다. [별도 빌드](1.0.3/rebuild/offline-kit.json)와 [77,125개 항목 대조](1.0.3/rebuild/comparison.json), [패키지 혼합 거부](1.0.3/rebuild/mixed-packages.json)도 공개합니다.
 
 ## 1.0.2
+
+[1.0.2 시험 보고서](https://github.com/HamTory06/DeskPet-OS/blob/2fac84a7b64346f93daf6f1d1ed635a1bc652f51/TEST_REPORT.md)에서 각 시험의 조건과 한계를 확인할 수 있습니다. 원본 이미지의 압축 해제 SHA-256은 `287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78`입니다. 가상 ARM64 실행은 실물 하드웨어 확인과 구분합니다.
 
 | 확인할 내용 | 권장 자료 |
 |---|---|
 | 카드 내부의 파일·계정·권한 | [이미지 검사](audit-final.json), [패키지 목록](packages-final.json), [Imager 선택 화면](imager-2.1.png) |
 | 부팅·재부팅과 복구 | [ARM64 전체 흐름](arm64-checks.json), [Pi 5 커널](pi-kernel.json), [정전 실험](arm64-powercut.json) |
-| 배포 XZ의 동작 | [세 크기별 부팅과 재부팅](vm/vm-release.json), [처음 세 화면의 실행기 검사](vm-host-suite.json), [현재 검사 도구](vm-host.json), [부팅 로고 확인](vm/splash-recheck.json), [세로형](vm/vm-720x1280-viewer.json), [울트라와이드](vm/vm-2560x1080-viewer.json) |
+| 배포 XZ의 동작 | [세 크기별 부팅과 재부팅](vm/vm-release.json), [처음 세 화면의 실행기 검사](vm-host-suite.json), [1.0.2 후속 검사 도구](https://github.com/HamTory06/DeskPet-OS/blob/2fac84a7b64346f93daf6f1d1ed635a1bc652f51/evidence/vm-host.json), [부팅 로고 확인](vm/splash-recheck.json), [세로형](vm/vm-720x1280-viewer.json), [울트라와이드](vm/vm-2560x1080-viewer.json) |
 | 로컬 모델 | [ARM64 설치본](openbot/arm64-installed.json), [Windows 배포 ZIP](openbot/windows-package.json), [권한 처리](openbot/windows-private-desktop.json) |
 | Rust 회귀 시험 | [Windows](rust-windows-tests.json), [ARM64](rust-arm-tests.json), [두 경로의 빌드 비교](rust-rebuild.json), [오프라인 재빌드](rebuild/offline-kit.json) |
 | 모니터 크기 | [Windows 실제 창](screens/windows-resize.json), [1시간 대조](screens/windows-control-1h.json), [정적 렌더 측정](screens/render-summary.json), [KMS와 가상 터치](display/aspect-final-summary.json) |

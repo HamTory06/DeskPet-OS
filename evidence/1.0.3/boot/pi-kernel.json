@@ -1,0 +1,42 @@
+{
+  "machine": "QEMU virt cortex-a76, no Pi peripherals or EEPROM",
+  "boot": "Pi kernel, original initramfs plus QA RAM disk and headless output fixture",
+  "image_unchanged": true,
+  "physical_devices": 0,
+  "seconds": 161.84,
+  "input": {
+    "files": {
+      "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+      "initramfs_2712": "956571b7edd3cb742c855d0215577d577a802c1844a0be11d9f5ea963bda4761",
+      "cmdline.txt": "b2125d9a5c674e85e7f3b3f6662a617f2c9b9710a31dbc21fdc35f1deba4cb32",
+      "issue.txt": "8d9fa9cd1834242d0ab394d32cd233c47c1e03dae59cc80eb5b7b5980b2e4915",
+      "zstd": "f8fef04009a3324e1f961ffc1319d9ddc27a3ec01fc8c917be3ef55f504075db",
+      "losetup": "e71cf039b9c45215dbaf9aecc6d3f7e6178b65e8c248e6646920be7c69b2f25d",
+      "liblz4.so.1": "44e40986e6b9c5b65886be0f8e7f4b3fcc5f38e40a0d573f90bc917195d3a3ed",
+      "libxxhash.so.0": "574e6a1156f27d9bf8fa3f7e926330b61fba4b328c66c54b341459cb229ff4fb",
+      "libsmartcols.so.1": "f9424a20e04f35d07ffdf0f1a0577c290d461ba27473e550e0bcd71ff4960bea"
+    },
+    "image": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b"
+  },
+  "events": [
+    "PI_NATIVE_KERNEL 6.18.65+rpt-rpi-2712 aarch64",
+    "KernelPageSize:       16 kB",
+    "PI_VIRTUAL_CARD_BEGIN",
+    "PI_CARD_SECTORS_BEFORE 8372224",
+    "PI_STOCK_INIT_START",
+    "PI_KERNEL_GUEST 6.18.65+rpt-rpi-2712 aarch64 16384",
+    "PI_KERNEL_FIRMWARE_HASH cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+    "PI_CARD_SECTORS_AFTER 11517952",
+    "PI_ROOT_BYTES 5735972864",
+    "PI_KERNEL_NOTE_OK rust 1.0.3",
+    "PI_KERNEL_DISPLAY_OK (800, 480)",
+    "PI_KERNEL_SCREEN_BEGIN",
+    "PI_KERNEL_SCREEN_END",
+    "PI_ENGINE_READY 4.819",
+    "PI_OPENBOT_CHAT_OK 6 59.483 seconds including startup",
+    "PI_OPENBOT_MEMORY_PEAK_BYTES 98926592 1222508544",
+    "PI_KERNEL_AND_CARD_OK"
+  ],
+  "screen_sha256": "367a7417158a17f743085ccae8541d29baaf0389bfc61d545820b6c0ed25ce7f",
+  "log_sha256": "6e0486e1576e9aea8b1272ba216ab5795fe8fee0ca2bbb5364a6328ad52dfcc8"
+}

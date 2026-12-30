@@ -1,0 +1,20 @@
+[
+ {
+  "bytes": 15744504,
+  "files": 526,
+  "name": "DeskPet-OS-1.0-notices.zip",
+  "sha256": "fece563b78bb0d13f3d6b7463c9cd5db114eba90655b23bd8f26b9bb8ddd9d97"
+ },
+ {
+  "bytes": 1777634454,
+  "files": 1859,
+  "name": "DeskPet-OS-1.0-sources-debian.zip",
+  "sha256": "4f2e12f735d24ba278b170e0132084f8cdbd2e119e5539a57553c4cb9a54ce55"
+ },
+ {
+  "bytes": 1096832169,
+  "files": 277,
+  "name": "DeskPet-OS-1.0-sources-pi-ubuntu.zip",
+  "sha256": "d6cef801253bdee20ee713fafe2e538d4e1aaf2a9fed224622b7ce69ed8dd967"
+ }
+]

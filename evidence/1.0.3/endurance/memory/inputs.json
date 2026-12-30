@@ -1,0 +1,10 @@
+{
+  "soak_guest.sh": {
+    "base": "46e9ac40981a14d317bd802c60ea58cf2301838046cc737fe959fe0e79171b6c",
+    "idle": "218b1b0ac7426b57c4c9638bd84af71cacb6ba291a8af2f018790c63114e3e1a"
+  },
+  "soak_vm.py": {
+    "base": "4bfb13c483543fcbf74ebfbf1c4d03a0a780380ea146aa353db52c98233b9348",
+    "idle": "d6a87f91069006846803c26044d55bc8673f2667cad6ff25d923ae762966672b"
+  }
+}

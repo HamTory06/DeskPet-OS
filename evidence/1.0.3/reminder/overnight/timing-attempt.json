@@ -1,0 +1,35 @@
+{
+  "status": "incomplete",
+  "reason": "baseline capture late: observer evaluated the deadline after serial image transmission",
+  "events": [
+    {
+      "step": "boot",
+      "observed": "2026-12-30T14:11:20.457+09:00",
+      "phase": "watch",
+      "due": "2026-12-30T14:30:00+09:00",
+      "zone": "+0900",
+      "appointment": "2026-12-30T15:00:00+09:00"
+    },
+    {
+      "step": "waiting",
+      "observed": "2026-12-30T14:11:20.553+09:00",
+      "itemId": 1,
+      "revision": 2,
+      "scheduled": "2026-12-30T14:30:00"
+    },
+    {
+      "step": "frame",
+      "observed": "2026-12-30T14:29:52.892+09:00",
+      "label": "before",
+      "sheet": false,
+      "lightSamples": 10,
+      "buttonSamples": 0,
+      "frameStart": "2026-12-30T14:29:52.136+09:00",
+      "frameEnd": "2026-12-30T14:29:52.872+09:00"
+    }
+  ],
+  "receivedByWindowsBefore": "2026-12-30T14:29:06.968+09:00",
+  "logSha256": "4763c75d14fdef9b6bcc9378eed50b4b2a02c556784ba645db0d5d3e8c9aa178",
+  "beforePngSha256": "8a62541af9f790eba49e49fc2b2d40ae573df44d382667f6678d5f08dad68d6d",
+  "onTimeFrameConfirmed": false
+}

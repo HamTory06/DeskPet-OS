@@ -1,0 +1,132 @@
+{
+  "practice": false,
+  "due": "2026-12-30T14:30:00+09:00",
+  "sourceSha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "originalUnchanged": true,
+  "boots": [
+    {
+      "phase": "create",
+      "started": "2026-12-29T19:13:52.356824+09:00",
+      "finished": "2026-12-29T19:15:27.655472+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-29T19:15:18.335+09:00",
+          "phase": "create",
+          "due": "2026-12-30T14:30:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:00:00+09:00"
+        },
+        {
+          "step": "saved",
+          "observed": "2026-12-29T19:15:19.043+09:00",
+          "itemId": 1,
+          "revision": 2,
+          "at": "2026-12-30T15:00",
+          "scheduled": "2026-12-30T14:30:00"
+        }
+      ],
+      "frames": {},
+      "logSha256": "54f6eef7718172a6c307ceedfc3780aec48d035ee2055101a5a1f8371c4c5d15",
+      "checkedOverlay": true,
+      "guestShutdown": true,
+      "savedOverlaySha256": "964585485006cdd03740fb9ff6a0d0e0d2b4675defccdcd0f59bbf81a7cce051"
+    },
+    {
+      "phase": "dismiss",
+      "started": "2026-12-30T14:31:21.447634+09:00",
+      "finished": "2026-12-30T14:33:22.323561+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:32:46.720+09:00",
+          "phase": "dismiss",
+          "due": "2026-12-30T14:30:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:00:00+09:00"
+        },
+        {
+          "step": "unread",
+          "observed": "2026-12-30T14:32:46.820+09:00",
+          "itemId": 1,
+          "alertId": 1000000001,
+          "scheduled": "2026-12-30T14:30:00",
+          "at": "2026-12-30T15:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:32:47.620+09:00",
+          "label": "reopened",
+          "sheet": true,
+          "lightSamples": 4724,
+          "buttonSamples": 1335,
+          "frameStart": "2026-12-30T14:32:46.909+09:00",
+          "frameEnd": "2026-12-30T14:32:47.602+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:33:09.968+09:00",
+          "label": "dismissed",
+          "sheet": false,
+          "lightSamples": 8,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T14:33:09.381+09:00",
+          "frameEnd": "2026-12-30T14:33:09.951+09:00"
+        },
+        {
+          "step": "acknowledged",
+          "observed": "2026-12-30T14:33:17.380+09:00",
+          "itemId": 1,
+          "alertId": 1000000001
+        }
+      ],
+      "frames": {
+        "reopened": "3009dd2616a17e798c4b93bab77a1a452bf1fbb5a2aa545979ab87dae8a23717",
+        "dismissed": "9a9d2a5f4ead4c4d23ea59eb1743322f4ddc0c372fc4d36d53ddb0c8f8cc394c"
+      },
+      "logSha256": "7669b5ae0a94b1520f067b66f494b13a3a2777244c5903389edf62b539f65158",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    },
+    {
+      "phase": "check",
+      "started": "2026-12-30T14:33:22.358122+09:00",
+      "finished": "2026-12-30T14:34:52.253055+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:34:37.302+09:00",
+          "phase": "check",
+          "due": "2026-12-30T14:30:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:00:00+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:34:38.173+09:00",
+          "label": "final",
+          "sheet": false,
+          "lightSamples": 8,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T14:34:37.405+09:00",
+          "frameEnd": "2026-12-30T14:34:38.155+09:00"
+        },
+        {
+          "step": "complete",
+          "observed": "2026-12-30T14:34:45.639+09:00",
+          "itemId": 1,
+          "remaining": 0
+        }
+      ],
+      "frames": {
+        "final": "28815d4f036f68374de3accd3184a7cb9095448004b0a764a5c8d53fd9ad4cde"
+      },
+      "logSha256": "be0e3f379c063ae11e9d5bfeedfa36c0a226c52ecf07401948dc059f72bf214e",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    }
+  ],
+  "virtualHardware": true,
+  "network": false,
+  "onTimeFrameConfirmed": false
+}

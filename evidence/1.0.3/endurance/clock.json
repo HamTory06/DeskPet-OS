@@ -1,0 +1,13 @@
+{
+  "wrapperStartUtc": "2026-12-29T08:46:15.004412+00:00",
+  "wrapperEndUtc": "2026-12-30T04:18:05.842884+00:00",
+  "wrapperElapsed_s": 70310.838,
+  "guestMeasured_s": 72002.87,
+  "linuxIncludingBoot_s": 72289.53,
+  "fileCreatedUtc": "2026-12-29T08:46:17.632+00:00",
+  "lastUartWriteUtc": "2026-12-30T04:17:53.913+00:00",
+  "hostFileInterval_s": 70296.282,
+  "arm64FinalFrameSha256": "c6077752603a1edb975131f4dd321aedbf5889ce2a106bf440efa55f033512da",
+  "logSha256": "e6805529e0fd86041d2ad13898c5f69775ebb7805d4426d02812571f5387b442",
+  "guestShutdown": true
+}

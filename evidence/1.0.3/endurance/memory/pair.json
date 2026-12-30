@@ -1,0 +1,204 @@
+{
+  "imageSha256": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "build": "v1.0.3",
+  "scope": "Separate snapshot guests with identical installed binaries. Same nominal duration, different interactions. Guest timing is not physical hardware timing.",
+  "analysis": "Non-overlapping ten-minute windows of 60 samples, endpoint shown separately. Difference between windows 2 and 24.",
+  "active": {
+    "cadence": {
+      "withinEveryWindow": true,
+      "missedWindows": [],
+      "largestOffsetSeconds": 6.86,
+      "preservedTenMinuteBuckets": true
+    },
+    "workload": "Same health and integrity checks with offline status, timer, acknowledgement and approved deletion",
+    "measured_guest_s": 14402.88,
+    "guest_start_utc": "2026-12-29T21:36:00+00:00",
+    "guest_end_utc": "2026-12-30T01:36:03+00:00",
+    "polls": 1441,
+    "seconds_between_samples": 10,
+    "offlineQueries": 1441,
+    "timersAcknowledged": 1441,
+    "integrityChecks": 1441,
+    "unexpectedRestarts": 0,
+    "modelRequests": 0,
+    "metrics": {
+      "service": {
+        "medianPssMiBBy10min": [
+          11.19,
+          11.21,
+          11.53,
+          11.54,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.56,
+          11.57,
+          11.57,
+          11.57,
+          11.57,
+          11.57,
+          11.57,
+          11.57,
+          11.57,
+          11.57
+        ],
+        "peakPssMiB": 11.57,
+        "endPssMiB": 11.57,
+        "fdMinMax": [
+          9,
+          13
+        ],
+        "cpuPercentOneVcpu": 3.487,
+        "changeAfterWarmupMiB": 0.36
+      },
+      "panel": {
+        "medianPssMiBBy10min": [
+          53.05,
+          53.81,
+          54.67,
+          55.255,
+          55.28,
+          55.73,
+          55.85,
+          56.18,
+          56.33,
+          56.68,
+          57.0,
+          57.0,
+          57.315,
+          57.54,
+          57.9,
+          58.11,
+          58.11,
+          58.11,
+          58.22,
+          58.43,
+          58.44,
+          58.44,
+          58.44,
+          58.79
+        ],
+        "peakPssMiB": 58.95,
+        "endPssMiB": 58.91,
+        "fdMinMax": [
+          14,
+          16
+        ],
+        "cpuPercentOneVcpu": 23.643,
+        "changeAfterWarmupMiB": 4.98
+      }
+    },
+    "reportSha256": "c94de1d15fddaeecd90385100660ce2615ef7fc1e17f8dc9d93d40d2ebeca76e",
+    "uartSha256": "18cf1a36abce087aa7b1e70b3120ff350212438f4aa8e3afede6aea29931eff4"
+  },
+  "control": {
+    "cadence": {
+      "withinEveryWindow": false,
+      "missedWindows": [
+        {
+          "cycle": 160,
+          "targetSeconds": 1590,
+          "observedSeconds": 1601.29,
+          "offsetSeconds": 11.29
+        }
+      ],
+      "largestOffsetSeconds": 11.29,
+      "preservedTenMinuteBuckets": true
+    },
+    "workload": "Health and DB integrity after setup",
+    "measured_guest_s": 14400.59,
+    "guest_start_utc": "2026-12-29T21:36:00+00:00",
+    "guest_end_utc": "2026-12-30T01:36:01+00:00",
+    "polls": 1441,
+    "seconds_between_samples": 10,
+    "offlineQueries": 0,
+    "timersAcknowledged": 0,
+    "integrityChecks": 1441,
+    "unexpectedRestarts": 0,
+    "modelRequests": 0,
+    "metrics": {
+      "service": {
+        "medianPssMiBBy10min": [
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0,
+          7.0
+        ],
+        "peakPssMiB": 7.01,
+        "endPssMiB": 7.0,
+        "fdMinMax": [
+          9,
+          11
+        ],
+        "cpuPercentOneVcpu": 1.75,
+        "changeAfterWarmupMiB": 0.0
+      },
+      "panel": {
+        "medianPssMiBBy10min": [
+          50.88,
+          50.9,
+          50.9,
+          50.9,
+          50.91,
+          50.91,
+          50.92,
+          50.92,
+          50.93,
+          50.93,
+          50.94,
+          50.95,
+          50.96,
+          50.96,
+          50.96,
+          50.96,
+          50.96,
+          50.97,
+          50.98,
+          50.98,
+          50.98,
+          50.98,
+          50.98,
+          50.99
+        ],
+        "peakPssMiB": 50.99,
+        "endPssMiB": 50.99,
+        "fdMinMax": [
+          14,
+          14
+        ],
+        "cpuPercentOneVcpu": 22.176,
+        "changeAfterWarmupMiB": 0.09
+      }
+    },
+    "reportSha256": "570d70f63ac9e1f5ca6e65f6ae0e9a49f570252e74f1033adf0b2e4feff8b308",
+    "uartSha256": "1e0c8fb06c17eaa1d63e31b9ebef0030b0c1a137c35449297b6537d0a80b11f2"
+  },
+  "panelMedianDifferenceMiB": 7.8
+}

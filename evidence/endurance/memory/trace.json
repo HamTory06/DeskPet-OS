@@ -1,0 +1,5044 @@
+{
+  "diagnostic_binary_sha256": "6dd8c5cc6b495521c5efd603818cd1dcf032424b84b71bb39dda0ef17b92a16d",
+  "production_binary": false,
+  "guest": "QEMU AArch64, no NIC or hardware devices",
+  "monitor": "Rust + Wayland + AF_UNIX",
+  "hostSecondsIncludingBoot": 7433.2,
+  "imageSha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "logSha256": "1160b79646dc191db6a3501b60463ad9fa99c4c015e9834c4ec0f5acdbb9cadc",
+  "started": {
+    "at": "2026-12-28T22:04:03+00:00",
+    "seconds": 7200,
+    "interval": 60,
+    "two_processes": [
+      "service",
+      "panel"
+    ],
+    "pssMiB": [
+      7.05,
+      50.73
+    ],
+    "fds": [
+      9,
+      14
+    ]
+  },
+  "finished": {
+    "at": "2026-12-29T00:04:06+00:00",
+    "seconds": 7202.73,
+    "cycles": 121,
+    "pssMiB": [
+      11.46,
+      53.04
+    ],
+    "fds": [
+      9,
+      14
+    ],
+    "cpuOneVcpu": [
+      1.551,
+      19.735
+    ],
+    "render": {
+      "ageS": 7325,
+      "backdrop_bytes": 1536000,
+      "canvas_bytes": 1536000,
+      "glyph_bytes": 42522,
+      "icon_count": 11,
+      "letters": 180,
+      "mask_bytes": 2688000,
+      "masks": 7,
+      "mist_bytes": 1536000,
+      "sprite_bytes": 1752832,
+      "sprite_count": 16,
+      "tile_bytes": 87120,
+      "tile_count": 5,
+      "welcome_bytes": 1536000
+    },
+    "dialogTurnRows": 32,
+    "memKiB": {
+      "Pss": 54315,
+      "Pss_Anon": 49536,
+      "Pss_File": 3279,
+      "Pss_Shmem": 1500,
+      "Private_Clean": 1732,
+      "Private_Dirty": 49536
+    },
+    "peakPssMiB": [
+      11.46,
+      53.05
+    ],
+    "maxFds": [
+      11,
+      16
+    ],
+    "restarts": 0,
+    "notificationsAcknowledged": 121,
+    "integrityTests": 121,
+    "statusQueries": 121,
+    "modelRequests": 0
+  },
+  "samples": [
+    {
+      "seconds": 2.85,
+      "cycles": 1,
+      "pssMiB": [
+        9.71,
+        50.78
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        11.944,
+        100.115
+      ],
+      "render": {
+        "ageS": 125,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 26112,
+        "icon_count": 8,
+        "letters": 108,
+        "mask_bytes": 1152000,
+        "masks": 3,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 288512,
+        "sprite_count": 3,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 2,
+      "memKiB": {
+        "Pss": 52003,
+        "Pss_Anon": 47224,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47224
+      }
+    },
+    {
+      "seconds": 62.72,
+      "cycles": 2,
+      "pssMiB": [
+        9.72,
+        51.13
+      ],
+      "fds": [
+        11,
+        14
+      ],
+      "cpuOneVcpu": [
+        2.025,
+        31.44
+      ],
+      "render": {
+        "ageS": 185,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 37726,
+        "icon_count": 10,
+        "letters": 159,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 288512,
+        "sprite_count": 3,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 4,
+      "memKiB": {
+        "Pss": 52359,
+        "Pss_Anon": 47580,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47580
+      }
+    },
+    {
+      "seconds": 122.74,
+      "cycles": 3,
+      "pssMiB": [
+        10.27,
+        51.24
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.776,
+        26.047
+      ],
+      "render": {
+        "ageS": 245,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38119,
+        "icon_count": 10,
+        "letters": 162,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 401152,
+        "sprite_count": 4,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 6,
+      "memKiB": {
+        "Pss": 52467,
+        "Pss_Anon": 47688,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47688
+      }
+    },
+    {
+      "seconds": 182.79,
+      "cycles": 4,
+      "pssMiB": [
+        10.73,
+        51.28
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.718,
+        24.203
+      ],
+      "render": {
+        "ageS": 305,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38254,
+        "icon_count": 10,
+        "letters": 163,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 401152,
+        "sprite_count": 4,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 8,
+      "memKiB": {
+        "Pss": 52507,
+        "Pss_Anon": 47728,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47728
+      }
+    },
+    {
+      "seconds": 242.9,
+      "cycles": 5,
+      "pssMiB": [
+        11.14,
+        51.4
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.733,
+        23.211
+      ],
+      "render": {
+        "ageS": 365,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38380,
+        "icon_count": 10,
+        "letters": 164,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 513792,
+        "sprite_count": 5,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 10,
+      "memKiB": {
+        "Pss": 52635,
+        "Pss_Anon": 47856,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47856
+      }
+    },
+    {
+      "seconds": 302.75,
+      "cycles": 6,
+      "pssMiB": [
+        11.14,
+        51.42
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.731,
+        22.603
+      ],
+      "render": {
+        "ageS": 425,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 513792,
+        "sprite_count": 5,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 12,
+      "memKiB": {
+        "Pss": 52659,
+        "Pss_Anon": 47880,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 47880
+      }
+    },
+    {
+      "seconds": 362.78,
+      "cycles": 7,
+      "pssMiB": [
+        11.34,
+        51.55
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.706,
+        22.173
+      ],
+      "render": {
+        "ageS": 485,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 14,
+      "memKiB": {
+        "Pss": 52783,
+        "Pss_Anon": 48004,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48004
+      }
+    },
+    {
+      "seconds": 422.75,
+      "cycles": 8,
+      "pssMiB": [
+        11.35,
+        51.55
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.694,
+        21.897
+      ],
+      "render": {
+        "ageS": 545,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 16,
+      "memKiB": {
+        "Pss": 52783,
+        "Pss_Anon": 48004,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48004
+      }
+    },
+    {
+      "seconds": 482.74,
+      "cycles": 9,
+      "pssMiB": [
+        11.37,
+        51.55
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.674,
+        21.637
+      ],
+      "render": {
+        "ageS": 605,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 18,
+      "memKiB": {
+        "Pss": 52787,
+        "Pss_Anon": 48008,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48008
+      }
+    },
+    {
+      "seconds": 542.93,
+      "cycles": 10,
+      "pssMiB": [
+        11.37,
+        51.56
+      ],
+      "fds": [
+        10,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.676,
+        21.463
+      ],
+      "render": {
+        "ageS": 665,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 20,
+      "memKiB": {
+        "Pss": 52800,
+        "Pss_Anon": 48028,
+        "Pss_File": 3272,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48028
+      }
+    },
+    {
+      "seconds": 602.64,
+      "cycles": 11,
+      "pssMiB": [
+        11.38,
+        51.57
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.659,
+        21.261
+      ],
+      "render": {
+        "ageS": 725,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 22,
+      "memKiB": {
+        "Pss": 52811,
+        "Pss_Anon": 48032,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48032
+      }
+    },
+    {
+      "seconds": 662.57,
+      "cycles": 12,
+      "pssMiB": [
+        11.38,
+        51.77
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.642,
+        21.142
+      ],
+      "render": {
+        "ageS": 785,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 38530,
+        "icon_count": 10,
+        "letters": 165,
+        "mask_bytes": 2304000,
+        "masks": 6,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 24,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 722.75,
+      "cycles": 13,
+      "pssMiB": [
+        11.38,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.634,
+        21.038
+      ],
+      "render": {
+        "ageS": 845,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 26,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 782.56,
+      "cycles": 14,
+      "pssMiB": [
+        11.38,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.62,
+        20.95
+      ],
+      "render": {
+        "ageS": 905,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 28,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 842.85,
+      "cycles": 15,
+      "pssMiB": [
+        11.38,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.628,
+        20.916
+      ],
+      "render": {
+        "ageS": 965,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 30,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 902.72,
+      "cycles": 16,
+      "pssMiB": [
+        11.39,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.615,
+        20.892
+      ],
+      "render": {
+        "ageS": 1025,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 962.71,
+      "cycles": 17,
+      "pssMiB": [
+        11.39,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.609,
+        20.872
+      ],
+      "render": {
+        "ageS": 1085,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 1022.74,
+      "cycles": 18,
+      "pssMiB": [
+        11.4,
+        51.79
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.601,
+        20.863
+      ],
+      "render": {
+        "ageS": 1145,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53035,
+        "Pss_Anon": 48256,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48256
+      }
+    },
+    {
+      "seconds": 1082.7,
+      "cycles": 19,
+      "pssMiB": [
+        11.4,
+        51.82
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.594,
+        20.855
+      ],
+      "render": {
+        "ageS": 1205,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42279,
+        "icon_count": 11,
+        "letters": 178,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 626432,
+        "sprite_count": 6,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53063,
+        "Pss_Anon": 48284,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48284
+      }
+    },
+    {
+      "seconds": 1142.87,
+      "cycles": 20,
+      "pssMiB": [
+        11.4,
+        51.95
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.599,
+        20.822
+      ],
+      "render": {
+        "ageS": 1265,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 739072,
+        "sprite_count": 7,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53199,
+        "Pss_Anon": 48420,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48420
+      }
+    },
+    {
+      "seconds": 1202.73,
+      "cycles": 21,
+      "pssMiB": [
+        11.4,
+        51.95
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.594,
+        20.761
+      ],
+      "render": {
+        "ageS": 1325,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 739072,
+        "sprite_count": 7,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53199,
+        "Pss_Anon": 48420,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48420
+      }
+    },
+    {
+      "seconds": 1262.71,
+      "cycles": 22,
+      "pssMiB": [
+        11.4,
+        51.95
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.59,
+        20.703
+      ],
+      "render": {
+        "ageS": 1385,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 739072,
+        "sprite_count": 7,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53199,
+        "Pss_Anon": 48420,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48420
+      }
+    },
+    {
+      "seconds": 1322.74,
+      "cycles": 23,
+      "pssMiB": [
+        11.4,
+        51.95
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.588,
+        20.657
+      ],
+      "render": {
+        "ageS": 1445,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 739072,
+        "sprite_count": 7,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53199,
+        "Pss_Anon": 48420,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48420
+      }
+    },
+    {
+      "seconds": 1382.71,
+      "cycles": 24,
+      "pssMiB": [
+        11.41,
+        52.06
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.584,
+        20.615
+      ],
+      "render": {
+        "ageS": 1505,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 851712,
+        "sprite_count": 8,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53307,
+        "Pss_Anon": 48528,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48528
+      }
+    },
+    {
+      "seconds": 1442.87,
+      "cycles": 25,
+      "pssMiB": [
+        11.41,
+        52.06
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.586,
+        20.578
+      ],
+      "render": {
+        "ageS": 1565,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 851712,
+        "sprite_count": 8,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53307,
+        "Pss_Anon": 48528,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48528
+      }
+    },
+    {
+      "seconds": 1502.71,
+      "cycles": 26,
+      "pssMiB": [
+        11.41,
+        52.19
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.581,
+        20.53
+      ],
+      "render": {
+        "ageS": 1625,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1562.72,
+      "cycles": 27,
+      "pssMiB": [
+        11.41,
+        52.19
+      ],
+      "fds": [
+        9,
+        16
+      ],
+      "cpuOneVcpu": [
+        1.577,
+        20.489
+      ],
+      "render": {
+        "ageS": 1685,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1622.61,
+      "cycles": 28,
+      "pssMiB": [
+        11.43,
+        52.18
+      ],
+      "fds": [
+        10,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.576,
+        20.438
+      ],
+      "render": {
+        "ageS": 1745,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53431,
+        "Pss_Anon": 48660,
+        "Pss_File": 3271,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1682.71,
+      "cycles": 29,
+      "pssMiB": [
+        11.43,
+        52.19
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.569,
+        20.398
+      ],
+      "render": {
+        "ageS": 1805,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1742.86,
+      "cycles": 30,
+      "pssMiB": [
+        11.43,
+        52.19
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.572,
+        20.368
+      ],
+      "render": {
+        "ageS": 1865,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1802.65,
+      "cycles": 31,
+      "pssMiB": [
+        11.44,
+        52.19
+      ],
+      "fds": [
+        10,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.568,
+        20.338
+      ],
+      "render": {
+        "ageS": 1925,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1862.71,
+      "cycles": 32,
+      "pssMiB": [
+        11.44,
+        52.19
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.563,
+        20.294
+      ],
+      "render": {
+        "ageS": 1985,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1922.74,
+      "cycles": 33,
+      "pssMiB": [
+        11.44,
+        52.19
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        20.263
+      ],
+      "render": {
+        "ageS": 2045,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 1982.77,
+      "cycles": 34,
+      "pssMiB": [
+        11.44,
+        52.19
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        20.242
+      ],
+      "render": {
+        "ageS": 2105,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 964352,
+        "sprite_count": 9,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53439,
+        "Pss_Anon": 48660,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48660
+      }
+    },
+    {
+      "seconds": 2042.89,
+      "cycles": 35,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.564,
+        20.234
+      ],
+      "render": {
+        "ageS": 2165,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53587,
+        "Pss_Anon": 48808,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48808
+      }
+    },
+    {
+      "seconds": 2102.72,
+      "cycles": 36,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.562,
+        20.206
+      ],
+      "render": {
+        "ageS": 2225,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53587,
+        "Pss_Anon": 48808,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48808
+      }
+    },
+    {
+      "seconds": 2162.74,
+      "cycles": 37,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        20.195
+      ],
+      "render": {
+        "ageS": 2285,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2222.74,
+      "cycles": 38,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.559,
+        20.177
+      ],
+      "render": {
+        "ageS": 2345,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2282.72,
+      "cycles": 39,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.556,
+        20.157
+      ],
+      "render": {
+        "ageS": 2405,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2342.91,
+      "cycles": 40,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.562,
+        20.151
+      ],
+      "render": {
+        "ageS": 2465,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2402.59,
+      "cycles": 41,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.564,
+        20.143
+      ],
+      "render": {
+        "ageS": 2525,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2462.73,
+      "cycles": 42,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.562,
+        20.126
+      ],
+      "render": {
+        "ageS": 2585,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2522.72,
+      "cycles": 43,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.559,
+        20.101
+      ],
+      "render": {
+        "ageS": 2645,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2582.71,
+      "cycles": 44,
+      "pssMiB": [
+        11.44,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.559,
+        20.083
+      ],
+      "render": {
+        "ageS": 2705,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2642.85,
+      "cycles": 45,
+      "pssMiB": [
+        11.45,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        20.056
+      ],
+      "render": {
+        "ageS": 2765,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2702.75,
+      "cycles": 46,
+      "pssMiB": [
+        11.45,
+        52.33
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.557,
+        20.033
+      ],
+      "render": {
+        "ageS": 2825,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53591,
+        "Pss_Anon": 48812,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48812
+      }
+    },
+    {
+      "seconds": 2762.72,
+      "cycles": 47,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.553,
+        20.003
+      ],
+      "render": {
+        "ageS": 2885,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 2822.73,
+      "cycles": 48,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.549,
+        19.977
+      ],
+      "render": {
+        "ageS": 2945,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 2882.73,
+      "cycles": 49,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.548,
+        19.954
+      ],
+      "render": {
+        "ageS": 3005,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 2942.87,
+      "cycles": 50,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.548,
+        19.932
+      ],
+      "render": {
+        "ageS": 3065,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 3002.71,
+      "cycles": 51,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.546,
+        19.913
+      ],
+      "render": {
+        "ageS": 3125,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 3062.74,
+      "cycles": 52,
+      "pssMiB": [
+        11.45,
+        52.34
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.543,
+        19.896
+      ],
+      "render": {
+        "ageS": 3185,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42405,
+        "icon_count": 11,
+        "letters": 179,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1076992,
+        "sprite_count": 10,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53599,
+        "Pss_Anon": 48820,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48820
+      }
+    },
+    {
+      "seconds": 3122.57,
+      "cycles": 53,
+      "pssMiB": [
+        11.45,
+        52.46
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.541,
+        19.879
+      ],
+      "render": {
+        "ageS": 3245,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53719,
+        "Pss_Anon": 48940,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48940
+      }
+    },
+    {
+      "seconds": 3182.53,
+      "cycles": 54,
+      "pssMiB": [
+        11.45,
+        52.46
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.538,
+        19.864
+      ],
+      "render": {
+        "ageS": 3305,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53719,
+        "Pss_Anon": 48940,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48940
+      }
+    },
+    {
+      "seconds": 3242.9,
+      "cycles": 55,
+      "pssMiB": [
+        11.45,
+        52.46
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.539,
+        19.845
+      ],
+      "render": {
+        "ageS": 3365,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53719,
+        "Pss_Anon": 48940,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48940
+      }
+    },
+    {
+      "seconds": 3302.72,
+      "cycles": 56,
+      "pssMiB": [
+        11.45,
+        52.46
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.536,
+        19.828
+      ],
+      "render": {
+        "ageS": 3425,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53719,
+        "Pss_Anon": 48940,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48940
+      }
+    },
+    {
+      "seconds": 3363.03,
+      "cycles": 57,
+      "pssMiB": [
+        11.44,
+        52.44
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.536,
+        19.823
+      ],
+      "render": {
+        "ageS": 3485,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53696,
+        "Pss_Anon": 48936,
+        "Pss_File": 3260,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48936
+      }
+    },
+    {
+      "seconds": 3423.5,
+      "cycles": 58,
+      "pssMiB": [
+        11.46,
+        52.44
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.566,
+        20.016
+      ],
+      "render": {
+        "ageS": 3545,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53699,
+        "Pss_Anon": 48936,
+        "Pss_File": 3263,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48936
+      }
+    },
+    {
+      "seconds": 3482.96,
+      "cycles": 59,
+      "pssMiB": [
+        11.46,
+        52.46
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.583,
+        20.122
+      ],
+      "render": {
+        "ageS": 3605,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53715,
+        "Pss_Anon": 48936,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48936
+      }
+    },
+    {
+      "seconds": 3542.72,
+      "cycles": 60,
+      "pssMiB": [
+        11.46,
+        52.48
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.579,
+        20.095
+      ],
+      "render": {
+        "ageS": 3665,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53743,
+        "Pss_Anon": 48964,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48964
+      }
+    },
+    {
+      "seconds": 3602.7,
+      "cycles": 61,
+      "pssMiB": [
+        11.46,
+        52.48
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.576,
+        20.072
+      ],
+      "render": {
+        "ageS": 3725,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53743,
+        "Pss_Anon": 48964,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48964
+      }
+    },
+    {
+      "seconds": 3662.55,
+      "cycles": 62,
+      "pssMiB": [
+        11.46,
+        52.48
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.573,
+        20.048
+      ],
+      "render": {
+        "ageS": 3785,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53743,
+        "Pss_Anon": 48964,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48964
+      }
+    },
+    {
+      "seconds": 3722.69,
+      "cycles": 63,
+      "pssMiB": [
+        11.46,
+        52.46
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.571,
+        20.025
+      ],
+      "render": {
+        "ageS": 3845,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1189632,
+        "sprite_count": 11,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53715,
+        "Pss_Anon": 48936,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 48936
+      }
+    },
+    {
+      "seconds": 3782.85,
+      "cycles": 64,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.571,
+        20.001
+      ],
+      "render": {
+        "ageS": 3905,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 3842.72,
+      "cycles": 65,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.567,
+        19.975
+      ],
+      "render": {
+        "ageS": 3965,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 3902.72,
+      "cycles": 66,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.565,
+        19.951
+      ],
+      "render": {
+        "ageS": 4025,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 3962.7,
+      "cycles": 67,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.562,
+        19.927
+      ],
+      "render": {
+        "ageS": 4085,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4022.75,
+      "cycles": 68,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        19.907
+      ],
+      "render": {
+        "ageS": 4145,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4082.96,
+      "cycles": 69,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.563,
+        19.889
+      ],
+      "render": {
+        "ageS": 4205,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4142.71,
+      "cycles": 70,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.566,
+        19.871
+      ],
+      "render": {
+        "ageS": 4265,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4202.57,
+      "cycles": 71,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        16
+      ],
+      "cpuOneVcpu": [
+        1.564,
+        19.856
+      ],
+      "render": {
+        "ageS": 4325,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4262.7,
+      "cycles": 72,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.562,
+        19.838
+      ],
+      "render": {
+        "ageS": 4385,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53831,
+        "Pss_Anon": 49052,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49052
+      }
+    },
+    {
+      "seconds": 4322.7,
+      "cycles": 73,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        19.821
+      ],
+      "render": {
+        "ageS": 4445,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4382.85,
+      "cycles": 74,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.56,
+        19.812
+      ],
+      "render": {
+        "ageS": 4505,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53831,
+        "Pss_Anon": 49052,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49052
+      }
+    },
+    {
+      "seconds": 4442.69,
+      "cycles": 75,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.558,
+        19.8
+      ],
+      "render": {
+        "ageS": 4565,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4502.69,
+      "cycles": 76,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.556,
+        19.789
+      ],
+      "render": {
+        "ageS": 4625,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4562.68,
+      "cycles": 77,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.553,
+        19.779
+      ],
+      "render": {
+        "ageS": 4685,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53863,
+        "Pss_Anon": 49084,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49084
+      }
+    },
+    {
+      "seconds": 4622.55,
+      "cycles": 78,
+      "pssMiB": [
+        11.46,
+        52.57
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.552,
+        19.775
+      ],
+      "render": {
+        "ageS": 4745,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1302272,
+        "sprite_count": 12,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53827,
+        "Pss_Anon": 49048,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49048
+      }
+    },
+    {
+      "seconds": 4682.81,
+      "cycles": 79,
+      "pssMiB": [
+        11.46,
+        52.82
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.552,
+        19.764
+      ],
+      "render": {
+        "ageS": 4805,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54087,
+        "Pss_Anon": 49308,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49308
+      }
+    },
+    {
+      "seconds": 4742.71,
+      "cycles": 80,
+      "pssMiB": [
+        11.46,
+        52.8
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.55,
+        19.755
+      ],
+      "render": {
+        "ageS": 4865,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54071,
+        "Pss_Anon": 49292,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49292
+      }
+    },
+    {
+      "seconds": 4802.61,
+      "cycles": 81,
+      "pssMiB": [
+        11.46,
+        52.8
+      ],
+      "fds": [
+        10,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.548,
+        19.744
+      ],
+      "render": {
+        "ageS": 4925,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54064,
+        "Pss_Anon": 49292,
+        "Pss_File": 3272,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49292
+      }
+    },
+    {
+      "seconds": 4862.73,
+      "cycles": 82,
+      "pssMiB": [
+        11.46,
+        52.8
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.546,
+        19.735
+      ],
+      "render": {
+        "ageS": 4985,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54071,
+        "Pss_Anon": 49292,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49292
+      }
+    },
+    {
+      "seconds": 4922.7,
+      "cycles": 83,
+      "pssMiB": [
+        11.46,
+        52.68
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.544,
+        19.723
+      ],
+      "render": {
+        "ageS": 5045,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53943,
+        "Pss_Anon": 49164,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49164
+      }
+    },
+    {
+      "seconds": 4982.89,
+      "cycles": 84,
+      "pssMiB": [
+        11.46,
+        52.68
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.544,
+        19.709
+      ],
+      "render": {
+        "ageS": 5105,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53943,
+        "Pss_Anon": 49164,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49164
+      }
+    },
+    {
+      "seconds": 5042.74,
+      "cycles": 85,
+      "pssMiB": [
+        11.46,
+        52.68
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.542,
+        19.695
+      ],
+      "render": {
+        "ageS": 5165,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53943,
+        "Pss_Anon": 49164,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49164
+      }
+    },
+    {
+      "seconds": 5102.75,
+      "cycles": 86,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.541,
+        19.683
+      ],
+      "render": {
+        "ageS": 5225,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5162.71,
+      "cycles": 87,
+      "pssMiB": [
+        11.46,
+        52.72
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.539,
+        19.67
+      ],
+      "render": {
+        "ageS": 5285,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53987,
+        "Pss_Anon": 49208,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49208
+      }
+    },
+    {
+      "seconds": 5222.72,
+      "cycles": 88,
+      "pssMiB": [
+        11.46,
+        52.72
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.538,
+        19.658
+      ],
+      "render": {
+        "ageS": 5345,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53987,
+        "Pss_Anon": 49208,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49208
+      }
+    },
+    {
+      "seconds": 5282.85,
+      "cycles": 89,
+      "pssMiB": [
+        11.46,
+        52.72
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.539,
+        19.648
+      ],
+      "render": {
+        "ageS": 5405,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53987,
+        "Pss_Anon": 49208,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49208
+      }
+    },
+    {
+      "seconds": 5342.71,
+      "cycles": 90,
+      "pssMiB": [
+        11.46,
+        52.73
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.537,
+        19.636
+      ],
+      "render": {
+        "ageS": 5465,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53991,
+        "Pss_Anon": 49212,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49212
+      }
+    },
+    {
+      "seconds": 5402.53,
+      "cycles": 91,
+      "pssMiB": [
+        11.46,
+        52.73
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.535,
+        19.626
+      ],
+      "render": {
+        "ageS": 5525,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53991,
+        "Pss_Anon": 49212,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49212
+      }
+    },
+    {
+      "seconds": 5462.55,
+      "cycles": 92,
+      "pssMiB": [
+        11.46,
+        52.73
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.533,
+        19.613
+      ],
+      "render": {
+        "ageS": 5585,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53991,
+        "Pss_Anon": 49212,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49212
+      }
+    },
+    {
+      "seconds": 5522.69,
+      "cycles": 93,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.532,
+        19.601
+      ],
+      "render": {
+        "ageS": 5645,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5582.85,
+      "cycles": 94,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.536,
+        19.588
+      ],
+      "render": {
+        "ageS": 5705,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5642.71,
+      "cycles": 95,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.535,
+        19.578
+      ],
+      "render": {
+        "ageS": 5765,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5702.56,
+      "cycles": 96,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        10,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.533,
+        19.578
+      ],
+      "render": {
+        "ageS": 5825,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53974,
+        "Pss_Anon": 49200,
+        "Pss_File": 3274,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5763.72,
+      "cycles": 97,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.536,
+        19.611
+      ],
+      "render": {
+        "ageS": 5885,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5822.71,
+      "cycles": 98,
+      "pssMiB": [
+        11.46,
+        52.71
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.538,
+        19.6
+      ],
+      "render": {
+        "ageS": 5945,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1414912,
+        "sprite_count": 13,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 53979,
+        "Pss_Anon": 49200,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49200
+      }
+    },
+    {
+      "seconds": 5882.83,
+      "cycles": 99,
+      "pssMiB": [
+        11.46,
+        52.82
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.541,
+        19.593
+      ],
+      "render": {
+        "ageS": 6005,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1527552,
+        "sprite_count": 14,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54087,
+        "Pss_Anon": 49308,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49308
+      }
+    },
+    {
+      "seconds": 5942.54,
+      "cycles": 100,
+      "pssMiB": [
+        11.46,
+        52.82
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.541,
+        19.599
+      ],
+      "render": {
+        "ageS": 6065,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1527552,
+        "sprite_count": 14,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54087,
+        "Pss_Anon": 49308,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49308
+      }
+    },
+    {
+      "seconds": 6002.7,
+      "cycles": 101,
+      "pssMiB": [
+        11.46,
+        52.81
+      ],
+      "fds": [
+        11,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.54,
+        19.595
+      ],
+      "render": {
+        "ageS": 6125,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1527552,
+        "sprite_count": 14,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54079,
+        "Pss_Anon": 49308,
+        "Pss_File": 3271,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49308
+      }
+    },
+    {
+      "seconds": 6062.7,
+      "cycles": 102,
+      "pssMiB": [
+        11.46,
+        52.93
+      ],
+      "fds": [
+        10,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.539,
+        19.59
+      ],
+      "render": {
+        "ageS": 6185,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1640192,
+        "sprite_count": 15,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54199,
+        "Pss_Anon": 49420,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49420
+      }
+    },
+    {
+      "seconds": 6122.78,
+      "cycles": 103,
+      "pssMiB": [
+        11.46,
+        52.93
+      ],
+      "fds": [
+        9,
+        15
+      ],
+      "cpuOneVcpu": [
+        1.541,
+        19.619
+      ],
+      "render": {
+        "ageS": 6245,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1640192,
+        "sprite_count": 15,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54203,
+        "Pss_Anon": 49424,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49424
+      }
+    },
+    {
+      "seconds": 6182.96,
+      "cycles": 104,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.548,
+        19.655
+      ],
+      "render": {
+        "ageS": 6305,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6242.56,
+      "cycles": 105,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.547,
+        19.661
+      ],
+      "render": {
+        "ageS": 6365,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54311,
+        "Pss_Anon": 49532,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49532
+      }
+    },
+    {
+      "seconds": 6302.74,
+      "cycles": 106,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.548,
+        19.671
+      ],
+      "render": {
+        "ageS": 6425,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54311,
+        "Pss_Anon": 49532,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49532
+      }
+    },
+    {
+      "seconds": 6362.85,
+      "cycles": 107,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.549,
+        19.681
+      ],
+      "render": {
+        "ageS": 6485,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54311,
+        "Pss_Anon": 49532,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49532
+      }
+    },
+    {
+      "seconds": 6422.57,
+      "cycles": 108,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.549,
+        19.683
+      ],
+      "render": {
+        "ageS": 6545,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54311,
+        "Pss_Anon": 49532,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49532
+      }
+    },
+    {
+      "seconds": 6482.92,
+      "cycles": 109,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.698
+      ],
+      "render": {
+        "ageS": 6605,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6542.75,
+      "cycles": 110,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.55,
+        19.698
+      ],
+      "render": {
+        "ageS": 6665,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6602.74,
+      "cycles": 111,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.55,
+        19.7
+      ],
+      "render": {
+        "ageS": 6725,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6662.61,
+      "cycles": 112,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.55,
+        19.702
+      ],
+      "render": {
+        "ageS": 6785,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6722.75,
+      "cycles": 113,
+      "pssMiB": [
+        11.46,
+        53.05
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.55,
+        19.705
+      ],
+      "render": {
+        "ageS": 6845,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54319,
+        "Pss_Anon": 49540,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49540
+      }
+    },
+    {
+      "seconds": 6782.92,
+      "cycles": 114,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.552,
+        19.713
+      ],
+      "render": {
+        "ageS": 6905,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6842.72,
+      "cycles": 115,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.552,
+        19.718
+      ],
+      "render": {
+        "ageS": 6965,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6902.71,
+      "cycles": 116,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.552,
+        19.721
+      ],
+      "render": {
+        "ageS": 7025,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 6962.59,
+      "cycles": 117,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.725
+      ],
+      "render": {
+        "ageS": 7085,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 7022.76,
+      "cycles": 118,
+      "pssMiB": [
+        11.46,
+        53.03
+      ],
+      "fds": [
+        11,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.73
+      ],
+      "render": {
+        "ageS": 7145,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54307,
+        "Pss_Anon": 49536,
+        "Pss_File": 3271,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 7082.75,
+      "cycles": 119,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.731
+      ],
+      "render": {
+        "ageS": 7205,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 7142.89,
+      "cycles": 120,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.732
+      ],
+      "render": {
+        "ageS": 7265,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    },
+    {
+      "seconds": 7202.73,
+      "cycles": 121,
+      "pssMiB": [
+        11.46,
+        53.04
+      ],
+      "fds": [
+        9,
+        14
+      ],
+      "cpuOneVcpu": [
+        1.551,
+        19.735
+      ],
+      "render": {
+        "ageS": 7325,
+        "backdrop_bytes": 1536000,
+        "canvas_bytes": 1536000,
+        "glyph_bytes": 42522,
+        "icon_count": 11,
+        "letters": 180,
+        "mask_bytes": 2688000,
+        "masks": 7,
+        "mist_bytes": 1536000,
+        "sprite_bytes": 1752832,
+        "sprite_count": 16,
+        "tile_bytes": 87120,
+        "tile_count": 5,
+        "welcome_bytes": 1536000
+      },
+      "dialogTurnRows": 32,
+      "memKiB": {
+        "Pss": 54315,
+        "Pss_Anon": 49536,
+        "Pss_File": 3279,
+        "Pss_Shmem": 1500,
+        "Private_Clean": 1732,
+        "Private_Dirty": 49536
+      }
+    }
+  ]
+}

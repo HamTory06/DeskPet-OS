@@ -2,7 +2,7 @@
 
 **모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.2 · 내장 OpenBot · DSI 및 HDMI · 한국어 / English / 日本語 / 简体中文
 
-[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
+[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.2) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md) · [20시간 시험](docs/ENDURANCE.md)
 
 ![DeskPet OS 1.0 첫 설정 화면](evidence/rust-welcome.png)
 

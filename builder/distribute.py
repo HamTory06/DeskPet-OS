@@ -13,7 +13,8 @@ SRC=Path(__file__).resolve().parents[1]
 NAME="DeskPet-OS-1.0"
 GROUPS=("builder","install","rust","tests","hardware","experiments","docs","evidence","vm-viewer","openbot")
 MANUALS=("NATIVE.md","README.md","ARCHITECTURE.md","TEST_REPORT.md","NOTICE.md","CONTRACT.md","PLAN.md","PROGRESS.md")
-ASSETS=(NAME+"-source.zip",NAME+"-install.tar.gz",NAME+"-builder.zip",NAME+"-builder-offline.zip",
+ASSETS=(NAME+"-notices.zip",NAME+"-sources-debian.zip",NAME+"-sources-pi-ubuntu.zip",
+        NAME+"-source.zip",NAME+"-install.tar.gz",NAME+"-builder.zip",NAME+"-builder-offline.zip",
         NAME+"-arm64.img.xz",NAME+"-arm64.img.xz.sha256",NAME+".rpi-imager-manifest",
         "DeskPet-Simulator.zip","DeskPet-VM-Windows.zip","New-LocalManifest.ps1","Verify-Release.ps1",
         "DeskPet-OpenBot-1.0-win-x64.zip","DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz")

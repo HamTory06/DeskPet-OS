@@ -98,7 +98,7 @@ def main():
     p.add_argument("--work", type=Path, required=True, help="1.0.4 builder folder with pi.img and kernel")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--practice", action="store_true", help="use an appointment due in about seven minutes")
-    p.add_argument("step", choices=("create", "watch"))
+    p.add_argument("step", choices=("create", "watch", "catch-up"))
     a = p.parse_args()
     os.umask(0o077)
     base = a.work.resolve(strict=True)
@@ -118,7 +118,10 @@ def main():
         spec = json.loads((dest / "input.json").read_bytes())
         need(spec["practice"] == a.practice and spec["source"] == IMAGE, "wrong test data")
         due = dt.datetime.fromisoformat(spec["due"])
-        need(145 <= (due-now()).total_seconds() <= 3600, "start in the final hour at least 145 seconds before the due time")
+        if a.step == "catch-up":
+            need(now() > due, "an overdue card is required")
+        else:
+            need(145 <= (due-now()).total_seconds() <= 3600, "start in the final hour at least 145 seconds before the due time")
     with tempfile.TemporaryDirectory(dir=base, prefix="calendar-qa-") as temp:
         root = Path(temp)
         os.link(source, root / "original.img")
@@ -144,6 +147,22 @@ def main():
             phase(a, "create", due, root, dest, files)
         else:
             create = json.loads((dest / "create.json").read_bytes())
+            if a.step == "catch-up":
+                # Never infer an on-time display from a late boot.
+                dismiss = phase(a, "dismiss", due, root, dest, files, create)
+                check = phase(a, "check", due, root, dest, files)
+                rows = [r for step in (create, dismiss, check) for r in step["events"]]
+                need(len({r["itemId"] for r in rows if "itemId" in r}) == 1, "different item")
+                pending, = [r for r in rows if r["step"] == "unread"]
+                ack, = [r for r in rows if r["step"] == "acknowledged"]
+                need(pending["alertId"] == ack["alertId"], "not the persisted alert")
+                need(rows[-1]["step"] == "complete" and rows[-1]["remaining"] == 0, "duplicate")
+                need(build.sha(source) == IMAGE, "reference changed")
+                write(dest / "catch-up.json", dict(practice=a.practice, due=due.isoformat(),
+                      sourceSha256=IMAGE, originalUnchanged=True, boots=[create, dismiss, check],
+                      virtualHardware=True, network=False, onTimeFrameConfirmed=False))
+                print("CALENDAR_CATCH_UP_OK", due.isoformat())
+                return
             watch = phase(a, "watch", due, root, dest, files, create)
             dismiss = phase(a, "dismiss", due, root, dest, files)
             check = phase(a, "check", due, root, dest, files)

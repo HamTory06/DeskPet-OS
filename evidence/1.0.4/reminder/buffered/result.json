@@ -1,0 +1,190 @@
+{
+  "practice": true,
+  "due": "2026-12-30T14:38:00+09:00",
+  "sourceSha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "originalUnchanged": true,
+  "boots": [
+    {
+      "phase": "create",
+      "started": "2026-12-30T14:31:30.941296+09:00",
+      "finished": "2026-12-30T14:33:11.276923+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:33:04.907+09:00",
+          "phase": "create",
+          "due": "2026-12-30T14:38:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:08:00+09:00"
+        },
+        {
+          "step": "saved",
+          "observed": "2026-12-30T14:33:05.057+09:00",
+          "itemId": 1,
+          "revision": 1,
+          "at": "2026-12-30T15:08",
+          "scheduled": "2026-12-30T14:38:00"
+        }
+      ],
+      "frames": {},
+      "logSha256": "b48acaa6e4b09054f1d187ee7d4c2beef05c48c2f07e522de260199d06efa121",
+      "checkedOverlay": true,
+      "guestShutdown": true,
+      "savedOverlaySha256": "f7d9748e1882d048802c1c6229113c03b1cbb2626cf7a25fd754f8d2ef0a7ebb"
+    },
+    {
+      "phase": "watch",
+      "started": "2026-12-30T14:33:15.971732+09:00",
+      "finished": "2026-12-30T14:38:24.519722+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:34:28.614+09:00",
+          "phase": "watch",
+          "due": "2026-12-30T14:38:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:08:00+09:00"
+        },
+        {
+          "step": "waiting",
+          "observed": "2026-12-30T14:34:28.752+09:00",
+          "itemId": 1,
+          "revision": 1,
+          "scheduled": "2026-12-30T14:38:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:37:52.772+09:00",
+          "label": "before",
+          "sheet": false,
+          "lightSamples": 8,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T14:37:52.009+09:00",
+          "frameEnd": "2026-12-30T14:37:52.752+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:38:02.111+09:00",
+          "label": "notified",
+          "sheet": true,
+          "lightSamples": 4712,
+          "buttonSamples": 1335,
+          "frameStart": "2026-12-30T14:38:01.503+09:00",
+          "frameEnd": "2026-12-30T14:38:02.092+09:00"
+        },
+        {
+          "step": "unread",
+          "observed": "2026-12-30T14:38:02.812+09:00",
+          "itemId": 1,
+          "alertId": 1000000001,
+          "scheduled": "2026-12-30T14:38:00",
+          "at": "2026-12-30T15:08"
+        }
+      ],
+      "frames": {
+        "before": "113c34f5d30daa6d9d14b1a517949b1d2964ae758eccacee4075bcf5aea2abeb",
+        "notified": "1c7c4210ad7435593dcef098b7881566256b1b08e37478c407290a6f1f9c62e7"
+      },
+      "logSha256": "d1c9a6e4ebc12d8032a829b5eb3b68a0e8e7e7e9790be1d58c9fefdd895c2678",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    },
+    {
+      "phase": "dismiss",
+      "started": "2026-12-30T14:38:24.559152+09:00",
+      "finished": "2026-12-30T14:40:11.984907+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:39:35.534+09:00",
+          "phase": "dismiss",
+          "due": "2026-12-30T14:38:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:08:00+09:00"
+        },
+        {
+          "step": "unread",
+          "observed": "2026-12-30T14:39:35.635+09:00",
+          "itemId": 1,
+          "alertId": 1000000001,
+          "scheduled": "2026-12-30T14:38:00",
+          "at": "2026-12-30T15:08"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:39:36.413+09:00",
+          "label": "reopened",
+          "sheet": true,
+          "lightSamples": 4712,
+          "buttonSamples": 1335,
+          "frameStart": "2026-12-30T14:39:35.705+09:00",
+          "frameEnd": "2026-12-30T14:39:36.394+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:39:57.473+09:00",
+          "label": "dismissed",
+          "sheet": false,
+          "lightSamples": 10,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T14:39:56.823+09:00",
+          "frameEnd": "2026-12-30T14:39:57.457+09:00"
+        },
+        {
+          "step": "acknowledged",
+          "observed": "2026-12-30T14:40:05.667+09:00",
+          "itemId": 1,
+          "alertId": 1000000001
+        }
+      ],
+      "frames": {
+        "reopened": "6bc00e037fd77491e7635b5a8b6c595a5979d820210935a5af254c61f97ff021",
+        "dismissed": "b45647026df522879b872e63ed83a48483978b31baa1318f5a0a7e99b5eba996"
+      },
+      "logSha256": "8a1057375eb96b49f711831343af8b16c5ec6671515a55acd2872a181617144a",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    },
+    {
+      "phase": "check",
+      "started": "2026-12-30T14:40:12.018415+09:00",
+      "finished": "2026-12-30T14:41:34.735871+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T14:41:18.288+09:00",
+          "phase": "check",
+          "due": "2026-12-30T14:38:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T15:08:00+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T14:41:19.067+09:00",
+          "label": "final",
+          "sheet": false,
+          "lightSamples": 8,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T14:41:18.380+09:00",
+          "frameEnd": "2026-12-30T14:41:19.047+09:00"
+        },
+        {
+          "step": "complete",
+          "observed": "2026-12-30T14:41:26.085+09:00",
+          "itemId": 1,
+          "remaining": 0
+        }
+      ],
+      "frames": {
+        "final": "275f1178c7893f7c9055dfeeca293ba68791615c0b8de07a257f9ee45254f930"
+      },
+      "logSha256": "9d24f28ca5a19b29d50540c6cfe6eeddadc3a1c229a5275aabea732f89aab257",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    }
+  ],
+  "virtualHardware": true,
+  "network": false,
+  "lastNegativeFrame": -7.248,
+  "firstPositiveFrame": 2.092
+}

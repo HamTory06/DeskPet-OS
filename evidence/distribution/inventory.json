@@ -1,0 +1,77 @@
+{
+ "copyrightTexts": 451,
+ "distinctSourceFiles": 2126,
+ "indexes": [
+  {
+   "channel": "debian-trixie-security",
+   "inReleaseSha256": "2b234f4e3e53f8e9bacdd4eea57c6b8bd5c00cf80e35c84ad951482c70a21a02",
+   "indexSha256": "b89e2b6375a34d1430ca6aca5baab1edc0a185f3b4163c70862dc74dc9b46fb6",
+   "path": "main/source/Sources.xz"
+  },
+  {
+   "channel": "debian-trixie-updates",
+   "inReleaseSha256": "92d3965d1ce9dd7cc08af8ddd7ecea516b129e9b674c258aa389777f16b19410",
+   "indexSha256": "810077786dba4b427b1f8aa18a6a3e72cf3e4226cd1c52dea02e91de020bdf50",
+   "path": "main/source/Sources.xz"
+  },
+  {
+   "channel": "debian-trixie",
+   "inReleaseSha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+   "indexSha256": "b449439c113900c8607c1005f7a1ec0704d0f3b7376ba312b2150c79e4e4e06c",
+   "path": "main/source/Sources.xz"
+  },
+  {
+   "channel": "raspberrypi-trixie",
+   "inReleaseSha256": "c762a9afdca3636a38f7a25e365405898fe204c85c4ab7fea28cdb142a445ff3",
+   "indexSha256": "51ade53284857ff261d700b072e6e752ebe566ec2e4fa842f8abb229a3932259",
+   "path": "main/source/Sources.gz"
+  },
+  {
+   "channel": "ubuntu-noble-security",
+   "inReleaseSha256": "5fde1b8b8a9352494cb8abec2bd333ad4502a9ec65dbd1ee17f7318a0205929a",
+   "indexSha256": "b9593d3e465aa0f6a9b87627f0131544f1d62e79634ac490984951d579d51c69",
+   "path": "main/source/Sources.xz"
+  },
+  {
+   "channel": "ubuntu-noble-updates",
+   "inReleaseSha256": "0263266d1d1de6f341472637dbed5d25e92072294eac4f02c7e2a686579bdae0",
+   "indexSha256": "57dcf5245cd6dbf9d6ca5f60f92b90226f53e34cc2883cc57c6f2a70ce77d99e",
+   "path": "main/source/Sources.xz"
+  },
+  {
+   "channel": "ubuntu-noble",
+   "inReleaseSha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+   "indexSha256": "4f8e45d8f84dd2a6b7ce87695c70336114b9e96e6fd6db066c115f758e39308e",
+   "path": "main/source/Sources.xz"
+  }
+ ],
+ "installed": 712,
+ "packageReferences": 861,
+ "signedIndexes": 7,
+ "sourceArchiveExceptions": [
+  {
+   "package": "rpi-connect-lite",
+   "reason": "Not listed in signed Sources indexes. Package copyright and license terms included.",
+   "version": "2.16.0"
+  }
+ ],
+ "sourceArchives": [
+  {
+   "bytes": 1777634454,
+   "files": 1859,
+   "name": "DeskPet-OS-1.0-sources-debian.zip",
+   "sha256": "4f2e12f735d24ba278b170e0132084f8cdbd2e119e5539a57553c4cb9a54ce55"
+  },
+  {
+   "bytes": 1096832169,
+   "files": 277,
+   "name": "DeskPet-OS-1.0-sources-pi-ubuntu.zip",
+   "sha256": "d6cef801253bdee20ee713fafe2e538d4e1aaf2a9fed224622b7ce69ed8dd967"
+  }
+ ],
+ "sourceCount": 689,
+ "supported": [
+  "1.0.3",
+  "1.0.4"
+ ]
+}

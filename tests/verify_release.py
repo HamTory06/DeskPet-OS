@@ -111,6 +111,59 @@ def validate_manifest(root,downloads,expand):
     return entry
 
 
+def verify_sources(root, downloads):
+    """Compare archived source members and legal notices with the published inventory."""
+    notices_name=N+"-notices.zip"
+    with zipfile.ZipFile(root/notices_name) as notes:
+        packages=json.loads(notes.read("notice-map.json"))
+        sources=json.loads(notes.read("source-map.json"))
+        extra=json.loads(notes.read("built-using.json"))
+        manifest=json.loads(notes.read("inventory.json"))
+        require(manifest["signedIndexes"]==7 and manifest["sourceCount"]==len(sources)==689, "Source inventory")
+        require(len(packages)==861 and sum(r["scope"]=="operating-system" for r in packages)==712,
+                "Unexpected installed or build package list")
+        needed={(r["source"],r["sourceVersion"]) for r in packages}
+        for values in extra.values():
+            for value in values:
+                needed.update(re.findall(r"([a-z0-9.+-]+) \(= ([^\)]+)\)",value))
+        available={(s["name"],s["version"]) for s in sources}
+        require(available < needed and needed-available=={("rpi-connect-lite","2.16.0")},
+                "Unexpected exceptions to source coverage")
+        refs=set()
+        for package in packages:
+            refs.update([package["copyrightSha256"]] if "copyrightSha256" in package else package["copyrightTexts"])
+        for sha in refs:
+            with notes.open("copyright/"+sha+".txt") as f:
+                require(digest(f)==sha, "Bad license document")
+        internal=notes.read("SHA256SUMS").decode("utf8").splitlines()
+        require(len(internal)+1==len(notes.namelist()),"Incomplete notices")
+        for line in internal:
+            sha,name=line.split("  ",1)
+            safe(name)
+            with notes.open(name) as f:
+                require(digest(f)==sha, "Notice archive checksum mismatch")
+    objects=set()
+    for record in manifest["sourceArchives"]:
+        name=record["name"]
+        require(name in (N+"-sources-debian.zip", N+"-sources-pi-ubuntu.zip") and
+                downloads[name]==record["sha256"], "Wrong source archive")
+        inputs={f["member"]:f for s in sources if s["asset"]==name for f in s["files"]}
+        with zipfile.ZipFile(root/name) as bundle:
+            require(len(bundle.namelist())==len(inputs)+1==record["files"] and
+                    set(bundle.namelist())==set(inputs)|{"SHA256SUMS"}, "Unexpected source files")
+            totals=bundle.read("SHA256SUMS").decode("utf8").splitlines()
+            require(len(totals)==len(inputs) and set(totals)=={v["sha256"]+"  "+k for k,v in inputs.items()},
+                    "Source inventory checksum difference")
+            for member,item in inputs.items():
+                safe(member)
+                require(bundle.getinfo(member).file_size==item["size"],"Source file size")
+                with bundle.open(member) as f:
+                    require(digest(f)==item["sha256"], "Wrong source member")
+                objects.add(item["sha256"])
+    require(len(objects)==2126,"Unexpected number of distinct source inputs")
+    print("Verified",len(sources),"source packages and",len(refs),"distinct copyright records")
+
+
 def same_files(label, actual, expected):
     """Require every expected byte digest. Additional generated files are checked separately."""
     require(bool(expected), "Empty comparison: "+label)
@@ -125,6 +178,7 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
     expected_names.update(("DeskPet-Simulator.zip","DeskPet-VM-Windows.zip","New-LocalManifest.ps1",
                            "Verify-Release.ps1","DeskPet-OpenBot-1.0-win-x64.zip",
                            "DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz"))
+    expected_names.update(N+suffix for suffix in ("-notices.zip","-sources-debian.zip","-sources-pi-ubuntu.zip"))
     require(set(downloads)==expected_names, "Unexpected release index membership")
     require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.4 "),
             "Wrong Imager release")
@@ -183,6 +237,7 @@ def run(root,strict=False,expand=False,assets_only=False):
     root=Path(root).resolve()
     downloads=index(root,"SHA256SUMS")
     entry=validate_manifest(root,downloads,expand)
+    verify_sources(root,downloads)
     source=members(root/(N+"-source.zip"),N+"-source")
     builder=members(root/(N+"-builder.zip"),N+"-builder")
     installer=members(root/(N+"-install.tar.gz"),N+"-install")

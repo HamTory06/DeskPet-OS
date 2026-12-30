@@ -59,7 +59,7 @@ def chat(text):
     raise RuntimeError("planner response missing")
 
 
-def frame(label, expected):
+def frame(label, expected, defer=False):
     uid = pwd.getpwnam("deskpet-display").pw_uid
     cmd = ["runuser", "-u", "deskpet-display", "--", "env", "XDG_RUNTIME_DIR=/run/user/" + str(uid),
            "WAYLAND_DISPLAY=wayland-0", "grim"]
@@ -84,6 +84,12 @@ def frame(label, expected):
     emit("frame", label=label, sheet=visible, lightSamples=light, buttonSamples=blue,
          frameStart=start, frameEnd=read)
     png = subprocess.check_output(cmd + ["-"])
+    if defer:
+        return dt.datetime.fromisoformat(read), png
+    send_frame(label, png)
+
+
+def send_frame(label, png):
     print("DAY_FRAME_BEGIN " + label, flush=True)
     print(base64.b64encode(png).decode("ascii"), flush=True)
     print("DAY_FRAME_END", flush=True)
@@ -153,11 +159,16 @@ def test():
         emit("waiting", itemId=item["id"], revision=item["rev"], scheduled=item["notify_at"])
         # No planner or state request until the framebuffer itself has shown the alert.
         time.sleep(max(0, (due-now()).total_seconds()-8))
-        frame("before", False)
-        need(now() < due, "baseline capture late")
+        # Hold both PNGs in memory until the timed observation has finished.
+        # Console transmission can be slower than the interval to the deadline.
+        baseline, before = frame("before", False, defer=True)
+        need(baseline < due, "baseline capture late")
         time.sleep(max(0, (due-now()).total_seconds()+1.5))
-        frame("notified", True)
+        measured, after = frame("notified", True, defer=True)
+        need(measured >= due, "observation before the requested time")
         reminder(state(), due)
+        send_frame("before", before)
+        send_frame("notified", after)
     elif mode == "dismiss":
         alert_id = reminder(s, due)
         frame("reopened", True)

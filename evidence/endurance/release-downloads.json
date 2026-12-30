@@ -1,0 +1,133 @@
+{
+  "private": true,
+  "commit": "3b384b34c34422544d9b698a32fec1d8197c588e",
+  "published": true,
+  "started_utc": "2026-12-28T18:17:05+00:00",
+  "finished_utc": "2026-12-28T18:21:25+00:00",
+  "total_bytes": 3678036543,
+  "file_count": 15,
+  "files": [
+    {
+      "name": "DeskPet-OS-1.0-arm64.img.xz",
+      "downloaded_bytes": 1442687264,
+      "sha256": "853e73f3fa2bb04145737acecc0874600302ea338600635923b486c2224c0b7c",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 184.65
+    },
+    {
+      "name": "DeskPet-OS-1.0-builder-offline.zip",
+      "downloaded_bytes": 1383394034,
+      "sha256": "22377a2783d52901e9acd107d55234581f2d889db4dc2b2bdf4a79dbfde85326",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 181.46
+    },
+    {
+      "name": "DeskPet-Model-1.0-linux-arm64.tar.gz",
+      "downloaded_bytes": 617128855,
+      "sha256": "fa31a8b4e0a5c731f0e4e1d460a9c1d441b6aa1d0603aeb21cae53b7b0e82f3c",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 76.43
+    },
+    {
+      "name": "DeskPet-VM-Windows.zip",
+      "downloaded_bytes": 117687785,
+      "sha256": "292974604d3afc68d5c5f67814c247e1de86515554b46d6e4f313c3d6a8892bd",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 15.16
+    },
+    {
+      "name": "DeskPet-OpenBot-1.0-win-x64.zip",
+      "downloaded_bytes": 35940107,
+      "sha256": "a3f05db886abad7d6a0ffe7dee1830999b94fa929d820a418efcf9481f6b9e19",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 4.43
+    },
+    {
+      "name": "DeskPet-OpenBot-1.0-linux-arm64.tar.xz",
+      "downloaded_bytes": 30952320,
+      "sha256": "0db4aadd1a4dc7790d32d5186c4c4de632365cf59d46ee55ff695f3b3e6747fa",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 4.96
+    },
+    {
+      "name": "DeskPet-OS-1.0-source.zip",
+      "downloaded_bytes": 21304487,
+      "sha256": "62c0b8aacc0a3e27ec6ea0dc3f4a66875455c4bc5b5f9709f79046e29e98cf56",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 3.64
+    },
+    {
+      "name": "DeskPet-OS-1.0-builder.zip",
+      "downloaded_bytes": 14558164,
+      "sha256": "fc1b8d9cfff472e59c3fbf7c234abc4ec2ec1f16964bbdcb2fe39b26623072b1",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 2.75
+    },
+    {
+      "name": "DeskPet-OS-1.0-install.tar.gz",
+      "downloaded_bytes": 8463852,
+      "sha256": "94f72c254f8fd5067331d7428f77ebc18e795bb22c8f4edf2745b55fc96c9c35",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 2.23
+    },
+    {
+      "name": "DeskPet-Simulator.zip",
+      "downloaded_bytes": 5915407,
+      "sha256": "90befba540d64651928463dbde0a2044c07c6ff61f78e6024b45cc5d6988d2c6",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.92
+    },
+    {
+      "name": "SHA256SUMS",
+      "downloaded_bytes": 1334,
+      "sha256": "087a68f807bbe6afb164b593656210e736aa76ce765ea436d512aadea5cc16a9",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.97
+    },
+    {
+      "name": "New-LocalManifest.ps1",
+      "downloaded_bytes": 1088,
+      "sha256": "fdba6f2f23322ffd08fe453c2547cebec13c5692138b6b28ef55d733c02e206f",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.67
+    },
+    {
+      "name": "DeskPet-OS-1.0.rpi-imager-manifest",
+      "downloaded_bytes": 924,
+      "sha256": "9d9a5e6a298dd65da0c7500b86a11947d11cfe12db50c4eb00cb396cf855a9e6",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.6
+    },
+    {
+      "name": "Verify-Release.ps1",
+      "downloaded_bytes": 828,
+      "sha256": "a29806176364c21981e8c9c563a2e2c8a228d4f807355673601191878fe3973a",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.65
+    },
+    {
+      "name": "DeskPet-OS-1.0-arm64.img.xz.sha256",
+      "downloaded_bytes": 94,
+      "sha256": "90a0eb2b94b3a49494f20f92d103bffaae1a6e7c26d73db18308006a354112a3",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.62
+    }
+  ],
+  "release_tag": "v1.0.2",
+  "scope": "Primary downloads checked before the separate verification supplement"
+}

@@ -92,3 +92,5 @@ PC 실행 파일과 ARM64 가상 부팅으로 시험했습니다. 실제 Pi 보�
 [시스템 구조](ARCHITECTURE.md) · [실행 구성](NATIVE.md) · [빌더](builder/README.md) · [권한과 보관](docs/SECURITY.md) · [업데이트와 복귀](docs/OTA.md) · [개발 기록](PROGRESS.md) · [고지](NOTICE.md)
 
 배포 파일 전체를 받은 경우 `SHA256SUMS`와 `Verify-Release.ps1`을 같은 폴더에 놓고 `.\Verify-Release.ps1`로 확인할 수 있습니다. 로컬 전체 배포 폴더는 `.\Verify-Release.ps1 -All`로 압축을 푼 모든 파일과 캐시까지 추가 검사합니다.
+
+[이전 1.0.2의 장시간 시험과 다운로드 검사](docs/ENDURANCE.md)도 확인할 수 있습니다.

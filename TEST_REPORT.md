@@ -2,6 +2,8 @@
 
 [처음 설정하기](docs/FIRST_RUN.md) · [설치 방법](README.md) · [빌더](builder/README.md) · [이전 1.0.2의 검사](https://github.com/HamTory06/DeskPet-OS/blob/2fac84a7b64346f93daf6f1d1ed635a1bc652f51/TEST_REPORT.md)
 
+[이전 1.0.2의 장시간 시험](docs/ENDURANCE.md)
+
 ## 판정과 범위
 
 Raspberry Pi Imager로 기록할 수 있는 ARM64 이미지와 Windows x64 시뮬레이터를 만들었습니다. 아래의 1.0.3 결과는 Windows와 가상 ARM64에서 측정했습니다. 실제 microSD 쓰기와 실물 보드 부팅, 기구 간섭, 부품 호환성과 음향은 확인이 남아 있습니다.

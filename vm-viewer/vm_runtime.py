@@ -123,8 +123,8 @@ def dimensions(value):
     if not m:
         raise ValueError("해상도는 1280x720처럼 정수 두 개로 입력하세요.")
     width,height=map(int,m.groups())
-    if not (320<=width<=4096 and 240<=height<=4096 and width*height<=4096*2160):
-        raise ValueError("해상도 범위를 확인하세요. 가로 320~4096, 세로 240~4096, 최대 8,847,360픽셀입니다.")
+    if not (320<=width<=5120 and 240<=height<=5120 and width*height<=4096*2160):
+        raise ValueError("해상도 범위를 확인하세요. 가로 320~5120, 세로 240~5120, 최대 8,847,360픽셀입니다.")
     return width,height
 
 
@@ -156,7 +156,7 @@ def boot(work, base, *, hidden=False, memory=2048,resolution=DEFAULT_DISPLAY,ful
     flags += f"quiet splash plymouth.ignore-serial-consoles deskpet.viewport={width}x{height}"
     args = [
         "qemu-system-aarch64", "-machine", "virt,gic-version=3", "-cpu", "cortex-a76",
-        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.3 - Momo (Rust)",
+        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.4 - Momo (Rust)",
         "-nodefaults", "-no-user-config", "-nic", "none", "-audiodev", "none,id=silent",
         "-monitor", "none", "-serial", "file:console.log", "-L", str(work/"environment/usr/share/qemu"),
         "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",

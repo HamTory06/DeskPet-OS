@@ -1,0 +1,92 @@
+{
+  "version": "1.0.4",
+  "momoSha256": "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9",
+  "rawSha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "viewerZipSha256": "316960603245d34b6d8e2adce491cccc6a3b1804e734766e220eddc669d699eb",
+  "network": "loopback only",
+  "usesPhysicalDevices": false,
+  "tests": [
+    {
+      "resolution": "5120x1440",
+      "firstFrame_s": 122.62,
+      "elapsed_s": 403.31,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "1dbdb3b0ac530aa924a8b4215cd2b16fac3303bb6eff1c6afce5ce7bb1b38ad7"
+    },
+    {
+      "resolution": "1440x5120",
+      "firstFrame_s": 125.91,
+      "elapsed_s": 379.17,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "8f4904a27573ab05351db65eb20a42ed3fefed5962c488a9b89c9ad12752c875"
+    },
+    {
+      "resolution": "800x480",
+      "firstFrame_s": 85.75,
+      "elapsed_s": 244.27,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "503d16e8543473a5a9b32cb75f69748a9edb233f83c4a2579d07eadf17ee97fa"
+    },
+    {
+      "resolution": "1280x720",
+      "firstFrame_s": 84.67,
+      "elapsed_s": 233.91,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "f975d5b11c5ed895d822f23d37a77489571a85ada8e87e1397ecaca749289fc2"
+    },
+    {
+      "resolution": "1024x768",
+      "firstFrame_s": 89.64,
+      "elapsed_s": 250.28,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "af6cf80ae0ea74aeb30b8c239ee07295312a1dac91c4d5d229abd409c397a92b"
+    },
+    {
+      "resolution": "720x1280",
+      "firstFrame_s": 82.43,
+      "elapsed_s": 259.59,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "85f6c32f04579f9be7152aad012f4320bfb614fea58e0588ab81c214b1732ea8"
+    },
+    {
+      "resolution": "2560x1080",
+      "firstFrame_s": 92.83,
+      "elapsed_s": 290.87,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "509fb765365ac79d526989774fda9c78f258fcb925788932d2b98b47e643c8ff"
+    },
+    {
+      "resolution": "480x800",
+      "firstFrame_s": 82.34,
+      "elapsed_s": 241.39,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "76741bf6a8931538a15a28009c44e027c87645422ccd95b73c233e3b827685bb"
+    }
+  ],
+  "testedBeforeManualChange": "8217d1a5fba37dfc665e7fad49c317fd170b3892dc52b3ba6d04eeeb84430aa2",
+  "manualOnlyChange": "Corrected unit test count to 30 in docs/AGENT.md. All other 62 files identical."
+}

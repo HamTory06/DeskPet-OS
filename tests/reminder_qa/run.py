@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE.parents[1] / "builder"))
 import build
 import vm
 
-IMAGE = "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b"
+IMAGE = "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e"
 KST = dt.timezone(dt.timedelta(hours=9))
 FRAMES = {"create": [], "watch": ["before", "notified"], "dismiss": ["reopened", "dismissed"], "check": ["final"]}
 
@@ -95,7 +95,7 @@ def phase(args, name, due, work, folder, files, previous=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--work", type=Path, required=True, help="1.0.3 builder folder with pi.img and kernel")
+    p.add_argument("--work", type=Path, required=True, help="1.0.4 builder folder with pi.img and kernel")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--practice", action="store_true", help="use an appointment due in about seven minutes")
     p.add_argument("step", choices=("create", "watch"))
@@ -104,7 +104,7 @@ def main():
     base = a.work.resolve(strict=True)
     source = base / "pi.img"
     need(os.getuid() != 0 and source.is_file() and not source.is_symlink(), "expect an ordinary user and image")
-    need(source.stat().st_size == 4831838208 and build.sha(source) == IMAGE, "expected 1.0.3 image")
+    need(source.stat().st_size == 4831838208 and build.sha(source) == IMAGE, "expected 1.0.4 image")
     build.verify_layout(source)
     need(not a.out.is_symlink(), "output path")
     dest = a.out.resolve()

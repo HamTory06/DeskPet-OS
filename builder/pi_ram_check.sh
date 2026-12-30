@@ -34,7 +34,7 @@ for _ in range(110):
     time.sleep(1)
 else:raise RuntimeError("No panel under Pi kernel")
 s=c.request("state")
-assert s["version"]=="1.0.3" and s["native"]=="rust" and not s["setup"] and not s["simulator"] and not s["voice"]
+assert s["version"]=="1.0.4" and s["native"]=="rust" and not s["setup"] and not s["simulator"] and not s["voice"]
 assert "budget" not in s and s["notebookAvailable"] and not s["items"]
 item=c.request("action",dict(action="planner",name="desk_add",arguments={"title":"커널 시험","kind":"note"}))
 assert item["ok"] and c.request("state")["items"]==[item["item"]]

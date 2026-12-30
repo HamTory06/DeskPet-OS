@@ -131,7 +131,7 @@ def runtime_files():
             h=fd.read(20)
         if h[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(h[18:20],"little")!=183:
             raise ValueError("ARM64 executable required: "+name)
-    if files["payload/VERSION"].read_text().strip()!="1.0.3":
+    if files["payload/VERSION"].read_text().strip()!="1.0.4":
         raise ValueError("Wrong Rust payload")
     return files
 
@@ -198,9 +198,9 @@ def manifest(xz, extract_hash, size):
     match = re.match(r"^file:///mnt/([a-z])/(.*)$", url)
     if match and "microsoft" in os.uname().release.lower():
         url = "file:///" + match[1].upper() + ":/" + match[2]
-    entry = dict(name="DeskPet OS 1.0", description="Momo 1.0.3 • DSI / HDMI • 한국어 / EN / 日本語 / 简体中文",
+    entry = dict(name="DeskPet OS 1.0", description="Momo 1.0.4 • DSI / HDMI • 한국어 / EN / 日本語 / 简体中文",
                  url=url, icon="icons/cat_home_automation.png", devices=["pi5-64bit"], init_format="cloudinit-rpi",
-                 release_date="2026-12-28", image_download_sha256=sha(xz),
+                 release_date="2026-12-30", image_download_sha256=sha(xz),
                  image_download_size=xz.stat().st_size, extract_size=size,
                  extract_sha256=extract_hash)
     device = dict(name="Raspberry Pi 5", tags=["pi5-64bit"], description="DeskPet R3.3",

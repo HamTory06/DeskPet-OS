@@ -41,7 +41,7 @@ def action(operation, **params):
 def state():
     s = client.request("state")
     cfg = s["config"]
-    need(s["native"] == "rust" and s["version"] == "1.0.3" and not s["simulator"], "app identity")
+    need(s["native"] == "rust" and s["version"] == "1.0.4" and not s["simulator"], "app identity")
     need(not any((s["online"], s["voice"], s["cameraActive"], cfg["camera"], cfg["mic"], cfg["share"])),
          "expected an offline synthetic notebook")
     need(s["notebookAvailable"] and not s.get("pending"), "planner not ready")

@@ -1,0 +1,584 @@
+{
+  "referenceSha256": "6e9ad6c55056d32199aeb2f1f6344229474967e2b9a0ae5a4119adc8266ed8e5",
+  "independentSha256": "d710e2037b2bbcf6496cfe52837b0554f376b94fd91eadc911bcbc669d86c4f5",
+  "scope": "Independent static renders at Windows desktop and client sizes measured during the lab. Synthetic screens only.",
+  "equalPng": 96,
+  "results": [
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "welcome",
+      "sha256": "fbae7ffe91ab59eb3e22a5f7bff28580646bce1bf5b27f02ac6071003e8cc882"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "settings",
+      "sha256": "bf6f438c38c56183aac477990c3ed4fb6fd67df8c22ef442cf852c5013ddfa4b"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "aspect",
+      "sha256": "60a168d6d91833e9fff1f9025cd768a8db856ba3f82b152524456041fa8787e2"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "keyboard",
+      "sha256": "b6ca3e258161633ba950a2fa89b3de89869a9df8ddcd47dfa3d4736baf0e44a3"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "local-chat",
+      "sha256": "784418279404ae04b099f54ddc1605ad22563f0778faa17ad41f4da05a9e3c88"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ko",
+      "screen": "touch",
+      "sha256": "4a51aeb7add3236f551f501188030483bced03562d3fc40244af7959eace1fbd"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "welcome",
+      "sha256": "b5d28ec20afeaf0754d9e2d2858e2d9fc2a81bbc329cff397dbbec53a442dc80"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "settings",
+      "sha256": "08bae695b2e635a31cd552ae9c799f296ceef45ad884cde3cc1312e3ca4bcc13"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "aspect",
+      "sha256": "46ad0bd622977f3a645338beb02d829553219dbf5cd6c6ca3bf026faf4501e48"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "keyboard",
+      "sha256": "bb862534ec5a54d2957a9e67b14fed55b058675296dd01f1fd11ca7475703724"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "local-chat",
+      "sha256": "0fc5825b6dc2f5beb088ff69701aaa146c360d0ff4da0249a3b4697133459d9e"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "en",
+      "screen": "touch",
+      "sha256": "b31999cc0b8511ee480be9e636fdc4a7b4e1f9aa3e29361ece494e75587c8162"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "welcome",
+      "sha256": "e91641064a99c939b4aac6c1851d8464d493a5a0a714e5313b8ad4766fe0d8fa"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "settings",
+      "sha256": "3b7b86c292e0bc7a493e7b6cb7f0e6b81b81713f91b2fad64b023ab2f9cb834a"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "aspect",
+      "sha256": "45e71f703ec41e00cc4d1d678c1d70655462a1ae89cb74d3e715e4a3f03bb2e3"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "keyboard",
+      "sha256": "d3f70783b6c2582431fb916c71a73eed6702f40db26314b2691983efa89da402"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "local-chat",
+      "sha256": "fa8fc5e3a88364e172041b8bf35464778cd47b87f999e29bb5f460d85c52820b"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "ja",
+      "screen": "touch",
+      "sha256": "890705c820764bb3c70be4642ab07c9934bb372e247b6f52e46e84a7f728014f"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "welcome",
+      "sha256": "eabb6af0e702c621351ef19b355b7088a5fae1ca7416ebcfe1b02216b76d135e"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "settings",
+      "sha256": "9f6da421f4a4dff4de32ecafb1cb02a275be30ae6e326c1e82b0ad4b01d9eed8"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "aspect",
+      "sha256": "7aa392f55b0fcfc27348b63e5b324f664578513ff385e124b7448b430dd8af5f"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "keyboard",
+      "sha256": "618adef093c4353f0ccb415af0fdf796366e5d6b4de0526c93cc3242de8fbaa5"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "local-chat",
+      "sha256": "479a2f9cb4092aebe17fdb179906674b170218be511d20c958e4c6db3dc03429"
+    },
+    {
+      "mode": "1004x1873",
+      "language": "zh-CN",
+      "screen": "touch",
+      "sha256": "c3fcd745919a574910c171fe525b861e4bdb31589cee216152c91afadc0f0dc0"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "welcome",
+      "sha256": "b1a795b4222f7f2856c895c4e5e0e54163a25f4b37599899ea1677e5126d61d2"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "settings",
+      "sha256": "12a00f0af9a2393b07d92b00cdfd5e70bc95071394b06a237f33cca2fdfc5ecd"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "aspect",
+      "sha256": "a0165a330f029dcfa1f9a8b3d9b7144aa38a12de64fea092e834fc39802a1bb5"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "keyboard",
+      "sha256": "f8cac8e6aee6979c5250ce6089c247fa0647400762cf6cb624b1664d3b802fa0"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "local-chat",
+      "sha256": "aa1be23e0d50ad50eedaf19b3c906f1c244ee26d48efdb8616a931f57bcbac30"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ko",
+      "screen": "touch",
+      "sha256": "ebbe62eeb23377d888cb77901168bbf79e1bd556d930001d9ee54a69646c036e"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "welcome",
+      "sha256": "143b3cf2f960c10e47091bd943bb51133a3db999d0ae044e346bd90d58bfb9a9"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "settings",
+      "sha256": "82b756d0be1e3455910d39cc345bc167f9cb612085a7f04fa5d659916193dd05"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "aspect",
+      "sha256": "737a2b08243b6ba52e941f331acae4467504bd89ccc80d35bb433f579240c4fa"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "keyboard",
+      "sha256": "ee9e24dff96ab7d75b8c8c7205367e943280160a3f711b217253d23de16262ac"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "local-chat",
+      "sha256": "51d72b8545a9817b6ece8f75bccbd0c438195be9715190dc27ef8276427e3c0d"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "en",
+      "screen": "touch",
+      "sha256": "46b05990e7e6b7da4e5e7038414d949f63f5391cb59dd89233180bce4fde7b4d"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "welcome",
+      "sha256": "68f82aa4254b1fd980eefd256f736a534c6f05273b59641723c14a07f8233904"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "settings",
+      "sha256": "b9ea6dcf59eee7c7f86f1102dc285f413ffc454b026aafafb7d1d14a14fe30f9"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "aspect",
+      "sha256": "08868b616a254f00602061da63f2902aa41cc39a319b6887587451d44c0075f1"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "keyboard",
+      "sha256": "453de7c01e5b5f361e842273a2d4def074354fb2cc2a99f115159e51bc03fde7"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "local-chat",
+      "sha256": "45bfc13658048d39709d96bb79f989c98db7fe71ebfca07241fdbb935c6c095c"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "ja",
+      "screen": "touch",
+      "sha256": "b39b7e1bc8cb623f188531705c9d1cff64147b4caa42df4ba4974bc6ed1baa54"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "welcome",
+      "sha256": "0a17db1343e39e43c608885ee8fdee13bf77fca8315627ce62d822b8cfd2d612"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "settings",
+      "sha256": "170963806d63c9222abb7217b04d95b21b2280bb4e806fa380bb12a17687f3c9"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "aspect",
+      "sha256": "77aafa0aa51bfba29ba87a7f438b01f89e94937be261c0bcdf6dcfb085f3df71"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "keyboard",
+      "sha256": "2c3e903687e7d6dcf9f8418ce74fd6a7017a11c7597bd3d73481b01f7f3e6844"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "local-chat",
+      "sha256": "2e179772a7f62a6be2548555c575163d8bc2936cfd187a39cb704ff3c5c2293d"
+    },
+    {
+      "mode": "1002x1440",
+      "language": "zh-CN",
+      "screen": "touch",
+      "sha256": "e295752c4f4338c6ca10a043d5a0f3d47eb31716e980040f766321d250ada4e3"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "welcome",
+      "sha256": "1aa229cc76cf9f7350eeb2f1e0fb5980de04b642980549683c6761b6cd10f5df"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "settings",
+      "sha256": "ecec0c8477579ae91e7e5bd4685f1cac271942b9420831cb18834f1ddc734aa9"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "aspect",
+      "sha256": "1bf83d6dea2ca9b713203608af266e4fbaa5a0daff168d148b52e719ecac31a7"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "keyboard",
+      "sha256": "4bdf5b1164f0fc93789468372d9d2ed4674763e2fa40877a8209397bdf2a3780"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "local-chat",
+      "sha256": "25546821295c5b9e7f4633600183a4be4e1376f2593af54caf780ee7c08b18e5"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ko",
+      "screen": "touch",
+      "sha256": "75836a56f738358d26b95971e637f78f3e0e1bdfacc1a96a72f41aa09276ee65"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "welcome",
+      "sha256": "981c349e1813692e129486798be625fd8ad2efd3443b77dc59b31908aeca0df5"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "settings",
+      "sha256": "c09b13eee687312ef238c0ac1c4783d78de00c389dc59784c7e940042156bf5b"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "aspect",
+      "sha256": "7c2f3a4179c76a91b2bf8113cfaeffcde30dae60ae67c269c390caeadc712943"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "keyboard",
+      "sha256": "7cd2a4b685e94f33814c38f5be8affd387bb744f94157a97d3d6d8c814da4f97"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "local-chat",
+      "sha256": "0ef86ead1e5147ba7a6cca507098fd54b2418e86c7005ad390d1c71ff644674b"
+    },
+    {
+      "mode": "1002x768",
+      "language": "en",
+      "screen": "touch",
+      "sha256": "4bd4dfb57029049a81c5898e7b9989ef14ee510beb1cc6c0fa65d222fada5cfd"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "welcome",
+      "sha256": "9da9f2ddd1af68bf7866683c29140620f04d1e4f2aa51c3d5daa23bc16b8b534"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "settings",
+      "sha256": "b98d8ad503d528f6612f8e389a9e7f236463f42e296581b39ccabf445d091f5a"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "aspect",
+      "sha256": "1f10415864b3b69c4998921ab6db1126119041b16f2c5391b4ba69b7edd42e43"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "keyboard",
+      "sha256": "d9b872507fec3d5791e471db16a30ce7ddbd53e760f639b44cd084e57baf6eb2"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "local-chat",
+      "sha256": "1cce92307506f4777398e84bfc849557b6439779125a10b3a972864bf7307c2c"
+    },
+    {
+      "mode": "1002x768",
+      "language": "ja",
+      "screen": "touch",
+      "sha256": "5586cc956d738d80304214811c38694ffa36f7d83ed29026db3aa738b3c369c6"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "welcome",
+      "sha256": "332b3b394d5b58ab979d1839e1fdb6d84a1764ede8f1d42e02867818b376cdf8"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "settings",
+      "sha256": "73fb683075f726d9e78643dd3b541b32db5a339236dc250e2d73cde3d3c2f812"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "aspect",
+      "sha256": "3de619b3788b0f0031f7c07191eac25d8f72e25b01e4808e6d6180a82ec669f5"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "keyboard",
+      "sha256": "b1f5d5e775d301eaa233c2416abd8a6bf36b549a7c59b2b8c196303c4134793f"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "local-chat",
+      "sha256": "438bcfcc1f6b0f14b9cdf633936b3f4e3bb43f152a0807d2495b1e5e4ae51d0b"
+    },
+    {
+      "mode": "1002x768",
+      "language": "zh-CN",
+      "screen": "touch",
+      "sha256": "64db7ab77ca08b42d70e0e51b0c01126c6fc14ecee1469c8b5bd745b831730e7"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "welcome",
+      "sha256": "ede00c86786ed9f6a2dd0274d3a2d766da1f8f3846efdd56739f80e71b6f91a3"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "settings",
+      "sha256": "8e7aee509c17f375e5e071570b3b848e5d4d11297dda349ebae572bca9f42377"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "aspect",
+      "sha256": "9ff42d2a462dd22fdb4473f2527d9acf598e3d7fb2064e11814995bc0f4c027b"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "keyboard",
+      "sha256": "595ccd0a33447b2c48180f80ad0aab2fe85e50f929218652408072cef9d9871b"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "local-chat",
+      "sha256": "0fc61c2adedc79c7767bf82322ae62e337e29c8d9c1e680a45f5e425ab6dfd8c"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ko",
+      "screen": "touch",
+      "sha256": "146e393d377c7a8d941d342eb1b1a7ca575d3349d2beab426c9bf46c63d06a33"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "welcome",
+      "sha256": "2712e9e209dc817b9525ed50a1663e0f5f3350ca9ca036e1a64540cb8d64602c"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "settings",
+      "sha256": "70df13fbe3f6ff8af69cdbc5a704447744bdb20858f4e7095bcf284a578bd31e"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "aspect",
+      "sha256": "b82e69af734d40237dc5c870262b864873d233bec8e12b4fef52e0d3ac19279c"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "keyboard",
+      "sha256": "a99aa7167ed7d10b66a5ca47d6a48316959d4be5b8af76d06aaa2b9d8616c07f"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "local-chat",
+      "sha256": "1e97421650f5c86e1856ff545d87e1f109c2ba2cb435c999ad49d4bd486a9051"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "en",
+      "screen": "touch",
+      "sha256": "968dec350a62830e02913c7f5b11ac603f450023a9514542fc97ea93d5efd3f8"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "welcome",
+      "sha256": "f91bb5d8057ffacd0a7457411b5664dcf69c7f5bc3091e59aa048ad6b59ee7b7"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "settings",
+      "sha256": "266ec3fe7b16e4ed91671b7c9c2f29320b81d0351ba0300806115a7f55acb05b"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "aspect",
+      "sha256": "2213076580e62e581482f39324bd876e45a0afbcb4a4ca86d7948e0871c13802"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "keyboard",
+      "sha256": "8821b56face2b23d92ee4e7ed034d472a02b4de4801d8d3cceab53ebc1ca2d02"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "local-chat",
+      "sha256": "c58419d66c99eae37d84fe1d440868e77b8d1efb88caab2a8a42c332616e6d7a"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "ja",
+      "screen": "touch",
+      "sha256": "3210d2251d4e190bee85d5ba3a53fc5db0de8901eeac8d8f57eede5f6b7a4eb3"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "welcome",
+      "sha256": "b376f701f42c087a405516fa72fb81548527ce1ee26859c8dac0c0057dd60afd"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "settings",
+      "sha256": "5b79d662643ddacd73adcd3508d5ff6cb100989284d087d7250ac0fa4eb2ff70"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "aspect",
+      "sha256": "9f32b4c017f972c58144802d98554006d4d2f7f0178c7f8663614aef97deda2f"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "keyboard",
+      "sha256": "dae2e3a89aa43ee95512a45c53bb063c23e00489fc77e0095f53503f01f275ec"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "local-chat",
+      "sha256": "af1a756a13c37445dd02ede9e2871620d9429eaac397ac03560d9705d08756a8"
+    },
+    {
+      "mode": "1902x1039",
+      "language": "zh-CN",
+      "screen": "touch",
+      "sha256": "1052a44dcc69621ce4fc93dd249f6c8d0164d3ce3addbe7540940269fb756e7b"
+    }
+  ]
+}

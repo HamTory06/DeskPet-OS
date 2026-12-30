@@ -1,10 +1,10 @@
-# DeskPet OS 1.0 · Momo 1.0.3
+# DeskPet OS 1.0 · Momo 1.0.4
 
-[한국어](FIRST_RUN.md) · [English](#english) · [日本語](#日本語) · [简体中文](#简体中文) · [v1.0.3](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3)
+[한국어](FIRST_RUN.md) · [English](#english) · [日本語](#日本語) · [简体中文](#简体中文) · [v1.0.4](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.4)
 
 ## English
 
-[Welcome screen](../evidence/1.0.3/languages/en/01-localized.png) · [Chat suggestions](../evidence/1.0.3/languages/en/03-prompts.png) · [On-device AI](../evidence/1.0.3/local-ui/800x480-local-chat-en.png)
+[Welcome screen](../evidence/1.0.4/languages/en/01-localized.png) · [Chat suggestions](../evidence/1.0.4/languages/en/03-prompts.png) · [On-device AI](../evidence/1.0.4/local-ui/800x480-local-chat-en.png)
 
 **Install on a Raspberry Pi 5.** Download `DeskPet-OS-1.0-arm64.img.xz` and its `.sha256` file from the same release. Check the SHA-256 digest before writing. In [Raspberry Pi Imager](https://www.raspberrypi.com/software/), choose **Use custom** and select the XZ file. Back up the microSD card and check the target carefully. Writing erases the selected card. Verify the write, insert the card and power on. Initial storage expansion can take a while.
 
@@ -18,7 +18,7 @@ Local chat works without internet. External search needs a connection and approv
 
 ## 日本語
 
-[最初の画面](../evidence/1.0.3/languages/ja/01-localized.png) · [チャットの候補](../evidence/1.0.3/languages/ja/03-prompts.png) · [内蔵AI](../evidence/1.0.3/local-ui/800x480-local-chat-ja.png)
+[最初の画面](../evidence/1.0.4/languages/ja/01-localized.png) · [チャットの候補](../evidence/1.0.4/languages/ja/03-prompts.png) · [内蔵AI](../evidence/1.0.4/local-ui/800x480-local-chat-ja.png)
 
 **Raspberry Pi 5 にインストールする。** 同じリリースから `DeskPet-OS-1.0-arm64.img.xz` と対応する `.sha256` ファイルを入手し、SHA-256 を照合します。[Raspberry Pi Imager](https://www.raspberrypi.com/software/) でカスタムイメージを選び、XZ ファイルを指定します。書き込み先のデータはすべて消去されます。先にバックアップを取り、対象の microSD カードを確認してください。書き込みと検証が終わったらカードを本体に挿し、電源を入れます。初回は保存領域の拡張に時間がかかります。
 
@@ -32,7 +32,7 @@ Local chat works without internet. External search needs a connection and approv
 
 ## 简体中文
 
-[欢迎界面](../evidence/1.0.3/languages/zh-CN/01-localized.png) · [对话建议](../evidence/1.0.3/languages/zh-CN/03-prompts.png) · [本地 AI](../evidence/1.0.3/local-ui/800x480-local-chat-zh-CN.png)
+[欢迎界面](../evidence/1.0.4/languages/zh-CN/01-localized.png) · [对话建议](../evidence/1.0.4/languages/zh-CN/03-prompts.png) · [本地 AI](../evidence/1.0.4/local-ui/800x480-local-chat-zh-CN.png)
 
 **安装到 Raspberry Pi 5。** 在同一版本中下载 `DeskPet-OS-1.0-arm64.img.xz` 和对应的 `.sha256` 文件，核对 SHA-256。打开 [Raspberry Pi Imager](https://www.raspberrypi.com/software/)，选择自定义镜像并指定 XZ 文件。写入会清除目标卡上的所有数据。请先备份，再确认所选的 microSD 卡。写入并校验后，将卡插入设备，接通电源。首次启动时扩展存储空间需要一些时间。
 

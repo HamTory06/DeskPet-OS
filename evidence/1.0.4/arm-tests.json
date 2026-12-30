@@ -1,0 +1,95 @@
+{
+  "arch": "aarch64",
+  "kernel": "QEMU Cloud",
+  "network": "loopback only",
+  "nativeViews": 12,
+  "suites": {
+    "agent-deskpet_agent-lib": {
+      "passed": 90,
+      "ignored": 0
+    },
+    "agent-public_mcp-test": {
+      "passed": 0,
+      "ignored": 1
+    },
+    "device-deskpet-admin-bin": {
+      "passed": 1,
+      "ignored": 0
+    },
+    "device-deskpet-control-bin": {
+      "passed": 0,
+      "ignored": 0
+    },
+    "device-deskpet_device-lib": {
+      "passed": 29,
+      "ignored": 0
+    },
+    "panel-deskpet_panel-lib": {
+      "passed": 61,
+      "ignored": 0
+    },
+    "planner-deskpet_planner-lib": {
+      "passed": 40,
+      "ignored": 0
+    },
+    "providers-deskpet_providers-lib": {
+      "passed": 13,
+      "ignored": 0
+    },
+    "runtime-device_flow-test": {
+      "passed": 8,
+      "ignored": 0
+    },
+    "runtime-display-test": {
+      "passed": 10,
+      "ignored": 0
+    },
+    "runtime-momo-bin": {
+      "passed": 0,
+      "ignored": 0
+    },
+    "runtime-momo-lib": {
+      "passed": 3,
+      "ignored": 0
+    },
+    "runtime-os_agent-test": {
+      "passed": 14,
+      "ignored": 0
+    },
+    "runtime-panel_bridge-test": {
+      "passed": 8,
+      "ignored": 0
+    },
+    "system-deskpet_system-lib": {
+      "passed": 30,
+      "ignored": 0
+    },
+    "update-deskpet-update-bin": {
+      "passed": 26,
+      "ignored": 0
+    }
+  },
+  "totalPassed": 333,
+  "totalIgnored": 1,
+  "imageSha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "compared": {
+    "imageCount": 12,
+    "equalPng": 12,
+    "views": {
+      "welcome": "9f0b0842563df158f1138885e43794eee3f9a864aa569210d5e8495b08007eaa",
+      "control": "e1681e36838d597e9523d7399d8ed590e8ae62a96ade7db86c5c53a3dcd889f7",
+      "abilities": "7000d6ab777071fc9a8b0d5e4bebd671c7f68467a044cd260d5208458a0f3bb1",
+      "settings": "a28a6c6ef8f443d173e5d9095d59b75fb56809b4716f46582d6d64948bf03d67",
+      "gateway": "0a852cd38e5190d81908abe5dc73e76135b8b8ab7c9d416ca38b9d68772b5ae3",
+      "book": "9ab51c51fcfc8fdfbc5a07a4b1e177302c4480c53ad6b67a534d6f859785042f",
+      "ai-local": "2a43377cb4616e92af65859ebf50179b780fd62eb2a05c6b95260ab1c73196c2",
+      "ai-openbot": "0a472e1d7cafc4011c38e23ea7969832b14a0f78108541b8efaaef9caa3e623b",
+      "local-home": "84a190e347ee07da5a52e1a688c3e8ab26e5c97fc65f17a7b82106ae3aa7aa74",
+      "local-chat": "82ba39fccc7f15a20fb3e7946841109ac0d8fb4c3b24a022a672473c3688aabe",
+      "local-wait": "dd934d1a844ee07915eb9f01e12b728883370feef1b81e0294db99ad8325b0d8",
+      "system": "9badc4c3b7f59700b210bcf0764b89f06cde8819bef2f4117feeee5c5bedd8a0"
+    },
+    "version": "1.0.4",
+    "binary": "13eadad3a2c51bf82180ad17e4cde9badc42d16ce50fe0e3b989133cfb95d0b1"
+  }
+}

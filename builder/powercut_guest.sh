@@ -29,10 +29,10 @@ PY
     cd /run/transition
     openssl genpkey -algorithm ED25519 -out temporary.key
     openssl pkey -in temporary.key -pubout -out /etc/deskpet/update-public.pem
-    cp -a /opt/deskpet/releases/1.0.3 next
+    cp -a /opt/deskpet/releases/1.0.4 next
     install -m 0755 /usr/local/share/deskpet-probe/next-momo next/momo
-    printf '1.0.4\n' > next/VERSION
-    "$ota" build next 1.0.4 verified.zip --key temporary.key
+    printf '1.0.5\n' > next/VERSION
+    "$ota" build next 1.0.5 verified.zip --key temporary.key
     "$ota" verify verified.zip
     # Delay only the new guest instance using volatile /run. No subsequent
     # boot can retain this override. The actual updater remains unmodified.
@@ -44,7 +44,7 @@ PY
     update_pid=$!
     switched=0
     for _ in $(seq 1 240); do
-        if [ "$(readlink /opt/deskpet/current)" = releases/1.0.4 ]; then switched=1;break;fi
+        if [ "$(readlink /opt/deskpet/current)" = releases/1.0.5 ]; then switched=1;break;fi
         kill -0 "$update_pid" || exit 13
         sleep .15
     done
@@ -53,7 +53,7 @@ PY
 import json
 from pathlib import Path
 j=json.loads(Path("/opt/deskpet/.ota/state.json").read_text())
-assert j["active"]["version"]=="1.0.3" and j["pending"]["version"]=="1.0.4"
+assert j["active"]["version"]=="1.0.4" and j["pending"]["version"]=="1.0.5"
 print("ARM_PENDING_UPDATE_AND_LINK_OK")
 PY
     runuser -u deskpet -- python3 -B -u - <<'PY'
@@ -82,17 +82,17 @@ PY
 fi
 test "$phase" = restore
 test ! -e /run/systemd/system/deskpet.service.d/qa.conf
-test "$(readlink /opt/deskpet/current)" = releases/1.0.3
+test "$(readlink /opt/deskpet/current)" = releases/1.0.4
 systemctl is-active --quiet deskpet-recover.service
 python3 -B -u - <<'PY'
 import json,subprocess,sqlite3
 from pathlib import Path
 from guest_client import Client
 state=json.loads(subprocess.check_output(["/usr/local/lib/deskpet/deskpet-update","status"]))
-assert state["active"]=="1.0.3" and state["link"]=="1.0.3" and state["pending"] is None
+assert state["active"]=="1.0.4" and state["link"]=="1.0.4" and state["pending"] is None
 c=Client()
 h=c.request("health")
-assert h["ok"] and h["native"]=="rust" and h["display"] and h["version"]=="1.0.3"
+assert h["ok"] and h["native"]=="rust" and h["display"] and h["version"]=="1.0.4"
 s=c.request("state")
 assert s["setup"] and s["config"]["volume"]==43 and s["config"]["reduceTransparency"]
 assert {r["title"] for r in s["items"]}=={"committed-memory","committed-alarm"}

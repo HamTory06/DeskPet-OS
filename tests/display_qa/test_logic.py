@@ -55,6 +55,14 @@ class Logic(unittest.TestCase):
         self.assertEqual(ratios.catalogue(raw, 0), ["720x1280", "1920x1080"])
         self.assertEqual(ratios.catalogue(raw, 270), ["1280x720", "1080x1920"])
 
+    def test_32_by_9_catalogue_excludes_large_5k_desktops(self):
+        output = {"modes": [{"width": 5120, "height": 1440, "current": True},
+                            {"width": 5120, "height": 1729},
+                            {"width": 5120, "height": 2880},
+                            {"width": 5121, "height": 1440}]}
+        self.assertEqual(ratios.catalogue(output, 0), ["5120x1440"])
+        self.assertEqual(ratios.catalogue(output, 90), ["1440x5120"])
+
     def test_read_ppm(self):
         data = b"P6\n800 480\n255\n" + bytes((19, 98, 250)) * (800 * 480)
         with patch.object(guest, "command", return_value=data), patch.object(guest, "emit"), patch.object(guest.time, "sleep"):

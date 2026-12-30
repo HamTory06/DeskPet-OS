@@ -2,7 +2,8 @@
 //! schema portable. Per-action types are enforced again on the local device.
 use crate::{
     catalog::{ACTIONS, SCREENS, SECTIONS},
-    Language, AI_PROVIDERS, BUILTIN_SEARCH, LANGUAGES, MAX_ID, MOODS,
+    Language, AI_PROVIDERS, BUILTIN_SEARCH, LANGUAGES, MAX_DISPLAY_EDGE, MAX_DISPLAY_PIXELS,
+    MAX_ID, MOODS,
 };
 use serde_json::{json, Value};
 
@@ -51,7 +52,7 @@ pub fn tools(language: &str) -> Value {
         "先通过 os_status.display 查询支持的分辨率和宽高比。displayAspect 会在符合比例的分辨率中选择最接近当前像素总数的一项，等待设备端确认。",
     ]);
     let control = format!("{control} {display}");
-    let desc=format!("{value}\n{model}\nmodel: ASCII [A-Za-z0-9][A-Za-z0-9._:/+@-]{{0,127}}, 1–128 bytes, no .. or ://\nvolume 0–100, brightness 10–100, rotation 90/270, ack 1–{MAX_ID}\ndisplayOutput: auto|dsi|hdmi, displayMode: auto|WIDTHxHEIGHT (320–4096 x 240–4096, ≤8847360 px)\ndisplayAspect: auto (displayMode=auto) | WIDTH:HEIGHT (listed, e.g. 16:9, 16:10, 9:16)\nbool: audio, alerts, mic, camera, share, reduceMotion, reduceTransparency\nlanguage: {}\nprovider: {}\nai_provider: {}\nmood: {}\nopen: {}",
+    let desc=format!("{value}\n{model}\nmodel: ASCII [A-Za-z0-9][A-Za-z0-9._:/+@-]{{0,127}}, 1–128 bytes, no .. or ://\nvolume 0–100, brightness 10–100, rotation 90/270, ack 1–{MAX_ID}\ndisplayOutput: auto|dsi|hdmi, displayMode: auto|WIDTHxHEIGHT (320–{MAX_DISPLAY_EDGE} x 240–{MAX_DISPLAY_EDGE}, ≤{MAX_DISPLAY_PIXELS} px)\ndisplayAspect: auto (displayMode=auto) | WIDTH:HEIGHT (listed, e.g. 16:9, 16:10, 9:16, 32:9, 9:32)\nbool: audio, alerts, mic, camera, share, reduceMotion, reduceTransparency\nlanguage: {}\nprovider: {}\nai_provider: {}\nmood: {}\nopen: {}",
         LANGUAGES.join(", "),BUILTIN_SEARCH.join(", "),AI_PROVIDERS.join(", "),MOODS.join(", "),screens.join(", "));
     json!([
         {"type":"function","name":"os_status","description":status,"parameters":{

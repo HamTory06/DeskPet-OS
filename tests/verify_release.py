@@ -126,20 +126,20 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
                            "Verify-Release.ps1","DeskPet-OpenBot-1.0-win-x64.zip",
                            "DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz"))
     require(set(downloads)==expected_names, "Unexpected release index membership")
-    require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.3 "),
+    require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.4 "),
             "Wrong Imager release")
     prefix=N+"-source/"
     with zipfile.ZipFile(root/(N+"-source.zip")) as package:
         def report(path):
             return json.loads(package.read(prefix+path))
-        native=report("evidence/1.0.3/native-rebuild.json")
-        audit=report("evidence/1.0.3/audit-final.json")
-        arm_tests=report("evidence/1.0.3/arm-tests.json")
-        vm=report("evidence/1.0.3/vm/summary.json")
+        native=report("evidence/1.0.4/native-rebuild.json")
+        audit=report("evidence/1.0.4/audit-final.json")
+        arm_tests=report("evidence/1.0.4/arm-tests.json")
+        vm=report("evidence/1.0.4/vm/summary.json")
         launch=report("evidence/vm-host.json")
-        client=report("evidence/1.0.3/openbot/openbot-windows.json")
+        client=report("evidence/1.0.4/openbot/openbot-windows.json")
         upstream=report("openbot/engine/upstream.lock.json")
-    require(native["version"]==vm["version"]==launch["build"]=="1.0.3", "Different app versions")
+    require(native["version"]==vm["version"]==launch["build"]=="1.0.4", "Different app versions")
     require(entry["extract_sha256"]==vm["rawSha256"]==arm_tests["imageSha256"],
             "Boot checks refer to a different image")
     same_files("Verified VM ZIP",downloads,{"DeskPet-VM-Windows.zip":vm["viewerZipSha256"]})
@@ -213,7 +213,7 @@ def run(root,strict=False,expand=False,assets_only=False):
         for app in PROGRAMS:
             buf=z.read(prefix+"payload/"+app)[:20]
             require(buf[:6]==b"\x7fELF\x02\x01" and int.from_bytes(buf[18:],"little")==183,"Wrong target "+app)
-        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.3","Bad version")
+        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.4","Bad version")
         lock=json.loads(z.read(prefix+"builder/lock.json"))
         hosts=json.loads(z.read(prefix+"builder/host-noble.json"))
         pinned([lock["image"],*lock["packages"]],offline,"cache/")

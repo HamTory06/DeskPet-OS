@@ -12,7 +12,10 @@ mod display;
 mod intent;
 mod schema;
 pub use catalog::catalog;
-pub use display::{aspect_choices, aspect_ratio, valid_aspect, valid_mode};
+pub use display::{
+    aspect_choices, aspect_ratio, valid_aspect, valid_display_size, valid_mode, MAX_DISPLAY_EDGE,
+    MAX_DISPLAY_PIXELS,
+};
 pub use schema::tools;
 
 const MAX_ID: u64 = 9_007_199_254_740_991;

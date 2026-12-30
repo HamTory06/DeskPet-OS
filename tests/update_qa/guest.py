@@ -187,9 +187,9 @@ def run():
 
 
 if __name__ == "__main__":
-    old, new = "1.0.2", "1.0.3"
-    binaries = {old: "ce7c3f3a3811794bf8c8c60767ea841df0254870863af62570a2f244eba7fbbd",
-                new: "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46"}
+    old, new = "1.0.3", "1.0.4"
+    binaries = {old: "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
+                new: "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9"}
     client = Client()
     current = Path("/opt/deskpet/current")
     releases = Path("/opt/deskpet/releases")

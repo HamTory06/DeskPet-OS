@@ -11,7 +11,7 @@ def need(ok, detail):
 def dimensions(mode):
     need(isinstance(mode, str) and re.fullmatch(r"[1-9][0-9]{2,3}x[1-9][0-9]{2,3}", mode), "mode syntax")
     w, h = map(int, mode.split("x"))
-    need(320 <= w <= 4096 and 240 <= h <= 4096 and w * h <= 4096 * 2160, "mode limits")
+    need(320 <= w <= 5120 and 240 <= h <= 5120 and w * h <= 4096 * 2160, "mode limits")
     return w, h
 
 
@@ -80,6 +80,6 @@ def catalogue(head, rotation):
         if rotation in (90, 270):
             w, h = h, w
         value = f"{w}x{h}"
-        if 320 <= w <= 4096 and 240 <= h <= 4096 and w * h <= 4096 * 2160 and value not in modes:
+        if 320 <= w <= 5120 and 240 <= h <= 5120 and w * h <= 4096 * 2160 and value not in modes:
             modes.append(value)
     return modes[:256]

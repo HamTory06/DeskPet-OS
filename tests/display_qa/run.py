@@ -172,6 +172,10 @@ def boot(work, kernel, archive, drive, options):
         events.append(dict(event="unit", passed=len(passed), tests=passed))
     else:
         ok = success and bool(events) and events[-1].get("event") == "passed"
+    if (options.check == "kms" and options.viewport in ("5120x1440", "1440x5120")
+            and not options.inventory_only and options.kms_native in (None, options.viewport)):
+        ok = ok and all(any(e.get("event") == label for e in events)
+                        for label in ("superwide_canceled", "superwide_confirmed", "os_status_display"))
     if options.check in TOUCH_CHECKS:
         ok = ok and any(e.get("event") == "touch_flow" and e.get("flow") == options.check for e in events)
     if options.with_openbot:
@@ -223,7 +227,7 @@ def main():
     for size in filter(None, (options.viewport, options.kms_native)):
         require(re.fullmatch(r"[1-9][0-9]{2,3}x[1-9][0-9]{2,3}", size), "Invalid size")
         w, h = map(int, size.split("x"))
-        require(320 <= w <= 4096 and 240 <= h <= 4096 and w * h <= 4096 * 2160, "Viewport out of range")
+        require(320 <= w <= 5120 and 240 <= h <= 5120 and w * h <= 4096 * 2160, "Viewport out of range")
     options.work.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(not options.work.is_symlink() and options.work.stat().st_uid == os.getuid()
             and not options.work.stat().st_mode & 0o077, "Private scratch required")

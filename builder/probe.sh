@@ -30,7 +30,7 @@ done
 bash /usr/local/share/deskpet-probe/check.sh
 systemd-analyze verify --man=no deskpet.target deskpet.service deskpet-control.socket deskpet-control@sample.service \
    deskpet-recover.service deskpet-radio.service deskpet-kiosk.service \
-   deskpet-apply@sample.service deskpet-rollback@1.0.3.service \
+   deskpet-apply@sample.service deskpet-rollback@1.0.4.service \
    deskpet-model.service deskpet-openbot.service deskpet-openbot.socket
 echo 'UNITS_OK'
 if [ "$mode" = imager ]; then
@@ -78,9 +78,9 @@ test "$(stat -c %a /run/deskpet-session/momo.sock)" = 660
 test "$(stat -c %U /run/deskpet-session/momo.sock)" = deskpet
 panel=$(pgrep -u "$display_id" -f '^/opt/deskpet/current/momo --panel$' | head -1)
 test -n "$panel"
-test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.3/momo
+test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.4/momo
 server=$(systemctl show --value -p MainPID deskpet.service)
-test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.3/momo
+test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.4/momo
 for process in "$panel" "$server"; do
     if grep -iE 'libpython|libQt|libwebkit|chromium|firefox' "/proc/$process/maps"; then exit 3; fi
 done
@@ -126,7 +126,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 h=json.loads(Path("/run/qa-hardware.json").read_text())
-assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.3"
+assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.4"
 assert h["services"]["ssh"]!="active" and h["services"]["ssh.socket"]!="active"
 print("DOCTOR_OK",h["version"],h["configured_degrees"])
 PY
@@ -145,7 +145,7 @@ def action(op,**args):
 s=client.request("state")
 assert not s["simulator"] and not s["config"]["openai"] and not s["config"]["mic"] and not s["config"]["camera"]
 assert "budget" not in s and "usage" not in s and s["notebookAvailable"]
-assert s["native"]=="rust" and s["version"]=="1.0.3"
+assert s["native"]=="rust" and s["version"]=="1.0.4"
 assert s["config"]["language"]=="ko"
 # Do not infer the pixel dimensions from the saved preference.
 for _ in range(80):
@@ -245,19 +245,19 @@ if [ "$mode" = probe ];then
     cd update-test
     openssl genpkey -algorithm ED25519 -out fixture.key
     openssl pkey -in fixture.key -pubout -out /etc/deskpet/update-public.pem
-    cp -a /opt/deskpet/releases/1.0.3 candidate
-    printf '1.0.4\n' > candidate/VERSION
+    cp -a /opt/deskpet/releases/1.0.4 candidate
+    printf '1.0.5\n' > candidate/VERSION
     ota=/usr/local/lib/deskpet/deskpet-update
     next=/usr/local/share/deskpet-probe/next-momo
     if [ -e "$next" ]; then
         install -m 0755 "$next" candidate/momo
     fi
-    "$ota" build candidate 1.0.4 sample.zip --key fixture.key
+    "$ota" build candidate 1.0.5 sample.zip --key fixture.key
     "$ota" verify sample.zip
     cp sample.zip changed.zip
     printf 'test' >> changed.zip
     if "$ota" verify changed.zip --signature sample.zip.sig; then exit 9; fi
-    test "$(readlink /opt/deskpet/current)" = releases/1.0.3
+    test "$(readlink /opt/deskpet/current)" = releases/1.0.4
     echo ARM_REJECT_TAMPERED_OK
     if [ -e "$next" ]; then
         # No key or staging area survives outside this disposable overlay.
@@ -308,16 +308,16 @@ def request(text, target, accept, label):
         except (OSError,subprocess.CalledProcessError,KeyError):pass
         time.sleep(.55)
     raise RuntimeError("Version not healthy")
-request("서명된 업데이트 적용해줘","1.0.4",False,"refuse")
-request("서명된 업데이트 적용해줘","1.0.4",True,"ARM_STAGED_UPDATE_OK")
-request("이전 버전으로 돌려줘","1.0.3",True,"ARM_STAGED_ROLLBACK_OK")
+request("서명된 업데이트 적용해줘","1.0.5",False,"refuse")
+request("서명된 업데이트 적용해줘","1.0.5",True,"ARM_STAGED_UPDATE_OK")
+request("이전 버전으로 돌려줘","1.0.4",True,"ARM_STAGED_ROLLBACK_OK")
 PY
         echo ARM_SIGNED_UPDATE_ROLLBACK_OK
     else
         # A test-signed package with intentionally inconsistent VERSION.
-        # A manifest alone cannot turn the 1.0.3 binary into version 1.0.4.
+        # A manifest alone cannot turn the 1.0.4 binary into version 1.0.5.
         if "$ota" apply sample.zip; then exit 10; fi
-        test "$(readlink /opt/deskpet/current)" = releases/1.0.3
+        test "$(readlink /opt/deskpet/current)" = releases/1.0.4
         ready
         echo ARM_BAD_VERSION_RECOVERY_OK
     fi

@@ -1,4 +1,4 @@
-"""Check that a mixed 1.0.3 download set is rejected. Change in-memory digests only."""
+"""Check that a mixed 1.0.4 download set is rejected. Change in-memory digests only."""
 import argparse
 import contextlib
 import io

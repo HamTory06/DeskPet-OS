@@ -12,8 +12,8 @@ using System.Globalization;
 
 [assembly: AssemblyTitle("DeskPet OS 1.0 · 가상 머신")]
 [assembly: AssemblyProduct("DeskPet OS 1.0")]
-[assembly: AssemblyVersion("1.0.3.0")]
-[assembly: AssemblyFileVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.0.4.0")]
+[assembly: AssemblyFileVersion("1.0.4.0")]
 
 internal sealed class VmLauncher : Form
 {
@@ -100,7 +100,7 @@ internal sealed class VmLauncher : Form
         if (!match.Success) return null;
         int w=Int32.Parse(match.Groups[1].Value,CultureInfo.InvariantCulture);
         int h=Int32.Parse(match.Groups[2].Value,CultureInfo.InvariantCulture);
-        if (w<320 || w>4096 || h<240 || h>4096 || w*h>4096*2160) return null;
+        if (w<320 || w>5120 || h<240 || h>5120 || w*h>4096*2160) return null;
         return w.ToString(CultureInfo.InvariantCulture)+"x"+h.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -168,7 +168,7 @@ internal sealed class VmLauncher : Form
         var fg=Color.FromArgb(19,36,36);
         var hint=Color.FromArgb(69,88,88);
         Copy(Product,94,18,405,35,17,fg,true);
-        Copy("Rust 1.0.3   ·   OpenBot 내장   ·   ARM64 가상 머신",95,51,426,27,9.5f,hint,false);
+        Copy("Rust 1.0.4   ·   OpenBot 내장   ·   ARM64 가상 머신",95,51,426,27,9.5f,hint,false);
         stage=Copy("가상 화면 해상도",24,92,496,34,11,fg,true);
         resolution=new ComboBox();
         resolution.Name="resolution";
@@ -180,6 +180,7 @@ internal sealed class VmLauncher : Form
         resolution.Items.AddRange(new object[]{"800 × 480","800 × 600","1024 × 600","1024 × 768",
             "1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1920 × 1080",
             "1920 × 1200","2560 × 1080","2560 × 1440","3440 × 1440","3840 × 2160",
+            "3840 × 1080","5120 × 1440","1440 × 5120",
             "480 × 800","720 × 1280"});
         resolution.SelectedIndex=0;
         if (selectedMode!=null) resolution.Text=selectedMode.Replace("x"," × ");
@@ -263,7 +264,7 @@ internal sealed class VmLauncher : Form
         summary.ForeColor=mode==null ? Color.FromArgb(161,53,41) : Color.FromArgb(69,88,88);
         if (mode==null)
         {
-            summary.Text="예시 1280x720  ·  가로 320~4096, 세로 240~4096\r\n전체 크기는 8,847,360픽셀을 넘을 수 없습니다.";
+            summary.Text="예시 1280x720  ·  가로 320~5120, 세로 240~5120\r\n전체 크기는 8,847,360픽셀을 넘을 수 없습니다.";
             return;
         }
         string[] numbers=mode.Split('x');

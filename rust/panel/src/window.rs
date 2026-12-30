@@ -67,6 +67,9 @@ fn window_modes(w: u32, h: u32) -> Vec<String> {
         (2560, 1080),
         (3840, 1600),
         (3840, 1080),
+        (5120, 1440),
+        (1080, 3840),
+        (1440, 5120),
         (480, 800),
         (600, 800),
         (800, 1280),
@@ -725,5 +728,22 @@ pub fn run(simulator: bool, input: Receiver<Value>, output: Sender<Value>) -> Re
     match app.failure {
         Some(err) => Err(err),
         None => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod mode_tests {
+    use super::{mode_size, window_modes};
+
+    #[test]
+    fn monitor_edges_and_rotated_modes_remain_selectable() {
+        for (w, h) in [(5120, 1440), (1440, 5120)] {
+            let value = format!("{w}x{h}");
+            assert!(window_modes(w, h).contains(&value));
+            let size = mode_size(&value).unwrap();
+            assert_eq!((size.width, size.height), (w, h));
+        }
+        assert!(!window_modes(1920, 1080).iter().any(|m| m == "5120x1440"));
+        assert!(mode_size("5120x2880").is_none());
     }
 }

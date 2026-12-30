@@ -1,0 +1,53 @@
+{
+  "scope": "Two separate offline Windows builds of the same locked Rust input, including the ARM64 target. Rebuilt binary equality is reported per file.",
+  "version": "1.0.4",
+  "components": {
+    "payload/momo": {
+      "sha256": "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9",
+      "secondSha256": "13eadad3a2c51bf82180ad17e4cde9badc42d16ce50fe0e3b989133cfb95d0b1",
+      "bytes": 13617688,
+      "secondBytes": 13622328,
+      "match": false
+    },
+    "payload/deskpet-admin": {
+      "sha256": "848e6b3c3e9d437151ecde75b171c8049ade8175bd80a84456f540bf37f00070",
+      "secondSha256": "0a6c615482f9edd55a7028d90aa1dc0cc025d8ee3cf19f10f5acce28afcf08c1",
+      "bytes": 1069904,
+      "secondBytes": 1069904,
+      "match": false
+    },
+    "payload/deskpet-control": {
+      "sha256": "042fe9be88a04d2af96fed01f99db39f90417ec51c0cc1689ae8113d2ec4d5bb",
+      "secondSha256": "9947745f0d7c147243b6465dfe010529bd970cbb40d25cbcb0b5551f79a00916",
+      "bytes": 2898216,
+      "secondBytes": 2897960,
+      "match": false
+    },
+    "payload/deskpet-update": {
+      "sha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "secondSha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "bytes": 962136,
+      "secondBytes": 962136,
+      "match": true
+    },
+    "dist/DeskPet-Simulator.exe": {
+      "sha256": "6e9ad6c55056d32199aeb2f1f6344229474967e2b9a0ae5a4119adc8266ed8e5",
+      "secondSha256": "d710e2037b2bbcf6496cfe52837b0554f376b94fd91eadc911bcbc669d86c4f5",
+      "bytes": 13494784,
+      "secondBytes": 13554176,
+      "match": false
+    },
+    "fixtures/next-momo": {
+      "sha256": "26c3c00554badc4b6f26efe28cbd91ec648a03d904a9d1636d4545927cbd614a",
+      "secondSha256": "3b3883840b6f903845b6222b3b7e1236a487ad752b914afc161c94785d80eb1c",
+      "bytes": 13600984,
+      "secondBytes": 13605688,
+      "match": false
+    }
+  },
+  "sourceFilesMatched": 150,
+  "licenseFilesMatched": 8,
+  "nativePngChecks": 404,
+  "identicalPng": 404,
+  "timeUtc": "2026-12-30T01:42:25.758254+00:00"
+}

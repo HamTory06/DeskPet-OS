@@ -118,10 +118,10 @@ class Checks(unittest.TestCase):
         probe=(runtime.HERE/"viewer-qa").read_text()
         self.assertIn('DESKPET_VIRTUAL_OUTPUT=1',source)
         self.assertIn('linux,dummy-virt',source)
-        self.assertIn('releases/1.0.3',source)
+        self.assertIn('releases/1.0.4',source)
         self.assertIn('MOMO_VIEWER_RELEASE_MISMATCH',source)
         self.assertNotIn('ExecStart=/opt/deskpet/',source)
-        for label in ('MOMO_QA_NATIVE Rust 1.0.3 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
+        for label in ('MOMO_QA_NATIVE Rust 1.0.4 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
             self.assertIn(label,probe)
         self.assertFalse(any(line.strip().startswith(('python','/usr/bin/python')) for line in (source+probe).splitlines()))
 
@@ -133,9 +133,10 @@ class Checks(unittest.TestCase):
         self.assertEqual(runtime.DEFAULT_DISPLAY,"800x480")
         for mode,want in [("800x480",(800,480)),("320x240",(320,240)),
                           ("1366 × 768",(1366,768)),("1280X720",(1280,720)),
-                          ("2160x4096",(2160,4096)),("4096x2160",(4096,2160))]:
+                          ("5120x1440",(5120,1440)),("1440x5120",(1440,5120)),
+                          ("5120x1728",(5120,1728)),("2160x4096",(2160,4096)),("4096x2160",(4096,2160))]:
             self.assertEqual(runtime.dimensions(mode),want)
-        for mode in ("319x240","320x239","4096x2161","4097x240","320x4097","0x0",
+        for mode in ("319x240","320x239","4096x2161","5121x240","320x5121","5120x1729","1729x5120","5120x2880","0x0",
                      "1280x720,edid=off","1024x768 root=/dev/sda","800x480;cmd",
                      "abc", "1920x1080@60","0800x0480","1 280x720","４００x３００"):
             with self.assertRaises(ValueError):
@@ -188,7 +189,8 @@ class Checks(unittest.TestCase):
 
     def test_projected_tablet_and_probes_stay_in_bounds(self):
         for mode in ["800x480","1280x720","1024x768","1366x768","320x240","480x800",
-                     "720x1280","1024x1024","2160x4096","4096x240","320x4096","4096x2160"]:
+                     "720x1280","1024x1024","2160x4096","4096x240","320x4096","4096x2160",
+                     "5120x1440","1440x5120","5120x240","320x5120"]:
             view=qa_input.Viewport(mode)
             path=qa_input.Journey(view)
             targets=[p for p in vars(path).values() if isinstance(p,tuple) and len(p)==2]
@@ -200,8 +202,11 @@ class Checks(unittest.TestCase):
                 self.assertTrue(0<=px<view.width and 0<=py<view.height,(mode,x,y))
                 tx,ty=view.axis(x,y)
                 self.assertTrue(0<=tx<=32767 and 0<=ty<=32767)
-                self.assertAlmostEqual(tx*(view.width-1)/32767,px,delta=.07)
-                self.assertAlmostEqual(ty*(view.height-1)/32767,py,delta=.07)
+                # A tablet coordinate is rounded once on the 0..32767 axis.
+                # Test half a step with integers and recover the exact target pixel.
+                for axis, pixel, span in ((tx,px,view.width-1),(ty,py,view.height-1)):
+                    self.assertLessEqual(2*abs(axis*span-pixel*32767),span)
+                    self.assertEqual(round(axis*span/32767),pixel)
             left,top,width,height=view.keyboard
             for x,y in [path.letter_m,path.letter_o,path.done]:
                 px,py=view.point(x,y)
@@ -233,7 +238,7 @@ class Checks(unittest.TestCase):
                 view.point(x, y)
 
     def test_picker_shade_sample_tracks_the_header_outside_the_centered_sheet(self):
-        for size in ("320x240", "800x480", "1024x768", "720x1280", "2560x1080", "2160x4096"):
+        for size in ("320x240", "800x480", "1024x768", "720x1280", "2560x1080", "2160x4096", "5120x1440", "1440x5120"):
             view = qa_input.Viewport(size)
             patches = qa_input.Journey(view).probes["aspect"]
             # The light interior probes stay on the sheet. Its dimmed surround
@@ -257,7 +262,7 @@ class Checks(unittest.TestCase):
         def run(states):
             rows=[]
             for setup,n,pending in states:
-                row=dict(simulator=False,version="1.0.3",native="rust",camera=False,mic=False,
+                row=dict(simulator=False,version="1.0.4",native="rust",camera=False,mic=False,
                          openai=False,setup=bool(setup),language="ko",embeddedAssistant=True,
                          provider="openbot",items=[dict(kind="note",title="모모")] if n else [],
                          pending=dict(kind=pending) if pending else None,history=[],

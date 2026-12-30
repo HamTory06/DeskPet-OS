@@ -47,7 +47,7 @@ cd /root
 test -s etc/systemd/system/deskpet.target
 test -x opt/deskpet/current/momo
 case "$(readlink opt/deskpet/current)" in
-    releases/1.0.1|releases/1.0.2|releases/1.0.3) ;;
+    releases/1.0.1|releases/1.0.2|releases/1.0.3|releases/1.0.4) ;;
     *) exit 1 ;;
 esac
 if grep -qw 'deskpet.preview=1' /proc/cmdline; then

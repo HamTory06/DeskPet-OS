@@ -39,7 +39,7 @@ while True:
         break
     cfg = row["config"]
     ai = cfg["ai"]
-    assert cfg["embeddedAssistant"] and not row["simulator"] and row["version"] == "1.0.3"
+    assert cfg["embeddedAssistant"] and not row["simulator"] and row["version"] == "1.0.4"
     assert not cfg["mic"] and not cfg["camera"] and not row["voice"] and not row["online"]
     assert (planner or not row["items"]) and len(row["capabilities"]) == 89
     history = row["history"]

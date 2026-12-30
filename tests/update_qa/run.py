@@ -17,8 +17,8 @@ sys.path.insert(0, str(ROOT / "builder"))
 import build
 import vm
 
-PRIOR = "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78"
-CURRENT = "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46"
+PRIOR = "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b"
+CURRENT = "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9"
 STEPS = [
     "boot", "before", "verified", "declined-upgrade", "still-original", "accepted-upgrade", "upgraded",
     "boot", "upgraded-reboot", "engine-check", "edited", "declined-rollback", "still-upgraded",
@@ -36,8 +36,8 @@ def run(a):
     source = a.previous.resolve(strict=True)
     app = a.install.resolve(strict=True) / "payload/momo"
     need(os.getuid() != 0 and source.is_file() and not a.previous.is_symlink(), "ordinary user and raw image required")
-    need(source.stat().st_size == 4831838208 and build.sha(source) == PRIOR, "use the original 1.0.2 raw image")
-    need(app.is_file() and not app.is_symlink() and build.sha(app) == CURRENT, "use the 1.0.3 installer")
+    need(source.stat().st_size == 4831838208 and build.sha(source) == PRIOR, "use the original 1.0.3 raw image")
+    need(app.is_file() and not app.is_symlink() and build.sha(app) == CURRENT, "use the 1.0.4 installer")
     need(not a.out.exists() and not a.out.is_symlink(), "choose an unused output folder")
     build.verify_layout(source)
     kernel = a.kernel.resolve(strict=True)

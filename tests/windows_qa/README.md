@@ -40,3 +40,18 @@ py.exe -3.13 -B .\tests\windows_qa\report.py .\checks\idle16 --warmup 900
 새 형식에서는 첫 관측과 이후 크기·DPI·모니터 수·표시 상태 변경을 `geometry.jsonl`에 남깁니다. `report.py`가 이 파일의 순서, 레코드 수, 마지막 상태, 표본별 크기 및 최종 해시를 대조합니다. `changed_size`는 도중에 달라졌다가 원래대로 돌아온 경우도 표시합니다. `continuously_visible_at_observations`는 관측한 시점들에 한해서 해석하세요. 창의 응답을 확인한 것만으로 모든 프레임의 표시를 보장하지 않습니다. 이전 측정에 형상 기록이 없으면 해당 통계를 만들지 않습니다.
 
 `py.exe -3.13 -B tests/windows_qa/test_geometry.py`로 창을 실제로 열지 않고 변경·복귀, 숨김, 로그 중복, 진행 중인 기록과 종료된 기록의 차이를 시험할 수 있습니다.
+
+## 실제 Windows 시각과 일정 확인
+
+[알림 시각 검사](clock_reminder.py)는 별도 로컬 폴더와 비공개 시험 데스크톱만 사용합니다. 소리와 마이크, 외부 전송은 사용하지 않습니다. 프로그램의 시계를 바꾸지 않고 한국 시간으로 당일 15시 거래처 미팅에 30분 전 알림을 붙입니다. 시험용 명령은 [Rust 준비 프로그램](clock_seed.rs)이 모모의 로컬 API로 전달합니다. 시험 도구가 SQL로 항목이나 알림을 만들지 않습니다.
+
+1. 별도 소스 사본의 `rust/runtime/examples`에 `clock_seed.rs`를 `clock-seed.rs`로 복사합니다. 해당 사본의 `rust/runtime/Cargo.toml`을 사용해 `cargo build --release --locked --offline --example clock-seed`로 생성합니다. 원래 프로그램과 설치용 이미지는 변경하지 않습니다.
+2. 서울 시간 오후 2시 28분 전, Windows 1.0.4 배포본의 절대 경로와 직접 빌드한 준비 프로그램, 비어 있는 새 경로를 지정합니다.
+3. 같은 날 오후 1시 30분 이후, 오후 2시 30분까지 여유가 남았을 때 같은 시험 폴더로 두 번째 명령을 실행합니다. 가상 기기 비교와 분리된 Windows 전용 시험입니다.
+
+~~~powershell
+py.exe -3.13 -I -B .\tests\windows_qa\clock_reminder.py create --exe $exe --seed-program $fixture --out $folder
+py.exe -3.13 -I -B .\tests\windows_qa\clock_reminder.py watch --exe $exe --out $folder
+~~~
+
+두 번째 단계는 첫 단계가 만든 합성 수첩을 원본 시뮬레이터의 별도 복사본으로 다시 엽니다. 예정 시각 직전부터 SQLite의 미확인 건수를 읽기 전용으로 확인합니다. 결과는 마지막 미발생과 첫 발생이 관측된 시각입니다. 알림 한 건이 확인되면 시험 창의 확인 버튼을 누르고 재실행해 중복 여부를 봅니다. 개인 수첩과 이미 사용 중인 앱에는 연결하지 마세요.

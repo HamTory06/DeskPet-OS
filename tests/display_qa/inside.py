@@ -218,22 +218,34 @@ def save(values, panel):
 
 
 def confirm(tag, size, rotation, old=None, fallback=False, output=None, attached=False):
-    deadline = time.monotonic() + 55
+    started = time.monotonic()
+    deadline = started + 55
+    progress = []
+    last = None
     while time.monotonic() < deadline:
         panel = process("panel")
+        phase = "not running" if not panel else "previous panel"
         if panel and panel != old:
             try:
                 info = metadata(panel)
                 painted = request("health").get("display")
                 expected = RATIOS["measured"](info)
                 live = request("state").get("displayInfo")
-                if painted and live == expected:
-                    break
-            except (OSError, ValueError):
-                pass
+                phase = ("painting" if not painted else "waiting for report" if not live else
+                         "report differs" if live != expected else "ready")
+            except (OSError, ValueError) as error:
+                phase = type(error).__name__
+        # Keep transitions and elapsed times only. No process IDs or user state.
+        if phase != last:
+            progress.append({"phase": phase, "seconds": round(time.monotonic()-started, 2)})
+            last = phase
+        if phase == "ready":
+            break
         time.sleep(.45)
     else:
+        emit("panel_wait", stage=tag, target=size, transitions=progress, success=False)
         raise RuntimeError("metadata or readiness deadline: " + tag)
+    emit("panel_wait", stage=tag, target=size, transitions=progress, success=True)
     head = inventory()
     need(head["enabled"] and geometry(head) == size and head["transform"] == ("normal" if not rotation else str(rotation)),
          "wrong active mode")
@@ -309,6 +321,8 @@ def check_session(words, instance, head):
             panel = confirm("manual", size, 0, panel)
         save({"displayMode": "auto"}, panel)
         panel = confirm("return auto", desired, 0, panel, fallback=fallback)
+        if not fallback and desired in ("5120x1440", "1440x5120"):
+            panel = check_superwide_assistant(panel, desired, modes)
     else:
         panel = confirm("rotation", desired, 270, panel)
         save({"rotation": 90}, panel)
@@ -317,6 +331,58 @@ def check_session(words, instance, head):
     need([process(role) for role in roles] == actors, "service or compositor restarted")
     need(request("health")["instance"] == instance, "instance changed")
     emit("passed", scope="runtime", stable_roles=roles)
+
+
+def check_superwide_assistant(panel, native, modes):
+    """Exercise a real local aspect request after switching to another virtual KMS mode."""
+    ratio = RATIOS["aspect"](native)
+    need(ratio in ("32:9", "9:32"), "wrong superwide fixture")
+    other = next((m for m in ("1920x1080", "1024x768", "800x480") if m in modes), None)
+    need(other, "no alternate mode")
+    save({"displayMode": other}, panel)
+    prior_panel = confirm("before aspect command", other, 0, panel)
+    need(request("action", {"action": "setup"}).get("ok") is True, "offline setup")
+    baseline = request("state")
+    need(not baseline.get("history") and not baseline.get("pending"), "synthetic empty history required")
+    candidates = baseline["displayInfo"]["modes"]
+    expected = RATIOS["nearest"](candidates, ratio, other)
+    need(expected in modes and expected != other, "unknown display target")
+    prompt = "화면 비율을 " + ratio + "로 바꿔줘"
+    previous = None
+    for allow in (False, True):
+        need(request("action", {"action": "chat", "text": prompt}).get("ok") is True, "aspect command")
+        before = wait_state(lambda s: s.get("pending") or not s["busy"], "aspect approval")
+        review = before.get("pending")
+        need(review and review["kind"] == "system" and review["id"] != previous, "missing new confirmation")
+        previous = review["id"]
+        detail = re.sub(r"\s+", "", review["detail"]).replace("×", "x")
+        need("비율" in detail and ratio in detail and expected in detail, "confirmation did not show the target")
+        need(geometry(inventory()) == other and preferences()["displayMode"] == other,
+             "changed before acceptance")
+        need(request("action", {"action": "confirm", "id": previous, "allow": allow}).get("ok") is True,
+             "confirmation response")
+        result = wait_state(finished, "command result")
+        if not allow:
+            unchanged("denied superwide", prior_panel, 3)
+            need(result["displayRevision"] == baseline["displayRevision"] and
+                 preferences()["displayMode"] == geometry(inventory()) == other, "cancellation changed output")
+            emit("superwide_canceled", requested=ratio, retained=other, proposed=expected)
+    need(result["config"]["displayMode"] == expected, "approval not persisted")
+    need(result["displayRevision"] == baseline["displayRevision"] + 1, "unexpected display writes")
+    w, h = RATIOS["dimensions"](expected)
+    def applied(s):
+        info = s.get("displayInfo") or {}
+        return (info.get("width"), info.get("height")) == (w, h) and info.get("aspectRatio") == ratio
+    wait_state(applied, "reported active superwide", 65)
+    panel = process("panel")
+    need(panel and panel != prior_panel and geometry(inventory()) == expected, "KMS actual mode")
+    need(request("health")["display"] and preferences()["displayMode"] == expected, "active display")
+    check_chat_status(expected, ratio)
+    shot = pixels()
+    need((shot["width"], shot["height"]) == (w, h) and shot["distinct"] >= 8, "superwide output")
+    emit("superwide_confirmed", requested=ratio, actual=expected, advertised=True,
+         panel_replaced=True, permission="system", controller="guest fixture", distinct=shot["distinct"])
+    return panel
 
 
 def wait_page(tag, test, mode="800x480"):

@@ -12,7 +12,7 @@ python3 -I -S -B -u tests/openbot/touch_boot.py \
   --momo-sha256 "$MOMO_SHA256" --packages "$PACKAGES" --out "$OUT"
 ~~~
 
-`IMAGE`가 원시 파일이면 앞의 두 이미지 검증값은 같습니다. XZ라면 원본 파일과 압축 해제 결과를 각각 지정합니다. `MOMO_SHA256`은 설치 패키지의 `payload/momo` 검증값입니다. 입력 이미지와 애플리케이션 검증값은 [첫 실행 기록](../../evidence/1.0.3/setup/receipt.json)에서도 확인할 수 있습니다.
+`IMAGE`가 원시 파일이면 앞의 두 이미지 검증값은 같습니다. XZ라면 원본 파일과 압축 해제 결과를 각각 지정합니다. `MOMO_SHA256`은 설치 패키지의 `payload/momo` 검증값입니다. 입력 이미지와 애플리케이션 검증값은 [첫 실행 기록](../../evidence/1.0.4/setup/receipt.json)에서도 확인할 수 있습니다.
 
 1. `vm-viewer`의 부팅 전 검사로 버전과 가상 장치, CPU용 모델 파일, 화면 및 설치 경로를 확인합니다. `observe_boot.sh`의 관측기는 전용 소켓에 상태 조회만 보냅니다. 모델이나 설정을 직접 호출하지 않습니다.
 2. 모모를 내장 엔진에 연결하는 확인창에서 취소 후 다시 승인합니다. 대화 허용도 별도로 취소한 뒤 켭니다. 이 과정에서 마이크와 카메라는 꺼져 있어야 합니다.
@@ -28,7 +28,7 @@ python3 -I -S -B -u tests/openbot/touch_boot.py \
 
 ## 오프라인 수첩과 알림을 확인하려면
 
-위 명령에 `--planner`를 더하고 새 출력 폴더를 지정합니다. [실행 기록](../../evidence/1.0.3/planner/receipt.json)에 같은 카드로 세 번 부팅한 결과와 입력 횟수, 가상 화면 검증값이 있습니다.
+위 명령에 `--planner`를 더하고 새 출력 폴더를 지정합니다. [실행 기록](../../evidence/1.0.4/planner/receipt.json)에 같은 카드로 세 번 부팅한 결과와 입력 횟수, 가상 화면 검증값이 있습니다.
 
 1. 초기 화면에서 **오프라인으로 시작**을 선택합니다. 한글 자판으로 내일 오후 3시 거래처 미팅을 등록한 후 “그거 30분 전에 알려줘.”라고 요청합니다.
 2. 재시작 뒤 대화창이 비어 있어야 합니다. 같은 일정의 ID와 시각·변경 번호·선알림 간격을 대조하고 글로 조회합니다. 오후 4시로 옮기면 알림이 오후 3시 30분으로 이동해야 합니다.
@@ -39,7 +39,7 @@ python3 -I -S -B -u tests/openbot/touch_boot.py \
 
 ## 네 언어의 추천 명령
 
-`--planner` 대신 `--shortcuts ko`, `--shortcuts en`, `--shortcuts ja` 또는 `--shortcuts zh-CN`을 지정하면 [각 언어의 추천 명령](../../evidence/1.0.3/languages/summary.json)을 확인합니다. 언어별로 다른 출력 경로를 지정하세요.
+`--planner` 대신 `--shortcuts ko`, `--shortcuts en`, `--shortcuts ja` 또는 `--shortcuts zh-CN`을 지정하면 [각 언어의 추천 명령](../../evidence/1.0.4/languages/summary.json)을 확인합니다. 언어별로 다른 출력 경로를 지정하세요.
 
 - 환영 화면에서 언어를 고르고 오프라인으로 시작한 뒤 채팅을 엽니다. 추천 문구를 고를 때는 전송 전 대화와 타이머 개수가 모두 0이어야 합니다.
 - 오늘 일정을 보내고 해당 언어로 일정이 비어 있다는 응답을 확인합니다. 이 가상 카드의 시험 대화만 지우고 두 번째 추천 문구로 5분 타이머를 등록합니다.

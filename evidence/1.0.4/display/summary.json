@@ -1,0 +1,28 @@
+{
+  "physical": false,
+  "kms": true,
+  "rawSha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "programSha256": "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9",
+  "scenarios": [
+    {
+      "mode": "5120x1440",
+      "requestedRatio": "32:9",
+      "cancelKept": "1920x1080",
+      "approvedOutput": "5120x1440",
+      "readBack": "5120x1440",
+      "compositorChecks": 6,
+      "elapsed_s": 195.33,
+      "fileSha256": "2dd4657a3d2293f4ac1c076794fb492e586dd9f4b122fb4a97fb7c69f1e6dad1"
+    },
+    {
+      "mode": "1440x5120",
+      "requestedRatio": "9:32",
+      "cancelKept": "1920x1080",
+      "approvedOutput": "1440x5120",
+      "readBack": "1440x5120",
+      "compositorChecks": 6,
+      "elapsed_s": 193.67,
+      "fileSha256": "29cdd212c0091a2fa547b49335a4497f1187a23da6ae5b4b2088df55964cc792"
+    }
+  ]
+}

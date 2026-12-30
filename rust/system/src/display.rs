@@ -8,14 +8,21 @@ fn number(s: &str) -> Option<u32> {
     s.parse().ok()
 }
 
-fn size_allowed(w: u32, h: u32) -> bool {
-    (320..=4096).contains(&w) && (240..=4096).contains(&h) && w * h <= 4096 * 2160
+/// Keep the same total raster budget for wide, rotated and conventional displays.
+pub const MAX_DISPLAY_PIXELS: u64 = 4096 * 2160;
+pub const MAX_DISPLAY_EDGE: u32 = 5120;
+
+/// This is a size limit only. A physical route still requires an advertised mode.
+pub fn valid_display_size(w: u32, h: u32) -> bool {
+    (320..=MAX_DISPLAY_EDGE).contains(&w)
+        && (240..=MAX_DISPLAY_EDGE).contains(&h)
+        && u64::from(w) * u64::from(h) <= MAX_DISPLAY_PIXELS
 }
 
 fn dimensions(mode: &str) -> Option<(u32, u32)> {
     let (x, y) = mode.split_once('x')?;
     let (w, h) = (number(x)?, number(y)?);
-    size_allowed(w, h).then_some((w, h))
+    valid_display_size(w, h).then_some((w, h))
 }
 
 /// Validate the canonical stored setting. This does not imply that a screen supports it.
@@ -63,7 +70,7 @@ pub fn valid_aspect(value: &str) -> bool {
         return false;
     };
     let multiplier = 320u32.div_ceil(w).max(240u32.div_ceil(h));
-    size_allowed(w * multiplier, h * multiplier) && aspect_ratio(w, h) == value
+    valid_display_size(w * multiplier, h * multiplier) && aspect_ratio(w, h) == value
 }
 
 /// One existing mode per ratio, in first-seen group order. Keep the first mode

@@ -12,9 +12,7 @@ pub(super) struct Size(pub u32, pub u32);
 impl Size {
     pub const DEFAULT: Self = Self(800, 480);
     pub fn valid(self) -> bool {
-        (320..=4096).contains(&self.0)
-            && (240..=4096).contains(&self.1)
-            && self.0 * self.1 <= 4096 * 2160
+        deskpet_system::valid_display_size(self.0, self.1)
     }
     pub fn parse(text: &str) -> Option<Self> {
         let (w, h) = text.split_once('x')?;

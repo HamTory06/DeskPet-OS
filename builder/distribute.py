@@ -115,7 +115,7 @@ def bundle(dest):
     common=inventory(("install","payload/licenses"))
     common.update({"payload/"+n:native_binary(SRC/"payload"/n) for n in BINARIES})
     common["payload/VERSION"]=check(SRC/"payload/VERSION")
-    if common["payload/VERSION"].read_text().strip()!="1.0.3":raise ValueError("Version mismatch")
+    if common["payload/VERSION"].read_text().strip()!="1.0.4":raise ValueError("Version mismatch")
     common["NOTICE.md"]=check(SRC/"NOTICE.md")
     common["docs/OTA.md"]=check(SRC/"docs/OTA.md")
     common["docs/OPENBOT.md"]=check(SRC/"docs/OPENBOT.md")

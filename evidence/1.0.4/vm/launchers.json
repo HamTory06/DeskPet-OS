@@ -1,0 +1,24 @@
+[
+  {
+    "program": "Start-DeskPet-VM.exe",
+    "sha256": "c929ade104ed8a2c99430a3de64bf4e6a703506f0a6fda18b19d7a86c23c0ac2",
+    "resolution": "5120x1440",
+    "guestBooted": false,
+    "checkOnly": true,
+    "code": 0,
+    "elapsedSeconds": 86.63,
+    "emittedProgress": false,
+    "oversizeRejected": 1
+  },
+  {
+    "program": "Start-DeskPet-VM.cmd",
+    "sha256": "ebaf42166cc01bc46a0ddb7b3f5f14a60cd99a501d40685da90549d6414fcdb9",
+    "resolution": "1440x5120",
+    "guestBooted": false,
+    "checkOnly": true,
+    "code": 0,
+    "elapsedSeconds": 100.63,
+    "emittedProgress": true,
+    "oversizeRejected": null
+  }
+]

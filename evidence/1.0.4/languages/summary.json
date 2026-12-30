@@ -1,0 +1,50 @@
+{
+  "version": "1.0.4",
+  "imageSha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "programSha256": "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9",
+  "hardware": false,
+  "externalRequests": 0,
+  "languages": [
+    {
+      "language": "ko",
+      "taps": 13,
+      "screens": 11,
+      "secondsLeft": 299.55,
+      "schedule": "오늘 일정 알려줘",
+      "emptyResponse": "해당하는 항목이 없어요.",
+      "timer": "5분 타이머 맞춰줘",
+      "reportSha256": "e72d0d740f42570032ff91036acb5523eb731ae4f7c83d4a057c7144f65008b4"
+    },
+    {
+      "language": "en",
+      "taps": 15,
+      "screens": 11,
+      "secondsLeft": 299.33,
+      "schedule": "Show my schedule today",
+      "emptyResponse": "No matching items.",
+      "timer": "Set a 5 minute timer",
+      "reportSha256": "85d45b82a9af75091cf0e3bdabac7e62d45f0e21b53b4256a933cbb6fc127805"
+    },
+    {
+      "language": "ja",
+      "taps": 15,
+      "screens": 11,
+      "secondsLeft": 299.36,
+      "schedule": "今日の予定を教えて",
+      "emptyResponse": "該当する項目はありません。",
+      "timer": "5分のタイマーをセットして",
+      "reportSha256": "64e74cada1c88e3060900aad98f1b2f2c1334a61e0fd15b06cc4e2922bc41e2d"
+    },
+    {
+      "language": "zh-CN",
+      "taps": 15,
+      "screens": 11,
+      "secondsLeft": 298.97,
+      "schedule": "查看今天的日程",
+      "emptyResponse": "没有匹配的记录。",
+      "timer": "设置5分钟计时器",
+      "reportSha256": "9427ade3f5bfcd3ab97b39806dbbddd963905a60c67248c45df214e59a973c8e"
+    }
+  ],
+  "manualLabelsCompared": 51
+}

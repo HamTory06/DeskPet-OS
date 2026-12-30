@@ -235,7 +235,7 @@ def launch(args):
         threading.Thread(target=monitor_input,daemon=True).start()
     for sig in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM):
         signal.signal(sig, lambda *_: CANCEL.set())
-    status(1, "DeskPet OS 1.0.3 · Rust와 OpenBot이 내장된 가상 머신을 준비합니다.")
+    status(1, "DeskPet OS 1.0.4 · Rust와 OpenBot이 내장된 가상 머신을 준비합니다.")
     width,height=runtime.dimensions(args.resolution)
     resolution=f"{width}x{height}"
     cache = local_path(args.cache) if args.cache else HERE/"packages"
@@ -288,7 +288,7 @@ def launch(args):
                     positive(b"MOMO_VIEWER_MODE_MISMATCH" not in messages,
                              "요청한 가상 해상도를 표시할 수 없습니다. 800x480 또는 다른 해상도를 선택해 보세요.")
                     positive(b"MOMO_VIEWER_RELEASE_MISMATCH" not in messages,
-                             "이 가상 머신에는 DeskPet OS의 Rust 1.0.3 이미지가 필요합니다.")
+                             "이 가상 머신에는 DeskPet OS의 Rust 1.0.4 이미지가 필요합니다.")
                     positive(b"MOMO_VIEWER_INIT_FAILED" not in messages and b"MOMO_QA_FAILED" not in messages,
                              "가상 머신이 준비되지 않았습니다. Ubuntu와 배포 파일을 점검하세요.")
                     for mark, n, desc in ((b"MOMO_VIEWER_HANDOFF", 69, "DeskPet 전용 부팅 단계로 진입했습니다."),
@@ -304,7 +304,7 @@ def launch(args):
                 positive(b"MOMO_VIEWER_MODE_MISMATCH" not in messages,
                          "요청한 가상 해상도를 표시할 수 없습니다. 800x480 또는 다른 해상도를 선택해 보세요.")
                 positive(b"MOMO_VIEWER_RELEASE_MISMATCH" not in messages,
-                         "이 가상 머신에는 DeskPet OS의 Rust 1.0.3 이미지가 필요합니다.")
+                         "이 가상 머신에는 DeskPet OS의 Rust 1.0.4 이미지가 필요합니다.")
                 positive(b"MOMO_VIEWER_INIT_FAILED" not in messages and b"MOMO_QA_FAILED" not in messages,
                          "가상 머신 초기화에 실패했습니다. Ubuntu와 배포 파일을 확인하세요.")
             positive(process.returncode==0, "가상 머신 실행을 마치지 못했습니다.")

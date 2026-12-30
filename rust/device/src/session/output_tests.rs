@@ -218,6 +218,8 @@ fn malformed_input_never_becomes_a_command_and_modes_are_bounded() {
         "0x0",
         "111x980",
         "1980x10",
+        "5120x1729",
+        "1440x5121",
         "4096x2161",
         "1280X720",
         "1280x720@60Hz",
@@ -289,4 +291,27 @@ fn dsi_modes_are_logical_independently_of_the_previous_rotation() {
     let returned = primary(&heads, &pref("dsi", "auto", 90));
     assert_eq!(returned.size, Size(800, 480));
     assert_eq!(returned.angle, 90);
+}
+
+#[test]
+fn superwide_hdmi_selects_only_an_existing_mode() {
+    let mut output = hdmi();
+    output["modes"] = json!([
+        mode(5120, 2880, false, false),
+        mode(5120, 1440, true, true),
+        mode(3840, 1080, false, false),
+        mode(5121, 1440, false, false)
+    ]);
+    let heads = list(json!([output]));
+    let selected = primary(&heads, &pref("hdmi", "5120x1440", 90));
+    assert_eq!(selected.size, Size(5120, 1440));
+    assert_eq!(
+        selected.metadata(&heads)["modes"],
+        json!(["5120x1440", "3840x1080"])
+    );
+    assert!(!selected
+        .command(&heads)
+        .iter()
+        .any(|s| s == "--custom-mode"));
+    assert!(!selected.fallback);
 }

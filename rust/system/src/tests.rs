@@ -1220,6 +1220,12 @@ fn display_mode_grammar_is_bounded_but_not_a_preset_list() {
         "2160x4096",
         "4096x2160",
         "320x4096",
+        "4097x240",
+        "320x4097",
+        "5120x1440",
+        "1440x5120",
+        "5120x1728",
+        "1728x5120",
     ] {
         assert!(valid_mode(mode), "{mode}");
         assert!(value("displayMode", json!(mode)).is_ok());
@@ -1242,8 +1248,11 @@ fn display_mode_grammar_is_bounded_but_not_a_preset_list() {
         "1280x720x1",
         "319x480",
         "320x239",
-        "4097x240",
-        "320x4097",
+        "5121x240",
+        "320x5121",
+        "5120x1729",
+        "1729x5120",
+        "5120x2880",
         "4096x2161",
         "2161x4096",
         "4096x4096",
@@ -1318,7 +1327,9 @@ fn four_languages_map_resolution_and_output_to_canonical_ids() {
         ),
         ("ko", "해상도를 1080 곱하기 1920으로 바꿔줘", "1080x1920"),
         ("ko", "해상도를 1920 엑스 1080으로 설정해줘", "1920x1080"),
+        ("ko", "화면 해상도를 5120×1440으로 바꿔줘", "5120x1440"),
         ("en", "Change display resolution to 1281 by 777", "1281x777"),
+        ("en", "Set screen resolution to 1440×5120", "1440x5120"),
         (
             "ja",
             "解像度を1024かける768に変更してください。",
@@ -1482,8 +1493,8 @@ fn display_aspect_groups_keep_only_real_modes_and_choose_by_area() {
 
 #[test]
 fn every_advertised_aspect_is_a_valid_canonical_request_label() {
-    for w in (320..=4096).step_by(29) {
-        for h in (240..=4096).step_by(31) {
+    for w in (320..=5120).step_by(29) {
+        for h in (240..=5120).step_by(31) {
             if w * h > 4096 * 2160 {
                 continue;
             }
@@ -1614,4 +1625,28 @@ fn unbound_or_ambiguous_aspect_requests_are_not_controls() {
     ] {
         denied(lang, text);
     }
+}
+
+#[test]
+fn superwide_and_rotated_modes_share_the_same_pixel_budget() {
+    assert_eq!(MAX_DISPLAY_PIXELS, 8_847_360);
+    for (w, h) in [(5120, 1440), (5120, 1728), (1440, 5120), (1728, 5120)] {
+        assert!(valid_display_size(w, h));
+    }
+    for (w, h) in [
+        (5120, 1729),
+        (1729, 5120),
+        (5121, 640),
+        (u32::MAX, u32::MAX),
+    ] {
+        assert!(!valid_display_size(w, h));
+    }
+    let modes = ["3840x1080", "5120x1440", "1440x5120", "5120x2880"].map(String::from);
+    assert_eq!(
+        aspect_choices(&modes, 3840, 2160),
+        vec![
+            ("32:9".to_owned(), "5120x1440".to_owned()),
+            ("9:32".to_owned(), "1440x5120".to_owned())
+        ]
+    );
 }

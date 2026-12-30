@@ -111,7 +111,8 @@ def run(exe,dest,sha):
         screen=size(mon.bounds)
         state.update(initial=[iw,ih],screen=screen,dpi=get_dpi(hwnd))
         for x,y in [(800,480),(1024,600),(1280,720),(1024,768),(1366,768),(1600,900),
-                    (1920,1080),(480,800),(640,480),(1127,677),(1280,720)]:
+                    (1920,1080),(5120,1440),(1440,5120),(5120,1728),
+                    (480,800),(640,480),(1127,677),(1280,720)]:
             soak.ensure_owner(hwnd,proc)
             rect=w.RECT()
             cr=w.RECT()
@@ -207,7 +208,7 @@ def run(exe,dest,sha):
     for expected in [(1127,677),(480,800),screen]:
         if expected!=screen and (expected[0]+16>screen[0] or expected[1]+65>screen[1]):
             continue
-        if expected[0]>4096 or expected[1]>4096 or expected[0]*expected[1]>4096*2160:
+        if expected[0]>5120 or expected[1]>5120 or expected[0]*expected[1]>4096*2160:
             continue
         with soak.isolated(private,home,window_size="%dx%d"%expected) as (desk,proc):
             hwnd,x,y=stable(desk,proc,expected)

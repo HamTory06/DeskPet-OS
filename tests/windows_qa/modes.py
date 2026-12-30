@@ -28,6 +28,7 @@ MODES = (
     BASE, "320x240", "480x800", "1127x677", "1920x1080", "1024x1024", "640x480", "800x600",
     "1024x600", "1024x768", "1280x720", "1280x800", "1366x768", "1600x900", "1920x1200",
     "2560x1440", "3440x1440", "3840x2160", "720x1280", "1080x1920",
+    "5120x1440", "1440x5120",
 )
 LANGS = ("ko", "en", "ja", "zh-CN")
 ALL = (
@@ -39,11 +40,12 @@ CORE = (
     "welcome dock settings control abilities face chat keyboard permissions calendar book connections touch "
     "editor alert headers ai-openbot ai-local ai-local-ready api"
 ).split()
-BOUNDARY = ("321x241", "4096x2160", "2160x4096", "4096x240", "320x4096")
+BOUNDARY = ("321x241", "4096x2160", "2160x4096", "4096x240", "320x4096",
+            "5120x240", "320x5120", "5120x1728", "1728x5120")
 BOUNDARY_SCENES = ("face", "dock", "settings", "touch")
 CONTROL_MODES = ("640x480", "1024x768", "1280x720", "3440x1440",
                  "480x800", "720x1280", "1080x1920", "1024x1024")
-INVALID = ("319x240", "320x239", "4097x240", "320x4097", "4096x2161", "2161x4096",
+INVALID = ("319x240", "320x239", "5121x240", "320x5121", "5120x1729", "1729x5120", "5120x2880", "4096x2161", "2161x4096",
            "0x0", "0800x480", "800X480", "auto", "800x480x2")
 LOCAL_TEXT = {"welcome": "welcome", "dock": "dock0", "settings": "panel_label",
               "control": "control_header", "abilities": "header", "chat": "reply",
@@ -61,6 +63,7 @@ EVIDENCE_SCENES = (
     "1280x800/permissions-en.png", "1366x768/settings.png", "1600x900/editor.png",
     "1920x1080/settings-en.png", "1920x1200/calendar-zh-CN.png", "2560x1440/dock.png",
     "3440x1440/settings.png", "3440x1440/abilities.png", "3840x2160/welcome.png",
+    "5120x1440/settings.png", "1440x5120/welcome.png",
     "480x800/welcome.png", "480x800/settings.png", "480x800/control.png",
     "720x1280/keyboard-zh-CN.png", "720x1280/ai-local-ready-ja.png",
     "1080x1920/aspect.png", "1080x1920/calendar-en.png", "1080x1920/touch.png",

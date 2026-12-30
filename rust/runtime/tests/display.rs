@@ -73,6 +73,8 @@ fn native_sizes_are_received_through_the_real_bridge() {
         (1366, 768),
         (1080, 1920),
         (3840, 2160),
+        (5120, 1440),
+        (1440, 5120),
     ] {
         bridge
             .commands
@@ -303,4 +305,25 @@ fn approved_ratio_cannot_be_retargeted_by_a_hotplug_or_a_resize() {
     assert_eq!(denied["config"]["displayMode"], "auto");
     assert_eq!(denied["displayRevision"], 0);
     assert!(denied["pending"].is_null());
+}
+
+#[test]
+fn choose_superwide_or_rotated_aspect_only_from_the_live_list() {
+    for (w, h, ratio, target) in [
+        (3840, 2160, "32:9", "5120x1440"),
+        (2160, 3840, "9:32", "1440x5120"),
+    ] {
+        let f = Fixture::new();
+        f.setup();
+        let mut display = window(w, h);
+        display["modes"] = json!([format!("{w}x{h}"), "3840x1080", target]);
+        announce(&f, display);
+        let text = format!("화면 비율을 {ratio}로 바꿔줘");
+        let denied = request(&f, &text, false);
+        assert_eq!(denied["config"]["displayMode"], "auto");
+        let saved = request(&f, &text, true);
+        assert_eq!(saved["config"]["displayMode"], target);
+        assert_eq!(saved["displayInfo"]["width"], w);
+        assert_eq!(persisted(f.dir.path()).config()["displayMode"], target);
+    }
 }

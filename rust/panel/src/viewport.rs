@@ -3,7 +3,7 @@
 use crate::draw::{r, H, R, W};
 use tiny_skia::Transform;
 
-pub const MAX_PIXELS: u64 = 4096 * 2160;
+pub const MAX_PIXELS: u64 = deskpet_system::MAX_DISPLAY_PIXELS;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Viewport {
@@ -159,6 +159,10 @@ mod tests {
             (3440, 1440),
             (3840, 2160),
             (4096, 2160),
+            (5120, 1440),
+            (1440, 5120),
+            (5120, 1728),
+            (1728, 5120),
             (480, 800),
             (1080, 1920),
             (2160, 4096),

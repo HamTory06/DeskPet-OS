@@ -23,7 +23,7 @@ export LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Seoul RUST_BACKTRACE=0
 export HOME=/run/deskpet-qa TMPDIR=/run/deskpet-qa
 install -d -m 0700 "$HOME"
 momo=/opt/deskpet/current/momo
-test "$("$momo" --version)" = "1.0.3"
+test "$("$momo" --version)" = "1.0.4"
 test -x /usr/local/lib/deskpet/deskpet-control
 test -x /usr/local/lib/deskpet/deskpet-admin
 test -x /usr/local/lib/deskpet/deskpet-update
@@ -109,7 +109,7 @@ def main():
             if [n for n,_ in matches]!=list(VIEWS):
                 raise RuntimeError("Missing an independent render comparison")
             report["compared"]={"imageCount":len(VIEWS),"equalPng":len(matches),"views":dict(matches),
-                                "version":"1.0.3","binary":build.sha(args.compare)}
+                                "version":"1.0.4","binary":build.sha(args.compare)}
         (work/"arm-tests.json").write_text(json.dumps(report,indent=2)+"\n")
         print("ARM_TEST_OK",report["totalPassed"],report["totalIgnored"])
 

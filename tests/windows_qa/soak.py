@@ -290,6 +290,20 @@ def summary(samples, all_pings):
     return report
 
 
+def resize_test_client(found, proc, size):
+    # Only the simulator copy on the test desktop. Leave all display modes alone.
+    hwnd, old_width, old_height = found
+    ensure_owner(hwnd, proc)
+    get_rect = api(user, "GetWindowRect", w.BOOL, w.HWND, PTR)
+    move = api(user, "SetWindowPos", w.BOOL, w.HWND, w.HWND, c.c_int, c.c_int,
+               c.c_int, c.c_int, w.UINT)
+    rect = w.RECT()
+    checked(get_rect(hwnd, c.byref(rect)))
+    width, height = map(int, size.split("x"))
+    checked(move(hwnd, None, 0, 0, width + rect.right - rect.left - old_width,
+                 height + rect.bottom - rect.top - old_height, 0x0216))
+
+
 def monitor(args, dest, desk, proc, launch, report):
     found = None
     consecutive = 0
@@ -302,13 +316,18 @@ def monitor(args, dest, desk, proc, launch, report):
         # setting the requested 800x480 logical size on a scaled display.
         consecutive = consecutive + 1 if current and current == found else 0
         found = current
-        if consecutive >= 4 and (not args.size or (found and "%dx%d" % found[1:] == args.size)):
-            break
+        if consecutive >= 4 and found:
+            if args.resize_after_launch and "pre_resize_client" not in report:
+                report["pre_resize_client"] = list(found[1:])
+                resize_test_client(found, proc, args.resize_after_launch)
+                consecutive = 0
+            elif not report["requested_size"] or "%dx%d" % found[1:] == report["requested_size"]:
+                break
         time.sleep(0.05)
     if not found or consecutive < 4:
         raise RuntimeError("no simulator window on the private desktop")
     hwnd, width, height = found
-    if args.size and "%dx%d" % (width,height) != args.size:
+    if report["requested_size"] and "%dx%d" % (width,height) != report["requested_size"]:
         raise RuntimeError("requested client size was not applied")
     report.update(window_ready_ms=round((time.monotonic() - launch) * 1000, 2),
                   client_size=[width, height], first_ping_ms=ping(hwnd, proc))
@@ -394,7 +413,10 @@ def main():
     ap.add_argument("--track-resizes",action="store_true",
                     help="Track size changes of the same visible HWND, retaining the exact launch check")
     ap.add_argument("--seconds", type=int, default=90)
-    ap.add_argument("--size", choices=("800x480","1024x600","1024x768","1280x720","1280x800","1920x1080","480x800"),
+    size_options = ap.add_mutually_exclusive_group()
+    size_options.add_argument("--resize-after-launch", choices=("5120x1440", "1440x5120", "5120x1728"),
+                              help="Resize only the test window before measuring a large client area")
+    size_options.add_argument("--size", choices=("800x480","1024x600","1024x768","1280x720","1280x800","1920x1080","480x800"),
                     help="Require an exact native client size at launch and for every sample")
     ap.add_argument("--sample", type=int, default=15)
     ap.add_argument("--ping", type=int, default=5)
@@ -417,7 +439,8 @@ def main():
     save(profile / "settings.json", config)
     report = {
         "started_utc": now(), "simulator_sha256": args.sha256, "status": "running",
-        "requested_size": args.size,
+        "requested_size": args.size or args.resize_after_launch,
+        "resized_after_launch": bool(args.resize_after_launch),
         "track_resizes":args.track_resizes,
         "script_sha256": checksum(Path(__file__)), "requested_s": args.seconds,
         "sample_interval_s": args.sample, "ping_interval_s": args.ping,

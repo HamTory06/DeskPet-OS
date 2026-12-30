@@ -1,6 +1,6 @@
 {
-  "measured_utc": "2026-12-29T09:06:08.405433+00:00",
-  "build": "1.0.3",
+  "measured_utc": "2026-12-30T03:54:21.563048+00:00",
+  "build": "1.0.4",
   "tests": [
     "test_bad_deb_never_overwritten",
     "test_desktop_keyboard_and_tabs_follow_the_actual_panel",
@@ -27,29 +27,29 @@
   ],
   "scripts": {
     "build-launcher.cmd": "93e2795d645b547018c871349dd63e904753be18cb18b0f4f8a80f24fff6d590",
-    "guest-init": "decaa9776b601860600d3c25f2da854b4b75a8267bc584a0a0c545e11730a330",
-    "Launcher.cs": "1f08c7e051249f2f534ca8bc8622cd5ab4ffcdb31ef9cd15b80604afea9fc3c2",
+    "guest-init": "19087dd661227f23b65d7b33a92f2fd4e7e55465ac843b339676ee9d250204eb",
+    "Launcher.cs": "b76889818c01161cccfc0b2b98c313225d8a899be96f5ac12abd4ddbd75cca01",
     "momo.ico": "5ff601d1baa34c4989929278b25918f716aa602b57bb5f8f53ff024df92a133f",
     "packages.json": "43720c8fdee4b904a7043f89ff8b466834472efe23608e1bcf800ecaa801678d",
-    "qa_input.py": "fcaef939fee0cbcd203ce8e3aaed2552caca14a915e48f6cb51e6e84cf717226",
+    "qa_input.py": "f08206c8fde9bf548d98ece936112f615060bc1e66623c9de74bdb90b48d4623",
     "Start-DeskPet-VM.cmd": "ebaf42166cc01bc46a0ddb7b3f5f14a60cd99a501d40685da90549d6414fcdb9",
-    "test_viewer.py": "dc598bf340bd1a8d5a748b6204d5ac4600c14389d816ddf43a91358b312b6b7c",
-    "viewer-qa": "deea868e462b81e53ec7ecded0267edb19c113075baa4b1100a87278a6ab3aec",
-    "viewer.py": "e7c2c5dd2fef334ddf2b4d6c5575bee09ed5e767f22b14518d258b44b6a4abd1",
-    "vm_runtime.py": "3a681fb340e772ea1b8e7aa542541f1586d09c7f9b4d671e7d11472a0ff85062"
+    "test_viewer.py": "ccaec6672969194538368c8b7cf04ae1e5ecd70544e6a042e6e413b2134e682a",
+    "viewer-qa": "ecd17617b191774184a805583ef925b402450a37a8cc5505377cb8ee4324c76b",
+    "viewer.py": "1e4d5e513fd9ca0517a0d85698b0e12a6616bffd3edcd574fe75c5f50a3d1952",
+    "vm_runtime.py": "1f5f06098abb2e175121f90476c4469277c4fc9cf8afaab14063cf4f4380a4ca"
   },
   "verified_packages": 43,
   "package_bytes": 117551706,
   "launcher": {
-    "sha256": "bab4cecf2e5c5bee03282b91427e47c7a08efc8c1f74febcd5864e1fd464d472",
+    "sha256": "c929ade104ed8a2c99430a3de64bf4e6a703506f0a6fda18b19d7a86c23c0ac2",
     "size": 53248,
-    "version": "1.0.3.0",
+    "version": "1.0.4.0",
     "architecture": "x64"
   },
   "distribution_entries": 55,
   "stage": "Windows viewer and local guest inputs; separate boot report",
   "catalogue_rows_expected": 89,
   "default_resolution": "800x480",
-  "docs_vm_sha256": "8fbe31e50b5099df392b0296a1e59ec13b0907bbfea1f98f4c923c189f8bb6e7",
-  "index_sha256": "8dfd66889413a60e8ee2c8e3479dbefbb82411547fc5984fc13a7991f98158fe"
+  "docs_vm_sha256": "b54c15ef834c7300be9d8d349aab857be0b8b3d50a1bb44876c3007c2c342837",
+  "index_sha256": "5fc04cefaf094a9e12f8ebc7e358507f3c09f435d51bca244a15f7f126a8fdd0"
 }

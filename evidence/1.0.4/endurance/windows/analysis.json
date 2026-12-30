@@ -1,0 +1,147 @@
+{
+  "status": "passed",
+  "simulator_sha256": "6e9ad6c55056d32199aeb2f1f6344229474967e2b9a0ae5a4119adc8266ed8e5",
+  "time_start_utc": "2026-12-30T02:36:46.205+00:00",
+  "last_sample_utc": "2026-12-30T06:36:47.954+00:00",
+  "duration_s": 14400.0073,
+  "sample_count": 121,
+  "expected_count": 121,
+  "max_absolute_sample_offset_s": 0.1452,
+  "wall_clock_drift_s": 0.0037,
+  "cpu_pct_one_core": 4.75868,
+  "pings": 1441,
+  "expected_pings": 1441,
+  "ping_timeouts": 0,
+  "ping_median_ms": 0.6103,
+  "ping_p95_ms": 2.6571,
+  "ping_max_ms": 487.049,
+  "warmup_s": 900,
+  "measurements_after_warmup": {
+    "handles": {
+      "window_samples": 12,
+      "start_median": 414.0,
+      "end_median": 414.0,
+      "delta_medians": 0.0,
+      "min": 414,
+      "max": 429,
+      "endpoint_change_per_hour": 0.0
+    },
+    "gdi": {
+      "window_samples": 12,
+      "start_median": 48.0,
+      "end_median": 48.0,
+      "delta_medians": 0.0,
+      "min": 48,
+      "max": 48,
+      "endpoint_change_per_hour": 0.0
+    },
+    "user": {
+      "window_samples": 12,
+      "start_median": 48.0,
+      "end_median": 48.0,
+      "delta_medians": 0.0,
+      "min": 48,
+      "max": 53,
+      "endpoint_change_per_hour": 0.0
+    },
+    "working_bytes": {
+      "window_samples": 12,
+      "start_median": 135745536.0,
+      "end_median": 76001280.0,
+      "delta_medians": -59744256.0,
+      "min": 70795264,
+      "max": 135790592,
+      "endpoint_change_per_hour": -16002932.025
+    },
+    "private_commit_bytes": {
+      "window_samples": 12,
+      "start_median": 112300032.0,
+      "end_median": 47026176.0,
+      "delta_medians": -65273856.0,
+      "min": 42098688,
+      "max": 112328704,
+      "endpoint_change_per_hour": -17484075.466
+    },
+    "pss_est_bytes": {
+      "window_samples": 12,
+      "start_median": 109472622.0,
+      "end_median": 49507182.0,
+      "delta_medians": -59965440.0,
+      "min": 44487241,
+      "max": 109493102,
+      "endpoint_change_per_hour": -16062177.763
+    },
+    "resident_private_bytes": {
+      "window_samples": 12,
+      "start_median": 105099264.0,
+      "end_median": 45096960.0,
+      "delta_medians": -60002304.0,
+      "min": 40108032,
+      "max": 105115648,
+      "endpoint_change_per_hour": -16072052.052
+    },
+    "shared_sat_pages": {
+      "window_samples": 12,
+      "start_median": 7474.0,
+      "end_median": 7537.0,
+      "delta_medians": 63.0,
+      "min": 7474,
+      "max": 8924,
+      "endpoint_change_per_hour": 16.875
+    },
+    "shared_no_count_pages": {
+      "window_samples": 12,
+      "start_median": 0.0,
+      "end_median": 0.0,
+      "delta_medians": 0.0,
+      "min": 0,
+      "max": 0,
+      "endpoint_change_per_hour": 0.0
+    },
+    "cpu_pct_one_core": 4.03193,
+    "sample_count": 113,
+    "first_utc": "2026-12-30T02:52:47.960+00:00"
+  },
+  "pss_method": "resident private + shared pages / max(1, ShareCount), capped at 7",
+  "response_method": "WM_NULL only; not frames or input-to-paint latency",
+  "geometry": {
+    "initial_client": [
+      5120,
+      1440
+    ],
+    "last_client": [
+      1002,
+      1048
+    ],
+    "tracked_resizes": true,
+    "change_records": 2,
+    "client_sizes": [
+      [
+        1002,
+        1048
+      ],
+      [
+        1002,
+        1440
+      ],
+      [
+        5120,
+        1440
+      ]
+    ],
+    "changed_size": true,
+    "continuously_visible_at_observations": true,
+    "dpi_values": [
+      96
+    ],
+    "monitor_counts": [
+      1
+    ]
+  },
+  "evidence_sha256": {
+    "samples.jsonl": "332de44817984cd2d999e059b9e40b4da8c0a10f85c15edce3b11c780fd74db2",
+    "summary.json": "a1f5f3679207846d76fa3af6683edd50a9de9ac2b8169b0799242e347976c913",
+    "geometry.jsonl": "eeecc4b3642e9c2a79dcd08e861e9c042760dbd94e483bc6bbe054cb837f14d8"
+  },
+  "exit_code": 0
+}

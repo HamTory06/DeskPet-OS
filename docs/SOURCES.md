@@ -36,3 +36,18 @@ DeskPet OS는 Raspberry Pi OS Lite를 기반으로 한 사용자 제작 배포�
 ## Source access
 
 The notices ZIP maps each installed component to its version, license texts and available source package. Use the `asset` and `member` fields of `source-map.json` to locate the original source files in the two companion archives published with this release. The `.dsc` and adjacent files belong together. See `built-using.json` for additional build inputs. No matching source archive for `rpi-connect-lite 2.16.0` was listed in the verified indexes. Its full binary-package notices are included. The source ZIP contains DeskPet changes and build instructions. Individual firmware, software, model and third-party data terms remain applicable.
+
+## 서명된 목록에서 내려받은 원본까지 대조하기
+
+1.0.4 소스에 포함된 `tests/verify_package_sources.py`는 고지와 소스 ZIP 세 개만 사용합니다. 1.0.3과 1.0.4의 이 세 파일은 같습니다. Linux에 Python 3.11 이상과 `gpgv`가 필요합니다. 신뢰하는 경로에서 확보한 Debian, Raspberry Pi, Ubuntu의 배포판 아카이브 공개키 모음을 각각 지정하세요. 프로그램은 키를 내려받거나 시스템 키 목록에 추가하지 않습니다.
+
+아래 예시는 현재 디렉터리가 1.0.4 소스 루트이고, `DOWNLOADS`는 ZIP 폴더, `KEYS`는 공개키 폴더인 경우입니다. 공개키 파일 이름은 준비한 파일에 맞춰 바꾸세요.
+
+~~~bash
+python3 -B tests/verify_package_sources.py "$DOWNLOADS" \
+  --debian "$KEYS/debian-archive-keyring.pgp" \
+  --raspberrypi "$KEYS/raspberrypi-archive-keyring.pgp" \
+  --ubuntu "$KEYS/ubuntu-archive-keyring.gpg"
+~~~
+
+검사기는 ZIP과 내부 파일의 크기·해시, 두 버전의 설치 패키지 목록, 서명된 InRelease의 배포판과 소스 색인 해시를 확인합니다. 색인에 등록된 파일과 ZIP의 대응 파일을 대조한 뒤 각 `.dsc`에 적힌 소스 이름·버전과 나머지 파일의 SHA-256도 확인합니다. `rpi-connect-lite` 예외는 결과에 별도로 출력됩니다. 검사 대상은 배포 당시 보관한 목록입니다. 보관한 자료를 현재 시스템의 패키지 업데이트 경로로 사용하지 마세요. 이 절차는 패키지의 라이선스 해석이나 최종 제품의 인증을 대신하지 않습니다.

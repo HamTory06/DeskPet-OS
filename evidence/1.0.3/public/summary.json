@@ -1,0 +1,37 @@
+{
+  "tag": "v1.0.3",
+  "commit": "3beb5fa81489a851c807d6d67be89cf628d463fc",
+  "filesVerified": 18,
+  "bytesVerified": 6594683890,
+  "sourceMembers": 964,
+  "nativelyRendered": 20,
+  "resolution": "1280x720",
+  "virtualTabletTouches": 46,
+  "virtualScreenCaptures": 32,
+  "rebooted": true,
+  "noteRestored": true,
+  "powerOff": true,
+  "elapsedGuestRun": 241.99,
+  "installedHash": "145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b",
+  "imageSha256": "4eb2195dd28312cffc710ab1816201d74df19907ac4c3ede89ac4fb5c50c90d8",
+  "simulatorSha256": "d1c8b53042170ca00b2ddb796a99aacc3c1d187675e47f658fbd5afee762eee6",
+  "modelResponseLanguages": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN"
+  ],
+  "volumeAfterDenyAndAllow": [
+    28,
+    39
+  ],
+  "externalBilling": false,
+  "physicalMediaWrites": 0,
+  "pairing": {
+    "initial": "missing accepted connection",
+    "sameSimulatorSha256": true,
+    "successfulRepeats": 5,
+    "separateProfilePerRun": true,
+    "verifiedRealAccount": false
+  }
+}

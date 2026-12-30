@@ -1,0 +1,43 @@
+{
+  "validator": "tests/verify_package_sources.py",
+  "validatorSha256": "a743028e74139dda05c8d91b7c2d2528c16a186fd4c917ef0f3daa38eae82f06",
+  "checked": {
+    "exceptions": [
+      {
+        "package": "rpi-connect-lite",
+        "reason": "Not listed in signed Sources indexes. Package copyright and license terms included.",
+        "version": "2.16.0"
+      }
+    ],
+    "indexedByChannel": {
+      "debian-trixie": 587,
+      "debian-trixie-security": 9,
+      "debian-trixie-updates": 0,
+      "raspberrypi-trixie": 50,
+      "ubuntu-noble": 30,
+      "ubuntu-noble-security": 0,
+      "ubuntu-noble-updates": 13
+    },
+    "installedPerVersion": 712,
+    "sourceFiles": 2126,
+    "verifiedDescriptors": 689,
+    "verifiedInRelease": 7
+  },
+  "keyrings": "Independently supplied Debian, Raspberry Pi and Ubuntu archive keyrings for gpgv. Offline snapshots.",
+  "controls": {
+    "rejected": [
+      "Debian keyring for Pi InRelease",
+      "Different Sources.gz digest",
+      "Wrong source member digest",
+      "Wrong source member path",
+      "Different descriptor version",
+      "Wrong digest recorded in descriptor",
+      "Duplicate checksum section"
+    ],
+    "positive": [
+      "Pi signed index",
+      "Known source record",
+      "Trailing field whitespace"
+    ]
+  }
+}

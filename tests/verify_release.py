@@ -186,6 +186,10 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
     with zipfile.ZipFile(root/(N+"-source.zip")) as package:
         def report(path):
             return json.loads(package.read(prefix+path))
+        public_manifest=report("docs/imager.json")
+        public_view=report("evidence/1.0.4/boot/imager-public.json")
+        source_check=report("evidence/1.0.4/rebuild/source-verification.json")
+        inventories=report("evidence/distribution/all-assets.json")
         native=report("evidence/1.0.4/native-rebuild.json")
         audit=report("evidence/1.0.4/audit-final.json")
         arm_tests=report("evidence/1.0.4/arm-tests.json")
@@ -196,6 +200,19 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
     require(native["version"]==vm["version"]==launch["build"]=="1.0.4", "Different app versions")
     require(entry["extract_sha256"]==vm["rawSha256"]==arm_tests["imageSha256"],
             "Boot checks refer to a different image")
+    local=json.loads((root/(N+".rpi-imager-manifest")).read_bytes())
+    public_url="https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/"+ARM
+    require(public_manifest=={**local,"os_list":[{**entry,"url":public_url}]} and
+            public_view["manifestSha256"]==source["docs/imager.json"] and
+            public_view["screenshotSha256"]==source["evidence/1.0.4/boot/imager-public.png"] and
+            public_view["image"]==downloads[ARM] and public_view["raw"]==entry["extract_sha256"],
+            "Different public Imager repository")
+    require(source_check["validatorSha256"]==source["tests/verify_package_sources.py"],
+            "Different source inventory validator")
+    require(len(inventories)==3 and {a["name"] for a in inventories}==
+            {N+suffix for suffix in ("-notices.zip","-sources-debian.zip","-sources-pi-ubuntu.zip")},
+            "Distribution inventory")
+    same_files("Distribution archives",downloads,{a["name"]:a["sha256"] for a in inventories})
     same_files("Verified VM ZIP",downloads,{"DeskPet-VM-Windows.zip":vm["viewerZipSha256"]})
     same_files("Published utilities",downloads,{k:source["builder/"+k] for k in
                ("New-LocalManifest.ps1","Verify-Release.ps1")})

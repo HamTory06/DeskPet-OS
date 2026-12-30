@@ -1,0 +1,134 @@
+{
+  "extracted": {
+    "DeskPet-VM-Windows.zip": 63,
+    "DeskPet-Simulator.zip": 11,
+    "DeskPet-OpenBot-1.0-win-x64.zip": 16,
+    "DeskPet-OS-1.0-source.zip": 964
+  },
+  "renders": [
+    {
+      "mode": "800x480",
+      "scene": "welcome",
+      "language": "ko",
+      "matchedSha256": "637f1cb95bba552ae2045c344cd360b41acf8d13f0bf5d59e59902d64294ecb1"
+    },
+    {
+      "mode": "800x480",
+      "scene": "ai-openbot",
+      "language": "ko",
+      "matchedSha256": "90fc237bcd165d1ec4d3b11171f7fee92213ea030109b22c1140fc4b2b6ee884"
+    },
+    {
+      "mode": "800x480",
+      "scene": "ai-local-ready",
+      "language": "ko",
+      "matchedSha256": "83fcde75d92b1e3a31408a2e484f0469adeeee4dd18c430dccc9fb1c648ac03a"
+    },
+    {
+      "mode": "800x480",
+      "scene": "aspect",
+      "language": "ko",
+      "matchedSha256": "2d49cd074a9f97c4d175671fa78661d06b04f1d04c1e845bb6562b5daea91486"
+    },
+    {
+      "mode": "1024x768",
+      "scene": "welcome",
+      "language": "en",
+      "matchedSha256": "1d499f0c16e7dff4e16d45bbb8666ed11fb9da16d4c9ff98a88383e1e5824c13"
+    },
+    {
+      "mode": "1024x768",
+      "scene": "ai-openbot",
+      "language": "en",
+      "matchedSha256": "67d9e3b52f20e2c10da032e9dd6bdf4dbb3f3eba6e97261a36a492b6b5e19a41"
+    },
+    {
+      "mode": "1024x768",
+      "scene": "ai-local-ready",
+      "language": "en",
+      "matchedSha256": "cb05bc2eb2684df7766b08aaeb8c36828b7cc05352d651c3aeeb6e65826edb2d"
+    },
+    {
+      "mode": "1024x768",
+      "scene": "aspect",
+      "language": "en",
+      "matchedSha256": "9a9c5cf3beb8e132a92727ae5cc01324382fd4814015972d3c2309c00cbb6a88"
+    },
+    {
+      "mode": "1280x720",
+      "scene": "welcome",
+      "language": "zh-CN",
+      "matchedSha256": "eb5d4b7be5850192f8e037613919335dbf2090d6f2efb1c8de435ce8b975aa3b"
+    },
+    {
+      "mode": "1280x720",
+      "scene": "ai-openbot",
+      "language": "zh-CN",
+      "matchedSha256": "ac193aebf9f8af7cbfb0b85207fbbafc0117080628916e1c38333082ba795e6f"
+    },
+    {
+      "mode": "1280x720",
+      "scene": "ai-local-ready",
+      "language": "zh-CN",
+      "matchedSha256": "59ded01616a794341d8d56cac5c3616b7b010f8616b414e51862f29c2eebd194"
+    },
+    {
+      "mode": "1280x720",
+      "scene": "aspect",
+      "language": "zh-CN",
+      "matchedSha256": "4ebcb9898fba3b7f12bbc750a25d814dec2e039a5f6d03108c81dd2b7adf9493"
+    },
+    {
+      "mode": "3440x1440",
+      "scene": "welcome",
+      "language": "ko",
+      "matchedSha256": "a40e576be14550fd1df8ddf6f36cba9db9430057db15c6cafde76ad6e40c24c4"
+    },
+    {
+      "mode": "3440x1440",
+      "scene": "ai-openbot",
+      "language": "ko",
+      "matchedSha256": "1a4ee69e4f750fa457b952b46388b866430eb65c8351025d6cb018f6e411ed29"
+    },
+    {
+      "mode": "3440x1440",
+      "scene": "ai-local-ready",
+      "language": "ko",
+      "matchedSha256": "d2168163b760eab2d421aae695bb9b4d79ead18e025024a2644cc2bb78782fb1"
+    },
+    {
+      "mode": "3440x1440",
+      "scene": "aspect",
+      "language": "ko",
+      "matchedSha256": "35a59d6fb564b02c9cfdd394d7a74ec985ba26404e02884fe939d29239e24d9d"
+    },
+    {
+      "mode": "720x1280",
+      "scene": "welcome",
+      "language": "ja",
+      "matchedSha256": "9b0cd76f054b55a1dcb961e993d0060eb40edb73f8e82549a7a9358ab5bb1ff5"
+    },
+    {
+      "mode": "720x1280",
+      "scene": "ai-openbot",
+      "language": "ja",
+      "matchedSha256": "c76afa101a4231d41af4474d8dfc61148d7f094143ee8fc26b1bf684686ee334"
+    },
+    {
+      "mode": "720x1280",
+      "scene": "ai-local-ready",
+      "language": "ja",
+      "matchedSha256": "caff7ef29681e880db1addef962902f7a6e2c346c3008594535214050c36ea54"
+    },
+    {
+      "mode": "720x1280",
+      "scene": "aspect",
+      "language": "ja",
+      "matchedSha256": "80d08ff5d4847e4f2fba1df2c46462e27173eff7c20725f4da5332c7a1e45544"
+    }
+  ],
+  "scope": "Clean extraction of the verified release downloads. No real user profile or microphone.",
+  "simulatorSha256": "d1c8b53042170ca00b2ddb796a99aacc3c1d187675e47f658fbd5afee762eee6",
+  "finishUtc": "2026-12-30T06:01:18.288021+00:00",
+  "seconds": 11.136
+}

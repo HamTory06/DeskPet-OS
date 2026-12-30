@@ -1,19 +1,38 @@
 # 시험 자료 읽기
 
-[1.0.3 시험 보고서](../TEST_REPORT.md)와 [설치 안내](../README.md)에서 대상 버전과 조건을 확인하세요. 화면은 전용 프로그램에서 캡처했습니다. 강제 중단과 복구를 포함한 ARM64 검사는 가상 환경에서 진행했습니다.
+## 1.0.4
+
+[현재 시험 보고서](../TEST_REPORT.md) · [설치 및 사용](../README.md) · [패키지별 고지와 원본](../docs/SOURCES.md)
+
+1.0.4의 원시 이미지 SHA-256은 `69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e`입니다.
+
+| 범위 | 확인 자료 |
+|---|---|
+| 새 화면 크기 | [가로와 세로](1.0.4/display/summary.json), [세로 반복 검사](1.0.4/display/tall-repeat.json), [가상 기기 8개](1.0.4/vm/summary.json), [실제 Windows 앱 창](1.0.4/resize/report.json) |
+| 5120픽셀 경계와 회귀 | [그린 화면 2,076장](1.0.4/screens/render-summary.json), [이전 화면과 비교](1.0.4/matched-frames.json), [추가 크기 96장](1.0.4/resize/observed-modes.json) |
+| 카드 구성과 복구 | [공개 설치 목록](1.0.4/boot/imager-public.png), [실제 커널](1.0.4/boot/pi-kernel.json), [원시 카드](1.0.4/audit-final.json), [업데이트와 복귀](1.0.4/boot/app-transition.json), [전원 차단 모의](1.0.4/boot/powercut.json) |
+| OpenBot과 외부 검색 | [내장 엔진](1.0.4/openbot/openbot-arm.json), [공개 MCP 전환](1.0.4/openbot/public-search.json), [고지와 서명된 소스 검사](1.0.4/rebuild/source-verification.json) |
+| 오프라인 사용 | [한글 자판·내장 모델](1.0.4/setup/receipt.json), [일정](1.0.4/planner/receipt.json), [언어별 실행](1.0.4/languages/summary.json), [선알림](1.0.4/reminder/quick/result.json), [화면 재시험](1.0.4/reminder/buffered/result.json), [Windows 알림](1.0.4/reminder/windows.json) |
+| Windows 자판과 연속 입력 | [가상 클릭 순서](1.0.4/resize/pointer-input.json), [비율 재시험](1.0.4/resize/regression.json), [15시 25분](1.0.4/reminder/panel-1525.json), [15시 30분](1.0.4/reminder/panel-1530.json) |
+| 검증 자료 | [독립 빌드](1.0.4/native-rebuild.json), [오프라인 재빌드](1.0.4/rebuild/offline-kit.json), [공개용 고지 변경](1.0.4/rebuild/public-notices.json), [카드별 차이](1.0.4/rebuild/comparison.json), [ARM64 시험](1.0.4/arm-tests.json) |
+| 장시간 실행 | [가상 ARM64](1.0.4/endurance/arm64-analysis.json), [Windows](1.0.4/endurance/windows/analysis.json), [첫 고정 크기 중단](1.0.4/endurance/windows-first.json) |
 
 ## 1.0.3
 
+[1.0.3 시험 보고서](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.3/TEST_REPORT.md)와 [설치 안내](../README.md)에서 대상 버전과 조건을 확인하세요. 화면은 전용 프로그램에서 캡처했습니다. 강제 중단과 복구를 포함한 ARM64 검사는 가상 환경에서 진행했습니다.
+
 [패키지별 고지와 원본](../docs/SOURCES.md)은 [소스 지도](distribution/source-map.json)와 [원본 묶음 명세](distribution/all-assets.json)에서 확인할 수 있습니다.
 
-이번 배포판의 원시 이미지 SHA-256은 `145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b`입니다. 1.0.3의 자료는 아래 전용 폴더를 기준으로 읽으세요. 공통 명령 목록과 가상 부팅 도구는 같은 버전의 소스 트리에 있습니다.
+공개 후 [다시 받은 파일의 검증 요약](1.0.3/public/summary.json)과 [원본 해시](1.0.3/public/downloads.json), [가상 부팅](1.0.3/public/vm.json)은 1.0.4 소스에 추가했습니다.
+
+1.0.3의 원시 이미지 SHA-256은 `145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b`입니다. 1.0.3의 자료는 아래 전용 폴더를 기준으로 읽으세요. 공통 명령 목록과 가상 부팅 도구는 같은 버전의 소스 트리에 있습니다.
 
 | 확인할 내용 | 자료 |
 |---|---|
 | 카드와 부팅 | [파티션·파일](1.0.3/audit-final.json), [부팅 검사](1.0.3/boot/arm64-checks.json), [Pi 5 커널](1.0.3/boot/pi-kernel.json), [장치 트리](1.0.3/boot/device-tree.json), [Imager](1.0.3/boot/imager-2.1.png) |
 | 첫 설정과 내장 대화 | [화면 입력](1.0.3/setup/receipt.json), [ARM64 모델](1.0.3/openbot/openbot-arm.json), [Windows 모델](1.0.3/openbot/agent-qwen.json), [승인과 거부](1.0.3/openbot/agent-qa.json) |
 | 일정과 타이머 | [한글 입력과 재시작](1.0.3/planner/receipt.json), [시간 변경](1.0.3/planner/08-move.png), [알림](1.0.3/planner/16-alert.png) |
-| 모니터와 터치 | [회전과 모드 변경](1.0.3/display/summary.json), [모델과 화면 비율](1.0.3/display/combined.json), [가상 기기 여섯 크기](1.0.3/vm/summary.json), [VM 도구](vm-host.json), [Windows 창](1.0.3/resize/report.json) |
+| 모니터와 터치 | [회전과 모드 변경](1.0.3/display/summary.json), [모델과 화면 비율](1.0.3/display/combined.json), [가상 기기 여섯 크기](1.0.3/vm/summary.json), [1.0.3 VM 도구](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.3/evidence/vm-host.json), [Windows 창](1.0.3/resize/report.json) |
 | 이미지 복구와 입출력 | [정전 모의](1.0.3/boot/powercut.json), [가상 Wi-Fi](1.0.3/boot/radio.json), [가상 ALSA](1.0.3/boot/alsa.json), [공개 MCP](1.0.3/openbot/public-search.json) |
 | 빌드와 회귀 시험 | [네이티브 빌드 비교](1.0.3/native-rebuild.json), [ARM64](1.0.3/arm-tests.json), [Windows](1.0.3/test-win/index.json), [화면 렌더](1.0.3/screens/render-summary.json), [다국어](1.0.3/local-ui/measurements.json) |
 

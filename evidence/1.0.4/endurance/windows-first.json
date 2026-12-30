@@ -1,0 +1,161 @@
+{
+  "condition": "Fixed 5120x1440 client",
+  "failure": "Client size changed to 1902x1039 at a geometry observation. Separate follow-up run records rather than rejects any geometry events.",
+  "counted": false,
+  "summary": {
+    "started_utc": "2026-12-30T01:35:23.717+00:00",
+    "simulator_sha256": "6e9ad6c55056d32199aeb2f1f6344229474967e2b9a0ae5a4119adc8266ed8e5",
+    "status": "failed",
+    "requested_size": "5120x1440",
+    "resized_after_launch": true,
+    "track_resizes": false,
+    "script_sha256": "78d72fc071d9ff075a669da75d9bde123914ccfbfb89d8561c4753b869170334",
+    "requested_s": 14400,
+    "sample_interval_s": 120,
+    "ping_interval_s": 10,
+    "mode": "inactive private desktop, mock audio, isolated idle profile",
+    "os_build": 26300,
+    "page_size": 4096,
+    "pss_method": "resident private + shared pages / max(1, ShareCount), capped at 7",
+    "responsiveness": "WM_NULL only; not frames or input-to-paint latency",
+    "window_created_ms": 311.02,
+    "pre_resize_client": [
+      800,
+      480
+    ],
+    "window_ready_ms": 841.29,
+    "client_size": [
+      5120,
+      1440
+    ],
+    "first_ping_ms": 0.0855,
+    "last_geometry": {
+      "utc": "2026-12-30T02:33:54.875+00:00",
+      "from_start": 3511.155,
+      "client": [
+        1902,
+        1039
+      ],
+      "visible": true,
+      "minimized": false,
+      "same_window": true,
+      "dpi": 96,
+      "display": [
+        1920,
+        1080
+      ],
+      "monitors": 1
+    },
+    "geometry_records": 2,
+    "samples": 30,
+    "pings": 349,
+    "ping_timeouts": 0,
+    "ping_median_ms": 0.6386,
+    "ping_p95_ms": 12.1997,
+    "ping_max_ms": 978.896,
+    "elapsed_s": 3480.0293,
+    "handles": {
+      "first": 433,
+      "last": 414,
+      "delta": -19,
+      "max": 433,
+      "min": 414
+    },
+    "gdi": {
+      "first": 49,
+      "last": 47,
+      "delta": -2,
+      "max": 49,
+      "min": 47
+    },
+    "user": {
+      "first": 54,
+      "last": 48,
+      "delta": -6,
+      "max": 54,
+      "min": 48
+    },
+    "working_bytes": {
+      "first": 112672768,
+      "last": 131321856,
+      "delta": 18649088,
+      "max": 144896000,
+      "min": 112672768
+    },
+    "pss_est_bytes": {
+      "first": 86922971,
+      "last": 97237285,
+      "delta": 10314314,
+      "max": 110811429,
+      "min": 86922971
+    },
+    "resident_private_bytes": {
+      "first": 82636800,
+      "last": 91561984,
+      "delta": 8925184,
+      "max": 105226240,
+      "min": 82636800
+    },
+    "private_commit_bytes": {
+      "first": 90292224,
+      "last": 112775168,
+      "delta": 22482944,
+      "max": 112902144,
+      "min": 90292224
+    },
+    "shared_sat_pages": {
+      "first": 7325,
+      "last": 9699,
+      "delta": 2374,
+      "max": 9699,
+      "min": 7325
+    },
+    "shared_no_count_pages": {
+      "first": 0,
+      "last": 0,
+      "delta": 0,
+      "max": 0,
+      "min": 0
+    },
+    "cpu_pct_one_core": 11.78064,
+    "error_type": "RuntimeError",
+    "winerror": null,
+    "finished_utc": "2026-12-30T02:35:24.609+00:00"
+  },
+  "events": [
+    {
+      "utc": "2026-12-30T01:35:24.562+00:00",
+      "from_start": 0.843,
+      "client": [
+        5120,
+        1440
+      ],
+      "visible": true,
+      "minimized": false,
+      "same_window": true,
+      "dpi": 96,
+      "display": [
+        1920,
+        1080
+      ],
+      "monitors": 1
+    },
+    {
+      "utc": "2026-12-30T02:33:54.875+00:00",
+      "from_start": 3511.155,
+      "client": [
+        1902,
+        1039
+      ],
+      "visible": true,
+      "minimized": false,
+      "same_window": true,
+      "dpi": 96,
+      "display": [
+        1920,
+        1080
+      ],
+      "monitors": 1
+    }
+  ]
+}

@@ -33,6 +33,12 @@ def check_mixtures(root, original):
     swaps = [
         ("entry", "description", "Wrong Imager release"),
         ("entry", "extract_sha256", "Boot checks"),
+        ("source", "docs/imager.json", "Different public Imager repository"),
+        ("source", "tests/verify_package_sources.py", "Different source inventory validator"),
+        ("downloads", checks.ARM, "Different public Imager repository"),
+        ("downloads", checks.N + "-notices.zip", "Distribution archives"),
+        ("downloads", checks.N + "-sources-pi-ubuntu.zip", "Distribution archives"),
+        ("downloads", checks.N + "-sources-debian.zip", "Distribution archives"),
         ("downloads", "Verify-Release.ps1", "Published utilities"),
         ("downloads", "DeskPet-VM-Windows.zip", "Verified VM ZIP"),
         ("sim", "DeskPet-Simulator.exe", "Windows simulator"),

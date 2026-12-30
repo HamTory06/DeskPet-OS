@@ -57,13 +57,32 @@ def key(hwnd,proc,code,scan):
         soak.checked(soak.post(hwnd,msg,code,mask | (scan << 16) | 1))
 
 
+main_thread_id=soak.api(soak.kernel,"GetThreadId",w.DWORD,w.HANDLE)
+main_thread_process=soak.api(soak.kernel,"GetProcessIdOfThread",w.DWORD,w.HANDLE)
+pause_test_thread=soak.api(soak.kernel,"SuspendThread",w.DWORD,w.HANDLE)
+
+
 def click(hwnd,proc,x,y):
-    # The private desktop has no physical cursor. Queue a single gesture
-    # before Windows posts WM_MOUSELEAVE for the synthetic pointer.
+    # On an inactive desktop there is no real pointer. Handling WM_MOUSEMOVE
+    # before the rest of the gesture is queued can insert WM_MOUSELEAVE
+    # between down and up. Use only the original handle from soak.isolated.
     soak.ensure_owner(hwnd,proc)
+    require(proc.tid and main_thread_id(proc.thread)==proc.tid
+            and main_thread_process(proc.thread)==proc.pid
+            and soak.owner(hwnd,None)==proc.tid,"expected the private simulator UI thread")
     point=(y<<16)|x
-    for msg,mask in ((0x200,0),(0x201,1),(0x202,0)):
-        soak.checked(soak.post(hwnd,msg,mask,point))
+    gesture=((0x200,0),(0x201,1),(0x202,0))
+    previous=pause_test_thread(proc.thread)
+    if previous==0xffffffff:
+        raise c.WinError(c.get_last_error())
+    try:
+        require(previous==0,"unexpected test thread state")
+        # Asynchronous posts only. Never wait on the window while queuing.
+        for msg,mask in gesture:
+            soak.checked(soak.post(hwnd,msg,mask,point))
+    finally:
+        if soak.resume(proc.thread)==0xffffffff:
+            raise c.WinError(c.get_last_error())
 
 
 def logical_click(hwnd,proc,wanted,point):

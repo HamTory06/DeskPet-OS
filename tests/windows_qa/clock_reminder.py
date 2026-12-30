@@ -77,7 +77,7 @@ def enter(seed_program, profile, start, due):
 
 def watch(app, profile, start, due, seed):
     report = dict(started=stamp(), privateDesktop=True, mockAudio=True, executableSha256=PROG)
-    need(40 < (due-now()).total_seconds() <= 3600, "observe in the final hour before 14:30 KST")
+    need(40 < (due-now()).total_seconds() <= 3600, "observe in the final hour before the alert")
     with soak.isolated(app, profile, window_size="800x480") as (desk, proc):
         hwnd, _, _ = resize.stable(desk, proc, SIZE, 20)
         need(read_appointment(profile, start, due, 2) == seed["saved"], "reloaded appointment")

@@ -1,20 +1,30 @@
 # DeskPet OS 1.0
 
-**모모를 위한 전용 Raspberry Pi OS 64비트 배포판** · Rust 1.0.3 · 내장 OpenBot · DSI 및 HDMI · 한국어 / English / 日本語 / 简体中文
+**모모 전용 Raspberry Pi OS 64비트 배포판** · 모모 1.0.4 · Rust 네이티브 앱 · 내장 OpenBot · DSI 및 HDMI
 
 [한국어로 시작](docs/FIRST_RUN.md) · [English](docs/QUICK_START.md#english) · [日本語](docs/QUICK_START.md#日本語) · [简体中文](docs/QUICK_START.md#简体中文)
 
-[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
+[설치 이미지와 Windows 실행 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.4) · [화면 사용법](docs/UI.md) · [내장 OpenBot](docs/OPENBOT.md) · [AI 연결](docs/CONNECTIONS.md) · [시험 결과](TEST_REPORT.md)
 
-![DeskPet OS 1.0 첫 설정 화면](evidence/1.0.3/setup/00-welcome.png)
+![DeskPet OS 첫 설정 화면](evidence/1.0.4/screens/800x480-welcome.png)
 
-전원을 켜면 모모가 전체 화면으로 시작합니다. 키보드와 마우스 없이 언어를 고르고, 오프라인으로 바로 쓸 수 있습니다. 얼굴을 누르면 독이 열립니다. 오른쪽 위 제어 센터에서 밝기·음량·기기 설정을 바꾸거나 모모에게 할 일을 부탁하세요.
+전원을 켜면 모모가 전체 화면으로 시작합니다. 한글 화면 자판으로 일정을 입력하거나, 모모의 얼굴을 눌러 대화와 수첩, 설정을 열 수 있습니다. 일정과 타이머는 계정 없이 사용할 수 있습니다.
 
-## 1.0.3에서 바뀐 점
+## 1.0.4에서 바뀐 점
 
-Wi-Fi를 설정하지 않아도 **내장 AI**로 글을 주고받을 수 있습니다. 저장된 기기 연결과 대화 권한이 모두 있을 때 홈에는 ‘내장 AI · 인터넷 없음’이 표시되고 모모가 평소 표정을 짓습니다. 대화창에서는 기기 안에서 처리하는지, 외부 검색에 확인이 필요한지 알 수 있습니다. 원격 서버를 고르거나 연결을 아직 저장하지 않았다면 내장 모델로 표시하지 않습니다.
+**5120×1440과 세로 1440×5120**을 추가했습니다. 화면 비율은 각각 32:9와 9:32입니다. 해상도 목록, 터치 좌표, 모모의 대화 명령과 Windows용 가상 부팅 도구가 이 두 크기를 처리합니다. 입력 한도는 가로 320~5120, 세로 240~5120과 총 8,847,360픽셀입니다. 5120×1728은 이 범위에 들어가고 5120×2880은 초과합니다.
 
-![내장 AI를 허용한 뒤의 오프라인 홈](evidence/1.0.3/setup/11-home.png)
+![5120×1440 화면과 소리 설정](evidence/1.0.4/screens/5120x1440-settings.png)
+
+실제 기기에서는 출력 장치와 드라이버가 현재 제공하는 해상도만 선택합니다. **설정 → 화면과 소리 → 비율**에서 고르거나 “화면 비율을 32:9로 바꿔줘”라고 요청하세요. 제안한 해상도를 확인하고 승인하면 바뀝니다. 지원하지 않는 모드는 추가하지 않습니다. **자동**을 선택하면 현재 출력에 맞는 기본값으로 돌아갑니다. 한 번에 한 출력을 사용합니다.
+
+설치 이미지로 부팅한 가상 기기에서 [가로 32:9](evidence/1.0.4/vm/5120x1440-08d-aspect.png)와 [세로 9:32](evidence/1.0.4/vm/1440x5120-08d-aspect.png)의 비율 선택창을 확인할 수 있습니다. 이 해상도를 실제 Pi와 모니터에서 사용하려면 연결 방식과 드라이버의 지원을 확인하세요.
+
+## 내장 AI와 대화하기
+
+Wi-Fi를 설정하지 않아도 기기에서 글을 주고받을 수 있습니다. 내장 모델 선택을 저장하고 대화를 허용하면 모모가 평소 표정을 짓습니다. 원격 서버에 연결할 때는 그 연결의 주소와 전송 권한을 확인하세요.
+
+![내장 AI를 허용한 뒤의 오프라인 홈](evidence/1.0.4/local-ui/800x480-local-home.png)
 
 ## 기기에서 바로 시작하기
 
@@ -24,23 +34,25 @@ Wi-Fi를 설정하지 않아도 **내장 AI**로 글을 주고받을 수 있습�
 
 | 내장 모델 선택 | 지원 해상도와 비율 |
 |---|---|
-| ![모모와 기기에서 대화](evidence/1.0.3/screens/800x480-ai-local-ready.png) | ![비율별 추천 해상도](evidence/1.0.3/screens/800x480-aspect.png) |
+| ![모모와 기기에서 대화](evidence/1.0.4/screens/800x480-ai-local-ready.png) | ![비율별 추천 해상도](evidence/1.0.4/screens/800x480-aspect.png) |
 
-설치 이미지로 부팅한 ARM64 가상 기기에서 [4:3 비율 선택](evidence/1.0.3/vm/1024x768-08d-aspect.png), [16:9 첫 설정](evidence/1.0.3/vm/1280x720-01-welcome.png), [세로 모니터](evidence/1.0.3/vm/720x1280-01-welcome.png), [울트라와이드](evidence/1.0.3/vm/2560x1080-01-welcome.png) 화면을 확인할 수 있습니다.
+설치 이미지로 부팅한 ARM64 가상 기기에서 [4:3 비율 선택](evidence/1.0.4/vm/1024x768-08d-aspect.png), [16:9 첫 설정](evidence/1.0.4/vm/1280x720-01-welcome.png), [세로 모니터](evidence/1.0.4/vm/720x1280-01-welcome.png), [울트라와이드](evidence/1.0.4/vm/2560x1080-01-welcome.png) 화면을 확인할 수 있습니다.
 
 ## 시작 방법
 
+첫 설치에는 **[설치 이미지 1.44 GB](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-arm64.img.xz)**와 [SHA-256 검증 파일](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-arm64.img.xz.sha256)만 있으면 됩니다. 이미지에 모모와 내장 모델이 들어 있습니다. [microSD 기록 순서](#microsd에-기록하기)를 확인하고 저장 장치를 선택하세요.
+
 | 하고 싶은 일 | 받을 파일 |
 |---|---|
-| microSD에 DeskPet OS 설치 | `DeskPet-OS-1.0-arm64.img.xz`, 같은 이름의 `.sha256` |
-| PC에서 빠르게 체험 | `DeskPet-Simulator.zip` |
-| Windows에서 OpenBot과 내 로컬 모델 연결 | `DeskPet-OpenBot-1.0-win-x64.zip` 및 로컬 모델 서버 |
-| Windows에서 ARM64 이미지 자체 부팅 | 위 이미지와 `.sha256`, `DeskPet-VM-Windows.zip` |
-| 기존 Pi OS Lite에 전용 세션 추가 | `DeskPet-OS-1.0-install.tar.gz` 및 필요 시 [ARM64 AI 팩 두 개](install/README.md) |
-| 소스 확인 및 수정 | `DeskPet-OS-1.0-source.zip` |
-| 이미지 재빌드 | `DeskPet-OS-1.0-builder.zip` 또는 캐시 포함 `DeskPet-OS-1.0-builder-offline.zip` |
+| microSD에 DeskPet OS 설치 | [DeskPet-OS-1.0-arm64.img.xz](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-arm64.img.xz), [검증 파일](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-arm64.img.xz.sha256) |
+| PC에서 빠르게 체험 | [DeskPet-Simulator.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-Simulator.zip) |
+| Windows에서 OpenBot과 내 로컬 모델 연결 | [DeskPet-OpenBot-1.0-win-x64.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OpenBot-1.0-win-x64.zip) 및 로컬 모델 서버 |
+| Windows에서 ARM64 이미지 자체 부팅 | 위 이미지와 `.sha256`, [DeskPet-VM-Windows.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-VM-Windows.zip) |
+| 기존 Pi OS Lite에 전용 세션 추가 | [DeskPet-OS-1.0-install.tar.gz](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-install.tar.gz) 및 필요 시 [ARM64 AI 팩 두 개](install/README.md) |
+| 소스 확인 및 수정 | [DeskPet-OS-1.0-source.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-source.zip) |
+| 이미지 재빌드 | [DeskPet-OS-1.0-builder.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-builder.zip) 또는 캐시 포함 [DeskPet-OS-1.0-builder-offline.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-builder-offline.zip) |
 
-같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.3**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3)은 로그인 없이 받을 수 있는 공개 릴리스로 제공합니다.
+같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.4**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.4)은 로그인 없이 받을 수 있는 공개 릴리스로 제공합니다.
 
 ### Windows에서 먼저 써 보기
 
@@ -53,15 +65,27 @@ Wi-Fi를 설정하지 않아도 **내장 AI**로 글을 주고받을 수 있습�
 3. [Raspberry Pi Imager](https://www.raspberrypi.com/software/)에서 Pi 5와 **사용자 지정 이미지**를 고르고 `.img.xz`를 선택하세요. **선택한 카드의 기존 데이터가 지워집니다.** 백업과 대상 카드의 용량·이름을 확인한 뒤 기록하고 검증합니다.
 4. 카드를 장착하고 전원을 연결한 뒤 초기 파일시스템 확장과 첫 부팅을 기다립니다. 첫 화면에서 언어를 고르고 **설정 시작** 또는 **오프라인으로 시작**을 선택하세요. 한국어와 서울 시간대가 기본값입니다.
 
-[Imager 2.1.0의 전용 목록](evidence/1.0.3/boot/imager-2.1.png)과 초기 설정을 사용하려면 이미지, `DeskPet-OS-1.0.rpi-imager-manifest`, `New-LocalManifest.ps1`을 같은 위치에 두세요. Windows에서 `.\New-LocalManifest.ps1`을 실행하면 검증 후 현재 폴더용 `DeskPet-OS-1.0-local.rpi-imager-manifest`를 만듭니다. Imager에서 이 로컬 저장소를 사용하세요. 이미지만 직접 골라도 첫 설정을 진행할 수 있습니다. 기본 이미지에는 고정 암호나 SSH 원격 로그인 경로가 없습니다.
+### Imager에서 공개 목록 사용하기
+
+파일을 먼저 받지 않고 [Raspberry Pi Imager의 사용자 지정 저장소 옵션](https://github.com/raspberrypi/rpi-imager#custom-repository)으로 시작할 수 있습니다. 실행 파일을 찾을 수 있는 환경에서 다음과 같이 엽니다.
+
+~~~sh
+rpi-imager --repo https://raw.githubusercontent.com/HamTory06/DeskPet-OS/v1.0.4/docs/imager.json
+~~~
+
+**Raspberry Pi 5 → DeskPet OS 1.0**을 선택하고 설명에 **Momo 1.0.4**가 표시되는지 확인하세요. [공개 목록](docs/imager.json)은 해당 버전의 압축 이미지, 크기와 검증값을 지정합니다. 이 목록은 DeskPet 프로젝트가 관리합니다. 선택 화면의 추천 표시는 단일 제품 목록에서 Imager가 표시하는 순서입니다. 메뉴가 열리지 않으면 위의 이미지 직접 선택 방법을 사용하세요.
+
+### 이미 파일을 받은 경우
+
+[Imager 2.1.0의 전용 목록](evidence/1.0.4/boot/imager-2.1.png)과 초기 설정을 사용하려면 이미지, `DeskPet-OS-1.0.rpi-imager-manifest`, `New-LocalManifest.ps1`을 같은 위치에 두세요. Windows에서 `.\New-LocalManifest.ps1`을 실행하면 검증 후 현재 폴더용 `DeskPet-OS-1.0-local.rpi-imager-manifest`를 만듭니다. Imager에서 이 로컬 저장소를 사용하세요. 이미지만 직접 골라도 첫 설정을 진행할 수 있습니다. 기본 이미지에는 고정 암호나 SSH 원격 로그인 경로가 없습니다.
 
 기존 Raspberry Pi OS Lite에 앱과 부팅 경로를 추가하려면 [기존 OS 설치 및 복원](install/README.md)을 먼저 읽으세요. 새 이미지를 기록한 경우 이 단계를 건너뜁니다.
 
-**이미 DeskPet을 사용하고 있다면** 현재 수첩이 든 카드를 보존하세요. 다른 microSD에 새 이미지를 기록하면 기존 카드로 돌아갈 수 있습니다. 앱만 갱신하려면 관리자가 준비한 [서명된 업데이트](docs/OTA.md)가 필요합니다. 1.0.2에서 1.0.3으로 전환하고 복귀하는 과정은 [격리된 가상 기기](tests/update_qa/README.md)에서 시험했습니다. 배포용 설치 패키지를 기존 DeskPet 위에 덮어쓰지 마세요.
+**이미 DeskPet을 사용하고 있다면** 현재 수첩이 든 카드를 보존하세요. 다른 microSD에 새 이미지를 기록하면 기존 카드로 돌아갈 수 있습니다. 앱만 갱신하려면 관리자가 준비한 [서명된 업데이트](docs/OTA.md)가 필요합니다. 1.0.3에서 1.0.4로 전환하고 복귀하는 과정은 [격리된 가상 기기](tests/update_qa/README.md)에서 시험했습니다. 배포용 설치 패키지를 기존 DeskPet 위에 덮어쓰지 마세요.
 
 ## 모모에게 부탁하기
 
-![제어 센터](evidence/1.0.3/vm/800x480-04a-control.png)
+![제어 센터](evidence/1.0.4/vm/800x480-04a-control.png)
 
 **제어 센터 → 모모가 할 수 있는 일**에서 명령을 검색하세요. 빠른 명령을 선택하면 대화창에 초안이 열립니다. 대상과 값을 확인하고 보내기를 누르세요. 화면을 열면 패널이 표시를 확인하고, 설정 변경은 저장 결과를 다시 확인합니다.
 
@@ -93,12 +117,12 @@ PC 실행 파일과 ARM64 가상 부팅으로 시험했습니다. 실제 Pi 보�
 
 배포 파일 전체를 받은 경우 `SHA256SUMS`와 `Verify-Release.ps1`을 같은 폴더에 놓고 `.\Verify-Release.ps1`로 확인할 수 있습니다. 로컬 전체 배포 폴더는 `.\Verify-Release.ps1 -All`로 압축을 푼 모든 파일과 캐시까지 추가 검사합니다.
 
-[이전 1.0.2의 장시간 시험과 다운로드 검사](docs/ENDURANCE.md)도 확인할 수 있습니다.
+[이전 1.0.3의 20시간 시험](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.3/TEST_REPORT.md)과 [1.0.2의 장시간 시험 및 다운로드 검사](docs/ENDURANCE.md)도 보관합니다.
 
 ## 공개 배포 자료
 
 [소스와 라이선스 안내](docs/SOURCES.md) · [버전별 원본 목록](evidence/distribution/source-map.json) · [패키지별 고지 색인](evidence/distribution/notice-map.json)
 
-같은 릴리스의 `DeskPet-OS-1.0-notices.zip`과 `DeskPet-OS-1.0-sources-debian.zip`, `DeskPet-OS-1.0-sources-pi-ubuntu.zip`에 저작권 고지, 사용 조건, 대응 소스와 저장소 검증 자료를 제공합니다. 고유 소스·버전 조합 690개 중 689개를 서명된 목록에서 찾았습니다. `rpi-connect-lite 2.16.0`의 소스는 해당 색인에 없어서 설치된 라이선스·저작권 고지를 포함했습니다.
+같은 릴리스의 [DeskPet-OS-1.0-notices.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-notices.zip)과 [DeskPet-OS-1.0-sources-debian.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-sources-debian.zip), [DeskPet-OS-1.0-sources-pi-ubuntu.zip](https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-sources-pi-ubuntu.zip)에 저작권 고지, 사용 조건, 대응 소스와 저장소 검증 자료를 제공합니다. 고유 소스·버전 조합 690개 중 689개를 서명된 목록에서 찾았습니다. `rpi-connect-lite 2.16.0`의 소스는 해당 색인에 없어서 설치된 라이선스·저작권 고지를 포함했습니다.
 
 Raspberry Pi OS 기반의 사용자 제작 배포판입니다. Raspberry Pi Ltd나 AI 서비스 공급자가 제작하거나 인증한 제품으로 표시하지 않습니다. 각 구성 요소의 사용 조건은 [고지](NOTICE.md)를 확인하세요.

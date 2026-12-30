@@ -1,0 +1,175 @@
+{
+  "retrieval": "anonymous HTTPS, curl -q, no account cookies or credentials",
+  "release": "https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3",
+  "private": false,
+  "commit": "3beb5fa81489a851c807d6d67be89cf628d463fc",
+  "published": true,
+  "started_utc": "2026-12-30T05:54:51+00:00",
+  "finished_utc": "2026-12-30T06:00:56+00:00",
+  "total_bytes": 6594683890,
+  "file_count": 18,
+  "files": [
+    {
+      "name": "DeskPet-OS-1.0-sources-debian.zip",
+      "id": 969719585,
+      "downloaded_bytes": 1777634454,
+      "sha256": "4f2e12f735d24ba278b170e0132084f8cdbd2e119e5539a57553c4cb9a54ce55",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 186.42
+    },
+    {
+      "name": "DeskPet-OS-1.0-arm64.img.xz",
+      "id": 969710174,
+      "downloaded_bytes": 1445657316,
+      "sha256": "4eb2195dd28312cffc710ab1816201d74df19907ac4c3ede89ac4fb5c50c90d8",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 145.87
+    },
+    {
+      "name": "DeskPet-OS-1.0-builder-offline.zip",
+      "id": 969703673,
+      "downloaded_bytes": 1383357272,
+      "sha256": "f18b934d5afdf265b63e0ec3b0d84b6880686399e39e0cf5b427c3656038bed4",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 148.59
+    },
+    {
+      "name": "DeskPet-OS-1.0-sources-pi-ubuntu.zip",
+      "id": 969697402,
+      "downloaded_bytes": 1096832169,
+      "sha256": "d6cef801253bdee20ee713fafe2e538d4e1aaf2a9fed224622b7ce69ed8dd967",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 117.69
+    },
+    {
+      "name": "DeskPet-Model-1.0-linux-arm64.tar.gz",
+      "id": 969682148,
+      "downloaded_bytes": 617128855,
+      "sha256": "fa31a8b4e0a5c731f0e4e1d460a9c1d441b6aa1d0603aeb21cae53b7b0e82f3c",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 66.98
+    },
+    {
+      "name": "DeskPet-VM-Windows.zip",
+      "id": 969680433,
+      "downloaded_bytes": 117689441,
+      "sha256": "12389eca2cd0e451d0efaa699ba0bf7a552262c1602fcbc674d82f0d3534f9f4",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 13.12
+    },
+    {
+      "name": "DeskPet-OS-1.0-source.zip",
+      "id": 969679847,
+      "downloaded_bytes": 44859792,
+      "sha256": "a3ed85a4997df36825fc897007037d3a845108c5aa8204170547165c6f517355",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 6.84
+    },
+    {
+      "name": "DeskPet-OpenBot-1.0-win-x64.zip",
+      "id": 969679508,
+      "downloaded_bytes": 35940107,
+      "sha256": "a3f05db886abad7d6a0ffe7dee1830999b94fa929d820a418efcf9481f6b9e19",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 2.66
+    },
+    {
+      "name": "DeskPet-OpenBot-1.0-linux-arm64.tar.xz",
+      "id": 969678324,
+      "downloaded_bytes": 30952320,
+      "sha256": "0db4aadd1a4dc7790d32d5186c4c4de632365cf59d46ee55ff695f3b3e6747fa",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 3.55
+    },
+    {
+      "name": "DeskPet-OS-1.0-notices.zip",
+      "id": 969676888,
+      "downloaded_bytes": 15744504,
+      "sha256": "fece563b78bb0d13f3d6b7463c9cd5db114eba90655b23bd8f26b9bb8ddd9d97",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 2.79
+    },
+    {
+      "name": "DeskPet-OS-1.0-builder.zip",
+      "id": 969676656,
+      "downloaded_bytes": 14519192,
+      "sha256": "c1068c53c5be8cb3d8834df8976b27383737365b88445efbc7a93cdbd498260d",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 1.18
+    },
+    {
+      "name": "DeskPet-OS-1.0-install.tar.gz",
+      "id": 969675657,
+      "downloaded_bytes": 8441877,
+      "sha256": "6d8fffb0bb3303dc1d015224d84837f4f80c3c35b28cdc50d7580d65395aaf15",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 2.02
+    },
+    {
+      "name": "DeskPet-Simulator.zip",
+      "id": 969675473,
+      "downloaded_bytes": 5922030,
+      "sha256": "02d39edd2c387c2e5ad7a78739e06af5edc6d857769f5270da27f760194104eb",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.98
+    },
+    {
+      "name": "SHA256SUMS",
+      "id": 969675350,
+      "downloaded_bytes": 1630,
+      "sha256": "cc59d190cbe557b0b300d785cf2e5bf29a7e502ff9059eec933a32cbec866bc8",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.33
+    },
+    {
+      "name": "New-LocalManifest.ps1",
+      "id": 969675222,
+      "downloaded_bytes": 1088,
+      "sha256": "fdba6f2f23322ffd08fe453c2547cebec13c5692138b6b28ef55d733c02e206f",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.49
+    },
+    {
+      "name": "DeskPet-OS-1.0.rpi-imager-manifest",
+      "id": 969675115,
+      "downloaded_bytes": 921,
+      "sha256": "c66bfcfc4cdddfaffc3260009c844b7c94eef16eafa983810026846b04b6792e",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.51
+    },
+    {
+      "name": "Verify-Release.ps1",
+      "id": 969675027,
+      "downloaded_bytes": 828,
+      "sha256": "a29806176364c21981e8c9c563a2e2c8a228d4f807355673601191878fe3973a",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.5
+    },
+    {
+      "name": "DeskPet-OS-1.0-arm64.img.xz.sha256",
+      "id": 969674912,
+      "downloaded_bytes": 94,
+      "sha256": "52e0149e933d189dc9b4c3802b43fb387019fbef677ee170a2948347abe269b3",
+      "verified": true,
+      "attempt": 1,
+      "wall_s": 0.31
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "officialImager": "2.1.0",
+  "imagerSha256": "8556e8d9b2f1699752c36d6e97fa1f66ad171aacdc80583befc867ad99c299e3",
+  "schemaSha256": {
+    "2.0.12": "c3e323aa297e9ef3f386f522abb4497db5eb9a1ca5f7f3c7a3b1f9a75862ac85",
+    "2.1.0": "ca63312ada48a4a662043dc6f0492e226dda1183caddf83ad9a971cb8fefcf02"
+  },
+  "manifestSha256": "842a39acf02954e331e1ad943a165e20f7ab0cddc1854ce7ffaab2c7c0055b5b",
+  "screenshotSha256": "ad59e83f3efa413c3ab82bf14043d99e1d8be0ac769feb325ca93a8b7caab52b",
+  "image": "e6d27f827741e82530b7fd522bf7b81fd6f8cb27075bbd403fd3cfeff319c9ec",
+  "raw": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e",
+  "elapsedSeconds": 152.416,
+  "isolatedGuest": true,
+  "transport": "Loopback HTTP repository in the ARM64 guest. No download started by Imager.",
+  "requestedIndex": true,
+  "receivedIndex": true,
+  "selectedDevice": true,
+  "selectedStorage": false,
+  "mediaWrites": 0,
+  "tag": "v1.0.4"
+}

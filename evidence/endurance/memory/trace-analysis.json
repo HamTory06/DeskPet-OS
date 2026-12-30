@@ -1,0 +1,88 @@
+{
+  "type": "Measurement-only ARM64 build on disposable QEMU overlay, different executable from v1.0.2",
+  "base_image": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "instrumented_sha256": "6dd8c5cc6b495521c5efd603818cd1dcf032424b84b71bb39dda0ef17b92a16d",
+  "testOnlyChanges": [
+    "c61781475101f6aa367cbf6cedc0d35225ec78aa8d8200a6f60d344331efa523",
+    "18cf6b6a9a751998e92e496bdf104b7715dcc3334e8649a95084194c96563141"
+  ],
+  "profile_sha256": "337c19fc0be86cea8d198f3a4cee57df1c961e2c2dce15fc11c68890a4a61d18",
+  "snapshotCount": 121,
+  "sampleSeconds": 60,
+  "guestMeasuredSeconds": 7202.73,
+  "warmupSeconds": 900,
+  "medianSamples": 12,
+  "start": {
+    "from_s": 902.72,
+    "to_s": 1562.72,
+    "panelPssMiB": 51.95,
+    "privateDirtyMiB": 47.28516,
+    "facePixmapMiB": 0.70483,
+    "trackedBuffersMiB": 9.25121,
+    "faceParts": 7.0,
+    "glyphs": 179.0,
+    "history": 32.0
+  },
+  "end": {
+    "from_s": 6542.75,
+    "to_s": 7202.73,
+    "panelPssMiB": 53.04,
+    "privateDirtyMiB": 48.375,
+    "facePixmapMiB": 1.67163,
+    "trackedBuffersMiB": 10.21812,
+    "faceParts": 16.0,
+    "glyphs": 180.0,
+    "history": 32.0
+  },
+  "change": {
+    "panelPssMiB": 1.09,
+    "privateDirtyMiB": 1.08984,
+    "facePixmapMiB": 0.9668,
+    "trackedBuffersMiB": 0.96691,
+    "faceParts": 9.0,
+    "glyphs": 1.0,
+    "history": 0.0
+  },
+  "summary": {
+    "state": "complete",
+    "startUtc": "2026-12-28T22:04:03+00:00",
+    "targetSeconds": 7200,
+    "elapsedSeconds": 7202.73,
+    "cycles": 121,
+    "warmupSeconds": 900,
+    "medianWindowSamples": 12,
+    "metrics": {
+      "service": {
+        "pssMiB": [
+          9.71,
+          11.46
+        ],
+        "peakPssMiB": 11.46,
+        "fdsMinMax": [
+          9,
+          11
+        ],
+        "cpuPercentOfOneVcpu": 1.551,
+        "firstMedianMiB": 11.4,
+        "lastMedianMiB": 11.46,
+        "changeMiB": 0.06
+      },
+      "panel": {
+        "pssMiB": [
+          50.78,
+          53.04
+        ],
+        "peakPssMiB": 53.05,
+        "fdsMinMax": [
+          14,
+          16
+        ],
+        "cpuPercentOfOneVcpu": 19.735,
+        "firstMedianMiB": 51.95,
+        "lastMedianMiB": 53.04,
+        "changeMiB": 1.09
+      }
+    },
+    "restarts": 0
+  }
+}

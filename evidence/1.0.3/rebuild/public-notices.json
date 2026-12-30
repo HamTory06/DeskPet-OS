@@ -1,0 +1,34 @@
+{
+  "reason": "Added license and upstream source material to the public release. The archive list and documentation changed after the offline rebuild. No installed program or image changed.",
+  "comparison": [
+    {
+      "archive": "DeskPet-OS-1.0-builder-offline.zip",
+      "earlierSha256": "29e753e407f765112348dece979f075e0bcdde56882ef608b4d7daa6e99cd55c",
+      "releaseSha256": "f18b934d5afdf265b63e0ec3b0d84b6880686399e39e0cf5b427c3656038bed4",
+      "sameContent": 186,
+      "changed": [
+        "NOTICE.md",
+        "builder/distribute.py"
+      ]
+    },
+    {
+      "archive": "DeskPet-OS-1.0-builder.zip",
+      "earlierSha256": "5879954be65a8859e78a487f48ffbc463dd81af83ec61ac9f2efeed6930f9d32",
+      "releaseSha256": "c1068c53c5be8cb3d8834df8976b27383737365b88445efbc7a93cdbd498260d",
+      "sameContent": 77,
+      "changed": [
+        "NOTICE.md",
+        "builder/distribute.py"
+      ]
+    },
+    {
+      "archive": "DeskPet-OS-1.0-install.tar.gz",
+      "earlierSha256": "ed108d79f71c7d425e47ed37bf9dac3113e1a11b1be6a655527bf803bf205163",
+      "releaseSha256": "6d8fffb0bb3303dc1d015224d84837f4f80c3c35b28cdc50d7580d65395aaf15",
+      "sameContent": 37,
+      "changed": [
+        "NOTICE.md"
+      ]
+    }
+  ]
+}

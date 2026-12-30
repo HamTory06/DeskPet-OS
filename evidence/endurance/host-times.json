@@ -1,0 +1,8 @@
+{
+  "scope": "Windows file timestamps for the guest serial capture, including startup and shutdown",
+  "created_utc": "2026-12-29T05:32:32+00:00",
+  "last_write_utc": "2026-12-30T01:09:33+00:00",
+  "seconds": 70620.58,
+  "wsl_monotonic_seconds_including_boot": 72233.07,
+  "guest_test_seconds": 72002.61
+}

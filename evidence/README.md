@@ -4,6 +4,8 @@
 
 ## 1.0.3
 
+[패키지별 고지와 원본](../docs/SOURCES.md)은 [소스 지도](distribution/source-map.json)와 [원본 묶음 명세](distribution/all-assets.json)에서 확인할 수 있습니다.
+
 이번 배포판의 원시 이미지 SHA-256은 `145ee684262f5878a87f1e0015f103c641d766b0280615ee367295322176238b`입니다. 1.0.3의 자료는 아래 전용 폴더를 기준으로 읽으세요. 공통 명령 목록과 가상 부팅 도구는 같은 버전의 소스 트리에 있습니다.
 
 | 확인할 내용 | 자료 |
@@ -16,6 +18,10 @@
 | 빌드와 회귀 시험 | [네이티브 빌드 비교](1.0.3/native-rebuild.json), [ARM64](1.0.3/arm-tests.json), [Windows](1.0.3/test-win/index.json), [화면 렌더](1.0.3/screens/render-summary.json), [다국어](1.0.3/local-ui/measurements.json) |
 
 [압축 이미지에서 재현한 입력](1.0.3/setup/xz-receipt.json)과 [원시 이미지와의 화면 비교](1.0.3/setup/paired-checks.json), [네 언어 추천 명령](1.0.3/languages/summary.json), [1.0.2에서 갱신하고 복귀한 기록](1.0.3/boot/app-transition.json)을 함께 볼 수 있습니다. [별도 빌드](1.0.3/rebuild/offline-kit.json)와 [77,125개 항목 대조](1.0.3/rebuild/comparison.json), [패키지 혼합 거부](1.0.3/rebuild/mixed-packages.json)도 공개합니다.
+
+1.0.3의 [20시간 Windows 응답](1.0.3/endurance/windows/analysis.json), [ARM64 주기별 확인](1.0.3/endurance/arm64-analysis.json), [가상 시계와 호스트 시간 대조](1.0.3/endurance/clock.json), [반복 작업과 대기 비교](1.0.3/endurance/memory/pair.json)와 [계측 결과](1.0.3/endurance/memory/trace-analysis.json)를 분리했습니다. [간격을 줄인 선알림 확인](1.0.3/reminder/quick/result.json)은 시계 조작 없이 가상 카드를 네 번 부팅한 결과입니다.
+
+[전날 등록한 알림](1.0.3/reminder/overnight/catch-up.json)은 다음 날 부팅했을 때 복원됐습니다. [정시 화면 측정 중단](1.0.3/reminder/overnight/timing-attempt.json)은 이 결과와 분리합니다.
 
 ## 1.0.2
 
@@ -34,6 +40,10 @@
 | 대기 얼굴 속도 | [Windows 메모리 렌더](rust-face-1.0.2.json) |
 
 `screens/files.jsonl`은 검사에 쓴 원본 PNG 전체의 측정 기록입니다. 저장소에는 대표 화면만 포함합니다. 정적 렌더로 확인한 배치와 실제 게스트에서 터치하고 전환한 결과는 별도로 읽으세요. 모델 시험의 질문과 보존된 메모·설정은 모두 시험용 데이터입니다.
+
+## 배포 후 확인
+
+[장시간 시험 보고서](../docs/ENDURANCE.md)에서 Windows 창 응답과 ARM64 반복 작업, GitHub 배포본을 새로 내려받은 시험의 조건과 수치를 확인하세요. [기본 파일 15개](endurance/release-downloads.json)의 검증값과 다운로드한 파일을 이용한 [가상 재부팅 기록](endurance/vm-1280x720.json)도 보존했습니다.
 
 ## 이전 시험과 공통 자료
 

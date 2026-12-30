@@ -40,7 +40,7 @@ Wi-Fi를 설정하지 않아도 **내장 AI**로 글을 주고받을 수 있습�
 | 소스 확인 및 수정 | `DeskPet-OS-1.0-source.zip` |
 | 이미지 재빌드 | `DeskPet-OS-1.0-builder.zip` 또는 캐시 포함 `DeskPet-OS-1.0-builder-offline.zip` |
 
-같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.3**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3)은 저장소 접근 권한이 있는 사용자에게 제공됩니다.
+같은 제품명을 사용하는 이전 릴리스와 파일을 섞지 마세요. 이번 Rust 릴리스 태그는 **v1.0.3**입니다. [배포 파일](https://github.com/HamTory06/DeskPet-OS/releases/tag/v1.0.3)은 로그인 없이 받을 수 있는 공개 릴리스로 제공합니다.
 
 ### Windows에서 먼저 써 보기
 
@@ -92,3 +92,13 @@ PC 실행 파일과 ARM64 가상 부팅으로 시험했습니다. 실제 Pi 보�
 [시스템 구조](ARCHITECTURE.md) · [실행 구성](NATIVE.md) · [빌더](builder/README.md) · [권한과 보관](docs/SECURITY.md) · [업데이트와 복귀](docs/OTA.md) · [개발 기록](PROGRESS.md) · [고지](NOTICE.md)
 
 배포 파일 전체를 받은 경우 `SHA256SUMS`와 `Verify-Release.ps1`을 같은 폴더에 놓고 `.\Verify-Release.ps1`로 확인할 수 있습니다. 로컬 전체 배포 폴더는 `.\Verify-Release.ps1 -All`로 압축을 푼 모든 파일과 캐시까지 추가 검사합니다.
+
+[이전 1.0.2의 장시간 시험과 다운로드 검사](docs/ENDURANCE.md)도 확인할 수 있습니다.
+
+## 공개 배포 자료
+
+[소스와 라이선스 안내](docs/SOURCES.md) · [버전별 원본 목록](evidence/distribution/source-map.json) · [패키지별 고지 색인](evidence/distribution/notice-map.json)
+
+같은 릴리스의 `DeskPet-OS-1.0-notices.zip`과 `DeskPet-OS-1.0-sources-debian.zip`, `DeskPet-OS-1.0-sources-pi-ubuntu.zip`에 저작권 고지, 사용 조건, 대응 소스와 저장소 검증 자료를 제공합니다. 고유 소스·버전 조합 690개 중 689개를 서명된 목록에서 찾았습니다. `rpi-connect-lite 2.16.0`의 소스는 해당 색인에 없어서 설치된 라이선스·저작권 고지를 포함했습니다.
+
+Raspberry Pi OS 기반의 사용자 제작 배포판입니다. Raspberry Pi Ltd나 AI 서비스 공급자가 제작하거나 인증한 제품으로 표시하지 않습니다. 각 구성 요소의 사용 조건은 [고지](NOTICE.md)를 확인하세요.

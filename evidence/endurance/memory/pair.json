@@ -1,0 +1,113 @@
+{
+  "imageSha256": "287e63f52020178a772cdfc4a3d8d5f0ebc6db16dc2e423dd8a5f3e1745abf78",
+  "build": "v1.0.2",
+  "scope": "Separate snapshot guests with identical installed binaries. Same nominal duration, different interactions. Guest timing is not physical hardware timing.",
+  "analysis": "Non-overlapping ten-minute windows of 60 samples, endpoint shown separately. Difference between windows 2 and 6.",
+  "active": {
+    "workload": "Same health and integrity checks with offline status, timer, acknowledgement and approved deletion",
+    "measured_guest_s": 3602.69,
+    "guest_start_utc": "2026-12-28T21:43:29+00:00",
+    "guest_end_utc": "2026-12-28T22:43:32+00:00",
+    "polls": 361,
+    "seconds_between_samples": 10,
+    "offlineQueries": 361,
+    "timersAcknowledged": 361,
+    "integrityChecks": 361,
+    "unexpectedRestarts": 0,
+    "modelRequests": 0,
+    "metrics": {
+      "service": {
+        "medianPssMiBBy10min": [
+          11.57,
+          11.6,
+          11.62,
+          11.62,
+          11.62,
+          11.63
+        ],
+        "peakPssMiB": 11.63,
+        "endPssMiB": 11.63,
+        "fdMinMax": [
+          9,
+          11
+        ],
+        "cpuPercentOneVcpu": 2.817,
+        "changeAfterWarmupMiB": 0.03
+      },
+      "panel": {
+        "medianPssMiBBy10min": [
+          51.48,
+          52.0,
+          52.81,
+          53.59,
+          53.8,
+          54.03
+        ],
+        "peakPssMiB": 54.16,
+        "endPssMiB": 54.16,
+        "fdMinMax": [
+          14,
+          16
+        ],
+        "cpuPercentOneVcpu": 21.481,
+        "changeAfterWarmupMiB": 2.03
+      }
+    },
+    "reportSha256": "7279e2541c0b41799102c08b3230ab1b3032f08200f9cd97b1742b501298fe3e",
+    "uartSha256": "8247a5304136b635a01c455640dc47b15cbfe8c9e0595d39f2d91f2bc1ffc111"
+  },
+  "control": {
+    "workload": "Health and DB integrity after setup",
+    "measured_guest_s": 3600.43,
+    "guest_start_utc": "2026-12-28T21:44:06+00:00",
+    "guest_end_utc": "2026-12-28T22:44:06+00:00",
+    "polls": 361,
+    "seconds_between_samples": 10,
+    "offlineQueries": 0,
+    "timersAcknowledged": 0,
+    "integrityChecks": 361,
+    "unexpectedRestarts": 0,
+    "modelRequests": 0,
+    "metrics": {
+      "service": {
+        "medianPssMiBBy10min": [
+          7.19,
+          7.19,
+          7.31,
+          7.31,
+          7.31,
+          7.31
+        ],
+        "peakPssMiB": 7.33,
+        "endPssMiB": 7.31,
+        "fdMinMax": [
+          9,
+          13
+        ],
+        "cpuPercentOneVcpu": 1.436,
+        "changeAfterWarmupMiB": 0.12
+      },
+      "panel": {
+        "medianPssMiBBy10min": [
+          51.64,
+          51.66,
+          51.67,
+          51.68,
+          51.68,
+          51.68
+        ],
+        "peakPssMiB": 51.68,
+        "endPssMiB": 51.68,
+        "fdMinMax": [
+          14,
+          15
+        ],
+        "cpuPercentOneVcpu": 19.87,
+        "changeAfterWarmupMiB": 0.02
+      }
+    },
+    "reportSha256": "5919d030fcf5408f1ab37703463347c9ba47c2e14980f2b4d49400cbe3955cb7",
+    "uartSha256": "b08db6e713e2d32c1f4ea2d66a3ba76996505de55c509b23017d314eeef392cc"
+  },
+  "panelMedianDifferenceMiB": 2.35
+}

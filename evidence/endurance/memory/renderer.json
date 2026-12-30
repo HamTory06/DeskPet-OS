@@ -1,0 +1,403 @@
+{
+  "executed_utc": "2026-12-28T22:08:53+00:00",
+  "platform": "x86_64-pc-windows-msvc",
+  "source_version": "v1.0.2",
+  "source_sha256": "b0a57bde1f2b28185ba1b02a6c9ebe7dc2211078901f4600cc7acceb0eb734de",
+  "note": "Offline release renderer with one appended measurement test. Payload bytes of the cached eye and mouth pixel buffers only. No physical display or model.",
+  "log_sha256": "eae73be7c522e0c9818a29a035569cf8dc02b3221b47a03a744b52fe160519b6",
+  "test_extension": "16e0b7b08c2ab3d915dba2d8ae33b6065a07c6ce85d75e64a1dd3a0449adbb52",
+  "phases_per_axis": "scale <= 1.5: 8, <= 3: 4, else 2",
+  "runs": [
+    {
+      "bytes": [
+        11255808,
+        11255808,
+        11255808
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 480,
+      "scale": 1.0,
+      "steps": 8,
+      "width": 800
+    },
+    {
+      "bytes": [
+        1838080,
+        1838080,
+        1838080
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 240,
+      "scale": 0.4000000059604645,
+      "steps": 8,
+      "width": 320
+    },
+    {
+      "bytes": [
+        4143104,
+        4143104,
+        4143104
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 800,
+      "scale": 0.6000000238418579,
+      "steps": 8,
+      "width": 480
+    },
+    {
+      "bytes": [
+        7309312,
+        7309312,
+        7309312
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 480,
+      "scale": 0.800000011920929,
+      "steps": 8,
+      "width": 640
+    },
+    {
+      "bytes": [
+        11255808,
+        11255808,
+        11255808
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 600,
+      "scale": 1.0,
+      "steps": 8,
+      "width": 800
+    },
+    {
+      "bytes": [
+        17628160,
+        17628160,
+        17628160
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 600,
+      "scale": 1.25,
+      "steps": 8,
+      "width": 1024
+    },
+    {
+      "bytes": [
+        18563072,
+        18563072,
+        18563072
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 768,
+      "scale": 1.2799999713897705,
+      "steps": 8,
+      "width": 1024
+    },
+    {
+      "bytes": [
+        25325568,
+        25325568,
+        25325568
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 720,
+      "scale": 1.5,
+      "steps": 8,
+      "width": 1280
+    },
+    {
+      "bytes": [
+        7264256,
+        7264256,
+        7264256
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 800,
+      "scale": 1.600000023841858,
+      "steps": 4,
+      "width": 1280
+    },
+    {
+      "bytes": [
+        7264256,
+        7264256,
+        7264256
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 768,
+      "scale": 1.600000023841858,
+      "steps": 4,
+      "width": 1366
+    },
+    {
+      "bytes": [
+        14264064,
+        14264064,
+        14264064
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 1080,
+      "scale": 2.25,
+      "steps": 4,
+      "width": 1920
+    },
+    {
+      "bytes": [
+        16263936,
+        16263936,
+        16263936
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 1200,
+      "scale": 2.4000000953674316,
+      "steps": 4,
+      "width": 1920
+    },
+    {
+      "bytes": [
+        14264064,
+        14264064,
+        14264064
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 1080,
+      "scale": 2.25,
+      "steps": 4,
+      "width": 2560
+    },
+    {
+      "bytes": [
+        25325568,
+        25325568,
+        25325568
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 1440,
+      "scale": 3.0,
+      "steps": 4,
+      "width": 2560
+    },
+    {
+      "bytes": [
+        25325568,
+        25325568,
+        25325568
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 1440,
+      "scale": 3.0,
+      "steps": 4,
+      "width": 3440
+    },
+    {
+      "bytes": [
+        14245632,
+        14245632,
+        14245632
+      ],
+      "empty_on_start": true,
+      "entries": [
+        8,
+        8,
+        8
+      ],
+      "height": 2160,
+      "scale": 4.5,
+      "steps": 2,
+      "width": 3840
+    },
+    {
+      "bytes": [
+        14245632,
+        14245632,
+        14245632
+      ],
+      "empty_on_start": true,
+      "entries": [
+        8,
+        8,
+        8
+      ],
+      "height": 2160,
+      "scale": 4.5,
+      "steps": 2,
+      "width": 4096
+    },
+    {
+      "bytes": [
+        9200640,
+        9200640,
+        9200640
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 1280,
+      "scale": 0.8999999761581421,
+      "steps": 8,
+      "width": 720
+    },
+    {
+      "bytes": [
+        20762624,
+        20762624,
+        20762624
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 1920,
+      "scale": 1.350000023841858,
+      "steps": 8,
+      "width": 1080
+    },
+    {
+      "bytes": [
+        20589312,
+        20589312,
+        20589312
+      ],
+      "empty_on_start": true,
+      "entries": [
+        32,
+        32,
+        32
+      ],
+      "height": 4096,
+      "scale": 2.700000047683716,
+      "steps": 4,
+      "width": 2160
+    },
+    {
+      "bytes": [
+        1838080,
+        1838080,
+        1838080
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 4096,
+      "scale": 0.4000000059604645,
+      "steps": 8,
+      "width": 320
+    },
+    {
+      "bytes": [
+        2813952,
+        2813952,
+        2813952
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 240,
+      "scale": 0.5,
+      "steps": 8,
+      "width": 4096
+    },
+    {
+      "bytes": [
+        11255808,
+        11255808,
+        11255808
+      ],
+      "empty_on_start": true,
+      "entries": [
+        128,
+        128,
+        128
+      ],
+      "height": 480,
+      "scale": 1.0,
+      "steps": 8,
+      "width": 800
+    }
+  ]
+}

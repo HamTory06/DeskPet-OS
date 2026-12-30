@@ -1,0 +1,114 @@
+{
+  "started_utc": "2026-12-29T08:28:37.739+00:00",
+  "simulator_sha256": "d1c8b53042170ca00b2ddb796a99aacc3c1d187675e47f658fbd5afee762eee6",
+  "status": "passed",
+  "requested_size": "1024x768",
+  "track_resizes": true,
+  "script_sha256": "dea6ae85f9837786fa2f668f07d108cac4b8419b7f60e34ee24e1e79852df329",
+  "requested_s": 72000,
+  "sample_interval_s": 300,
+  "ping_interval_s": 10,
+  "mode": "inactive private desktop, mock audio, isolated idle profile",
+  "os_build": 26300,
+  "page_size": 4096,
+  "pss_method": "resident private + shared pages / max(1, ShareCount), capped at 7",
+  "responsiveness": "WM_NULL only; not frames or input-to-paint latency",
+  "window_created_ms": 285.02,
+  "window_ready_ms": 542.94,
+  "client_size": [
+    1024,
+    768
+  ],
+  "first_ping_ms": 0.0924,
+  "last_geometry": {
+    "utc": "2026-12-30T03:59:38.866+00:00",
+    "from_start": 70261.125,
+    "client": [
+      1002,
+      768
+    ],
+    "visible": true,
+    "minimized": false,
+    "same_window": true,
+    "dpi": 96,
+    "display": [
+      1920,
+      1080
+    ],
+    "monitors": 1
+  },
+  "geometry_records": 8,
+  "samples": 241,
+  "pings": 7201,
+  "ping_timeouts": 0,
+  "ping_median_ms": 0.5137,
+  "ping_p95_ms": 2.7162,
+  "ping_max_ms": 958.0114,
+  "elapsed_s": 72000.0144,
+  "handles": {
+    "first": 432,
+    "last": 414,
+    "delta": -18,
+    "max": 432,
+    "min": 414
+  },
+  "gdi": {
+    "first": 43,
+    "last": 48,
+    "delta": 5,
+    "max": 48,
+    "min": 43
+  },
+  "user": {
+    "first": 53,
+    "last": 48,
+    "delta": -5,
+    "max": 53,
+    "min": 48
+  },
+  "working_bytes": {
+    "first": 59478016,
+    "last": 58777600,
+    "delta": -700416,
+    "max": 83709952,
+    "min": 57909248
+  },
+  "pss_est_bytes": {
+    "first": 33830034,
+    "last": 32299301,
+    "delta": -1530733,
+    "max": 54738944,
+    "min": 31539200
+  },
+  "resident_private_bytes": {
+    "first": 29560832,
+    "last": 27889664,
+    "delta": -1671168,
+    "max": 49991680,
+    "min": 27144192
+  },
+  "private_commit_bytes": {
+    "first": 31576064,
+    "last": 45539328,
+    "delta": 13963264,
+    "max": 51920896,
+    "min": 31576064
+  },
+  "shared_sat_pages": {
+    "first": 7296,
+    "last": 7536,
+    "delta": 240,
+    "max": 8289,
+    "min": 7296
+  },
+  "shared_no_count_pages": {
+    "first": 0,
+    "last": 0,
+    "delta": 0,
+    "max": 0,
+    "min": 0
+  },
+  "cpu_pct_one_core": 5.34203,
+  "exit_code": 0,
+  "finished_utc": "2026-12-30T04:28:38.353+00:00"
+}

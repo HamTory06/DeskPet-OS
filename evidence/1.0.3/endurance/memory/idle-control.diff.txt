@@ -1,0 +1,48 @@
+--- a/builder/soak_guest.sh
++++ b/builder/soak_guest.sh
+@@ -78,7 +78,7 @@
+ initial=[resources(p) for p in (service,panel)]
+ def utc():
+     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+-emit("SOAK_BEGIN",at=utc(),seconds=seconds,interval=interval,two_processes=["service","panel"],
++emit("SOAK_BEGIN",condition="idle",at=utc(),seconds=seconds,interval=interval,two_processes=["service","panel"],
+      pssMiB=[x[1] for x in initial],fds=[x[2] for x in initial])
+ start=time.monotonic()
+ values=[]
+@@ -87,7 +87,8 @@
+     require(instance==ready(),"service identity")
+     require(units(units_to_check,"--value","-p","MainPID")==pids,"unit process")
+     require(units(units_to_check,"--value","-p","NRestarts")==["0","0"],"unplanned restart")
+-    cycle(len(values)+1)
++    # Control group. Retain status, process checks and SQLite quick_check only.
++    integrity()
+     now=[resources(p) for p in (service,panel)]
+     require(all(a[3]==b[3] for a,b in zip(initial,now)),"pid reuse")
+     elapsed=time.monotonic()-start
+@@ -102,7 +103,7 @@
+ require(instance==ready(),"final status")
+ emit("SOAK_SUMMARY",at=utc(),**values[-1],peakPssMiB=[max(x["pssMiB"][k] for x in values) for k in (0,1)],
+      maxFds=[max(x["fds"][k] for x in values) for k in (0,1)],restarts=0,
+-     notificationsAcknowledged=len(values),integrityTests=len(values),statusQueries=len(values),modelRequests=0)
++     notificationsAcknowledged=0,integrityTests=len(values),statusQueries=0,modelRequests=0,condition="idle")
+ PY
+ display grim "$rt/end.png"
+ python3 -B - "$rt/end.png" <<'PY'
+--- a/builder/soak_vm.py
++++ b/builder/soak_vm.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Exercise the installed native assistant, database and Rust display on a throwaway VM overlay."""
++"""Idle control for a matching cycle test. The installed service is checked but receives no chat, timer or notification actions."""
+ import argparse
+ import base64
+ import hashlib
+@@ -39,7 +39,7 @@
+         if not sep:
+             raise ValueError("Probe preflight missing")
+         (tmp/"probe.sh").write_text(header+f"\nduration={a.seconds}\ninterval={a.interval}\n"+
+-                                    (build.HERE/"soak_guest.sh").read_text())
++                                    (Path(__file__).resolve().parent/"soak_guest.sh").read_text())
+         inject=(build.HERE/"inject.sh").read_text()
+         if inject.count("RuntimeMaxSec=660")!=1:
+             raise ValueError("Unknown guest deadline")

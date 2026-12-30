@@ -77,7 +77,7 @@ def component(unit,principal):
 
 wait_view()
 s=state()
-assert not s["simulator"] and s["native"]=="rust" and s["version"]=="1.0.4"
+assert not s["simulator"] and s["native"]=="rust" and s["version"]=="1.0.5"
 assert s["config"]["embeddedAssistant"] and len(s["config"]["profiles"])==7 and not s["config"]["share"]
 assert not s["setup"] and not s["items"]
 quiet()
@@ -126,18 +126,30 @@ if "모델" in answer or "확인해 주세요" in answer or len(answer)>=400:
     raise RuntimeError("Unexpected response from the on-device model")
 output("chat",language="ko",reply=answer,seconds=elapsed(t))
 call("settings",values={"language":"en"})
-query="For this device please set the speaker volume to 39 percent now"
+query="For this device please acknowledge the current alert now"
+prior=state()["config"]
+for prompt in ["Open settings","Set volume to 39%"]:
+    t=time.monotonic()
+    call("chat",text=prompt)
+    s=wait_task(t)
+    assert s["config"]==prior and not s["pending"] and "on the device" in s["history"][-1]["text"]
+output("manual-only",blocked=2,preferencesUnchanged=True)
+call("planner",name="timer",arguments={"seconds":1,"title":"DeskPet QA"})
+t=time.monotonic()
+while not state()["alerts"]:
+    assert time.monotonic()-t<20
+    time.sleep(.4)
 for grant in (False,True):
-    old=state()["config"]["volume"]
+    assert len(state()["alerts"])==1
     t=time.monotonic()
     call("chat",text=query)
     s=wait_task(t)
-    assert s["config"]["volume"]==old and s["pending"] and "39" in s["pending"]["detail"]
+    assert s["config"]==prior and s["pending"] and "DeskPet QA" in s["pending"]["detail"]
     call("confirm",id=s["pending"]["id"],allow=grant)
     s=wait_task(t)
-    assert not s["pending"] and s["config"]["volume"]==(39 if grant else old)
-    if grant: assert "39%" in s["history"][-1]["text"]
-    output("volume",approved=grant,before=old,after=s["config"]["volume"],seconds=elapsed(t))
+    assert not s["pending"] and s["config"]==prior and len(s["alerts"])==int(not grant)
+    assert ("Alert acknowledged."==s["history"][-1]["text"])==grant
+    output("ack-current",approved=grant,unread=len(s["alerts"]),seconds=elapsed(t),preferencesUnchanged=True)
 quiet()
 assert client.request("health")["display"]
 assert ctl("deskpet.service","NRestarts")=="0"

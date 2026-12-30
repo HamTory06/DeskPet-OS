@@ -1,4 +1,39 @@
 {
+  "주소 복사는 Windows 앱에서만 지원해요. 출처에서 주소를 확인하세요.": [
+    "Copying links requires the Windows app. View the link in Sources.",
+    "リンクのコピーはWindows版のみです。出典でアドレスを確認してください。",
+    "只有 Windows 版支持复制链接。请在来源中查看网址。"
+  ],
+  "사용자 전용": [
+    "Manual only",
+    "本人操作",
+    "仅限本人"
+  ],
+  "기기 동작": [
+    "Device actions",
+    "端末の操作",
+    "设备操作"
+  ],
+  "이 설정은 사용자가 직접 변경할 수 있어요.": [
+    "Only you can change this setting on the device.",
+    "この設定は端末でご自身で変更できます。",
+    "请在本机亲自更改此项设置。"
+  ],
+  "모모에게 요청": [
+    "Ask Momo",
+    "モモにお願い",
+    "请莫莫处理"
+  ],
+  "알림 다시 보기": [
+    "View reminders",
+    "通知をもう一度見る",
+    "再次查看提醒"
+  ],
+  "화면 열기": [
+    "Open screen",
+    "画面を開く",
+    "打开页面"
+  ],
   "제어 센터": [
     "Control Center",
     "コントロールセンター",
@@ -19,40 +54,40 @@
     "送信前に会話画面で確認してください。",
     "发送前请在对话中确认。"
   ],
-  "밝기 60%": [
-    "Brightness 60%",
-    "明るさ 60%",
-    "亮度 60%"
+  "사용자 전용 설정은 이 기기에서 직접 변경하세요.": [
+    "Change these settings yourself on this device.",
+    "この設定は端末でご自身で変更してください。",
+    "这些设置需要您在本机上亲自修改。"
   ],
-  "음량 30%": [
-    "Volume 30%",
-    "音量 30%",
-    "音量 30%"
+  "모모에게 요청할 수 있는 기능과 사용자 전용 설정을 확인하세요.": [
+    "See what Momo can do and which settings are yours to change.",
+    "モモへの依頼と本人専用の設定を確認できます。",
+    "查看可以请莫莫执行的操作和须由您亲自修改的设置。"
   ],
-  "화면 밝기 60%로 바꿔줘": [
-    "Set screen brightness to 60%",
-    "画面の明るさを60%に変更して",
-    "把屏幕亮度调到60%"
+  "알림을 어떻게 처리할까요?": [
+    "What would you like to do with your reminders?",
+    "通知をどうしますか？",
+    "要如何处理提醒？"
   ],
-  "음량 30%로 설정해줘": [
-    "Set volume to 30%",
-    "音量を30%に設定して",
-    "把音量设置为30%"
+  "알림 확인 요청": [
+    "Mark as read",
+    "確認済みにする",
+    "标为已读"
   ],
-  "기기 상태 알려줘": [
-    "Show device status",
-    "端末の状態を教えて",
-    "查看设备状态"
+  "모두 확인 요청": [
+    "Mark all as read",
+    "すべて確認済みにする",
+    "全部标为已读"
   ],
-  "설정 열어줘": [
-    "Open settings",
-    "設定を開いて",
-    "打开设置"
+  "미확인 개수": [
+    "Unread count",
+    "未確認の件数",
+    "未读数量"
   ],
-  "와이파이 설정 열어줘": [
-    "Open Wi-Fi settings",
-    "Wi-Fi設定を開いて",
-    "打开Wi-Fi设置"
+  "설정에서 음성 대화 권한을 확인해 주세요.": [
+    "Check voice permissions in Settings.",
+    "設定で音声会話の許可を確認してください。",
+    "请在设置中查看语音对话权限。"
   ],
   "기능과 권한": [
     "Features & permissions",

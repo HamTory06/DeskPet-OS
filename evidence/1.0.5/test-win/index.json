@@ -1,0 +1,119 @@
+{
+  "target": "x86_64-pc-windows-msvc",
+  "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "profile": "release",
+  "suites": [
+    {
+      "suite": "device-deskpet-admin-bin",
+      "sha256": "0d2e5cab083c0e3db1ed45361c765f4521a9506f6aec1853e6ac5d8361f015f0",
+      "passed": 0,
+      "ignored": 0,
+      "seconds": 0.126
+    },
+    {
+      "suite": "device-deskpet-control-bin",
+      "sha256": "563d3a544e82b48cfdca67407411779d949c3e8acac12302f658dacffd0d35e6",
+      "passed": 0,
+      "ignored": 0,
+      "seconds": 0.059
+    },
+    {
+      "suite": "device-deskpet_device-lib",
+      "sha256": "aa5c23fd3be2a826e4b7295a8908373288b7ad1a0e7a084570bd4860f1f9391a",
+      "passed": 9,
+      "ignored": 0,
+      "seconds": 0.625
+    },
+    {
+      "suite": "planner-deskpet_planner-lib",
+      "sha256": "75dfa98373b5c1248aa98b5d7e7a4ad3cfdb0b5a89f73c3f6d8aa6640079d510",
+      "passed": 57,
+      "ignored": 0,
+      "seconds": 0.876
+    },
+    {
+      "suite": "system-deskpet_system-lib",
+      "sha256": "c277dee6b249b7d5760b20549404725797e072adea1908d5b71618258f32a987",
+      "passed": 31,
+      "ignored": 0,
+      "seconds": 0.201
+    },
+    {
+      "suite": "providers-deskpet_providers-lib",
+      "sha256": "cee5cffd8b4d7be625d640d57af4994e448ce155cc8942f9d4d5b69513149358",
+      "passed": 13,
+      "ignored": 0,
+      "seconds": 0.203
+    },
+    {
+      "suite": "update-deskpet-update-bin",
+      "sha256": "bbf7206d777c7baf2cceea1ef78c9351680d7643d1ce6fba6fe470e837e149f6",
+      "passed": 24,
+      "ignored": 0,
+      "seconds": 7.299
+    },
+    {
+      "suite": "agent-public_mcp-test",
+      "sha256": "24d8f2c1dedb5328d200983013cf72b90c3b6085605d3f16b79bec0d62148d68",
+      "passed": 0,
+      "ignored": 1,
+      "seconds": 0.143
+    },
+    {
+      "suite": "agent-deskpet_agent-lib",
+      "sha256": "f5b7bf564ed069abfa12991e5c36a551fb24e190894e29132a5c1c5450406746",
+      "passed": 91,
+      "ignored": 0,
+      "seconds": 3.344
+    },
+    {
+      "suite": "panel-deskpet_panel-lib",
+      "sha256": "938251baba4af8a977a0082275cbd189934aaeef6266ebb23f2af792ed8e6d9d",
+      "passed": 76,
+      "ignored": 0,
+      "seconds": 6.666
+    },
+    {
+      "suite": "runtime-momo-lib",
+      "sha256": "5ebc561701f73e828dbb5c6d4650278cd89f90a0c73f4b1fe8f2bfcf201ff7da",
+      "passed": 4,
+      "ignored": 0,
+      "seconds": 0.24
+    },
+    {
+      "suite": "runtime-device_flow-test",
+      "sha256": "739e6d073c72bdde95c889fd58115fb8a9fbf2c031fed7d719a31317c1e32b26",
+      "passed": 8,
+      "ignored": 0,
+      "seconds": 1.668
+    },
+    {
+      "suite": "runtime-display-test",
+      "sha256": "e974ddcda5c52969a68433b2db20160f564069f761822651e3aa947953ad6ef8",
+      "passed": 9,
+      "ignored": 0,
+      "seconds": 0.918
+    },
+    {
+      "suite": "runtime-os_agent-test",
+      "sha256": "08e348773a851a362c5220b90b1eddd80767dc9ce249c5eb06a79d382cb084c0",
+      "passed": 17,
+      "ignored": 0,
+      "seconds": 5.703
+    },
+    {
+      "suite": "runtime-momo-bin",
+      "sha256": "4e15f1cf253b601aa8356b734d5a551dcbd67646f5563eb6d64d5a389f036dcb",
+      "passed": 0,
+      "ignored": 0,
+      "seconds": 0.064
+    },
+    {
+      "suite": "runtime-panel_bridge-test",
+      "sha256": "d5074a0ff725283a03ba18d3c5e6ed47cb4c906102a3e26e9a4776d41538f3c6",
+      "passed": 11,
+      "ignored": 0,
+      "seconds": 5.549
+    }
+  ]
+}

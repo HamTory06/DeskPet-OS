@@ -284,6 +284,9 @@ impl Turn {
         id: &str,
     ) -> Result<Value> {
         active(host)?;
+        if let Some(message) = device::settings_block(&self.question, self.audience.lang) {
+            return Err(message.into());
+        }
         if self.explain {
             return Err(device::unconfirmed(self.audience.lang));
         }
@@ -718,6 +721,9 @@ impl Turn {
         self.finish(text)
     }
     pub(crate) fn finish(&self, text: &str) -> Result<String> {
+        if let Some(message) = device::settings_block(&self.question, self.audience.lang) {
+            return Err(message.into());
+        }
         if let Some(report) = &self.system {
             return Ok(report.message.clone());
         }

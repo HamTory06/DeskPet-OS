@@ -156,7 +156,7 @@ def boot(work, base, *, hidden=False, memory=2048,resolution=DEFAULT_DISPLAY,ful
     flags += f"quiet splash plymouth.ignore-serial-consoles deskpet.viewport={width}x{height}"
     args = [
         "qemu-system-aarch64", "-machine", "virt,gic-version=3", "-cpu", "cortex-a76",
-        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.4 - Momo (Rust)",
+        "-accel", "tcg,thread=multi", "-smp", "4", "-m", str(memory), "-name", "DeskPet OS 1.0.5 - Momo (Rust)",
         "-nodefaults", "-no-user-config", "-nic", "none", "-audiodev", "none,id=silent",
         "-monitor", "none", "-serial", "file:console.log", "-L", str(work/"environment/usr/share/qemu"),
         "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",

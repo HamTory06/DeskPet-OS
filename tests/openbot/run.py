@@ -103,9 +103,9 @@ class ModelFixture(http.server.BaseHTTPRequestHandler):
         names=[f["function"]["name"] for f in data.get("tools",[])]
         q=next(m["content"] for m in reversed(rows) if m["role"]=="user")
         action,tool,args,answer="greeting",None,{},"MOMO_OK"
-        if "39 percent" in q:
-            action,tool,args="volume","os_control",{"action":"volume","value":39}
-        elif "42 percent" in q:
+        if "acknowledge the current alert" in q:
+            action,tool,args="ack-current","os_control",{"action":"ack_current"}
+        elif "open my tasks" in q:
             action,tool,args="mismatch","os_control",{"action":"volume","value":90}
         elif "clock for context" in q:
             if rows[-1]["role"]=="tool":
@@ -221,7 +221,7 @@ def trial(a):
         print(json.dumps(info["results"],ensure_ascii=False))
         if not a.llama:
             print([s["step"] for s in info["calls"]],info["errors"])
-            check([s["step"] for s in info["calls"]]==["greeting"]*4+["volume","volume","clock","readback","mismatch","unlisted","cancel"],"unexpected model calls")
+            check([s["step"] for s in info["calls"]]==["greeting"]*4+["ack-current","ack-current","clock","readback","mismatch","unlisted","cancel"],"unexpected model calls")
         check(info["ready"],"client or engine failed")
 
 

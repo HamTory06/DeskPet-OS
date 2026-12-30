@@ -1,0 +1,727 @@
+{
+  "arch": "aarch64",
+  "backend": "snd-aloop",
+  "completed": "2026-12-30T10:45:04.963093+00:00",
+  "external_nics": 0,
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "implementation": "Rust",
+  "input_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "physical_audio": false,
+  "ram_mib": 1536,
+  "started": "2026-12-30T10:44:09.804649+00:00",
+  "test": {
+    "elapsed_s": 53.07,
+    "events": [
+      {
+        "app_channels": 1,
+        "app_rate": 24000,
+        "event": "environment",
+        "format": "S16_LE",
+        "implementation": "deskpet_device::audio::Audio::start(false)",
+        "network_devices": 0,
+        "physical_devices": 0,
+        "synthetic_driver": "snd_aloop",
+        "user": "deskpet-display",
+        "virtual_card_id": "ReSpeakerLite"
+      },
+      {
+        "clean": true,
+        "direct_hw": true,
+        "event": "reference_aplay",
+        "monitor_repeat": false,
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 47360,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 1024,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 160,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "zero_frames": 0
+      },
+      {
+        "clean": false,
+        "direct_hw": true,
+        "event": "reference_aplay",
+        "monitor_repeat": true,
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 47360,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 1088,
+          "matching_monitor_ring": 64,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 41344,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 240,
+          "silence_after": false,
+          "stereo_identical": true,
+          "tail_distinct_levels": 1,
+          "tail_final_value_only": false,
+          "tail_last_nonzero_end": 384,
+          "tail_matches_known_marker": 64,
+          "tail_nonzero_frames": 64
+        },
+        "zero_frames": 0
+      },
+      {
+        "clean": false,
+        "direct_hw": true,
+        "event": "reference_aplay",
+        "monitor_repeat": true,
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 47360,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 960,
+          "matching_monitor_ring": 64,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 41344,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 320,
+          "silence_after": false,
+          "stereo_identical": true,
+          "tail_distinct_levels": 1,
+          "tail_final_value_only": false,
+          "tail_last_nonzero_end": 384,
+          "tail_matches_known_marker": 64,
+          "tail_nonzero_frames": 64
+        },
+        "zero_frames": 0
+      },
+      {
+        "clean": true,
+        "direct_hw": true,
+        "event": "reference_aplay",
+        "monitor_repeat": false,
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 47552,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 1088,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "zero_frames": 0
+      },
+      {
+        "clean": true,
+        "direct_hw": false,
+        "event": "reference_aplay",
+        "monitor_repeat": false,
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 48128,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 1600,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "zero_frames": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 17,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 65280,
+          "channel_means": true,
+          "complete_steps": 33,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 4605,
+        "event": "cycle",
+        "guard_ms_per_side": 0,
+        "interrupted_ms": 444,
+        "iteration": 1,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 62464,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 6400,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 10,
+        "packet_bytes": 7680,
+        "played_ms": 2560,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 17,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 65280,
+          "channel_means": true,
+          "complete_steps": 33,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 4618,
+        "event": "cycle",
+        "guard_ms_per_side": 0,
+        "interrupted_ms": 444,
+        "iteration": 2,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 62592,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 6080,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 9,
+        "packet_bytes": 7680,
+        "played_ms": 2560,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 17,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 65280,
+          "channel_means": true,
+          "complete_steps": 33,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 4580,
+        "event": "cycle",
+        "guard_ms_per_side": 0,
+        "interrupted_ms": 445,
+        "iteration": 3,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 62272,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 6272,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 10,
+        "packet_bytes": 7680,
+        "played_ms": 2560,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 20,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 76800,
+          "channel_means": true,
+          "complete_steps": 39,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 5119,
+        "event": "guarded_cycle",
+        "guard_ms_per_side": 240,
+        "interrupted_ms": 462,
+        "iteration": 1,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 70016,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 10048,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 10,
+        "packet_bytes": 7680,
+        "played_ms": 3040,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 20,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 76800,
+          "channel_means": true,
+          "complete_steps": 39,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 5086,
+        "event": "guarded_cycle",
+        "guard_ms_per_side": 240,
+        "interrupted_ms": 449,
+        "iteration": 2,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 70272,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 10240,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 10,
+        "packet_bytes": 7680,
+        "played_ms": 3040,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "after_resume_packets": 6,
+        "all_streams_closed": true,
+        "before_hold_packets": 20,
+        "before_permission_packets": 0,
+        "capture": {
+          "app_frames": 76800,
+          "channel_means": true,
+          "complete_steps": 39,
+          "expected_frames_per_80ms": 1920,
+          "max_step_frames": 1920,
+          "min_stable_frames": 1919,
+          "min_step_frames": 1920,
+          "ordered": true,
+          "source_frames_per_80ms": 1280
+        },
+        "children": 0,
+        "elapsed_ms": 5087,
+        "event": "guarded_cycle",
+        "guard_ms_per_side": 240,
+        "interrupted_ms": 453,
+        "iteration": 3,
+        "kernel": {
+          "0c": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "0p": {
+            "buffer_frames": 1280,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          },
+          "1c": {
+            "buffer_frames": 256,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 64,
+            "rate": 16000
+          },
+          "1p": {
+            "buffer_frames": 2560,
+            "channels": 2,
+            "format": "S16_LE",
+            "period_frames": 320,
+            "rate": 16000
+          }
+        },
+        "output": {
+          "app_frames": 61440,
+          "captured_frames": 70144,
+          "device_frames_expected": 40960,
+          "device_frames_matched": 40960,
+          "first_frame": 10112,
+          "matching_monitor_ring": 0,
+          "matching_source_ring": 0,
+          "mismatch": {
+            "first": null,
+            "frames": 0,
+            "last": null,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40960,
+            "segments": 0,
+            "zero_count": 0
+          },
+          "monitor_buffer_ms": 16,
+          "silence_after": true,
+          "stereo_identical": true,
+          "tail_distinct_levels": 0,
+          "tail_final_value_only": true,
+          "tail_last_nonzero_end": 0,
+          "tail_matches_known_marker": 0,
+          "tail_nonzero_frames": 0
+        },
+        "overlap_packets": 10,
+        "packet_bytes": 7680,
+        "played_ms": 3040,
+        "signal_ms": 2560,
+        "verified": true,
+        "while_confirming": 0
+      },
+      {
+        "event": "diagnosis",
+        "guarded": true,
+        "ordinary": true,
+        "references": true
+      },
+      {
+        "event": "passed"
+      }
+    ],
+    "passed": true
+  },
+  "test_binary_sha256": "a4b273b57589daad8d8f4dd169cf7daf8396ca306eb2173f6a57ec50cea1b040",
+  "unchanged": true
+}

@@ -30,12 +30,12 @@ test -s etc/systemd/system/deskpet.target
 preview=$(tr ' ' '\n' </proc/cmdline | sed -n 's/^deskpet\.touchpreview=//p')
 test -x opt/deskpet/current/momo
 if [ -z "$preview" ]; then
-    test "$(readlink opt/deskpet/current)" = releases/1.0.4
-    test "$(cat opt/deskpet/current/VERSION)" = 1.0.4
+    test "$(readlink opt/deskpet/current)" = releases/1.0.5
+    test "$(cat opt/deskpet/current/VERSION)" = 1.0.5
 else
     echo "$preview" | grep -Eq '^[a-f0-9]{64}$'
     case "$(readlink opt/deskpet/current)" in
-        releases/1.0.1|releases/1.0.2|releases/1.0.3|releases/1.0.4) ;;
+        releases/1.0.1|releases/1.0.2|releases/1.0.3|releases/1.0.4|releases/1.0.5) ;;
         *) exit 1 ;;
     esac
     sed -n 's/^#~//p' /viewer-qa | base64 -d >opt/deskpet/current/momo

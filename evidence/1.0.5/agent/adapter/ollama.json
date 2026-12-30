@@ -1,0 +1,113 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 114.42,
+  "checks": [
+    {
+      "profile": "ollama",
+      "peer": "loopback fixture",
+      "requests": [
+        "models",
+        "models",
+        "chat",
+        "chat",
+        "chat",
+        "chat",
+        "chat"
+      ],
+      "noCredentials": true,
+      "preferencesUnchanged": true,
+      "turns": [
+        {
+          "test": "manual-volume",
+          "request": null,
+          "approval": null,
+          "unread": 0,
+          "replySha256": "10694dfcf7aa02268e68dea98c812b9d3363baff75d3489f5a011db02fe6eb29"
+        },
+        {
+          "test": "manual-settings",
+          "request": null,
+          "approval": null,
+          "unread": 0,
+          "replySha256": "10694dfcf7aa02268e68dea98c812b9d3363baff75d3489f5a011db02fe6eb29"
+        },
+        {
+          "test": "manual-model",
+          "request": null,
+          "approval": null,
+          "unread": 0,
+          "replySha256": "10694dfcf7aa02268e68dea98c812b9d3363baff75d3489f5a011db02fe6eb29"
+        },
+        {
+          "test": "read",
+          "request": null,
+          "approval": null,
+          "unread": 0,
+          "replySha256": "0ad3b3e0a0997df20c7a197469666f17eb972df9d3d771167ee923c5c985afac"
+        },
+        {
+          "test": "decline-list",
+          "request": null,
+          "approval": false,
+          "unread": 0,
+          "replySha256": "0ecc9ffe987168b324ff742460838290da1c15daf1762aff28244210e885ddfa"
+        },
+        {
+          "test": "list",
+          "request": "models",
+          "approval": true,
+          "unread": 0,
+          "replySha256": "9bca6a54ca1de7d46c779aaa9c2011e91494564cce58a952101968532b05d53d"
+        },
+        {
+          "test": "test",
+          "request": "models",
+          "approval": true,
+          "unread": 0,
+          "replySha256": "f766760d36314a1bd75e4e6ea0f693b9c3c16dc07b9527134eb9223bb19074d7"
+        },
+        {
+          "test": "different-preference",
+          "request": "chat",
+          "approval": null,
+          "unread": 1,
+          "replySha256": "5025d92208a9a003b833b497a44ebfdbd4f4dfc69c444b2e45abf762d2e6cb2b"
+        },
+        {
+          "test": "different-view",
+          "request": "chat",
+          "approval": null,
+          "unread": 1,
+          "replySha256": "5025d92208a9a003b833b497a44ebfdbd4f4dfc69c444b2e45abf762d2e6cb2b"
+        },
+        {
+          "test": "different-scope",
+          "request": "chat",
+          "approval": null,
+          "unread": 1,
+          "replySha256": "5025d92208a9a003b833b497a44ebfdbd4f4dfc69c444b2e45abf762d2e6cb2b"
+        },
+        {
+          "test": "cancel",
+          "request": "chat",
+          "approval": false,
+          "unread": 1,
+          "replySha256": "0ecc9ffe987168b324ff742460838290da1c15daf1762aff28244210e885ddfa"
+        },
+        {
+          "test": "approve",
+          "request": "chat",
+          "approval": true,
+          "unread": 0,
+          "replySha256": "01a8f8ecaa3cb92c1377a41e7e2a382fef51c9eef3067e1adf1c1f5816ac9b43"
+        }
+      ]
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "541ee8a3fcfa22f2f7580a021874594d8a46374288ae5b2aa7b531613b74542c",
+  "fixtureSha256": "2ce463ecc565ae711c1b57e7c82eedf2eb9758330a30290e27f3ad487acc5f31"
+}

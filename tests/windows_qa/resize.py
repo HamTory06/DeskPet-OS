@@ -129,9 +129,26 @@ def run(exe,dest,sha):
         soak.checked(get_monitor(soak.checked(monitor_for(hwnd,2)),c.byref(mon)))
         screen=size(mon.bounds)
         state.update(initial=[iw,ih],screen=screen,dpi=get_dpi(hwnd))
-        for x,y in [(800,480),(1024,600),(1280,720),(1024,768),(1366,768),(1600,900),
-                    (1920,1080),(5120,1440),(1440,5120),(5120,1728),
-                    (480,800),(640,480),(1127,677),(1280,720)]:
+        # A narrow Windows desktop can clamp a window even on a separate desktop.
+        # Check advertised client sizes here. The ARM64 KMS tests and the
+        # renderer independently verify the two 5120-pixel outputs.
+        compact=screen[0]<1620 or screen[1]<965
+        state["test_profile"]="compact" if compact else "wide"
+        if compact:
+            require(screen[0]>=976 and screen[1]>=665 and state["dpi"]==96,
+                    "compact test requires a 96 dpi desktop of at least 976x665")
+            choices=[(800,480),(960,540),(800,600),(960,640),(640,480),
+                     (480,800),(600,800),(800,1280),(720,1280),(800,480)]
+            sizes=[(x,y) for x,y in choices if x+16<=screen[0] and y+65<=screen[1]]
+            selected=(960,540)
+            preset=(540,235)
+        else:
+            sizes=[(800,480),(1024,600),(1280,720),(1024,768),(1366,768),(1600,900),
+                   (1920,1080),(5120,1440),(1440,5120),(5120,1728),
+                   (480,800),(640,480),(1127,677),(1280,720)]
+            selected=(1024,600)
+            preset=(248,296)
+        for x,y in sizes:
             soak.ensure_owner(hwnd,proc)
             rect=w.RECT()
             cr=w.RECT()
@@ -149,15 +166,15 @@ def run(exe,dest,sha):
         state["borderless"]=True
         print("F11",screen,flush=True)
         key(hwnd,proc,0x1b,0x01)
-        stable(desk,proc,(1280,720))
+        stable(desk,proc,sizes[-1])
         state["restored"]=True
         # Inactive desktop events target only the known window. A margin
         # must not reach the button. Then actually submit offline setup.
         settings=home/"settings.json"
-        click(hwnd,proc,0,503)
+        click(hwnd,proc,0,335 if compact else 503)
         time.sleep(.35)
         require(not settings.exists() or not json.loads(settings.read_bytes())["setup"],"invalid click")
-        click(hwnd,proc,860,503)
+        click(hwnd,proc,547 if compact else 860,335 if compact else 503)
         end=time.monotonic()+6
         while time.monotonic()<end:
             if settings.exists() and json.loads(settings.read_bytes())["setup"]:break
@@ -165,62 +182,63 @@ def run(exe,dest,sha):
         require(settings.exists() and json.loads(settings.read_bytes())["setup"],"setup was not submitted")
         state["offline_hit"]=True
         time.sleep(1)
-        # Settings in Dock, Display & Sound, size list, 1024x600.
-        if screen[0]>=1620 and screen[1]>=965:
-            for point in [(605,412),(102,267),(678,169),(248,296)]:
-                logical_click(hwnd,proc,(1280,720),point)
-            stable(desk,proc,(1024,600))
-            require(json.loads(settings.read_bytes())["display"]["displayMode"]=="1024x600",
-                    "window size picker did not persist")
-            state["picker_changed"]=True
-            # Reapply the already-selected mode after leaving a temporary
-            # full-screen session and resizing the window by hand.
-            rect=w.RECT()
-            soak.checked(get_rect(hwnd,c.byref(rect)))
-            ow,oh=size(rect)
-            soak.checked(position(hwnd,None,0,0,ow+103,oh+77,0x0216))
-            stable(desk,proc,(1127,677))
-            for point in [(678,169),(248,296)]:
-                logical_click(hwnd,proc,(1127,677),point)
-            stable(desk,proc,(1024,600))
-            state["preset_reapplied"]=True
-            # Grade aspect switches by the resulting Win32 client pixels and
-            # durable resolution, independently of the menu's selected label.
-            state["aspect_switches"]=[]
-            prev=(1024,600)
-            for ratio,selection,expected in [
-                ("16:9",(540,174),(960,540)),
-                ("4:3",(248,174),(800,600)),
-                ("16:10",(540,235),(1280,800)),
-                ("auto",(248,113),(round(800*state["dpi"]/96),round(480*state["dpi"]/96))),
-            ]:
-                if ratio=="auto" and state["dpi"]!=96:
-                    break
-                s=min(prev[0]/800,prev[1]/480)
-                px=min(int((prev[0]/s-800)/2+.0001),180)
-                py=min(int((prev[1]/s-480)/2+.0001),476)
-                logical_click(hwnd,proc,prev,(680+px,110-py))
-                logical_click(hwnd,proc,prev,selection)
-                stable(desk,proc,expected)
-                pref=json.loads(settings.read_bytes())["display"]["displayMode"]
-                require(pref==("auto" if ratio=="auto" else "%dx%d"%expected),"ratio mismatch")
-                state["aspect_switches"].append({"ratio":ratio,"mode":pref,"client":list(expected)})
-                print("ASPECT",ratio,expected,flush=True)
-                prev=expected
-            logical_click(hwnd,proc,prev,(680,169))
-            logical_click(hwnd,proc,prev,(248,296))
-            stable(desk,proc,(1024,600))
+        # Settings in Dock, Display & Sound, size list, chosen supported mode.
+        for point in [(605,412),(102,267),(678,169),preset]:
+            logical_click(hwnd,proc,sizes[-1],point)
+        stable(desk,proc,selected)
+        require(json.loads(settings.read_bytes())["display"]["displayMode"]=="%dx%d"%selected,
+                "window size picker did not persist")
+        state["picker_changed"]=True
+        # Reapply the already-selected mode after leaving a temporary
+        # full-screen session and resizing the window by hand.
+        rect=w.RECT()
+        soak.checked(get_rect(hwnd,c.byref(rect)))
+        ow,oh=size(rect)
+        dx,dy=(-90,-18) if compact else (103,77)
+        other=(selected[0]+dx,selected[1]+dy)
+        soak.checked(position(hwnd,None,0,0,ow+dx,oh+dy,0x0216))
+        stable(desk,proc,other)
+        for point in [(678,169),preset]:
+            logical_click(hwnd,proc,other,point)
+        stable(desk,proc,selected)
+        state["preset_reapplied"]=True
+        # Grade aspect switches by the resulting Win32 client pixels and
+        # durable resolution, independently of the menu's selected label.
+        state["aspect_switches"]=[]
+        prev=selected
+        for ratio,selection,expected in [
+            ("16:9",(540,174),(960,540)),
+            ("4:3",(248,174),(800,600)),
+            ("16:10",(540,235),(1280,800)),
+            ("auto",(248,113),(round(800*state["dpi"]/96),round(480*state["dpi"]/96))),
+        ]:
+            if compact and ratio=="16:10":
+                continue
+            if ratio=="auto" and state["dpi"]!=96:
+                break
+            s=min(prev[0]/800,prev[1]/480)
+            px=min(int((prev[0]/s-800)/2+.0001),180)
+            py=min(int((prev[1]/s-480)/2+.0001),476)
+            logical_click(hwnd,proc,prev,(680+px,110-py))
+            logical_click(hwnd,proc,prev,selection)
+            stable(desk,proc,expected)
+            pref=json.loads(settings.read_bytes())["display"]["displayMode"]
+            require(pref==("auto" if ratio=="auto" else "%dx%d"%expected),"ratio mismatch")
+            state["aspect_switches"].append({"ratio":ratio,"mode":pref,"client":list(expected)})
+            print("ASPECT",ratio,expected,flush=True)
+            prev=expected
+        logical_click(hwnd,proc,prev,(680,169))
+        logical_click(hwnd,proc,prev,preset)
+        stable(desk,proc,selected)
         mem=soak.measure(proc.process)
         state["working_bytes"]=mem["working_bytes"]
         state["handles"]=mem["handles"]
         close_own(hwnd,proc)
     # Test a cold start with a mode in the isolated preferences file.
     config=json.loads(settings.read_bytes())
-    if not state.get("picker_changed"):
-        config["display"]={"displayMode":"1024x600","displayOutput":"auto"}
-        soak.save(settings,config)
+    require(state.get("picker_changed"),"screen selection was not exercised")
     with soak.isolated(private,home) as (desk,proc):
-        hwnd,x,y=stable(desk,proc,(1024,600))
+        hwnd,x,y=stable(desk,proc,selected)
         state["restored_preferences"]=[x,y]
         close_own(hwnd,proc)
     state["launch_sizes"]=[]

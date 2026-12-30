@@ -1,0 +1,231 @@
+{
+  "mode": "fixture",
+  "probeSha256": "e8525c38c58b76f0560528cc98918a134062bb408688788bc03bec93a8288943",
+  "workerSha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+  "nodeSha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+  "endpoint": "loopback",
+  "ready": true,
+  "calls": [
+    {
+      "step": "greeting",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 2,
+      "bytes": 11777
+    },
+    {
+      "step": "greeting",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 2,
+      "bytes": 9638
+    },
+    {
+      "step": "greeting",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 2,
+      "bytes": 10170
+    },
+    {
+      "step": "greeting",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 2,
+      "bytes": 9270
+    },
+    {
+      "step": "ack-current",
+      "offered": [
+        "os_control"
+      ],
+      "rows": 2,
+      "bytes": 4645
+    },
+    {
+      "step": "ack-current",
+      "offered": [
+        "os_control"
+      ],
+      "rows": 2,
+      "bytes": 4645
+    },
+    {
+      "step": "clock",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 2,
+      "bytes": 9648
+    },
+    {
+      "step": "readback",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 4,
+      "bytes": 9872
+    },
+    {
+      "step": "mismatch",
+      "offered": [
+        "os_control"
+      ],
+      "rows": 4,
+      "bytes": 4763
+    },
+    {
+      "step": "unlisted",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 4,
+      "bytes": 9767
+    },
+    {
+      "step": "cancel",
+      "offered": [
+        "briefing",
+        "clock",
+        "desk_action",
+        "desk_add",
+        "desk_edit",
+        "desk_list",
+        "os_control",
+        "os_status",
+        "search_tools",
+        "timer",
+        "web_search"
+      ],
+      "rows": 4,
+      "bytes": 9766
+    }
+  ],
+  "results": [
+    {
+      "language": "ko",
+      "test": "greeting",
+      "text": "MOMO_OK"
+    },
+    {
+      "language": "en",
+      "test": "greeting",
+      "text": "MOMO_OK"
+    },
+    {
+      "language": "ja",
+      "test": "greeting",
+      "text": "MOMO_OK"
+    },
+    {
+      "language": "zh-CN",
+      "test": "greeting",
+      "text": "MOMO_OK"
+    },
+    {
+      "approved": false,
+      "offered": true,
+      "preferencesUnchanged": true,
+      "settingsBlocked": 2,
+      "test": "ack-current",
+      "text": "Declined. Nothing was changed.",
+      "unread": 1
+    },
+    {
+      "approved": true,
+      "offered": true,
+      "preferencesUnchanged": true,
+      "settingsBlocked": 2,
+      "test": "ack-current",
+      "text": "Alert acknowledged.",
+      "unread": 0
+    },
+    {
+      "answer": "CLOCK_OK",
+      "test": "clock"
+    },
+    {
+      "mismatchRejected": true,
+      "returnedMs": 26,
+      "test": "abort",
+      "unlistedRejected": true
+    }
+  ],
+  "exitCode": 0,
+  "errors": [],
+  "wallSeconds": 5.341
+}

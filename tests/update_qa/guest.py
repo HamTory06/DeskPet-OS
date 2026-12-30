@@ -64,7 +64,7 @@ def check_session(version, prior=None):
                         need(digest(program) == binaries[version], "active binary hash")
                         s = client.request("state")
                         need(s["native"] == "rust" and not s["simulator"] and not s["online"], "guest type")
-                        need(s["version"] == version and len(s["capabilities"]) == 89, "assistant version")
+                        need(s["version"] == version and len(s["capabilities"]) == (116 if version=="1.0.5" else 89), "assistant version")
                         return health["instance"]
         except (OSError, subprocess.CalledProcessError, KeyError, ValueError):
             pass
@@ -168,6 +168,13 @@ def run():
         assert_data("upgraded", new)
     elif phase == "return":
         assert_data("upgraded-reboot", new)
+        for question in ["설정 열어줘","음량 55%로 설정해줘"]:
+            guard=ask(question)
+            need(guard["history"][-1]["text"]=="설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요."
+                 and guard["config"]["volume"]==36 and not guard.get("pending"), "owner-only settings after update")
+        readback=ask("현재 음량 알려줘")
+        need("36%" in readback["history"][-1]["text"], "read status after update")
+        event("user-only", priorVolume=36, denied=2, read=True)
         reply = action("ai_test", ai={"provider": "openbot"})
         need(reply["models"] == ["auto", "qwen3-momo"], "local engine handshake")
         event("engine-check", models=reply["models"])
@@ -187,9 +194,9 @@ def run():
 
 
 if __name__ == "__main__":
-    old, new = "1.0.3", "1.0.4"
-    binaries = {old: "7ba3af1926618c9b4e5347fbe12b365a46e8c829c32d80c51297d86a99881c46",
-                new: "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9"}
+    old, new = "1.0.4", "1.0.5"
+    binaries = {old: "5d2f189ac570a6164c121ae36ce02521429b7600101d3e5b2574ff904e6f57e9",
+                new: "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417"}
     client = Client()
     current = Path("/opt/deskpet/current")
     releases = Path("/opt/deskpet/releases")

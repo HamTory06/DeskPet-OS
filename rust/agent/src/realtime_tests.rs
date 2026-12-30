@@ -371,7 +371,7 @@ fn late_cancellation_is_harmless_and_unauthorized_errors_are_local() {
         &app,
         &mut ws,
         &cfg("openai", "ko"),
-        Some("인사해줘"),
+        Some("짧은 응원 한마디 해줘"),
         vec![],
     )
     .unwrap();
@@ -382,7 +382,7 @@ fn late_cancellation_is_harmless_and_unauthorized_errors_are_local() {
         &app,
         &mut ws,
         &cfg("openai", "ko"),
-        Some("인사해줘"),
+        Some("짧은 응원 한마디 해줘"),
         vec![],
     )
     .unwrap_err();
@@ -422,11 +422,11 @@ fn device_control_holds_voice_before_approval_and_resumes_without_late_pcm() {
         app.verify_hold = true;
         app.inner.approve_all(accepted);
         let mut packets = vec![updated()];
-        packets.extend(spoken("speech", "음량을 35로 설정해줘"));
+        packets.extend(spoken("speech", "알림 35번 확인해줘"));
         packets.extend([
             audio("unconfirmed"),
             delta("볼륨이 99입니다."),
-            tool("vol", "os_control", json!({"action":"volume","value":35})),
+            tool("ack", "os_control", json!({"action":"ack","value":35})),
         ]);
         let mut ws = Script::new(packets);
         let result = run_device(&app, &mut ws, None);
@@ -467,15 +467,22 @@ fn realtime_service_result_blocks_unverified_speech_and_session_change_leaks() {
     assert_eq!(ws.count("response.create"), 2);
     let app = Device::applied();
     let mut packets = vec![updated()];
+    app.inner
+        .continue_once
+        .store(true, std::sync::atomic::Ordering::Release);
     packets.extend(spoken("voice", "AI 전송 꺼줘"));
-    packets.push(tool(
-        "off",
-        "os_control",
-        json!({"action":"share","value":false}),
-    ));
+    // A manual request produces a localized response, not a provider turn.
+    // After that, a newly spoken voice-stop request terminates the session.
+    packets.extend(spoken("later", "음성 대화 종료해줘"));
+    packets.push(tool("end", "os_control", json!({"action":"voice_stop"})));
     let mut ws = Script::new(packets);
     run_device(&app, &mut ws, None).unwrap();
     assert_eq!(app.count(), 1);
+    assert_eq!(app.calls.lock().unwrap()[0]["args"]["action"], "voice_stop");
+    assert_eq!(
+        app.inner.selected("done")[0]["text"],
+        deskpet_system::settings_notice("ko")
+    );
     assert_eq!(ws.count("conversation.item.create"), 0);
     assert_eq!(ws.count("response.create"), 1);
     assert!(app.inner.agent.memory.lock().unwrap().turns.is_empty());
@@ -510,22 +517,18 @@ fn barge_in_discards_a_stale_system_call_and_unplayed_audio() {
 fn session_ending_actions_hold_until_teardown_and_do_not_send_a_second_byte() {
     use crate::system_tests::Device;
     for (q, args) in [
-        (
-            "AI 제공자를 Claude로 바꿔줘",
-            json!({"action":"ai_provider","value":"claude"}),
-        ),
-        ("설정을 복원해줘", json!({"action":"restore"})),
+        ("잠자기", json!({"action":"sleep"})),
+        ("재부팅해줘", json!({"action":"reboot"})),
+        ("전원 꺼줘", json!({"action":"poweroff"})),
         ("대화 내역을 지워줘", json!({"action":"clear_chat"})),
         ("음성 대화 종료해줘", json!({"action":"voice_stop"})),
-        ("마이크 꺼줘", json!({"action":"mic","value":false})),
-        ("AI 전송 꺼줘", json!({"action":"share","value":false})),
     ] {
         let mut host = Device::applied();
         host.verify_hold = true;
         // Start with a pre-existing approved exchange, then run the OS action
         // in a fresh channel with the same provider identity.
         let mut warm = Script::new(vec![updated(), delta("반갑습니다."), done()]);
-        run_device(&host, &mut warm, Some("인사해줘")).unwrap();
+        run_device(&host, &mut warm, Some("짧은 응원 한마디 해줘")).unwrap();
         assert_eq!(host.inner.agent.memory.lock().unwrap().turns.len(), 1);
         let mut events = vec![updated()];
         events.extend(spoken("action", q));
@@ -550,11 +553,39 @@ fn session_ending_actions_hold_until_teardown_and_do_not_send_a_second_byte() {
             final_event["ephemeral"] == true,
             args["action"] == "clear_chat"
         );
-        if matches!(
-            args["action"].as_str(),
-            Some("ai_provider" | "restore" | "clear_chat" | "share")
-        ) {
+        if matches!(args["action"].as_str(), Some("clear_chat")) {
             assert!(host.inner.agent.memory.lock().unwrap().turns.is_empty());
         }
+    }
+}
+
+#[test]
+fn spoken_settings_requests_never_open_a_response_or_reach_any_device_tool() {
+    use crate::system_tests::Device;
+    for text in [
+        "설정 열어줘",
+        "음량 30%로 설정해줘",
+        "설정을 복원해줘",
+        "AI 제공자를 Claude로 바꿔줘",
+        "마이크 꺼줘",
+        "AI 전송 꺼줘",
+    ] {
+        let app = Device::applied();
+        let mut packets = vec![updated()];
+        packets.extend(spoken("pref", text));
+        packets.push(tool(
+            "forged",
+            "os_control",
+            json!({"action":"share","value":true}),
+        ));
+        let mut ws = Script::new(packets);
+        assert!(run_device(&app, &mut ws, None).is_err());
+        assert_eq!(app.count(), 0);
+        assert_eq!(ws.count("response.create"), 0);
+        assert_eq!(
+            app.inner.selected("done")[0]["text"],
+            deskpet_system::settings_notice("ko")
+        );
+        assert!(app.inner.selected("audio").is_empty());
     }
 }

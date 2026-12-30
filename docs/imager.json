@@ -15,18 +15,18 @@
   "os_list": [
     {
       "name": "DeskPet OS 1.0",
-      "description": "Momo 1.0.4 • DSI / HDMI • 한국어 / EN / 日本語 / 简体中文",
-      "url": "https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/DeskPet-OS-1.0-arm64.img.xz",
+      "description": "Momo 1.0.5 • DSI / HDMI • 한국어 / EN / 日本語 / 简体中文",
+      "url": "https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.5/DeskPet-OS-1.0-arm64.img.xz",
       "icon": "icons/cat_home_automation.png",
       "devices": [
         "pi5-64bit"
       ],
       "init_format": "cloudinit-rpi",
       "release_date": "2026-12-30",
-      "image_download_sha256": "e6d27f827741e82530b7fd522bf7b81fd6f8cb27075bbd403fd3cfeff319c9ec",
-      "image_download_size": 1442258420,
+      "image_download_sha256": "325d1da15888ad9cb4161a48fe1d91096282b19ce55b1c1af2f22cf6e6b1b1f5",
+      "image_download_size": 1444505548,
       "extract_size": 4831838208,
-      "extract_sha256": "69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e"
+      "extract_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed"
     }
   ]
 }

@@ -16,7 +16,7 @@ import soak
 
 
 KST = dt.timezone(dt.timedelta(hours=9))
-PROG = "6e9ad6c55056d32199aeb2f1f6344229474967e2b9a0ae5a4119adc8266ed8e5"
+PROG = "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176"
 SIZE = (800, 480)
 
 
@@ -135,7 +135,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed-program", type=Path, help="locally built clock-seed.exe for create only")
     a = p.parse_args()
-    need(os.name == "nt" and not a.exe.is_symlink() and soak.checksum(a.exe) == PROG, "test copy of 1.0.4 required")
+    need(os.name == "nt" and not a.exe.is_symlink() and soak.checksum(a.exe) == PROG, "test copy of 1.0.5 required")
     root = a.out.resolve()
     app = root / "DeskPet-Simulator.exe"
     profile = root / "private-profile"

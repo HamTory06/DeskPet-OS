@@ -132,6 +132,19 @@ impl Assistant {
         let Some(map) = fields.as_object_mut() else {
             return Err(BAD.into());
         };
+        // Only the manual Settings API calls this path. Resolve against the
+        // current monitor so a stale or unsupported selection cannot be forced.
+        if let Some(aspect) = map.remove("displayAspect") {
+            if !map.is_empty() {
+                return Err(UNSUPPORTED.into());
+            }
+            let current = self.display_state();
+            let mode = aspect
+                .as_str()
+                .and_then(|ratio| aspect_mode(&current, ratio))
+                .ok_or(UNSUPPORTED)?;
+            map.insert("displayMode".into(), json!(mode));
+        }
         if !map.contains_key("displayOutput") && !map.contains_key("displayMode") {
             return Ok(fields);
         }

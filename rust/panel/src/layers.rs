@@ -315,6 +315,14 @@ impl View<'_> {
         }
         self.detail(r(b.x + 84, b.y + 76, b.w - 104, 155), &body, "alert");
         self.enabled(
+            r(b.x + 20, b.bottom() - 66, 222, 49),
+            "모모에게 요청",
+            "chat-circle-text",
+            "quiet",
+            S("ask-alert", coord_id(&item["id"])),
+            m.can_ask_about_alert(),
+        );
+        self.enabled(
             r(b.right() - 195, b.bottom() - 66, 175, 49),
             "알림 확인",
             "check",

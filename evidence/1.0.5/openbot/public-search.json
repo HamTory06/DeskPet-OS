@@ -1,0 +1,80 @@
+{
+  "approvals": 1,
+  "discover_error": null,
+  "discover_ms": 2309,
+  "elapsed_ms": 1801,
+  "error": null,
+  "finished_utc": "2026-12-30T10:02:37.543523400+00:00",
+  "model_called": false,
+  "query": "Raspberry Pi 5 official product specifications processor Broadcom BCM2712",
+  "sources": [
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": true,
+      "freshness": "unknown",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": ""
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": false,
+      "freshness": "older",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": "2023-09-28"
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": true,
+      "freshness": "unknown",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": ""
+    },
+    {
+      "attributed": true,
+      "characters": 700,
+      "contains_bcm2712": true,
+      "freshness": "unknown",
+      "host": "www.raspberrypi.com",
+      "https": true,
+      "published": ""
+    }
+  ],
+  "started_utc": "2026-12-30T10:02:33.432074600+00:00",
+  "status": "exa 검색 · 자료 4건 · 조회 2026-12-30 19:02 KST\ntavily · 검색 한도 초과로 지금은 이 서비스를 사용할 수 없어요. 60초 후에 다시 시도해 주세요.\n독립된 두 출처를 확인하지 못했어요 · 최근 자료인지 확인이 필요해요",
+  "success": true,
+  "supplied_keys": 0,
+  "tools": [
+    {
+      "provider": "tavily",
+      "query_field": "query",
+      "required": [
+        "query"
+      ],
+      "tool": "tavily_search"
+    },
+    {
+      "provider": "exa",
+      "query_field": "query",
+      "required": [
+        "query",
+        "objective"
+      ],
+      "tool": "web_search_exa"
+    },
+    {
+      "provider": "firecrawl",
+      "query_field": "query",
+      "required": [
+        "query",
+        "objective"
+      ],
+      "tool": "firecrawl_search"
+    }
+  ]
+}

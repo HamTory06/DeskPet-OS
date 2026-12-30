@@ -971,4 +971,6 @@ fn legacy_dump_accepts_alerts_and_preserves_autoincrement() {
     assert!(p.integrity_check().unwrap());
 }
 
+mod batches;
+mod commands;
 mod languages;

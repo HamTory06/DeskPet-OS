@@ -49,7 +49,7 @@ fn all_status_tools_use_public_state_only() {
     for r in catalog {
         let id = r["id"].as_str().unwrap();
         assert!(names.insert(id), "{id}");
-        if id.starts_with("local.") {
+        if r["permission"] == "local_only" {
             assert_eq!(r["available"], false);
         }
         if let Some(section) = id.strip_prefix("os_status.") {
@@ -78,7 +78,7 @@ fn all_status_tools_use_public_state_only() {
             n += 1;
         }
     }
-    assert_eq!(n, 14);
+    assert_eq!(n, 15);
     let tools = f.app.tools();
     let tools = tools.as_array().unwrap();
     for t in [
@@ -122,7 +122,19 @@ fn offline_requests_are_verified_in_all_languages() {
         ("zh-CN", "把音量设置为33%", 33),
     ] {
         f.action(json!({"action":"settings","values":{"language":lang}}));
-        let result = confirm_chat(&f, query, true);
+        let prior = f.app.config()["volume"].clone();
+        let blocked = f.chat(query);
+        assert_eq!(last(&blocked), deskpet_system::settings_notice(lang));
+        assert!(blocked["pending"].is_null());
+        assert_eq!(persisted(f.dir.path()).config()["volume"], prior);
+        f.action(json!({"action":"settings","values":{"volume":level}}));
+        let read = match lang {
+            "ko" => "현재 음량 알려줘",
+            "en" => "Show the current volume",
+            "ja" => "今の音量を教えて",
+            _ => "查看当前音量",
+        };
+        let result = f.chat(read);
         assert_eq!(result["config"]["volume"], level);
         assert!(last(&result).contains(&format!("{level}%")));
         assert_eq!(persisted(f.dir.path()).config()["volume"], level);
@@ -131,16 +143,18 @@ fn offline_requests_are_verified_in_all_languages() {
     let health = f.chat("기기 상태 알려줘");
     assert!(last(&health).contains("CPU"));
     let initial = f.app.config()["brightness"].clone();
-    let denied = confirm_chat(&f, "화면 밝기 60%로 바꿔줘", false);
+    let denied = f.chat("화면 밝기 60%로 바꿔줘");
     assert_eq!(denied["config"]["brightness"], initial);
-    assert!(last(&denied).contains("승인하지 않아"));
-    let saved = confirm_chat(&f, "화면 밝기 60%로 바꿔줘", true);
+    assert_eq!(last(&denied), deskpet_system::settings_notice("ko"));
+    f.action(json!({"action":"settings","values":{"brightness":60}}));
+    let saved = f.chat("현재 화면 밝기 알려줘");
+    assert!(last(&saved).contains("60%"));
     assert_eq!(saved["config"]["brightness"], 60);
     assert_eq!(persisted(f.dir.path()).config()["brightness"], 60);
 }
 
 #[test]
-fn model_changes_require_single_approval_and_readback() {
+fn only_manual_settings_can_change_preferences_and_restore_backups() {
     let f = Fixture::new();
     f.setup();
     for (setting, value) in [
@@ -161,15 +175,24 @@ fn model_changes_require_single_approval_and_readback() {
         let request = json!({"action":setting,"value":value});
         assert!(system_call(&f, request.clone(), false).is_err());
         assert_eq!(f.app.config()[setting], before);
-        let receipt = system_call(&f, request, true).unwrap();
-        assert_eq!(receipt["ok"], true);
-        assert_eq!(receipt["data"]["setting"], setting);
-        assert_eq!(receipt["data"]["value"], value);
+        assert!(f.app.system("os_control", &request).is_err());
+        assert!(f.app.state()["pending"].is_null());
+        f.action(json!({"action":"settings","values":{(setting):value}}));
         assert_eq!(persisted(f.dir.path()).config()[setting], value);
     }
-    system_call(&f, json!({"action":"backup"}), true).unwrap();
+    assert!(f
+        .app
+        .system("os_control", &json!({"action":"backup"}))
+        .is_err());
+    let backup = f.action(json!({"action":"backup"}))["backup"].clone();
     f.action(json!({"action":"settings","values":{"volume":5}}));
-    system_call(&f, json!({"action":"restore"}), true).unwrap();
+    assert!(f
+        .app
+        .system("os_control", &json!({"action":"restore"}))
+        .is_err());
+    assert_eq!(f.app.config()["volume"], 5);
+    let decision = f.action(json!({"action":"restore","backup":backup}));
+    f.choose(proposal(&decision), true);
     let v = persisted(f.dir.path()).config();
     assert_eq!(v["volume"], 62);
     assert_eq!(v["mic"], false);
@@ -182,16 +205,16 @@ fn real_panel_correlation_required_for_navigation() {
     f.setup();
     let socket = f.app.listen().unwrap();
     for accept in [false, true] {
-        f.action(json!({"action":"chat","text":"설정 열어줘"}));
+        f.action(json!({"action":"chat","text":"할 일 목록 열어줘"}));
         let request = loop {
             let event = socket.queue.recv_timeout(Duration::from_secs(8)).unwrap();
             if event["type"] == "navigate" {
                 break event;
             }
         };
-        assert_eq!(request["destination"], "settings");
+        assert_eq!(request["destination"], "tasks");
         assert_eq!(f.app.state()["busy"], true);
-        let response = json!({"op":"navigated","body":{"destination":"settings","nav_id":request["nav_id"],"ok":accept}});
+        let response = json!({"op":"navigated","body":{"destination":"tasks","nav_id":request["nav_id"],"ok":accept}});
         assert!(dispatch(&f.app, response.clone(), false).is_err());
         for (key, value) in [
             ("nav_id", json!("expired")),
@@ -347,7 +370,12 @@ fn loopback_model_reaches_service_with_exact_user_approval() {
         net::TcpListener,
         time::Instant,
     };
-    for (allow, value) in [(false, 39), (true, 39), (true, 90)] {
+    for (allow, action) in [
+        (false, "ack_current"),
+        (true, "ack_current"),
+        (true, "ack_all"),
+        (true, "volume"),
+    ] {
         let f = Fixture::new();
         f.setup();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -356,8 +384,10 @@ fn loopback_model_reaches_service_with_exact_user_approval() {
         let r=f.action(json!({"action":"ai_apply","ai":{"provider":"lmstudio","model":"fixture-momo","base_url":url,"auth":"none"}}));
         f.choose(proposal(&r), true);
         f.action(json!({"action":"settings","values":{"share":true,"language":"en"}}));
-        let before = f.app.config()["volume"].clone();
-        let query = "For this device please set the speaker volume to 39 percent now";
+        f.action(json!({"action":"planner","name":"timer","arguments":{"seconds":1,"title":"sample alarm"}}));
+        f.wait(|s| !s["alerts"].as_array().unwrap().is_empty());
+        let before = f.app.config();
+        let query = "For this device please acknowledge the current alert now";
         assert!(deskpet_system::parse(query, "en").unwrap().is_empty());
         let api = thread::spawn(move || {
             let start = Instant::now();
@@ -396,13 +426,18 @@ fn loopback_model_reaches_service_with_exact_user_approval() {
             assert_eq!(request["model"], "fixture-momo");
             assert!(request["messages"].to_string().contains(query));
             let functions = request["tools"].as_array().unwrap();
-            assert!(functions
-                .iter()
-                .any(|row| row["function"]["name"] == "os_status"));
-            assert!(functions
-                .iter()
-                .any(|row| row["function"]["name"] == "os_control"));
-            let args = json!({"action":"volume","value":value}).to_string();
+            assert_eq!(functions.len(), 1);
+            assert_eq!(functions[0]["function"]["name"], "os_control");
+            let menu = functions[0]["function"]["parameters"]["properties"]["action"]["enum"]
+                .as_array()
+                .unwrap();
+            assert!(!menu.contains(&json!("volume")) && menu.contains(&json!("ack_current")));
+            let args = if action == "volume" {
+                json!({"action":"volume","value":77})
+            } else {
+                json!({"action":action})
+            }
+            .to_string();
             let response=json!({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[
                 {"id":"local_call","type":"function","function":{"name":"os_control","arguments":args}}
             ]}}]}).to_string();
@@ -411,32 +446,28 @@ fn loopback_model_reaches_service_with_exact_user_approval() {
         f.action(json!({"action":"chat","text":query}));
         api.join().unwrap();
         let p = f.wait(|v| v["pending"].is_object() || v["busy"] == false);
-        assert_eq!(p["config"]["volume"], before);
-        if value == 39 {
+        assert_eq!(p["config"], before);
+        if action == "ack_current" {
             assert!(
                 p["pending"]["detail"]
                     .as_str()
-                    .is_some_and(|s| s.contains("39")),
+                    .is_some_and(|s| s.contains("sample alarm")),
                 "{}",
                 last(&p)
             );
             f.choose(proposal(&p), allow);
         } else {
-            assert!(p["pending"].is_null())
+            assert!(p["pending"].is_null());
         }
         let result = f.wait(|v| v["busy"] == false);
-        if allow && value == 39 {
-            assert_eq!(result["config"]["volume"], 39);
-            assert_eq!(persisted(f.dir.path()).config()["volume"], 39);
-            assert!(last(&result).contains("39%"));
-        } else {
-            assert_eq!(result["config"]["volume"], before);
-            assert!(!last(&result).contains("39%"));
-        }
+        let changed = action == "ack_current" && allow;
+        assert_eq!(result["alerts"].as_array().unwrap().is_empty(), changed);
+        assert_eq!(last(&result).contains("Alert acknowledged."), changed);
+        assert_eq!(result["config"], before);
+        assert_eq!(persisted(f.dir.path()).config()["volume"], before["volume"]);
     }
 }
 
-/// Exercise model discovery over real loopback HTTP. No credential leaves this host.
 fn model_listing(f: &Fixture) -> std::net::TcpListener {
     let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     server.set_nonblocking(true).unwrap();
@@ -481,48 +512,47 @@ fn receive_model_query(listener: &std::net::TcpListener, available: &[&str]) {
     write!(peer,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
 }
 #[test]
-fn model_change_checks_explicit_case_sensitive_id_and_revokes_sharing() {
+fn only_manual_ai_apply_can_change_the_model_and_revoke_sharing() {
     let f = Fixture::new();
     f.setup();
     let server = model_listing(&f);
     let cmd = "AI 모델을 Team/Qwen3:8B로 바꿔줘";
-    let unchanged = confirm_chat(&f, cmd, false);
-    assert_eq!(unchanged["config"]["ai"]["model"], "base-1");
-    assert_eq!(
-        server.accept().unwrap_err().kind(),
-        std::io::ErrorKind::WouldBlock
-    );
-    for name in ["team/qwen3:8b", "Team/Qwen3:8B"] {
-        f.action(json!({"action":"chat","text":cmd}));
-        let state = f.wait(|v| v["pending"].is_object());
-        assert!(state["pending"]["detail"]
-            .as_str()
-            .unwrap()
-            .contains("Team/Qwen3:8B"));
+    let before = f.app.config();
+    for request in [cmd, "AI 모델 선택 창 열어줘", "AI 제공자를 Claude로 바꿔줘"] {
+        let s = f.chat(request);
+        assert_eq!(s["config"], before);
+        assert!(s["pending"].is_null());
         assert_eq!(
             server.accept().unwrap_err().kind(),
             std::io::ErrorKind::WouldBlock
         );
-        f.choose(proposal(&state), true);
-        receive_model_query(&server, &[name, "base-1"]);
-        let done = f.wait(|s| s["busy"] == false);
-        let cfg = &done["config"];
-        if name == "team/qwen3:8b" {
+    }
+    for action in [
+        json!({"action":"model","value":"Team/Qwen3:8B"}),
+        json!({"action":"ai_provider","value":"claude"}),
+        json!({"action":"open","value":"models"}),
+    ] {
+        assert!(f.app.system("os_control", &action).is_err());
+        assert_eq!(f.app.config(), before);
+    }
+    let request = json!({"action":"ai_apply","ai":{"provider":"lmstudio","base_url":format!("http://{}/v1",server.local_addr().unwrap()),"auth":"none","model":"Team/Qwen3:8B"}});
+    for allowed in [false, true] {
+        let pending = f.action(request.clone());
+        f.choose(proposal(&pending), allowed);
+        let cfg = persisted(f.dir.path()).config();
+        if allowed {
+            assert_eq!(cfg["ai"]["model"], "Team/Qwen3:8B");
+            assert_eq!(cfg["share"], false);
+            assert_eq!(cfg["mic"], false);
+        } else {
             assert_eq!(cfg["ai"]["model"], "base-1");
             assert_eq!(cfg["share"], true);
             assert_eq!(cfg["mic"], true);
-            assert!(last(&done).contains("목록"));
-        } else {
-            assert_eq!(cfg["ai"]["model"], name);
-            assert_eq!(cfg["share"], false);
-            assert_eq!(cfg["mic"], false);
-            assert!(last(&done).contains(name));
-            assert_eq!(persisted(f.dir.path()).config()["ai"]["model"], name);
         }
     }
 }
 #[test]
-fn model_refresh_sends_fetched_list_to_this_panel_only() {
+fn model_discovery_reports_safe_names_and_never_opens_settings() {
     let f = Fixture::new();
     f.setup();
     let server = model_listing(&f);
@@ -541,24 +571,11 @@ fn model_refresh_sends_fetched_list_to_this_panel_only() {
             "something\nelse",
         ],
     );
-    let nav = loop {
-        let e = sub.queue.recv_timeout(Duration::from_secs(6)).unwrap();
-        if e["type"] == "navigate" {
-            break e;
-        }
-    };
-    assert_eq!(nav["destination"], "models");
-    assert_eq!(nav["provider"], "lmstudio");
-    assert_eq!(nav["models"], json!(["base-1", "Team/Qwen3:8B"]));
-    dispatch(
-        &f.app,
-        json!({"op":"navigated","body":{"destination":"models","nav_id":nav["nav_id"],"ok":true}}),
-        true,
-    )
-    .unwrap();
-    let done = f.wait(|v| v["busy"] == false);
+    let done = f.wait(|s| s["busy"] == false);
+    assert!(sub.queue.try_iter().all(|ev| ev["type"] != "navigate"));
     assert_eq!(done["config"]["ai"]["model"], "base-1");
-    assert!(!done["history"].to_string().contains("Team/Qwen3:8B"));
+    assert!(last(&done).contains("Team/Qwen3:8B"));
+    assert!(!last(&done).contains("bad.example") && !last(&done).contains("something"));
     assert_eq!(
         server.accept().unwrap_err().kind(),
         std::io::ErrorKind::WouldBlock
@@ -579,13 +596,101 @@ fn current_model_test_does_not_accept_an_unlisted_configuration() {
     assert_eq!(done["config"]["ai"]["model"], "base-1");
 }
 #[test]
-fn idle_after_confirm_never_returns_stale_config() {
+fn idle_after_blocking_setting_is_identical_to_manual_value() {
     let f = Fixture::new();
     f.setup();
     for v in 40..72 {
-        let q = format!("음량 {v}%로 설정해줘");
-        let result = confirm_chat(&f, &q, true);
+        f.action(json!({"action":"settings","values":{"volume":v}}));
+        let result = f.chat(&format!("음량 {}%로 설정해줘", v + 1));
         assert_eq!(result["config"]["volume"], v);
-        assert!(last(&result).contains(&format!("{v}%")));
+        assert_eq!(last(&result), deskpet_system::settings_notice("ko"));
+        assert!(last(&f.chat("현재 음량 알려줘")).contains(&format!("{v}%")));
     }
+}
+#[test]
+fn alert_confirmation_cannot_include_a_late_arrival_or_clear_an_unrelated_one() {
+    let f = Fixture::new();
+    f.setup();
+    let add = |name: &str| {
+        f.action(json!({"action":"planner","name":"timer","arguments":{"seconds":1,"title":name}}));
+    };
+    add("first");
+    add("second");
+    f.wait(|s| s["alerts"].as_array().unwrap().len() == 2);
+    assert!(f
+        .app
+        .system("os_control", &json!({"action":"ack_current"}))
+        .is_err());
+    assert!(f.app.state()["pending"].is_null());
+    let stay = confirm_chat(&f, "알림 모두 확인 처리해줘", false);
+    assert_eq!(stay["alerts"].as_array().unwrap().len(), 2);
+    add("third");
+    f.action(json!({"action":"chat","text":"알림 모두 확인 처리해줘"}));
+    let approval = f.wait(|s| s["pending"].is_object());
+    assert!(approval["pending"]["detail"]
+        .as_str()
+        .unwrap()
+        .contains("first"));
+    f.wait(|s| s["alerts"].as_array().unwrap().len() == 3);
+    f.choose(proposal(&approval), true);
+    let changed = f.wait(|s| s["busy"] == false);
+    assert_eq!(changed["alerts"].as_array().unwrap().len(), 3);
+    assert!(!last(&changed).contains("알림을 확인했어요."));
+    let done = confirm_chat(&f, "알림 모두 확인 처리해줘", true);
+    assert_eq!(done["alerts"].as_array().unwrap().len(), 0);
+    assert!(last(&done).contains("3"));
+}
+
+#[test]
+fn no_manual_agent_screen_or_state_can_be_rescoped_by_a_provider() {
+    let f = Fixture::new();
+    f.setup();
+    let sub = f.app.listen().unwrap();
+    let baseline = f.app.config();
+    for screen in [
+        "settings", "ai", "privacy", "wifi", "display", "search", "health", "system", "language",
+        "models", "oauth",
+    ] {
+        assert!(f
+            .app
+            .system("os_control", &json!({"action":"open","value":screen}))
+            .is_err());
+        for verb in [
+            "maximize",
+            "close_window",
+            "minimize",
+            "restore_window",
+            "scroll_down",
+            "scroll_up",
+        ] {
+            assert!(f
+                .app
+                .system("os_control", &json!({"action":verb,"value":screen}))
+                .is_err());
+        }
+    }
+    assert!(sub
+        .queue
+        .try_iter()
+        .all(|ev| ev["type"] != "navigate" && ev["type"] != "confirm"));
+    assert_eq!(baseline, f.app.config());
+}
+
+#[test]
+fn public_search_from_chat_waits_for_approval_without_model_credentials() {
+    let f = Fixture::new();
+    f.setup();
+    let start = f.app.config();
+    let text = "웹에서 내일 성남 날씨 검색해줘";
+    f.action(json!({"action":"chat","text":text}));
+    let state = f.wait(|s| s["pending"].is_object() || s["busy"] == false);
+    assert_eq!(state["pending"]["kind"], "search", "{:?}", state["history"]);
+    let detail = state["pending"]["detail"].as_str().unwrap();
+    assert!(detail.contains("내일 성남 날씨") && !detail.contains("검색해줘"));
+    f.choose(proposal(&state), false);
+    let done = f.wait(|s| s["busy"] == false);
+    assert_eq!(done["config"], start);
+    assert_eq!(done["history"].as_array().unwrap().len(), 1);
+    assert_eq!(done["history"][0]["role"], "assistant");
+    assert!(!done["history"].to_string().contains("성남"));
 }

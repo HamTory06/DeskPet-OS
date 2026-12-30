@@ -47,9 +47,30 @@ def command(text):
             return last["text"]
         time.sleep(.15)
     raise RuntimeError("Agent response timeout")
+def acknowledge(rec, grant):
+    action("chat",text="지금 알림 확인 처리해줘")
+    deadline=time.monotonic()+24
+    voted=False
+    while time.monotonic()<deadline:
+        state=client.request("state")
+        if not voted and state.get("pending"):
+            proposal=state["pending"]
+            require(proposal["kind"]=="system" and rec["title"] in proposal["detail"],"wrong confirmation")
+            require(len(state["alerts"])==1 and state["alerts"][0]["item_id"]==rec["id"],"changed alert")
+            action("confirm",id=proposal["id"],allow=grant)
+            voted=True
+        if not state["busy"]:
+            require(voted and not state.get("pending"),"confirmation bypass")
+            expected="알림을 확인했어요." if grant else "승인하지 않아 실행하지 않았어요."
+            require(state["history"][-1]["text"]==expected and len(state["alerts"])==int(not grant),"alert readback")
+            return
+        time.sleep(.18)
+    raise RuntimeError("Reminder confirmation timed out")
 def cycle(seq):
-    # Offline, harmless service query every cycle. No externally sent text or voice.
     require("CPU" in command("기기 상태 알려줘"),"offline status")
+    mutation=("설정 열어줘","음량 77%로 설정해줘","카메라 켜줘","화면 비율을 16:9로 바꿔줘","설정 복원해줘")[(seq-1)%5]
+    require(command(mutation)=="설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요.","manual-only response")
+    require(client.request("state")["config"]==prior and preferences.read_bytes()==stored,"configuration changed")
     t="모모 타이머 "+str(seq)
     rec=action("planner",name="timer",arguments=dict(title=t,seconds=2))["item"]
     due=time.monotonic()+16
@@ -58,7 +79,8 @@ def cycle(seq):
         if alerts:break
         time.sleep(.5)
     require(len(alerts)==1 and alerts[0]["item_id"]==rec["id"],"timer")
-    action("ack",id=alerts[0]["id"])
+    acknowledge(rec,False)
+    acknowledge(rec,True)
     proposal=action("planner",name="desk_action",arguments=dict(id=rec["id"],action="delete"))["pending"]
     require(proposal["kind"]=="delete" and t in proposal["detail"],"review before delete")
     action("confirm",id=proposal["id"],allow=True)
@@ -73,6 +95,9 @@ service=int(pids[0])
 require("--service" in (Path("/proc")/str(service)/"cmdline").read_text(),"service process")
 require(not client.request("state")["setup"],"empty profile")
 action("setup")
+preferences=Path("/var/lib/deskpet/settings.json")
+stored=preferences.read_bytes()
+prior=client.request("state")["config"]
 memo=action("planner",name="desk_add",arguments=dict(kind="memory",title="모모 장시간 시험"))["item"]
 time.sleep(3)
 initial=[resources(p) for p in (service,panel)]
@@ -102,7 +127,9 @@ while True:
 require(instance==ready(),"final status")
 emit("SOAK_SUMMARY",at=utc(),**values[-1],peakPssMiB=[max(x["pssMiB"][k] for x in values) for k in (0,1)],
      maxFds=[max(x["fds"][k] for x in values) for k in (0,1)],restarts=0,
-     notificationsAcknowledged=len(values),integrityTests=len(values),statusQueries=len(values),modelRequests=0)
+     notificationsAcknowledged=len(values),integrityTests=len(values),statusQueries=len(values),modelRequests=0,
+    rejectedSettingsRequests=len(values),declinedAlertsRetained=len(values),approvedAlertsCleared=len(values),
+    preferencesUnchanged=preferences.read_bytes()==stored)
 PY
 display grim "$rt/end.png"
 python3 -B - "$rt/end.png" <<'PY'

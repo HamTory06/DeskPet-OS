@@ -30,7 +30,7 @@ done
 bash /usr/local/share/deskpet-probe/check.sh
 systemd-analyze verify --man=no deskpet.target deskpet.service deskpet-control.socket deskpet-control@sample.service \
    deskpet-recover.service deskpet-radio.service deskpet-kiosk.service \
-   deskpet-apply@sample.service deskpet-rollback@1.0.4.service \
+   deskpet-apply@sample.service deskpet-rollback@1.0.5.service \
    deskpet-model.service deskpet-openbot.service deskpet-openbot.socket
 echo 'UNITS_OK'
 if [ "$mode" = imager ]; then
@@ -78,9 +78,9 @@ test "$(stat -c %a /run/deskpet-session/momo.sock)" = 660
 test "$(stat -c %U /run/deskpet-session/momo.sock)" = deskpet
 panel=$(pgrep -u "$display_id" -f '^/opt/deskpet/current/momo --panel$' | head -1)
 test -n "$panel"
-test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.4/momo
+test "$(readlink "/proc/$panel/exe")" = /opt/deskpet/releases/1.0.5/momo
 server=$(systemctl show --value -p MainPID deskpet.service)
-test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.4/momo
+test "$(readlink "/proc/$server/exe")" = /opt/deskpet/releases/1.0.5/momo
 for process in "$panel" "$server"; do
     if grep -iE 'libpython|libQt|libwebkit|chromium|firefox' "/proc/$process/maps"; then exit 3; fi
 done
@@ -126,7 +126,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 h=json.loads(Path("/run/qa-hardware.json").read_text())
-assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.4"
+assert h["server"] and h["panel_ready"] and h["native"]=="rust" and h["version"]=="1.0.5"
 assert h["services"]["ssh"]!="active" and h["services"]["ssh.socket"]!="active"
 print("DOCTOR_OK",h["version"],h["configured_degrees"])
 PY
@@ -145,7 +145,7 @@ def action(op,**args):
 s=client.request("state")
 assert not s["simulator"] and not s["config"]["openai"] and not s["config"]["mic"] and not s["config"]["camera"]
 assert "budget" not in s and "usage" not in s and s["notebookAvailable"]
-assert s["native"]=="rust" and s["version"]=="1.0.4"
+assert s["native"]=="rust" and s["version"]=="1.0.5"
 assert s["config"]["language"]=="ko"
 # Do not infer the pixel dimensions from the saved preference.
 for _ in range(80):
@@ -172,7 +172,9 @@ if mode=="reboot":
 else:
     assert not s["setup"] and not s["items"]
     action("setup")
-    assert len({r["id"] for r in s["capabilities"]})==89
+    assert len({r["id"] for r in s["capabilities"]})==116
+    assert sum(row["permission"]=="local_only" for row in s["capabilities"])==36
+    assert all(not r["available"] and not r["example"] for r in s["capabilities"] if r["permission"]=="local_only")
     def task(query,accept=None):
         action("chat",text=query)
         limit=time.monotonic()+40
@@ -195,18 +197,26 @@ else:
     assert "CPU" in overview and "RAM" in overview,overview
     units=task("시스템 서비스 상태 알려줘")
     assert "assistant · active" in units and "display · active" in units,units
-    assert "화면 표시 확인" in task("설정 열어줘")
+    original=client.request("state")["config"]
+    manual="설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요."
+    for query in ("설정 열어줘","화면 밝기 60%로 바꿔줘","마이크 켜줘","와이파이 설정 열어줘","설정 복원해줘","AI 제공자를 오픈봇으로 바꿔줘"):
+        assert task(query)==manual,query
+    assert client.request("state")["config"]==original
+    for query in ("오늘 수첩 열어줘","할 일 목록 열어줘","완료한 항목 열어줘","수첩 창 크게 해줘","수첩 창 복원해줘","검색 대화 열어줘"):
+        assert "화면 표시 확인" in task(query),query
+    print("ARM_SETTINGS_USER_ONLY_AND_DAILY_ACTIONS_OK",flush=True)
     assert "화면 표시 확인" in task("제어 센터 열어줘")
     assert "화면 표시 확인" in task("모모 기능 목록 열어줘")
     assert "화면 표시 확인" in task("홈 열어줘")
     old=client.request("state")["config"]["volume"]
-    task("음량 36%로 설정해줘",False)
+    assert task("음량 36%로 설정해줘")==manual
     assert client.request("state")["config"]["volume"]==old
-    assert "36%" in task("음량 36%로 설정해줘",True)
+    action("settings",values={"volume":36})
+    assert "36%" in task("현재 음량 알려줘")
     assert client.request("state")["config"]["volume"]==36
     task("재부팅해줘",False)
     assert "800 × 480" in task("현재 해상도 알려줘")
-    task("화면 해상도를 자동으로 설정해줘",False)
+    assert task("화면 해상도를 자동으로 설정해줘")==manual
     assert client.request("state")["displayRevision"]==0
     print("ARM_DISPLAY_READ_AND_DENIAL_OK",flush=True)
     for language, query in [("en","Show device status"),("ja","端末の状態を教えて"),("zh-CN","查看设备状态"),("ko","기기 상태 알려줘")]:
@@ -245,19 +255,19 @@ if [ "$mode" = probe ];then
     cd update-test
     openssl genpkey -algorithm ED25519 -out fixture.key
     openssl pkey -in fixture.key -pubout -out /etc/deskpet/update-public.pem
-    cp -a /opt/deskpet/releases/1.0.4 candidate
-    printf '1.0.5\n' > candidate/VERSION
+    cp -a /opt/deskpet/releases/1.0.5 candidate
+    printf '1.0.6\n' > candidate/VERSION
     ota=/usr/local/lib/deskpet/deskpet-update
     next=/usr/local/share/deskpet-probe/next-momo
     if [ -e "$next" ]; then
         install -m 0755 "$next" candidate/momo
     fi
-    "$ota" build candidate 1.0.5 sample.zip --key fixture.key
+    "$ota" build candidate 1.0.6 sample.zip --key fixture.key
     "$ota" verify sample.zip
     cp sample.zip changed.zip
     printf 'test' >> changed.zip
     if "$ota" verify changed.zip --signature sample.zip.sig; then exit 9; fi
-    test "$(readlink /opt/deskpet/current)" = releases/1.0.4
+    test "$(readlink /opt/deskpet/current)" = releases/1.0.5
     echo ARM_REJECT_TAMPERED_OK
     if [ -e "$next" ]; then
         # No key or staging area survives outside this disposable overlay.
@@ -308,16 +318,16 @@ def request(text, target, accept, label):
         except (OSError,subprocess.CalledProcessError,KeyError):pass
         time.sleep(.55)
     raise RuntimeError("Version not healthy")
-request("서명된 업데이트 적용해줘","1.0.5",False,"refuse")
-request("서명된 업데이트 적용해줘","1.0.5",True,"ARM_STAGED_UPDATE_OK")
-request("이전 버전으로 돌려줘","1.0.4",True,"ARM_STAGED_ROLLBACK_OK")
+request("서명된 업데이트 적용해줘","1.0.6",False,"refuse")
+request("서명된 업데이트 적용해줘","1.0.6",True,"ARM_STAGED_UPDATE_OK")
+request("이전 버전으로 돌려줘","1.0.5",True,"ARM_STAGED_ROLLBACK_OK")
 PY
         echo ARM_SIGNED_UPDATE_ROLLBACK_OK
     else
         # A test-signed package with intentionally inconsistent VERSION.
-        # A manifest alone cannot turn the 1.0.4 binary into version 1.0.5.
+        # A manifest alone cannot turn the 1.0.5 binary into version 1.0.6.
         if "$ota" apply sample.zip; then exit 10; fi
-        test "$(readlink /opt/deskpet/current)" = releases/1.0.4
+        test "$(readlink /opt/deskpet/current)" = releases/1.0.5
         ready
         echo ARM_BAD_VERSION_RECOVERY_OK
     fi

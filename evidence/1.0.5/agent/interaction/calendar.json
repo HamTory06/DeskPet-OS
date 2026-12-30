@@ -1,0 +1,29 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 154.85,
+  "checks": [
+    {
+      "scenario": "calendar",
+      "receipts": [
+        {
+          "operation": "open.calendar",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": true,
+          "replySha256": "5768d7164b40130066cff9e5a47c546037d9ff3199f7e6ed495525ffe234b46a"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "e31c680c151f7d02f230b49b7decefe1aebd43e88c6d84385d646639a7d5f81a",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

@@ -1,0 +1,27 @@
+{
+  "validator": "tests/verify_package_sources.py",
+  "validatorSha256": "9b52cf4e27faebc7f5c5ef077b4b5f8bcd165b8e0a06e878653da8578ebe7f3f",
+  "checked": {
+    "exceptions": [
+      {
+        "package": "rpi-connect-lite",
+        "reason": "Not listed in signed Sources indexes. Package copyright and license terms included.",
+        "version": "2.16.0"
+      }
+    ],
+    "indexedByChannel": {
+      "debian-trixie": 587,
+      "debian-trixie-security": 9,
+      "debian-trixie-updates": 0,
+      "raspberrypi-trixie": 50,
+      "ubuntu-noble": 30,
+      "ubuntu-noble-security": 0,
+      "ubuntu-noble-updates": 13
+    },
+    "installedPerVersion": 712,
+    "sourceFiles": 2126,
+    "verifiedDescriptors": 689,
+    "verifiedInRelease": 7
+  },
+  "keyrings": "Independently supplied Debian, Ubuntu and Raspberry Pi archive keyrings. No software or keys installed."
+}

@@ -1,0 +1,38 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 132.64,
+  "checks": [
+    {
+      "scenario": "keyboard",
+      "receipts": [
+        {
+          "operation": "open.keyboard",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": true,
+          "replySha256": "da0db97bf95166ffbae31ea2a7af7ea470f61da2379d89d0bcf76ab04f16c93e"
+        },
+        {
+          "operation": "open.home",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "40e725624c153b1dec6bbbf623e12270ea8a9869149e69bea8eb62159c22ace8"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "bbaa6c49fe8b2211ecc741a64822ca76076c018cc4e539c19eeb664b5e3f4d24",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

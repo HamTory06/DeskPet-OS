@@ -136,7 +136,7 @@ def check(root, keyrings):
         installed = {p["binary"] + ":" + p["architecture"]: p["version"]
                      for p in data["notice-map"] if p["scope"] == "operating-system"}
         require(len(installed) == 712, "Duplicate installed package")
-        for version in ("1.0.3", "1.0.4"):
+        for version in ("1.0.3", "1.0.4", "1.0.5"):
             expected = json.loads((EVIDENCE / version / "packages-final.json").read_bytes())
             require(installed == expected, "Installed package mismatch " + version)
         rows = data["source-map"]

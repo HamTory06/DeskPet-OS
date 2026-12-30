@@ -1,0 +1,38 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 153.36,
+  "checks": [
+    {
+      "scenario": "view_entry",
+      "receipts": [
+        {
+          "operation": "view_entry",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": true,
+          "replySha256": "1befba391c4767c4cb0bc3e6d6846f0d5f1d997c818018333baa3144644b0743"
+        },
+        {
+          "operation": "open.home",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "40e725624c153b1dec6bbbf623e12270ea8a9869149e69bea8eb62159c22ace8"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "855c9ab717daf9aec6f188bb32ed38330d05474d40fc7dffb8391f4e66e197f5",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

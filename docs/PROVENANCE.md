@@ -32,7 +32,7 @@ ZIP CRC와 PC ZIP 내부 pyz 원본의 동일성, 5개 Python 모듈과 PC 작�
 
 일반 사용자용 ARM64 Imager 2.1.0은 공식 릴리스의 SHA-256 8556e8d9b2f1699752c36d6e97fa1f66ad171aacdc80583befc867ad99c299e3과 대조했다. 가상화된 로컬 NIC는 외부 접근을 차단했다. 네트워크 인터페이스를 모두 없앤 비교 시험에서는 로컬 저장소를 지정해도 Imager에 오프라인 배너가 뜨고 목록이 표시되지 않았다. Imager의 [네트워크 감지와 목록 처리](https://github.com/raspberrypi/rpi-imager/blob/v2.1.0/src/imagewriter.cpp)와 일치한다. 인터넷에 게시하거나 파일을 원격으로 보낼 필요는 없다.
 
-### 1.0.2, 1.0.3, 1.0.4에서 공통으로 사용한 모모 에이전트와 모델
+### 1.0.2부터 1.0.5까지 공통으로 사용한 모모 에이전트와 모델
 
 [CopilotKit OpenBot 3fb50d6](https://github.com/CopilotKit/OpenBot/tree/3fb50d6596a6653005b478826d34a9babacee55a)에서 가져온 MIT 공개 소스 파일 59개와 사용 조건을 [엔진 소스](../openbot/engine/README.md)와 함께 보존했습니다. [Rust 이식 안내](../rust/agent/OPENBOT.md)에 개인 비서 지침과 모델 응답 처리의 범위를 기록했습니다. 비공개 구성 요소와 범용 터미널 도구는 배포하지 않습니다.
 

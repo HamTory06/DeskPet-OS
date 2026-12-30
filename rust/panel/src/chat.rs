@@ -43,6 +43,21 @@ fn source_line(m: &Model, s: &Value) -> String {
     }
 }
 impl Model {
+    // Use a one-based index into the latest assistant result that has sources.
+    // A new result or mismatched URL invalidates an old selection.
+    pub(crate) fn latest_source(&self, n: usize, url: &str) -> Option<(usize, usize)> {
+        let index = n.checked_sub(1)?;
+        let (row, message) = self
+            .state
+            .list("history")
+            .iter()
+            .enumerate()
+            .rev()
+            .find(|(_, m)| m.txt("role") == "assistant" && !m.list("sources").is_empty())?;
+        let source = message.list("sources").get(index)?;
+        (source.txt("url") == url && host(url).is_some()).then_some((row, index))
+    }
+
     pub fn show_source(&mut self, row: usize, index: usize) {
         let Some(s) = self
             .state
@@ -88,12 +103,57 @@ impl Model {
     }
 }
 impl View<'_> {
+    fn reminder_prompts(&mut self, center: i32, y: i32) {
+        let first = if self.m.parked_alerts.len() > 1 {
+            ("모두 확인 요청", "os_control.ack_all")
+        } else {
+            ("알림 확인 요청", "os_control.ack_current")
+        };
+        for (i, (label, id)) in [first, ("미확인 개수", "os_status.alerts")]
+            .into_iter()
+            .enumerate()
+        {
+            if let Some(text) = self.m.command_example(id) {
+                self.btn(
+                    r(center - 208 + i as i32 * 214, y, 202, 49),
+                    label,
+                    "",
+                    "quiet",
+                    S("draft", text.into()),
+                );
+            }
+        }
+    }
+
     pub fn chat(&mut self) {
         let m = self.m;
         let body = self.window("모모와 대화", false);
         let mic = m.mic();
         let busy = m.busy();
         let blocked = m.state["notebookAvailable"].as_bool() == Some(false);
+        if !m.parked_alerts.is_empty() {
+            self.symbol(
+                r(body.right() - 314, body.y - 54, 48, 48),
+                "알림 다시 보기",
+                "bell",
+                "quiet",
+                Do("return-alert"),
+            );
+            self.c.circle(
+                (body.right() - 281) as f32,
+                (body.y - 40) as f32,
+                5.,
+                WHITE,
+                255,
+            );
+            self.c.circle(
+                (body.right() - 281) as f32,
+                (body.y - 40) as f32,
+                3.5,
+                RED,
+                255,
+            );
+        }
         if mic || busy {
             let status = if mic {
                 if m.audio.yes("capturing") {
@@ -106,7 +166,12 @@ impl View<'_> {
             };
             self.c.right(
                 status,
-                r(body.right() - 435, body.y - 53, 176, 46),
+                r(
+                    body.right() - 435,
+                    body.y - 53,
+                    if m.parked_alerts.is_empty() { 176 } else { 114 },
+                    46,
+                ),
                 16,
                 true,
                 if mic { RED } else { LINK },
@@ -136,6 +201,15 @@ impl View<'_> {
             Do("clear"),
         );
         let rows = m.state.list("history");
+        let offer_alert = !m.parked_alerts.is_empty()
+            && !blocked
+            && !m.search
+            && !busy
+            && !mic
+            && m.chat.is_empty()
+            && m.keyboard.is_none()
+            && m.partial.is_empty();
+        let prompts = offer_alert && !rows.is_empty();
         let area = r(
             body.x,
             body.y,
@@ -143,13 +217,22 @@ impl View<'_> {
             if m.keyboard.is_some() && self.c.viewport.upright() {
                 (self.c.viewport.keyboard().y - body.y - 10).max(1)
             } else {
-                body.h - if m.partial.is_empty() { 103 } else { 135 }
+                body.h
+                    - if prompts {
+                        164
+                    } else if m.partial.is_empty() {
+                        103
+                    } else {
+                        135
+                    }
             },
         );
         if rows.is_empty() {
             self.c.icon(
                 if m.search {
                     "magnifying-glass"
+                } else if offer_alert {
+                    "bell"
                 } else {
                     "chat-circle-text"
                 },
@@ -161,6 +244,8 @@ impl View<'_> {
             self.c.center(
                 if m.search {
                     "무엇을 찾아볼까요?"
+                } else if offer_alert {
+                    "알림을 어떻게 처리할까요?"
                 } else {
                     "오늘은 무엇을 도와드릴까요?"
                 },
@@ -169,7 +254,9 @@ impl View<'_> {
                 true,
                 INK,
             );
-            if blocked && !m.search {
+            if offer_alert {
+                self.reminder_prompts(area.cx(), area.y + 182);
+            } else if blocked && !m.search {
                 self.btn(
                     r(area.cx() - 97, area.y + 183, 194, 49),
                     "직접 검색",
@@ -317,6 +404,9 @@ impl View<'_> {
                 }
             }
             self.end_scroll();
+            if prompts {
+                self.reminder_prompts(area.cx(), area.bottom() + 6);
+            }
         }
         if !m.partial.is_empty() {
             self.c.left(
@@ -343,7 +433,8 @@ impl View<'_> {
                 "내장 AI · 처음 답할 때는 모델을 불러오는 시간이 필요해요."
             } else {
                 "내장 AI · 이 기기에서 대화해요. 외부 검색은 따로 확인해요."
-            }).to_owned()
+            })
+            .to_owned()
         } else if cfg.yes("share") {
             format!(
                 "{} · {}",

@@ -1,0 +1,114 @@
+{
+  "started": "2026-12-30T10:00:42.566+00:00",
+  "sha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+  "private_desktop": true,
+  "mock_audio": true,
+  "host_monitor_changes": 0,
+  "sizes": [
+    [
+      800,
+      480
+    ],
+    [
+      960,
+      540
+    ],
+    [
+      800,
+      600
+    ],
+    [
+      960,
+      640
+    ],
+    [
+      640,
+      480
+    ],
+    [
+      480,
+      800
+    ],
+    [
+      600,
+      800
+    ],
+    [
+      800,
+      1280
+    ],
+    [
+      720,
+      1280
+    ],
+    [
+      800,
+      480
+    ]
+  ],
+  "ready": true,
+  "initial": [
+    800,
+    480
+  ],
+  "screen": [
+    1004,
+    1873
+  ],
+  "dpi": 96,
+  "test_profile": "compact",
+  "borderless": true,
+  "restored": true,
+  "offline_hit": true,
+  "picker_changed": true,
+  "preset_reapplied": true,
+  "aspect_switches": [
+    {
+      "ratio": "16:9",
+      "mode": "960x540",
+      "client": [
+        960,
+        540
+      ]
+    },
+    {
+      "ratio": "4:3",
+      "mode": "800x600",
+      "client": [
+        800,
+        600
+      ]
+    },
+    {
+      "ratio": "auto",
+      "mode": "auto",
+      "client": [
+        800,
+        480
+      ]
+    }
+  ],
+  "working_bytes": 57610240,
+  "handles": 437,
+  "restored_preferences": [
+    960,
+    540
+  ],
+  "launch_sizes": [
+    [
+      480,
+      800
+    ],
+    [
+      1004,
+      1873
+    ]
+  ],
+  "finished": "2026-12-30T10:01:02.116+00:00",
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ]
+}

@@ -8,6 +8,15 @@ use chrono::Duration;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
+pub(crate) fn needs_advance(db: &Connection, now: Stamp) -> Result<bool, String> {
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM items WHERE next_notice<>'' AND done=0 AND next_notice<=?)",
+        [cal::instant(now)],
+        |row| row.get(0),
+    )
+    .safe()
+}
+
 pub(crate) fn advance(db: &Connection, now: Stamp) -> Result<(), String> {
     let mut query = db
         .prepare_cached(
@@ -112,10 +121,46 @@ pub(crate) fn ack(db: &Connection, id: i64) -> Result<bool, String> {
     let Some((item, kind, repeat)) = entry else {
         return Ok(false);
     };
-    db.execute("DELETE FROM alerts WHERE id=?", [id]).safe()?;
+    if db.execute("DELETE FROM alerts WHERE id=?", [id]).safe()? != 1 {
+        return Err(INVALID.into());
+    }
     if repeat == "none" && matches!(kind.as_str(), "alarm" | "timer" | "briefing") {
-        db.execute("UPDATE items SET done=1,rev=rev+1 WHERE id=?", [item])
+        let changed = db
+            .execute("UPDATE items SET done=1,rev=rev+1 WHERE id=?", [item])
             .safe()?;
+        if changed != 1 {
+            return Err(INVALID.into());
+        }
+    }
+    Ok(true)
+}
+
+/// Called in an IMMEDIATE transaction with sorted, unique database IDs.
+pub(crate) fn ack_exact(db: &Connection, now: Stamp, expected: &[i64]) -> Result<bool, String> {
+    if needs_advance(db, now)? {
+        return Ok(false);
+    }
+    {
+        let mut query = db
+            .prepare_cached("SELECT id FROM alerts ORDER BY id")
+            .safe()?;
+        let mut rows = query.query([]).safe()?;
+        for id in expected {
+            let Some(row) = rows.next().safe()? else {
+                return Ok(false);
+            };
+            if row.get::<_, i64>(0).safe()? != *id {
+                return Ok(false);
+            }
+        }
+        if rows.next().safe()?.is_some() {
+            return Ok(false);
+        }
+    }
+    for id in expected {
+        if !ack(db, *id)? {
+            return Err(INVALID.into());
+        }
     }
     Ok(true)
 }

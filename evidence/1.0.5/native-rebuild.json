@@ -1,0 +1,53 @@
+{
+  "scope": "Two separate locked offline Rust builds with Windows and Linux AArch64 targets. All 2076 Windows renders compared byte by byte using SHA-256.",
+  "version": "1.0.5",
+  "components": {
+    "payload/momo": {
+      "sha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+      "secondSha256": "e5825f2e66ee4bb894531fb873772eeb03f9f065ec6b3c9211bea9f700994e1e",
+      "bytes": 13761016,
+      "secondBytes": 13762744,
+      "match": false
+    },
+    "payload/deskpet-admin": {
+      "sha256": "3cebf754c4a4e10129f54f1c719537b54bc8f0f0b3b94a32c29903aadb74d18f",
+      "secondSha256": "bcc3ad8acd3095553b7d29dbdf62136deb8c6d51494e15a0bba8ed46951e89c3",
+      "bytes": 1070160,
+      "secondBytes": 1070160,
+      "match": false
+    },
+    "payload/deskpet-control": {
+      "sha256": "42f2aff1e898cdcc3d1564f15ca39b6ecb52ca3644cf5ef29f139701f2597b88",
+      "secondSha256": "2c11a060f71287e6e4e8389a6d20ca9f1c2bd840e1c14f488e86b8e11d7b6a96",
+      "bytes": 2898216,
+      "secondBytes": 2898344,
+      "match": false
+    },
+    "payload/deskpet-update": {
+      "sha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "secondSha256": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+      "bytes": 962136,
+      "secondBytes": 962136,
+      "match": true
+    },
+    "dist/DeskPet-Simulator.exe": {
+      "sha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+      "secondSha256": "ad4aa2bcdbd4af301a761af6f3fffc8e1b04ed9711f6994ddadc8acdedcb4262",
+      "bytes": 13658112,
+      "secondBytes": 13668352,
+      "match": false
+    },
+    "fixtures/next-momo": {
+      "sha256": "34c2c52c47500ab682d9dd624d41176323cd55dae99770642c1e56e6d806c3da",
+      "secondSha256": "1743d67ef12017eff2367e66694bc940e0fbefc4c3562cd1c002a4e255dc9e53",
+      "bytes": 13763064,
+      "secondBytes": 13760696,
+      "match": false
+    }
+  },
+  "sourceFilesMatched": 155,
+  "licenseFilesMatched": 8,
+  "nativePngChecks": 2076,
+  "identicalPng": 2076,
+  "timeUtc": "2026-12-30T10:08:15+00:00"
+}

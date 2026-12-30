@@ -1,0 +1,27 @@
+{
+  "simulatorSha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+  "workerSha256": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663",
+  "privateDesktop": true,
+  "mockAudio": true,
+  "modelCalls": 0,
+  "status": "passed",
+  "calls": [],
+  "denialLeftProfilesUntouched": true,
+  "applied": true,
+  "mic": false,
+  "share": false,
+  "client": [
+    1280,
+    720
+  ],
+  "reopened": [
+    1024,
+    768
+  ],
+  "sameProfile": true,
+  "errors": [],
+  "exitCodes": [
+    0,
+    0
+  ]
+}

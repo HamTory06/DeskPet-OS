@@ -1,0 +1,92 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 146.95,
+  "checks": [
+    {
+      "scenario": "alerts",
+      "receipts": [
+        {
+          "operation": "open.notifications",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 2,
+          "displayed": true,
+          "replySha256": "8d283c5ce783c39f55e6b593f5767941642419b75aee7692e56ef45e8400e548"
+        },
+        {
+          "operation": "ack_current",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 2,
+          "displayed": false,
+          "replySha256": "879841c85c07320ce8a011917bbd9089f7b4664c5d8483df4a326767ccef7085"
+        },
+        {
+          "operation": "ack_all",
+          "approval": "system",
+          "allow": false,
+          "targets": 2,
+          "pendingAfter": 2,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "ack_all",
+          "approval": "system",
+          "allow": true,
+          "targets": 2,
+          "pendingAfter": 3,
+          "displayed": false,
+          "replySha256": "b58737e781f6708403b08b3c4d4829d93dde977bbc2923a1cbda3bb650d673cb"
+        },
+        {
+          "operation": "ack_all",
+          "approval": "system",
+          "allow": true,
+          "targets": 3,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "7dbcfc4bce5d2e661717b3890a76d4d1070b7eb085eb2f274c2445cb3ba9cd0a"
+        },
+        {
+          "operation": "ack_all",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 21,
+          "displayed": false,
+          "replySha256": "689326fef384381ace45b8295441131c47d673d7d1f7f788e80d389edfbae846"
+        },
+        {
+          "operation": "ack",
+          "approval": "system",
+          "allow": true,
+          "targets": 1,
+          "pendingAfter": 20,
+          "displayed": false,
+          "replySha256": "fd56dd6f68f7fd144ebc8086e177efce4eba49be42141600fda3795f019ffaa6"
+        },
+        {
+          "operation": "ack_all",
+          "approval": "system",
+          "allow": true,
+          "targets": 20,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "45873ff2bd57cb864570c5ee992c70038a47f1dd9531f044c76f1e91d0e270e1"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "a576d53abf3c3dc16203247d419b09112e3af50e4f7f89ac848ddf4ab4ec4a33",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

@@ -1,0 +1,38 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 140.1,
+  "checks": [
+    {
+      "scenario": "book_search",
+      "receipts": [
+        {
+          "operation": "open.book_search",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": true,
+          "replySha256": "52d4680aa56d98d95f1abeb21f802807f6064acba40f950d3c943d2d94d392e2"
+        },
+        {
+          "operation": "open.home",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "40e725624c153b1dec6bbbf623e12270ea8a9869149e69bea8eb62159c22ace8"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "0ae98d9ebcf9fe22d6f553d6b00282ddccfd4dba018944beba4308344309653f",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

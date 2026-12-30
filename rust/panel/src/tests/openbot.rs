@@ -341,7 +341,15 @@ fn openbot_prefetch_is_read_only_and_rejects_foreign_auth_or_unverified_lists() 
     );
     s.step(330);
     s.e.ready();
-    assert_eq!(take_ack(&mut s.e.model)["ok"], true);
+    assert_eq!(take_ack(&mut s.e.model)["ok"], false);
+    assert!(s.e.model.dialog.is_none());
+    assert!(s.e.model.ai.secret.is_empty() && !s.e.model.ai.local_pair);
+    s.e.model.ai_reply(
+        "ai_models",
+        s.e.model.ai.changed,
+        &json!({"models":["auto","team/demo"]}),
+    );
+    s.step(330);
     s.fire(S("ai-model-set", "team/demo".into()));
     assert!(s.e.model.ai.secret.is_empty() && !s.e.model.ai.local_pair);
     assert_eq!(s.e.model.ai.profile["model"], "team/demo");
@@ -536,18 +544,25 @@ fn privacy_labels_distinguish_embedded_chat_from_a_portable_or_remote_engine() {
             } else {
                 "내장 AI · 이 기기에서 대화해요. 외부 검색은 따로 확인해요."
             });
-            assert!(r.e.canvas.labels.iter().any(|s| s == expected), "{scene}-{tag}");
+            assert!(
+                r.e.canvas.labels.iter().any(|s| s == expected),
+                "{scene}-{tag}"
+            );
         }
         let mut m = demo::scene(&format!("local-home-{tag}"), false).unwrap();
         m.state["config"]["share"] = json!(false);
         m.dispatch(S("toggle", "share".into()));
-        let Some(Dialog::Confirm { body, .. }) = &m.dialog else { panic!("missing consent") };
+        let Some(Dialog::Confirm { body, .. }) = &m.dialog else {
+            panic!("missing consent")
+        };
         assert!(body.contains("Qwen3 0.6B") && !body.contains(" · auto"));
         assert!(body.contains(m.tr("이 기기에서만 실행")));
         let mut p = demo::scene(&format!("ai-openbot-{tag}"), true).unwrap();
         p.state["config"]["ai"]["key_set"] = json!(true);
         p.dispatch(S("toggle", "share".into()));
-        let Some(Dialog::Confirm { body, .. }) = &p.dialog else { panic!("missing engine prompt") };
+        let Some(Dialog::Confirm { body, .. }) = &p.dialog else {
+            panic!("missing engine prompt")
+        };
         assert!(body.contains(LOCAL) && !body.contains("Qwen3 0.6B"));
     }
 }

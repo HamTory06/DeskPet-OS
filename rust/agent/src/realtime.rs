@@ -245,6 +245,19 @@ impl<'a> Session<'a> {
         if self.voice {
             self.host.emit(json!({"type":"user","text":if question.is_empty(){self.audience.lang.t("음성 질문","Voice input","音声入力","语音输入")}else{question}}));
         }
+        if let Some(message) = crate::system_tools::settings_block(question, self.audience.lang) {
+            self.host
+                .emit(json!({"type":"done","text":message,"sources":[]}));
+            self.current = None;
+            self.buffered.clear();
+            self.output_id = None;
+            self.activity = Instant::now();
+            self.closing = !self.voice;
+            if self.voice {
+                phase(self.host, "listening");
+            }
+            return Ok(());
+        }
         self.response(ws)
     }
 

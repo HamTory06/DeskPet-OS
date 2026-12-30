@@ -1,0 +1,1393 @@
+{
+  "arch": "aarch64",
+  "backend": "kms",
+  "completed": "2026-12-30T10:33:21.615340+00:00",
+  "external_nics": 0,
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "input_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "inventory_only": false,
+  "kms_native": null,
+  "preview": false,
+  "ram_mib": 2048,
+  "started": "2026-12-30T10:09:33.687169+00:00",
+  "test": {
+    "elapsed_s": 1489.08,
+    "events": [
+      {
+        "event": "guard"
+      },
+      {
+        "enabled": true,
+        "event": "inventory",
+        "modes": [
+          {
+            "current": true,
+            "height": 5120,
+            "preferred": true,
+            "refresh": 75.000999,
+            "width": 1440
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 5120
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 4096
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 59.939999,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 2160,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 3840
+          },
+          {
+            "current": false,
+            "height": 1440,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 2560
+          },
+          {
+            "current": false,
+            "height": 1392,
+            "preferred": false,
+            "refresh": 59.994999,
+            "width": 1856
+          },
+          {
+            "current": false,
+            "height": 1344,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1792
+          },
+          {
+            "current": false,
+            "height": 1152,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 2048
+          },
+          {
+            "current": false,
+            "height": 1200,
+            "preferred": false,
+            "refresh": 59.884998,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1080,
+            "preferred": false,
+            "refresh": 50.0,
+            "width": 1920
+          },
+          {
+            "current": false,
+            "height": 1200,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1600
+          },
+          {
+            "current": false,
+            "height": 1050,
+            "preferred": false,
+            "refresh": 59.953999,
+            "width": 1680
+          },
+          {
+            "current": false,
+            "height": 1050,
+            "preferred": false,
+            "refresh": 59.978001,
+            "width": 1400
+          },
+          {
+            "current": false,
+            "height": 1024,
+            "preferred": false,
+            "refresh": 60.02,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 900,
+            "preferred": false,
+            "refresh": 59.887001,
+            "width": 1440
+          },
+          {
+            "current": false,
+            "height": 960,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 60.014999,
+            "width": 1360
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 59.869999,
+            "width": 1280
+          },
+          {
+            "current": false,
+            "height": 768,
+            "preferred": false,
+            "refresh": 60.004002,
+            "width": 1024
+          },
+          {
+            "current": false,
+            "height": 600,
+            "preferred": false,
+            "refresh": 60.317001,
+            "width": 800
+          },
+          {
+            "current": false,
+            "height": 480,
+            "preferred": false,
+            "refresh": 60.0,
+            "width": 640
+          },
+          {
+            "current": false,
+            "height": 480,
+            "preferred": false,
+            "refresh": 59.939999,
+            "width": 640
+          }
+        ],
+        "name": "Virtual-1",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "scale": 1.0,
+        "transform": "normal"
+      },
+      {
+        "active": "1440x5120",
+        "event": "drm",
+        "modes": [
+          "1440x5120",
+          "5120x2160",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ]
+      },
+      {
+        "dark_fraction": null,
+        "distinct": 228,
+        "event": "screen",
+        "eye_samples": null,
+        "height": 5120,
+        "sha256": "30bd3bcf1419773783ce98007ca285d9dabd7212a717fbf4e6f0bca81c5f7be1",
+        "width": 1440
+      },
+      {
+        "event": "panel_wait",
+        "stage": "initial",
+        "success": true,
+        "target": "1440x5120",
+        "transitions": [
+          {
+            "phase": "ready",
+            "seconds": 0.42
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:32",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 228,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1440x5120",
+        "modes": [
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": false,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "bacc2a423920f7672aa5239d781b38b74b5631552733a2fb0b39482a0895d8a5",
+        "stage": "initial",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:32",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "unsupported_rejected"
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "auto"
+        }
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "reduceMotion": true
+        }
+      },
+      {
+        "event": "stable",
+        "seconds": 4.5,
+        "stage": "no-op and unrelated changes"
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "rotation": 270
+        }
+      },
+      {
+        "event": "stable",
+        "seconds": 4.5,
+        "stage": "rotation on external display"
+      },
+      {
+        "event": "panel_wait",
+        "stage": "no external rotation",
+        "success": true,
+        "target": "1440x5120",
+        "transitions": [
+          {
+            "phase": "ready",
+            "seconds": 0.28
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:32",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 228,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1440x5120",
+        "modes": [
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": false,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "057953d45d736156c7ae1e0e798f409686d594b260319dbb1d7d50d35808991a",
+        "stage": "no external rotation",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:32",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1024x768"
+        }
+      },
+      {
+        "event": "panel_wait",
+        "stage": "manual",
+        "success": true,
+        "target": "1024x768",
+        "transitions": [
+          {
+            "phase": "not running",
+            "seconds": 0.35
+          },
+          {
+            "phase": "painting",
+            "seconds": 1.23
+          },
+          {
+            "phase": "ready",
+            "seconds": 5.24
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "4:3",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 256,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1024x768",
+        "modes": [
+          "1024x768",
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "f8fdaca3c52c3e84137d0a6342126c2b8fdf6f01a371e9438a5e430987ffbbcd",
+        "stage": "manual",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "4:3",
+          "9:32",
+          "256:135",
+          "16:9",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1920x1080"
+        }
+      },
+      {
+        "event": "panel_wait",
+        "stage": "manual",
+        "success": true,
+        "target": "1920x1080",
+        "transitions": [
+          {
+            "phase": "not running",
+            "seconds": 0.29
+          },
+          {
+            "phase": "painting",
+            "seconds": 1.12
+          },
+          {
+            "phase": "ready",
+            "seconds": 11.51
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "16:9",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 255,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1920x1080",
+        "modes": [
+          "1920x1080",
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "3e28fc2e1ccce5f3473260e2971b53480741906fa51c4e544d5b5c482623032f",
+        "stage": "manual",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "16:9",
+          "9:32",
+          "256:135",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "auto"
+        }
+      },
+      {
+        "event": "panel_wait",
+        "stage": "return auto",
+        "success": true,
+        "target": "1440x5120",
+        "transitions": [
+          {
+            "phase": "previous panel",
+            "seconds": 0.28
+          },
+          {
+            "phase": "not running",
+            "seconds": 1.87
+          },
+          {
+            "phase": "painting",
+            "seconds": 2.7
+          },
+          {
+            "phase": "ready",
+            "seconds": 33.1
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "9:32",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 228,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1440x5120",
+        "modes": [
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1920x1080",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "057953d45d736156c7ae1e0e798f409686d594b260319dbb1d7d50d35808991a",
+        "stage": "return auto",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "9:32",
+          "256:135",
+          "16:9",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1920x1080"
+        }
+      },
+      {
+        "event": "panel_wait",
+        "stage": "before aspect command",
+        "success": true,
+        "target": "1920x1080",
+        "transitions": [
+          {
+            "phase": "previous panel",
+            "seconds": 0.3
+          },
+          {
+            "phase": "not running",
+            "seconds": 1.08
+          },
+          {
+            "phase": "painting",
+            "seconds": 1.84
+          },
+          {
+            "phase": "ready",
+            "seconds": 10.91
+          }
+        ]
+      },
+      {
+        "angle": 0,
+        "aspect_ratio": "16:9",
+        "calibration": "1 0 0 0 1 0",
+        "catalogue_matches_compositor": true,
+        "dark_fraction": null,
+        "distinct": 255,
+        "event": "verified",
+        "eye_samples": null,
+        "fallback": false,
+        "mode": "1920x1080",
+        "modes": [
+          "1920x1080",
+          "1440x5120",
+          "4096x2160",
+          "3840x2160",
+          "1920x1440",
+          "2560x1080",
+          "1856x1392",
+          "1792x1344",
+          "2048x1152",
+          "1920x1200",
+          "1600x1200",
+          "1680x1050",
+          "1400x1050",
+          "1280x1024",
+          "1440x900",
+          "1280x960",
+          "1360x768",
+          "1280x768",
+          "1024x768",
+          "800x600",
+          "640x480"
+        ],
+        "output": "Virtual-1",
+        "panel_replaced": true,
+        "physical_name": "Virtual-1",
+        "screenshot_sha256": "3e28fc2e1ccce5f3473260e2971b53480741906fa51c4e544d5b5c482623032f",
+        "stage": "before aspect command",
+        "state_matches_env": true,
+        "supported_ratios": [
+          "16:9",
+          "9:32",
+          "256:135",
+          "4:3",
+          "21:9",
+          "16:10",
+          "5:4",
+          "5:3"
+        ]
+      },
+      {
+        "event": "stable",
+        "seconds": 3,
+        "stage": "manual-only superwide"
+      },
+      {
+        "event": "superwide_agent_blocked",
+        "owner_target": "1440x5120",
+        "requested": "9:32",
+        "retained": "1920x1080"
+      },
+      {
+        "event": "saved",
+        "receipt": true,
+        "values": {
+          "displayMode": "1440x5120"
+        }
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "actual": "1440x5120",
+        "advertised": true,
+        "controller": "direct settings fixture",
+        "distinct": 16,
+        "event": "superwide_confirmed",
+        "panel_replaced": true,
+        "permission": "manual",
+        "requested": "9:32"
+      },
+      {
+        "event": "stable",
+        "seconds": 16,
+        "stage": "before repeated view requests"
+      },
+      {
+        "event": "hold_begin",
+        "minutes": 20,
+        "mode": "1440x5120"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 14.098,
+        "view": "today"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 17.467,
+        "event": "hold_observation",
+        "frameSha256": "637661f9b0cef39c796365fba8e2086f2a7df7d503c3af57228041cb79394637",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "today"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.595,
+        "view": "tasks"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 65.544,
+        "event": "hold_observation",
+        "frameSha256": "0003439ae219657ffc0f4477fdf21b8806d02d6530a81b135449a2a2d62d548c",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "tasks"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 13.137,
+        "view": "capabilities"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 202,
+        "elapsed": 136.083,
+        "event": "hold_observation",
+        "frameSha256": "f3a22579a8ed96fda88fcfaec62802c8ac16a85db477a0561d2bf894ba682f27",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "capabilities"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.153,
+        "view": "notes"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 185.603,
+        "event": "hold_observation",
+        "frameSha256": "4f6da46a13c9181dc3434654c18c948f7f8cf7e37cae25ddb304b31d7343775a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "notes"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.496,
+        "view": "chat"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 211,
+        "elapsed": 244.601,
+        "event": "hold_observation",
+        "frameSha256": "72deac5b25d93cfb294c92e159e2f4beba27bf690513090bb184fb372cdbe07e",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "chat"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.183,
+        "view": "timers"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 305.283,
+        "event": "hold_observation",
+        "frameSha256": "b2a34eb58e3a105a91e45cb3088de7951f731f99f611c7ef2ad9b707725d3a0a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "timers"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 2.005,
+        "view": "today"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 367.49,
+        "event": "hold_observation",
+        "frameSha256": "637661f9b0cef39c796365fba8e2086f2a7df7d503c3af57228041cb79394637",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "today"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.934,
+        "view": "tasks"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 426.709,
+        "event": "hold_observation",
+        "frameSha256": "0003439ae219657ffc0f4477fdf21b8806d02d6530a81b135449a2a2d62d548c",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "tasks"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 4.55,
+        "view": "capabilities"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 202,
+        "elapsed": 487.877,
+        "event": "hold_observation",
+        "frameSha256": "f3a22579a8ed96fda88fcfaec62802c8ac16a85db477a0561d2bf894ba682f27",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "capabilities"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.158,
+        "view": "notes"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 545.138,
+        "event": "hold_observation",
+        "frameSha256": "4f6da46a13c9181dc3434654c18c948f7f8cf7e37cae25ddb304b31d7343775a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "notes"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 2.053,
+        "view": "chat"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 211,
+        "elapsed": 607.366,
+        "event": "hold_observation",
+        "frameSha256": "5d4bbbe59d74e181f487754bfd19d64dc29c52095bc0551a04be7ed0db0b8412",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "chat"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.156,
+        "view": "timers"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 665.037,
+        "event": "hold_observation",
+        "frameSha256": "b2a34eb58e3a105a91e45cb3088de7951f731f99f611c7ef2ad9b707725d3a0a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "timers"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.523,
+        "view": "today"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 725.309,
+        "event": "hold_observation",
+        "frameSha256": "637661f9b0cef39c796365fba8e2086f2a7df7d503c3af57228041cb79394637",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "today"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.548,
+        "view": "tasks"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 785.776,
+        "event": "hold_observation",
+        "frameSha256": "0003439ae219657ffc0f4477fdf21b8806d02d6530a81b135449a2a2d62d548c",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "tasks"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 4.113,
+        "view": "capabilities"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 202,
+        "elapsed": 847.15,
+        "event": "hold_observation",
+        "frameSha256": "f3a22579a8ed96fda88fcfaec62802c8ac16a85db477a0561d2bf894ba682f27",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "capabilities"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.633,
+        "view": "notes"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 907.842,
+        "event": "hold_observation",
+        "frameSha256": "4f6da46a13c9181dc3434654c18c948f7f8cf7e37cae25ddb304b31d7343775a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "notes"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.505,
+        "view": "chat"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 213,
+        "elapsed": 964.512,
+        "event": "hold_observation",
+        "frameSha256": "7e7c556612552f9757082de4bdfbb334dd72b085cd5972fdcd5780909edb6c78",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "chat"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 0.761,
+        "view": "timers"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 185,
+        "elapsed": 1023.302,
+        "event": "hold_observation",
+        "frameSha256": "b2a34eb58e3a105a91e45cb3088de7951f731f99f611c7ef2ad9b707725d3a0a",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "timers"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.123,
+        "view": "today"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 1084.256,
+        "event": "hold_observation",
+        "frameSha256": "637661f9b0cef39c796365fba8e2086f2a7df7d503c3af57228041cb79394637",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "today"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 1.165,
+        "view": "tasks"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 184,
+        "elapsed": 1144.439,
+        "event": "hold_observation",
+        "frameSha256": "0003439ae219657ffc0f4477fdf21b8806d02d6530a81b135449a2a2d62d548c",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "tasks"
+      },
+      {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 3.329,
+        "view": "capabilities"
+      },
+      {
+        "available_list": true,
+        "event": "os_status_display",
+        "local_command": true,
+        "reported_mode": "1440x5120",
+        "reported_ratio": "9:32"
+      },
+      {
+        "event": "manual_only",
+        "no_vote": true,
+        "retained": "1440x5120"
+      },
+      {
+        "distinct": 202,
+        "elapsed": 1206.181,
+        "event": "hold_observation",
+        "frameSha256": "f3a22579a8ed96fda88fcfaec62802c8ac16a85db477a0561d2bf894ba682f27",
+        "mode": "1440x5120",
+        "settingsUnchanged": true,
+        "view": "capabilities"
+      },
+      {
+        "event": "hold_end",
+        "frames": 8,
+        "mode": "1440x5120",
+        "samePanel": true,
+        "samples": 21,
+        "seconds": 1206.184,
+        "settingsUnchanged": true
+      },
+      {
+        "event": "stable",
+        "seconds": 5.5,
+        "stage": "final"
+      },
+      {
+        "event": "passed",
+        "scope": "runtime",
+        "stable_roles": [
+          "service",
+          "present",
+          "labwc"
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "unchanged": true,
+  "virtual_mode": "1440x5120",
+  "with_openbot": false
+}

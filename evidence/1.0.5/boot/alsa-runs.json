@@ -1,0 +1,230 @@
+{
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "applicationProbeSha256": "a4b273b57589daad8d8f4dd169cf7daf8396ca306eb2173f6a57ec50cea1b040",
+  "physicalDevices": false,
+  "deliberateData": "Synthetic audio over a guest ALSA loopback, with and without 240ms of additional silence on each side",
+  "expectedStereoFrames": 40960,
+  "applicationCycles": 30,
+  "ordinaryMatched": 15,
+  "guardedMatched": 14,
+  "passedRuns": 4,
+  "runs": [
+    {
+      "report": "alsa.json",
+      "sha256": "f7213fb71abaa84faba658cdc4f283012e7beaf25ade059bc61116ae5ce2f86e",
+      "passed": false,
+      "ordinaryMatched": 3,
+      "guardedMatched": 2,
+      "failedCycles": [
+        {
+          "mode": "guarded_cycle",
+          "iteration": 2,
+          "matchedFrames": 37120,
+          "differences": {
+            "first": 22784,
+            "frames": 3840,
+            "last": 40959,
+            "nonzero_monitor_repeats": 0,
+            "nonzero_source_repeats": 0,
+            "nonzero_span_frames": 40704,
+            "segments": 15,
+            "zero_count": 256
+          },
+          "trailing": 0
+        }
+      ],
+      "referenceMonitorMsAndExtraFrames": [
+        [
+          160,
+          64
+        ],
+        [
+          240,
+          64
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "streamClosed": true,
+      "packetsBeforePermissionAndDuringReview": 0,
+      "interruptionPositionMs": [
+        459,
+        459,
+        457,
+        438,
+        436,
+        434
+      ]
+    },
+    {
+      "report": "alsa-run-2.json",
+      "sha256": "60814db648f2a15b6d015f6c86f7661fd58ffbc4eb84668970b37b0c43427769",
+      "passed": true,
+      "ordinaryMatched": 3,
+      "guardedMatched": 3,
+      "failedCycles": [],
+      "referenceMonitorMsAndExtraFrames": [
+        [
+          160,
+          64
+        ],
+        [
+          240,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "streamClosed": true,
+      "packetsBeforePermissionAndDuringReview": 0,
+      "interruptionPositionMs": [
+        459,
+        475,
+        458,
+        443,
+        435,
+        460
+      ]
+    },
+    {
+      "report": "alsa-run-3.json",
+      "sha256": "d909d42a298692068a927664173298b377cf32ed947e91a883faec854658de5b",
+      "passed": true,
+      "ordinaryMatched": 3,
+      "guardedMatched": 3,
+      "failedCycles": [],
+      "referenceMonitorMsAndExtraFrames": [
+        [
+          160,
+          0
+        ],
+        [
+          240,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "streamClosed": true,
+      "packetsBeforePermissionAndDuringReview": 0,
+      "interruptionPositionMs": [
+        444,
+        444,
+        445,
+        462,
+        449,
+        453
+      ]
+    },
+    {
+      "report": "alsa-run-4.json",
+      "sha256": "0181991faa85e1a52b877dda6828e46cf217866e0a5d3c3631c55c19e1698885",
+      "passed": true,
+      "ordinaryMatched": 3,
+      "guardedMatched": 3,
+      "failedCycles": [],
+      "referenceMonitorMsAndExtraFrames": [
+        [
+          160,
+          64
+        ],
+        [
+          240,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "streamClosed": true,
+      "packetsBeforePermissionAndDuringReview": 0,
+      "interruptionPositionMs": [
+        423,
+        439,
+        438,
+        433,
+        439,
+        436
+      ]
+    },
+    {
+      "report": "alsa-run-5.json",
+      "sha256": "36c0c66f16a10fc63fef2284777b6076fd9c2ff078f414aa0bb7cc7ca21a2875",
+      "passed": true,
+      "ordinaryMatched": 3,
+      "guardedMatched": 3,
+      "failedCycles": [],
+      "referenceMonitorMsAndExtraFrames": [
+        [
+          160,
+          64
+        ],
+        [
+          240,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "streamClosed": true,
+      "packetsBeforePermissionAndDuringReview": 0,
+      "interruptionPositionMs": [
+        438,
+        442,
+        441,
+        441,
+        430,
+        432
+      ]
+    }
+  ]
+}

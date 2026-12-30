@@ -10,6 +10,8 @@ use unicode_normalization::UnicodeNormalization;
 mod catalog;
 mod display;
 mod intent;
+mod policy;
+pub use policy::{agent_control, agent_screen, settings_notice, MANUAL};
 mod schema;
 pub use catalog::catalog;
 pub use display::{
@@ -48,7 +50,13 @@ pub type Proposal = (String, Value);
 /// Unknown actions use the conservative policy and fail validate().
 pub fn permission(action: &str) -> &'static str {
     match action {
-        "open" | "mood" | "wake" | "voice_stop" | "check_update" => "user",
+        "open" | "mood" | "wake" | "voice_stop" | "check_update" | "greet" | "hide_photo"
+        | "stop" | "new_entry" | "view_day" | "view_entry" | "find_entries" | "find_capability"
+        | "maximize" | "minimize" | "restore_window" | "close_window" | "scroll_up"
+        | "scroll_down" | "show_source" => "user",
+        name if !agent_control(name) && catalog::ACTIONS.iter().any(|r| r.name == name) => {
+            "local_only"
+        }
         _ => "confirm",
     }
 }
@@ -165,6 +173,16 @@ fn ssid(name: &str) -> bool {
 /// boolean or recipient is accepted. Read-only and mutation requests are
 /// intentionally not interchangeable.
 pub fn validate(name: &str, args: &Value) -> Result<Value, String> {
+    let checked = validate_shape(name, args)?;
+    if name == "os_control" && !policy::allowed(&checked) {
+        return Err(policy::MANUAL.into());
+    }
+    Ok(checked)
+}
+
+// The offline grammar also recognizes manual settings. Recognizing one lets
+// the service explain the restriction without invoking an external model.
+fn validate_shape(name: &str, args: &Value) -> Result<Value, String> {
     let map = args.as_object().ok_or(INVALID)?;
     match name {
         "os_status" => {
@@ -192,7 +210,10 @@ pub fn validate(name: &str, args: &Value) -> Result<Value, String> {
             use catalog::Arg::*;
             let value = map.get("value");
             if let Some(Value::String(s)) = value {
-                if s.len() > 128 || confidential(s) || (spec.arg == Model && model_credential(s)) {
+                if (spec.arg != Filter && s.len() > 128)
+                    || confidential(s)
+                    || (spec.arg == Model && model_credential(s))
+                {
                     return Err(PRIVATE.into());
                 }
             }
@@ -214,6 +235,17 @@ pub fn validate(name: &str, args: &Value) -> Result<Value, String> {
                     .as_str()
                     .is_some_and(|s| catalog::SCREENS.iter().any(|a| a.name == s)),
                 (Network, Some(v)) => v.as_str().is_some_and(ssid),
+                (Day, Some(v)) => v.as_str().is_some_and(policy::valid_date),
+                (Filter, Some(v)) => v.as_str().is_some_and(policy::valid_filter),
+                (SourceIndex, Some(v)) => v.as_u64().is_some_and(|n| (1..=20).contains(&n)),
+                (AppWindow, Some(v)) => matches!(v.as_str(), Some("chat" | "planner")),
+                (Scrollable, Some(v)) => {
+                    matches!(v.as_str(), Some("chat" | "planner" | "capabilities"))
+                }
+                (ItemKind, Some(v)) => matches!(
+                    v.as_str(),
+                    Some("event" | "task" | "note" | "memory" | "alarm" | "timer" | "briefing")
+                ),
                 _ => false,
             };
             if !valid {
@@ -229,6 +261,17 @@ pub fn validate(name: &str, args: &Value) -> Result<Value, String> {
 /// compound and ambiguous requests return an empty list. Do not forward
 /// requests that return Err to any model or external provider.
 pub fn parse(text: &str, language: &str) -> Result<Vec<Proposal>, String> {
+    let requested = recognize_request(text, language)?;
+    if requested
+        .iter()
+        .any(|(op, args)| op == "os_control" && !policy::allowed(args))
+    {
+        return Err(settings_notice(language).into());
+    }
+    Ok(requested)
+}
+
+fn recognize_request(text: &str, language: &str) -> Result<Vec<Proposal>, String> {
     let lang = Language::select(language);
     if text.len() > 16384 || CONTROL.is_match(text) {
         return Err(lang.private());
@@ -268,7 +311,7 @@ pub fn parse(text: &str, language: &str) -> Result<Vec<Proposal>, String> {
     else {
         return Ok(vec![]);
     };
-    let data = match validate(&name, &args) {
+    let data = match validate_shape(&name, &args) {
         Ok(proposal) => proposal,
         Err(message) if message == PRIVATE => return Err(lang.private()),
         Err(_) => return Ok(vec![]),
@@ -288,6 +331,58 @@ fn control(action: &str, value: Option<Value>) -> Proposal {
 }
 fn open(screen: &str) -> Proposal {
     control("open", Some(screen.into()))
+}
+
+/// Route an explicit public web query to the same approved MCP search as the
+/// search tab, including when no conversation model has been configured.
+/// A mixed request stays with the planner. Query privacy and disclosure checks
+/// in the search client are still mandatory.
+pub fn public_search(input: &str, language: &str) -> Option<String> {
+    use crate::Language::*;
+    let locale = Language::select(language);
+    let text = input.trim().trim_end_matches(['.', '!', '。']).trim();
+    if input.chars().count() > 240
+        || confidential(text)
+        || text.contains(['?', '？', ';', '|', '\n', '\r', '\\', '<', '>', '{', '}'])
+    {
+        return None;
+    }
+    let query = match locale {
+        Ko if text == "오늘 주요 뉴스 검색해줘" => "오늘 주요 뉴스",
+        En if text.eq_ignore_ascii_case("Search for today's top news") => "today's top news",
+        Ja if text == "今日の主なニュースを検索して" => "今日の主なニュース",
+        Zh if text == "搜索今天的主要新闻" => "今天的主要新闻",
+        Ko => {
+            let t = text
+                .strip_prefix("웹에서 ")
+                .or_else(|| text.strip_prefix("인터넷에서 "))?;
+            t.strip_suffix(" 검색해줘")
+                .or_else(|| t.strip_suffix(" 검색해 줘"))
+                .or_else(|| t.strip_suffix(" 찾아줘"))?
+        }
+        En => {
+            let n = "search the web for ".len();
+            if !text.get(..n)?.eq_ignore_ascii_case("search the web for ") {
+                return None;
+            }
+            &text[n..]
+        }
+        Ja => text.strip_prefix("ウェブで")?.strip_suffix("を検索して")?,
+        Zh => text.strip_prefix("在网上搜索")?,
+    }
+    .trim();
+    static MIXED: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"(?i)\b(?:and then|then|never|do not|don't|unless|if)\b|",
+            r"설정(?:을|에서)|내 (?:수첩|일정|메모)|전송해|하지 ?마|취소|검색하고|검색한 뒤|",
+            r"しないで|してから|もし|不要|然后|并且|如果"
+        ))
+        .expect("search requests")
+    });
+    if query.is_empty() || query.chars().count() > 180 || MIXED.is_match(query) {
+        return None;
+    }
+    Some(query.to_owned())
 }
 
 #[cfg(test)]

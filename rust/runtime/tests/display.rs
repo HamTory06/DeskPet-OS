@@ -7,8 +7,6 @@ use momo::{
     panel::Bridge,
 };
 use serde_json::{json, Value};
-#[cfg(target_os = "linux")]
-use std::time::Duration;
 
 fn window(w: u32, h: u32) -> Value {
     json!({"kind":"window","width":w,"height":h,"output":"Window",
@@ -18,17 +16,16 @@ fn announce(f: &Fixture, body: Value) {
     let reply = dispatch(&f.app, json!({"op":"display_info","body":body}), true).unwrap();
     assert_eq!(reply["ok"], true);
 }
-fn request(f: &Fixture, q: &str, allow: bool) -> Value {
-    f.action(json!({"action":"chat","text":q}));
-    let waiting = f.wait(|s| s["pending"].is_object() || s["busy"] == false);
-    assert!(
-        waiting["pending"].is_object(),
-        "No proposal for {q}: {}",
-        last(&waiting)
-    );
-    f.choose(proposal(&waiting), allow);
-    f.wait(|s| s["busy"] == false)
+fn blocked(f: &Fixture, q: &str) -> Value {
+    let before = f.app.config();
+    let lang = f.app.language();
+    let result = f.chat(q);
+    assert_eq!(last(&result), deskpet_system::settings_notice(&lang));
+    assert!(result["pending"].is_null());
+    assert_eq!(result["config"], before);
+    result
 }
+
 #[test]
 fn display_report_is_trusted_only_from_panel_and_only_current_while_connected() {
     let f = Fixture::new();
@@ -109,9 +106,10 @@ fn only_advertised_preferences_persist_and_unsupported_values_cannot_overwrite_t
         .is_err());
     assert_eq!(f.app.config()["displayMode"], "auto");
     let q = "화면 해상도를 1280×720으로 설정해줘";
-    let no = request(&f, q, false);
+    let no = blocked(&f, q);
     assert_eq!(no["config"]["displayMode"], "auto");
-    let yes = request(&f, q, true);
+    f.action(json!({"action":"settings","values":{"displayMode":"1280x720"}}));
+    let yes = f.app.state();
     assert_eq!(yes["config"]["displayMode"], "1280x720");
     assert_eq!(yes["displayInfo"]["width"], 800);
     assert_eq!(persisted(f.dir.path()).config()["displayMode"], "1280x720");
@@ -153,16 +151,19 @@ fn choosing_the_same_window_preset_after_a_drag_is_an_explicit_request() {
 }
 
 #[test]
-fn monitor_unplug_during_approval_preserves_the_last_safe_setting() {
+fn manual_mode_is_rechecked_after_unplug() {
     let f = Fixture::new();
     f.setup();
     announce(&f, window(800, 480));
-    f.action(json!({"action":"chat","text":"화면 해상도를 1920×1080으로 바꿔줘"}));
-    let pending = f.wait(|s| s["pending"].is_object());
+    let request = blocked(&f, "화면 해상도를 1920×1080으로 바꿔줘");
+    assert!(request["pending"].is_null());
     let mut changed = window(1024, 600);
     changed["modes"] = json!(["1024x600"]);
     announce(&f, changed);
-    f.choose(proposal(&pending), true);
+    assert!(f
+        .app
+        .action(json!({"action":"settings","values":{"displayMode":"1920x1080"}}))
+        .is_err());
     let stable = f.wait(|s| s["busy"] == false);
     assert_eq!(stable["config"]["displayMode"], "auto");
     assert_eq!(stable["displayInfo"]["height"], 600);
@@ -180,9 +181,9 @@ fn native_display_requests_are_localized_and_voice_controls_reject_other_changes
         ("zh-CN", "把屏幕分辨率设置为1280×720"),
     ] {
         f.action(json!({"action":"settings","values":{"language":tag,"displayMode":"auto"}}));
-        let yes = request(&f, q, true);
-        assert_eq!(yes["config"]["displayMode"], "1280x720");
-        assert!(last(&yes).contains("1280 × 720"));
+        blocked(&f, q);
+        f.action(json!({"action":"settings","values":{"displayMode":"1280x720"}}));
+        assert_eq!(f.app.config()["displayMode"], "1280x720");
         let mut wrong = window(1024, 600);
         wrong["modes"] = json!([{"title":"unsafe"}]);
         assert!(dispatch(&f.app, json!({"op":"display_info","body":wrong}), true).is_err());
@@ -202,7 +203,7 @@ fn native_display_requests_are_localized_and_voice_controls_reject_other_changes
 #[test]
 fn linux_hdmi_switch_starts_in_auto_and_response_contains_only_public_fields() {
     use momo::app::Assistant;
-    use std::thread;
+
     let d = tempfile::tempdir().unwrap();
     let app = Assistant::open(d.path(), false).unwrap();
     // No worker start, system command or real screen. Only the service protocol.
@@ -211,24 +212,16 @@ fn linux_hdmi_switch_starts_in_auto_and_response_contains_only_public_fields() {
     dispatch(&app, json!({"op":"display_info","body":data}), true).unwrap();
     app.action(json!({"action":"settings","values":{"displayMode":"1280x720"}}))
         .unwrap();
-    let host = app.clone();
-    let result = thread::spawn(move || {
-        host.system(
+    assert!(app
+        .system(
             "os_control",
-            &json!({"action":"displayOutput","value":"dsi"}),
+            &json!({"action":"displayOutput","value":"dsi"})
         )
-    });
-    for _ in 0..100 {
-        if app.state()["pending"].is_object() {
-            break;
-        }
-        thread::sleep(Duration::from_millis(20));
-    }
-    let p = app.state()["pending"].clone();
-    assert!(p["id"].is_string());
-    app.action(json!({"action":"confirm","id":p["id"],"allow":true}))
+        .is_err());
+    assert!(app.state()["pending"].is_null());
+    assert_eq!(app.config()["displayMode"], "1280x720");
+    app.action(json!({"action":"settings","values":{"displayOutput":"dsi"}}))
         .unwrap();
-    assert_eq!(result.join().unwrap().unwrap()["ok"], true);
     assert_eq!(app.config()["displayMode"], "auto");
     assert_eq!(app.config()["displayOutput"], "dsi");
     let report = app
@@ -264,10 +257,10 @@ fn ratio_selects_supported_nearest_mode_and_reports_only_live_geometry() {
         check["data"]["supportedRatios"],
         json!(["5:3", "16:9", "4:3", "3:5"])
     );
-    let denied = request(&f, "화면 비율을 16:9로 바꿔줘", false);
-    assert_eq!(denied["config"]["displayMode"], "auto");
-    let yes = request(&f, "화면 비율을 16대9로 설정해줘", true);
-    assert!(last(&yes).contains("16:9") && last(&yes).contains("1280 × 720"));
+    blocked(&f, "화면 비율을 16:9로 바꿔줘");
+    blocked(&f, "화면 비율을 16대9로 설정해줘");
+    f.action(json!({"action":"settings","values":{"displayAspect":"16:9"}}));
+    let yes = f.app.state();
     assert_eq!(yes["config"]["displayMode"], "1280x720");
     assert_eq!(yes["displayInfo"]["aspectRatio"], "5:3");
     assert_eq!(persisted(f.dir.path()).config()["displayMode"], "1280x720");
@@ -281,23 +274,25 @@ fn ratio_selects_supported_nearest_mode_and_reports_only_live_geometry() {
         last(&now)
     );
     assert_eq!(now["displayInfo"]["aspectRatio"], "16:9");
-    let reset = request(&f, "화면 비율을 자동으로 바꿔줘", true);
+    blocked(&f, "화면 비율을 자동으로 바꿔줘");
+    f.action(json!({"action":"settings","values":{"displayAspect":"auto"}}));
+    let reset = f.app.state();
     assert_eq!(reset["config"]["displayMode"], "auto");
 }
 
 #[test]
-fn approved_ratio_cannot_be_retargeted_by_a_hotplug_or_a_resize() {
+fn stale_ratio_cannot_be_retargeted_by_a_hotplug_or_a_resize() {
     let f = Fixture::new();
     f.setup();
     announce(&f, window(800, 480));
-    f.action(json!({"action":"chat","text":"화면 비율을 16:9로 바꿔줘"}));
-    let state = f.wait(|s| s["pending"].is_object() || s["busy"] == false);
-    assert!(state["pending"]["detail"]
-        .as_str()
-        .unwrap()
-        .contains("1280 × 720"));
-    announce(&f, window(1920, 1080));
-    f.choose(proposal(&state), true);
+    blocked(&f, "화면 비율을 16:9로 바꿔줘");
+    let mut changed = window(1920, 1080);
+    changed["modes"] = json!(["800x600"]);
+    announce(&f, changed);
+    assert!(f
+        .app
+        .action(json!({"action":"settings","values":{"displayAspect":"16:9"}}))
+        .is_err());
     let state = f.wait(|s| s["busy"] == false);
     assert_eq!(state["config"]["displayMode"], "auto");
     assert_eq!(state["displayRevision"], 0);
@@ -319,9 +314,16 @@ fn choose_superwide_or_rotated_aspect_only_from_the_live_list() {
         display["modes"] = json!([format!("{w}x{h}"), "3840x1080", target]);
         announce(&f, display);
         let text = format!("화면 비율을 {ratio}로 바꿔줘");
-        let denied = request(&f, &text, false);
-        assert_eq!(denied["config"]["displayMode"], "auto");
-        let saved = request(&f, &text, true);
+        blocked(&f, &text);
+        assert!(f
+            .app
+            .system(
+                "os_control",
+                &json!({"action":"displayAspect","value":ratio})
+            )
+            .is_err());
+        f.action(json!({"action":"settings","values":{"displayAspect":ratio}}));
+        let saved = f.app.state();
         assert_eq!(saved["config"]["displayMode"], target);
         assert_eq!(saved["displayInfo"]["width"], w);
         assert_eq!(persisted(f.dir.path()).config()["displayMode"], target);

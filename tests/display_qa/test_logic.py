@@ -87,17 +87,18 @@ class Logic(unittest.TestCase):
                         guest.settled()
             self.assertGreater(min(guest.settled()["eye_samples"]), 4)
 
-    def test_only_matching_proposal(self):
-        state = {"config": {"displayMode": "auto"}, "pending": {"kind": "system",
-                 "id": "test", "detail": "화면 비율 변경 · 16:9\n1360 × 768"}}
-        self.assertEqual(guest.approval(state, expected="1360x768"), "test")
-        with self.assertRaises(RuntimeError):
-            guest.approval(state, expected="1920x1080")
-        for field, changed in (("detail", "화면 비율 변경 · 4:3"), ("kind", "power"), ("detail", "화면 종료")):
+    def test_agent_setting_request_cannot_open_a_vote_or_change_the_display(self):
+        question=guest.RATIO_COMMAND
+        state={"busy":False, "pending":None, "config":{"displayMode":"auto"},
+               "history":[{"role":"user","text":question,"sources":[]},
+                          {"role":"assistant","text":"설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요.","sources":[]}]}
+        guest.manual_only(state,question,"auto")
+        for field, value in (("pending",{"kind":"system"}),("busy",True),
+                             ("config",{"displayMode":"1360x768"}),("history",[])):
             with self.assertRaises(RuntimeError):
-                guest.approval({**state, "pending": {**state["pending"], field: changed}})
+                guest.manual_only({**state,field:value},question,"auto")
         with self.assertRaises(RuntimeError):
-            guest.approval({**state, "config": {"displayMode": "1360x768"}})
+            guest.manual_only(state,guest.RATIO_RESET,"auto")
 
 
 if __name__ == "__main__":

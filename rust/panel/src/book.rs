@@ -347,7 +347,12 @@ impl View<'_> {
             return;
         }
         let body = self.window("비서 수첩", true);
-        self.rail(&TABS, book.filter, "book-tab");
+        let rail_filter = if reminder(book.filter) {
+            "remind"
+        } else {
+            book.filter
+        };
+        self.rail(&TABS, rail_filter, "book-tab");
         if m.state.get("notebookAvailable").and_then(Value::as_bool) == Some(false) {
             self.c.center(
                 "수첩을 확인할 수 없어요.",
@@ -410,6 +415,7 @@ impl View<'_> {
             )
         } else {
             TABS.iter()
+                .chain(KINDS.iter())
                 .find(|entry| entry.0 == book.filter)
                 .map(|v| v.1)
                 .unwrap_or("전체")
@@ -1250,7 +1256,9 @@ impl Model {
             }
             Do("new-record") => {
                 let key = match self.book.filter {
-                    "note" | "task" | "memory" | "event" => self.book.filter,
+                    "note" | "task" | "memory" | "event" | "timer" | "alarm" | "briefing" => {
+                        self.book.filter
+                    }
                     "remind" => "alarm",
                     _ => "event",
                 };

@@ -19,6 +19,12 @@ pub(crate) enum Arg {
     Mood,
     Screen,
     Network,
+    AppWindow,
+    Scrollable,
+    ItemKind,
+    Filter,
+    Day,
+    SourceIndex,
 }
 use Arg::*;
 type Text = [&'static str; 4];
@@ -75,6 +81,9 @@ pub(crate) const SECTIONS: &[Spec]=&[
     Spec { name:"wifi_scan", arg:Absent,
         title:["주변 Wi-Fi 검색","Nearby Wi-Fi scan","周辺のWi-Fi検索","附近的 Wi-Fi"],
         examples:["주변 와이파이 찾아줘","Scan for nearby Wi-Fi","周辺のWi-Fiを探して","扫描附近的Wi-Fi"] },
+    Spec { name:"appearance", arg:Absent,
+        title:["화면 밝기와 표시 환경","Brightness and appearance","明るさと表示環境","亮度和显示选项"],
+        examples:["현재 화면 밝기 알려줘","What is the screen brightness?","今の画面の明るさを教えて","告诉我当前的屏幕亮度"] },
 ];
 
 #[rustfmt::skip]
@@ -135,13 +144,13 @@ pub(crate) const ACTIONS: &[Spec]=&[
         examples:["기쁜 표정 보여줘","Show a happy face","笑顔を見せて","做个开心的表情"] },
     Spec { name:"open", arg:Screen,
         title:["화면 열기","Open a screen","画面を開く","打开页面"],
-        examples:["설정 열어줘","Open settings","設定を開いて","打开设置"] },
+        examples:["수첩 열어줘","Open planner","手帳を開いて","打开记事本"] },
     Spec { name:"wifi_connect", arg:Network,
         title:["Wi-Fi 연결","Join Wi-Fi","Wi-Fi接続","连接 Wi-Fi"],
         examples:["와이파이에 연결해줘","Connect to Wi-Fi","Wi-Fiに接続して","连接Wi-Fi"] },
     Spec { name:"clear_chat", arg:Absent,
         title:["대화 내역 지우기","Clear chat history","会話履歴を消去","清空聊天记录"],
-        examples:EMPTY },
+        examples:["대화 내역 지워줘","Clear chat history","会話履歴を消去して","清空聊天记录"] },
     Spec { name:"backup", arg:Absent,
         title:["설정 백업","Back up settings","設定のバックアップ","备份设置"],
         examples:["설정 백업해줘","Back up settings","設定をバックアップして","备份设置"] },
@@ -156,19 +165,19 @@ pub(crate) const ACTIONS: &[Spec]=&[
         examples:["모모 일어나","Wake up","起きて","醒来"] },
     Spec { name:"photo", arg:Absent,
         title:["한 번 촬영","Take one photo","写真を1枚撮影","拍一张照片"],
-        examples:EMPTY },
+        examples:["사진 한 장 찍어줘","Take a photo","写真を撮って","拍一张照片"] },
     Spec { name:"voice_start", arg:Absent,
         title:["음성 대화 시작","Start voice chat","音声会話を開始","开始语音对话"],
-        examples:EMPTY },
+        examples:["음성 대화 시작해줘","Start voice chat","音声会話を開始して","开始语音对话"] },
     Spec { name:"voice_stop", arg:Absent,
         title:["음성 대화 종료","End voice chat","音声会話を終了","结束语音对话"],
         examples:["음성 대화 종료해줘","End voice chat","音声会話を終了して","结束语音对话"] },
     Spec { name:"reboot", arg:Absent,
         title:["기기 재시작","Restart device","端末の再起動","重启设备"],
-        examples:EMPTY },
+        examples:["재부팅해줘","Reboot the device","再起動して","重启设备"] },
     Spec { name:"poweroff", arg:Absent,
         title:["기기 종료","Shut down device","端末の電源を切る","设备关机"],
-        examples:EMPTY },
+        examples:["전원 꺼줘","Shut down the device","端末の電源を切って","关闭设备电源"] },
     Spec { name:"test_ai", arg:Absent,
         title:["AI 연결 검사","Test AI connection","AI接続テスト","测试 AI 连接"],
         examples:["AI 연결 테스트해줘","Test the AI connection","AI接続をテストして","测试AI连接"] },
@@ -183,13 +192,67 @@ pub(crate) const ACTIONS: &[Spec]=&[
         examples:["업데이트 파일 확인해줘","Check the staged update","更新ファイルを確認して","检查本地更新包"] },
     Spec { name:"apply_update", arg:Absent,
         title:["서명된 업데이트 적용","Apply signed update","署名済み更新を適用","安装已签名更新"],
-        examples:EMPTY },
+        examples:["업데이트 적용해줘","Apply the signed update","更新を適用して","应用更新"] },
     Spec { name:"rollback", arg:Absent,
         title:["직전 정상 버전 복귀","Restore prior release","前の正常版に戻す","回滚到上一正常版本"],
-        examples:EMPTY },
+        examples:["이전 버전으로 돌려줘","Roll back the update","前のバージョンに戻して","回滚更新"] },
     Spec { name:"ack", arg:Identifier,
         title:["알림 한 건 확인","Acknowledge one reminder","通知1件を確認","确认单条提醒"],
-        examples:EMPTY },
+        examples:["알림 1번 확인 처리해줘","Acknowledge alert 1","通知1を確認済みにして","确认1号提醒"] },
+    Spec { name:"new_entry", arg:ItemKind,
+        title:["새 항목 작성","New entry editor","新規項目の作成","新建记录"],
+        examples:["메모 작성 창 열어줘","Open a new note editor","メモの新規作成画面を開いて","打开新建笔记窗口"] },
+    Spec { name:"find_entries", arg:Filter,
+        title:["수첩에서 찾기","Find in notebook","手帳内を検索","在记事本中查找"],
+        examples:["수첩에서 우유 찾아줘","Find milk in my notebook","手帳で牛乳を探して","在记事本中查找牛奶"] },
+    Spec { name:"view_day", arg:Day,
+        title:["특정 날짜 열기","Open a day","日付を指定して開く","打开指定日期"],
+        examples:["내일 수첩 열어줘","Open tomorrow’s notebook","明日の手帳を開いて","打开明天的记事本"] },
+    Spec { name:"view_entry", arg:Identifier,
+        title:["항목 편집 창","Entry editor","項目の編集画面","编辑记录"],
+        examples:["수첩 1번 편집 창 열어줘","Open editor for item 1","手帳の1番の編集画面を開いて","打开记事本第1条的编辑窗口"] },
+    Spec { name:"find_capability", arg:Filter,
+        title:["모모의 기능 찾기","Find capabilities","モモの機能を検索","查找莫莫的功能"],
+        examples:["모모 기능에서 타이머 찾아줘","Find timer in capabilities","モモの機能でタイマーを探して","在莫莫的功能中查找计时器"] },
+    Spec { name:"maximize", arg:AppWindow,
+        title:["창 확대","Maximize window","ウィンドウを拡大","最大化窗口"],
+        examples:["수첩 창 크게 해줘","Maximize planner","手帳のウィンドウを拡大して","最大化记事本窗口"] },
+    Spec { name:"minimize", arg:AppWindow,
+        title:["창 최소화","Minimize window","ウィンドウを最小化","最小化窗口"],
+        examples:["대화 창 최소화해줘","Minimize chat","チャットのウィンドウを最小化して","最小化对话窗口"] },
+    Spec { name:"restore_window", arg:AppWindow,
+        title:["창 복귀","Restore window","ウィンドウを戻す","恢复窗口"],
+        examples:["수첩 창 복원해줘","Restore planner window","手帳のウィンドウを元に戻して","恢复记事本窗口"] },
+    Spec { name:"close_window", arg:AppWindow,
+        title:["창 닫기","Close window","ウィンドウを閉じる","关闭窗口"],
+        examples:["대화 창 닫아줘","Close chat window","チャットのウィンドウを閉じて","关闭对话窗口"] },
+    Spec { name:"scroll_up", arg:Scrollable,
+        title:["이전 내용","Scroll up","上にスクロール","向上滚动"],
+        examples:["대화 위로 스크롤해줘","Scroll chat up","チャットを上にスクロールして","向上滚动对话"] },
+    Spec { name:"scroll_down", arg:Scrollable,
+        title:["다음 내용","Scroll down","下にスクロール","向下滚动"],
+        examples:["수첩 아래로 스크롤해줘","Scroll planner down","手帳を下にスクロールして","向下滚动记事本"] },
+    Spec { name:"show_source", arg:SourceIndex,
+        title:["검색 출처 보기","View a source","出典を表示","查看来源"],
+        examples:["검색 출처 1번 열어줘","Show source 1","検索結果の出典1番を開いて","查看搜索来源1"] },
+    Spec { name:"copy_source", arg:SourceIndex,
+        title:["출처 주소 복사","Copy source link","出典のリンクをコピー","复制来源链接"],
+        examples:["검색 출처 1번 주소 복사해줘","Copy source 1 link","検索結果の出典1番のリンクをコピーして","复制搜索来源1的链接"] },
+    Spec { name:"greet", arg:Absent,
+        title:["모모와 인사","Greet Momo","モモにあいさつ","和莫莫打招呼"],
+        examples:["모모야 인사해줘","Wave hello","モモ、挨拶して","莫莫打个招呼"] },
+    Spec { name:"hide_photo", arg:Absent,
+        title:["사진 미리보기 닫기","Dismiss photo","写真を閉じる","关闭照片预览"],
+        examples:["사진 미리보기 닫아줘","Dismiss photo preview","写真のプレビューを閉じて","关闭照片预览"] },
+    Spec { name:"ack_current", arg:Absent,
+        title:["미확인 알림 확인","Acknowledge the only alert","通知を一件確認","确认唯一一条提醒"],
+        examples:["지금 알림 확인 처리해줘","Acknowledge the current alert","今の通知を確認済みにして","把当前提醒标为已读"] },
+    Spec { name:"ack_all", arg:Absent,
+        title:["알림 모두 확인","Acknowledge all alerts","通知をすべて確認","确认全部提醒"],
+        examples:["알림 모두 확인 처리해줘","Acknowledge all alerts","すべての通知を確認済みにして","把所有提醒标为已读"] },
+    Spec { name:"stop", arg:Absent,
+        title:["진행 중인 작업 중지","Stop current task","処理を止める","停止正在执行的操作"],
+        examples:["진행 중인 작업 중지해줘","Stop the current operation","実行中の処理を止めて","停止当前操作"] },
 ];
 #[rustfmt::skip]
 pub(crate) const SCREENS: &[Spec]=&[
@@ -268,6 +331,30 @@ pub(crate) const SCREENS: &[Spec]=&[
     Spec { name:"keyboard", arg:Absent,
         title:["화면 자판","On-screen keyboard","画面キーボード","屏幕键盘"],
         examples:["화면 자판 열어줘","Open keyboard","キーボードを開いて","打开屏幕键盘"] },
+    Spec { name:"today", arg:Absent,
+        title:["오늘 수첩","Today’s notebook","今日の手帳","今天的记事本"],
+        examples:["오늘 수첩 열어줘","Open today’s notebook","今日の手帳を開いて","打开今天的记事本"] },
+    Spec { name:"events", arg:Absent,
+        title:["일정 목록","Events","予定一覧","日程列表"],
+        examples:["일정 목록 열어줘","Open my events","予定一覧を開いて","打开日程列表"] },
+    Spec { name:"done", arg:Absent,
+        title:["완료한 항목","Completed items","完了した項目","已完成事项"],
+        examples:["완료한 항목 열어줘","Open completed items","完了した項目を開いて","打开已完成事项"] },
+    Spec { name:"timers", arg:Absent,
+        title:["타이머 목록","Timers","タイマー一覧","计时器列表"],
+        examples:["타이머 목록 열어줘","Open timers","タイマー一覧を開いて","打开计时器列表"] },
+    Spec { name:"briefings", arg:Absent,
+        title:["브리핑 목록","Briefings","ブリーフィング一覧","简报列表"],
+        examples:["브리핑 목록 열어줘","Open briefings","ブリーフィング一覧を開いて","打开简报列表"] },
+    Spec { name:"search_chat", arg:Absent,
+        title:["검색 대화","Search mode","検索チャット","搜索对话"],
+        examples:["검색 대화 열어줘","Open search mode","検索チャットを開いて","打开搜索对话"] },
+    Spec { name:"book_search", arg:Absent,
+        title:["수첩 검색","Notebook search","手帳検索","搜索记事本"],
+        examples:["수첩 검색창 열어줘","Open notebook search","手帳の検索欄を開いて","打开记事本搜索栏"] },
+    Spec { name:"notifications", arg:Absent,
+        title:["미확인 알림 창","Pending alerts","未確認の通知","未读提醒"],
+        examples:["알림 창 열어줘","Open pending alerts","未確認の通知を開いて","打开未读提醒"] },
 ];
 
 #[rustfmt::skip]
@@ -290,8 +377,11 @@ pub(crate) const PROTECTED: &[Spec]=&[
 ];
 
 fn row(lang: Language, id: String, spec: &Spec, operation: &str, permission: &str) -> Value {
+    let manual = permission == "local_only";
+    let operation = if manual { "local_only" } else { operation };
+    let example = if manual { "" } else { lang.text(spec.examples) };
     json!({"id":id,"title":lang.text(spec.title),"operation":operation,"permission":permission,
-           "available":permission!="local_only","example":lang.text(spec.examples)})
+           "available":!manual,"example":example})
 }
 
 /// A static map of supported intents. Runtime device and service availability
@@ -330,7 +420,11 @@ pub fn catalog(language: &str) -> Value {
             format!("os_control.open.{}", spec.name),
             spec,
             "os_control",
-            crate::permission("open"),
+            if crate::agent_screen(spec.name) {
+                crate::permission("open")
+            } else {
+                "local_only"
+            },
         ));
     }
     // References to existing planner and MCP operations, never aliases for arbitrary OS control.

@@ -38,8 +38,9 @@ def test(a):
             soak.save(profile/"settings.json",{"setup":False,"config":{"language":"ko","mic":False,"share":False,"camera":False,"audio":False}})
             (profile/"openbot.token").write_text(token,encoding="ascii")
             protected=profile/"connections.bin"
-            with soak.isolated(app,profile,window_size="1280x720") as (desk,proc):
-                hwnd,x,y=resize.stable(desk,proc,(1280,720))
+            first, second = ((960,540), (800,600)) if a.compact else ((1280,720), (1024,768))
+            with soak.isolated(app,profile,window_size="%dx%d"%first) as (desk,proc):
+                hwnd,x,y=resize.stable(desk,proc,first)
                 time.sleep(.6)
                 def touch(u,v):
                     resize.logical_click(hwnd,proc,(x,y),(u,v))
@@ -69,8 +70,8 @@ def test(a):
                 info.update(applied=True,mic=False,share=False,client=[x,y])
                 resize.close_own(hwnd,proc)
             # Restart in the same synthetic home, using an independent window size.
-            with soak.isolated(app,profile,window_size="1024x768") as (desk,proc):
-                hwnd,x,y=resize.stable(desk,proc,(1024,768))
+            with soak.isolated(app,profile,window_size="%dx%d"%second) as (desk,proc):
+                hwnd,x,y=resize.stable(desk,proc,second)
                 time.sleep(.6)
                 info.update(reopened=[x,y],sameProfile=True)
                 resize.close_own(hwnd,proc)
@@ -86,6 +87,7 @@ if __name__=="__main__":
     for key in ("node","worker","simulator","out"):
         p.add_argument("--"+key,type=lambda x:Path(x).absolute(),required=True)
     p.add_argument("--sha256",required=True)
+    p.add_argument("--compact",action="store_true",help="Use 960x540 and 800x600 on a narrow desktop")
     a=p.parse_args()
     a.llama=None
     previous=soak.checked(resize.dpi_context(-4))

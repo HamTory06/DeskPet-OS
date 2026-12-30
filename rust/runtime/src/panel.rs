@@ -49,6 +49,29 @@ impl Link {
                 self.refresh();
                 return;
             }
+            Some("navigate")
+                if matches!(
+                    event["destination"].as_str(),
+                    Some(
+                        "show_source"
+                            | "copy_source"
+                            | "view_entry"
+                            | "notifications"
+                            | "find_entries"
+                            | "view_day"
+                    )
+                ) =>
+            {
+                // A just-completed search or edit may still be queued as a
+                // coalesced refresh. Invalidate older in-flight snapshots and
+                // supply the local panel with current data before navigation.
+                // The destination rechecks the exact URL or entry revision.
+                {
+                    let mut generation = crate::lock(&self.approval_epoch);
+                    *generation = generation.wrapping_add(1);
+                }
+                self.snapshot();
+            }
             Some("input_hold") => {
                 let held = event["active"] == true;
                 self.muted.store(held, Ordering::Release);

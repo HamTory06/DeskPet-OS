@@ -1,0 +1,119 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 161.34,
+  "checks": [
+    {
+      "language": "en",
+      "turns": [
+        {
+          "action": "add-event",
+          "items": 1,
+          "vote": null,
+          "replySha256": "1a0c80980d51ade134b09cf191f44936eca0b30b69975d6b1853c1576828d163"
+        },
+        {
+          "action": "set-lead",
+          "items": 1,
+          "vote": null,
+          "replySha256": "e20cedf934c3733f13fa12baf3143eec83426146a7331f24d24491c02dd3b05f"
+        },
+        {
+          "action": "move",
+          "items": 1,
+          "vote": null,
+          "replySha256": "78b2198c5e4131e90f63ef0c5f69943c61fe765a0de9dfd4daaf5512aa122a58"
+        },
+        {
+          "action": "add-task",
+          "items": 2,
+          "vote": null,
+          "replySha256": "1018017b34a47d3a5953e9f6f51b51f92969b92fe0f786592a103166c0eb1769"
+        },
+        {
+          "action": "rename",
+          "items": 2,
+          "vote": null,
+          "replySha256": "66b18f395e2811a98e5118f33162fdd3f93810ef20230cfe2009b007f6bff492"
+        },
+        {
+          "action": "finish",
+          "items": 2,
+          "vote": null,
+          "replySha256": "a02279a78b64daf6cb115e9a3ad2872b7727d4fdbab01116ea7f735317aeb2e7"
+        },
+        {
+          "action": "reopen",
+          "items": 2,
+          "vote": null,
+          "replySha256": "ee36031e654564f8b4cd47e633570cb5a3ff0e6907c11806a424d9b827e3e580"
+        },
+        {
+          "action": "decline-delete",
+          "items": 2,
+          "vote": false,
+          "replySha256": "5b5c4110e508b479a9b6583a74d6f472323f6ad44aafa51a97909986a7820d37"
+        },
+        {
+          "action": "approve-delete",
+          "items": 1,
+          "vote": true,
+          "replySha256": "661e2ce72b09784d9447ba237055b414ee17583cbf0a2f7016333103a344755f"
+        },
+        {
+          "action": "add-note",
+          "items": 2,
+          "vote": null,
+          "replySha256": "e8e95a776a0978566969372d0e64e5c7b0adb3c25ff76190ede1e6bc79bf143e"
+        },
+        {
+          "action": "add-memory",
+          "items": 3,
+          "vote": null,
+          "replySha256": "b2a9e2190a473587751bf597c4f854f46fbd372f73592ce6c0d2256d75c54f6b"
+        },
+        {
+          "action": "add-alarm",
+          "items": 4,
+          "vote": null,
+          "replySha256": "3225c41857b0bdcba468bc04d0507d8edaec9d3a0cc70a2dd883cbea5c94ab57"
+        },
+        {
+          "action": "add-briefing",
+          "items": 5,
+          "vote": null,
+          "replySha256": "891d439b8f612fb8b69b96baacd3b4e69c178c6b3a912abbb5107f0d6cc352bc"
+        },
+        {
+          "action": "add-timer",
+          "items": 6,
+          "vote": null,
+          "replySha256": "558f6db0e9df3ea396655204c81d4d164928c3730e339901ba2097b0044f3fce"
+        },
+        {
+          "action": "read-note-id",
+          "items": 6,
+          "vote": null,
+          "replySha256": "fe69db296fac373c9b316493e0aa9d55a1cf042a438af895a5463afb887ad965"
+        }
+      ],
+      "alternate": null,
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "finalKinds": [
+        "alarm",
+        "briefing",
+        "event",
+        "memory",
+        "note",
+        "timer"
+      ],
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "c58d960e142bf26454e6331b24ecc17a52c4791c10d30c548d9332c648e21587",
+  "fixtureSha256": "05e782748f0f9248c84ce12f461337794211ca581871ad7fe17f5bad1a25bf77"
+}

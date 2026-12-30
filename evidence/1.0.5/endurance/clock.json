@@ -1,0 +1,9 @@
+{
+  "startUtc": "2026-12-30T10:08:43.677+00:00",
+  "finishUtc": "2026-12-30T12:08:32.125+00:00",
+  "observedOnWindowsSeconds": 7188.448,
+  "linuxIncludingBoot_s": 7534.11,
+  "guestTest_s": 7203.6,
+  "frameSha256": "c51722dc707e7bc5d6f74f4e1f932319f102fd977af194483f19d636b2cf67e0",
+  "uartSha256": "14017d65820be988301506000d718d865fb07be06cf604e88240fa6d84684d49"
+}

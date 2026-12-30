@@ -39,9 +39,9 @@ while True:
         break
     cfg = row["config"]
     ai = cfg["ai"]
-    assert cfg["embeddedAssistant"] and not row["simulator"] and row["version"] == "1.0.4"
+    assert cfg["embeddedAssistant"] and not row["simulator"] and row["version"] == "1.0.5"
     assert not cfg["mic"] and not cfg["camera"] and not row["voice"] and not row["online"]
-    assert (planner or not row["items"]) and len(row["capabilities"]) == 89
+    assert (planner or not row["items"]) and len(row["capabilities"]) == 116
     history = row["history"]
     item = history[-1] if history else {}
     user = next((v.get("text", "") for v in reversed(history) if v["role"] == "user"), "")
@@ -55,7 +55,7 @@ while True:
         turns=len(history), greeting=user == "모모야, 안녕!",
         reply_ok=reply == "안녕하세요!",
         ratio_ok=user == "현재 화면 비율 알려줘" and "800x480" in first_line and "5:3" in first_line,
-        settings_request=user == "설정 열어줘",
+        settings_request=user == "설정 열어줘" and reply == "설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요.",
         reply_length=len(reply), reply_sha256=hashlib.sha256(reply.encode()).hexdigest() if reply else None,
         graph=active("openbot"), model=active("model"), catalogue=len(row["capabilities"]),
     )

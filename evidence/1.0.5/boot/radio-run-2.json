@@ -1,0 +1,151 @@
+{
+  "arch": "aarch64",
+  "backend": "mac80211_hwsim",
+  "boots": [
+    {
+      "elapsed_s": 162.18,
+      "events": [
+        {
+          "assistant_unprivileged": true,
+          "event": "boot",
+          "network_manager": "1.52.1",
+          "private_control": true,
+          "restoration": false,
+          "t": 0.74
+        },
+        {
+          "event": "isolated_station_and_AP",
+          "host_interfaces": 0,
+          "synthetic_radios": 2,
+          "t": 2.33,
+          "upstream": false
+        },
+        {
+          "display_account": true,
+          "event": "native_panel_and_fixture_ready",
+          "rust_service": true,
+          "t": 9.12
+        },
+        {
+          "attempt": 1,
+          "event": "settings_list",
+          "protected": false,
+          "seen": false,
+          "t": 13.14
+        },
+        {
+          "attempt": 1,
+          "event": "service_uid_nmcli",
+          "rows": 0,
+          "status": 0,
+          "t": 13.63
+        },
+        {
+          "attempt": 2,
+          "event": "settings_list",
+          "protected": true,
+          "seen": true,
+          "t": 17.97
+        },
+        {
+          "elapsed_s": 5.83,
+          "event": "join_response",
+          "join_ack": true,
+          "t": 23.8
+        },
+        {
+          "automatic": true,
+          "default_route_in_lab": true,
+          "event": "connected",
+          "ip_lease": true,
+          "mode": "0600",
+          "owner_root": true,
+          "same_ssid": true,
+          "saved_profiles": 1,
+          "t": 25.04,
+          "wait_s": 0.03
+        },
+        {
+          "event": "offline",
+          "lease_cleared": true,
+          "name_cleared": true,
+          "t": 43.0,
+          "wait_s": 17.67
+        },
+        {
+          "elapsed_s": 20.12,
+          "event": "reconnected",
+          "ip_lease": true,
+          "same_profile": true,
+          "t": 63.12
+        },
+        {
+          "event": "passed",
+          "t": 63.59
+        }
+      ],
+      "guest_boot": 1,
+      "passed": true
+    },
+    {
+      "elapsed_s": 109.04,
+      "events": [
+        {
+          "assistant_unprivileged": true,
+          "event": "boot",
+          "network_manager": "1.52.1",
+          "private_control": true,
+          "restoration": true,
+          "t": 1.3
+        },
+        {
+          "event": "isolated_station_and_AP",
+          "host_interfaces": 0,
+          "synthetic_radios": 2,
+          "t": 2.63,
+          "upstream": false
+        },
+        {
+          "display_account": true,
+          "event": "native_panel_and_fixture_ready",
+          "rust_service": true,
+          "t": 9.63
+        },
+        {
+          "automatic": true,
+          "default_route_in_lab": true,
+          "event": "restored_on_boot",
+          "ip_lease": true,
+          "mode": "0600",
+          "owner_root": true,
+          "same_ssid": true,
+          "saved_profiles": 1,
+          "t": 25.08,
+          "wait_s": 13.88
+        },
+        {
+          "event": "same_profile_after_reboot",
+          "t": 25.08
+        },
+        {
+          "event": "passed",
+          "t": 25.55
+        }
+      ],
+      "guest_boot": 2,
+      "passed": true
+    }
+  ],
+  "completed": "2026-12-30T10:43:50.604506+00:00",
+  "external_nics": 0,
+  "first_list_ready": false,
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "implementation": "Rust",
+  "input_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "passed": false,
+  "physical_wifi": false,
+  "ram_mib": 2048,
+  "require_first_list": true,
+  "started": "2026-12-30T10:39:25.675320+00:00",
+  "unchanged": true
+}

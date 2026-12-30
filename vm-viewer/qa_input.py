@@ -334,9 +334,9 @@ def exercise(work,process,out,started,source_sha,raw_sha,resolution=vm_runtime.D
         seen_splash=controller.watch_boot(console)
         marker("MOMO_QA_READY no-nic no-camera no-audio",230)
         ready=time.monotonic()-started
-        marker("MOMO_QA_NATIVE Rust 1.0.4 AF_UNIX",8)
+        marker("MOMO_QA_NATIVE Rust 1.0.5 AF_UNIX",8)
         marker("MOMO_QA_OUTPUT "+resolution,8)
-        marker("MOMO_QA_CATALOG 89",15)
+        marker("MOMO_QA_CATALOG 116",15)
         marker("MOMO_QA_MODEL_FILES",15)
         marker("MOMO_QA_OPENBOT_PROFILE",15)
         marker("MOMO_QA_DISPLAY "+resolution,15)
@@ -432,9 +432,9 @@ def exercise(work,process,out,started,source_sha,raw_sha,resolution=vm_runtime.D
         m.click(652,387)
         marker("MOMO_VIEWER_HANDOFF",100,2)
         marker("MOMO_QA_READY no-nic no-camera no-audio",270,2)
-        marker("MOMO_QA_NATIVE Rust 1.0.4 AF_UNIX",8,2)
+        marker("MOMO_QA_NATIVE Rust 1.0.5 AF_UNIX",8,2)
         marker("MOMO_QA_OUTPUT "+resolution,8,2)
-        marker("MOMO_QA_CATALOG 89",15,2)
+        marker("MOMO_QA_CATALOG 116",15,2)
         marker("MOMO_QA_MODEL_FILES",15,2)
         marker("MOMO_QA_OPENBOT_PROFILE",15,2)
         marker("MOMO_QA_DISPLAY "+resolution,15,2)
@@ -467,7 +467,7 @@ def exercise(work,process,out,started,source_sha,raw_sha,resolution=vm_runtime.D
             raise ValueError("재시작 전후의 앱 해시가 일치하지 않습니다.")
         report={
             "captured_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "guest":f"DeskPet OS 1.0.4, QEMU virt, AArch64, Virtio GPU {resolution}, SDL dummy",
+            "guest":f"DeskPet OS 1.0.5, QEMU virt, AArch64, Virtio GPU {resolution}, SDL dummy",
             "resolution":resolution,"frame_width":viewport.width,"frame_height":viewport.height,
             "content_bounds":[viewport.left,viewport.top,viewport.content_width,viewport.content_height],
             "desktop_bounds":viewport.desktop,"keyboard_bounds":viewport.keyboard,
@@ -481,12 +481,12 @@ def exercise(work,process,out,started,source_sha,raw_sha,resolution=vm_runtime.D
             "panel_size_and_mode_list_confirmed_both_boots":True,
             "output_confirmed_both_boots":True,
             "guest_kernel":"6.12.122+deb13-arm64",
-            "panel_runtime":"Rust / Wayland","native_version":"1.0.4",
+            "panel_runtime":"Rust / Wayland","native_version":"1.0.5",
             "installed_session":"momo --session / labwc / momo --present / momo --panel",
             "momo_sha256":release_hashes[0].decode("ascii"),
             "panel_transport":"AF_UNIX 0660","webengine_loaded":False,
             "languages_selected":["ko","en","ja","zh-CN","ko"],"language_after_reboot":"ko",
-            "catalogue_rows":89,"control_center":True,"draft_without_submission":True,
+            "catalogue_rows":116,"control_center":True,"draft_without_submission":True,
             "sent_readonly_health_request":True,"local_health_response":True,
             "source_sha256":source_sha,"raw_sha256":raw_sha,
             "input":pointer["name"],"click_count":m.clicks,"esc_count":m.keys,

@@ -1,0 +1,71 @@
+{
+  "target": "aarch64-unknown-linux-gnu",
+  "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "profile": "release",
+  "suites": [
+    {
+      "suite": "device-deskpet-control-bin",
+      "sha256": "7851b9159dec49202b0e1e642796902e7c2fec806a578b0ea78ca3c1edda8a7c"
+    },
+    {
+      "suite": "device-deskpet-admin-bin",
+      "sha256": "4199b33097d5a37c283527f46386bb75ede2f4e02e1b428fdccbd02e93aa6e50"
+    },
+    {
+      "suite": "device-deskpet_device-lib",
+      "sha256": "296572424e9ebe2379777e8d7ce297358b540410a6b5d6ed9566c31ab631613b"
+    },
+    {
+      "suite": "planner-deskpet_planner-lib",
+      "sha256": "04520ea9c4298e5784f34f91fa67007b94a1ff9c564593a55f17f894bd129ab5"
+    },
+    {
+      "suite": "system-deskpet_system-lib",
+      "sha256": "dfe58c21472d07d83df7389284c8a35f8564c9637fe2d083ee1e90c54bb2ce5e"
+    },
+    {
+      "suite": "providers-deskpet_providers-lib",
+      "sha256": "c985fad4803f95aeadb11ab087bcae8929b9fef2b644fcd03fde4f30b89d751a"
+    },
+    {
+      "suite": "update-deskpet-update-bin",
+      "sha256": "19e9616e27f6f11094f4a9dc7be7d18f8a59f3707f92b0f2e81315397f41d97f"
+    },
+    {
+      "suite": "agent-public_mcp-test",
+      "sha256": "7376650a8bb1c55db3a46fd57e9259bf378526e1a7cbe76c3a0ac3430f8ad997"
+    },
+    {
+      "suite": "agent-deskpet_agent-lib",
+      "sha256": "46a79f17d401d12871a5439082238e0d1c461471cb9b488c611097d91c29f7c3"
+    },
+    {
+      "suite": "panel-deskpet_panel-lib",
+      "sha256": "60faa033a44cf3c43eef7e35caedb1c6055e310a9f96000747787f9f9f9a8cd4"
+    },
+    {
+      "suite": "runtime-momo-lib",
+      "sha256": "297ea75036bd89265130dbbf50d499c8616d7511ce78165e5dffc4bdd48732c8"
+    },
+    {
+      "suite": "runtime-os_agent-test",
+      "sha256": "9e238ece640f1d8ca177fa78e9150b71ce1ed0f094a9948226598406b6d61d38"
+    },
+    {
+      "suite": "runtime-display-test",
+      "sha256": "d090d7195820cfb5abc824ee8c0b3317dd5fbc8904c3a90c1c2befda2de4c5aa"
+    },
+    {
+      "suite": "runtime-momo-bin",
+      "sha256": "7358b1f648e3d4a91c35718ef94e0ecc369484b36844ef2757b7ddf5be1aa284"
+    },
+    {
+      "suite": "runtime-panel_bridge-test",
+      "sha256": "205ea2d65d55a1f3fe2dc4a74afb68b58b7aea2dbc323060d8c8f00dd9252d92"
+    },
+    {
+      "suite": "runtime-device_flow-test",
+      "sha256": "acf91dd803f571e7d28e00f4fb1d5ccfe55e514f4cc9ab9bcbc25754a4f65064"
+    }
+  ]
+}

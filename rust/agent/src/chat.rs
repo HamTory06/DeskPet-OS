@@ -159,6 +159,9 @@ pub(crate) fn complete(
     }
     let prompt = prompt.trim();
     validate_text(prompt, keys)?;
+    if let Some(message) = crate::system_tools::settings_block(prompt, lang) {
+        return Err(message.into());
+    }
     if validate_external(prompt)? && !host.approve(&audience.pii(), prompt, "share") {
         return Err(lang.declined());
     }

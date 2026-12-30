@@ -12,12 +12,24 @@ impl Model {
         if self.mic() {
             self.end_voice()
         }
-        if let Some(i) = self.page.index() {
+        self.park_window(self.page, minimise);
+        self.home(true);
+        if !self.parked_alerts.is_empty() {
+            self.reopen_alerts()
+        }
+    }
+
+    // Explicit agent targets never back out of, minimize or change Settings.
+    // Unlike manually ending a conversation, parking a named app does not
+    // terminate a voice session that is delivering the request.
+    pub(crate) fn park_window(&mut self, page: Page, minimise: bool) {
+        if let Some(i) = page.index() {
             self.minimised[i] = minimise;
             if !minimise {
                 self.expanded[i] = false;
-                match self.page {
+                match page {
                     Page::Chat => {
+                        self.chat_scroll_fixed = false;
                         self.chat.clear();
                         self.search = false;
                         self.scroll.remove("chat");
@@ -35,7 +47,14 @@ impl Model {
                 }
             }
         }
-        self.home(true)
+    }
+
+    fn close_preview(&mut self) {
+        if self.preview_from_settings {
+            self.show(Page::Settings)
+        } else {
+            self.home(true)
+        }
     }
 
     pub fn back(&mut self) {
@@ -67,7 +86,7 @@ impl Model {
                 self.show(Page::Wifi)
             }
             Page::Starting | Page::Welcome => {}
-            Page::Check | Page::Housing | Page::Preview => self.show(Page::Settings),
+            Page::Check | Page::Housing | Page::Preview => self.close_preview(),
             Page::Control => self.home(true),
             Page::Abilities => self.show(Page::Control),
             Page::Book if self.book.picker.take().is_some() => {}
@@ -228,6 +247,7 @@ impl Model {
             return;
         }
         self.partial.clear();
+        self.chat_scroll_fixed = false;
         if self.search {
             self.request("search", json!({"query":text}), Reply::Chat(text));
         } else {
@@ -534,7 +554,7 @@ impl Model {
         }
         if self.alert.is_some()
             && self.pending.is_none()
-            && !matches!(act, S("ack", _) | Do("back"))
+            && !matches!(act, S("ack" | "ask-alert", _) | Do("back"))
         {
             return;
         }
@@ -632,6 +652,13 @@ impl Model {
                 self.sleep_at = Some(self.now)
             }
             Do("voice") => self.voice(),
+            Do("start-permitted-voice") => {
+                if self.voice_ready() {
+                    self.voice()
+                } else {
+                    self.warning("설정에서 음성 대화 권한을 확인해 주세요.")
+                }
+            }
             Do("voice-stop") => self.end_voice(),
             Do("voice-share") | Do("voice-mic") => {
                 let key = if act == Do("voice-share") {
@@ -646,6 +673,7 @@ impl Model {
                 )
             }
             Do("stop") => {
+                self.stop_navigation();
                 self.partial.clear();
                 self.request("stop", json!({}), Reply::Silent)
             }
@@ -660,6 +688,7 @@ impl Model {
             }
             Do("book") => self.show(Page::Book),
             Do("chat") => {
+                self.chat_scroll_fixed = false;
                 self.show(Page::Chat);
                 self.scroll.entry("chat").or_insert(i32::MAX / 2);
             }
@@ -800,7 +829,7 @@ impl Model {
                 self.touches.clear();
                 self.show(Page::Check)
             }
-            Do("end-preview") => self.show(Page::Settings),
+            Do("end-preview") => self.close_preview(),
             Do("housing") if self.simulator => {
                 self.preview = 0;
                 self.show(Page::Housing)
@@ -856,6 +885,8 @@ impl Model {
                 }
             }
             Vote(id, allow) => self.vote(&id, allow),
+            S("ask-alert", id) => self.park_alerts(&id),
+            Do("return-alert") if !self.parked_alerts.is_empty() => self.reopen_alerts(),
             S("ack", id) if self.now.saturating_sub(self.alert_at) >= 350 => {
                 if let Some(item) = &self.alert {
                     if id == crate::model::coord_id(&item["id"]) {

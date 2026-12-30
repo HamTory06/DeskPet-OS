@@ -35,18 +35,8 @@ def touch(kind, modes):
     guard(kind)
     helper = runpy.run_path("/usr/local/lib/deskpet/ratios-qa.py")
     target, selected, choices = helper["selection"](kind, modes)
-    if kind == "aspect-agent":
-        # Every vote is preceded by a check for a matching local screen-change
-        # approval. This fixture cannot choose any other operation.
-        w, h = helper["dimensions"](selected)
-        factor = min(w / 800, h / 480)
-        # The system approval sheet stays centred. The physical touchscreen
-        # coordinate range is unchanged while the display raster changes.
-        restore = (round(400 + 250 * factor * 800 / w), round(240 + 150 * factor * 480 / h))
-        points = [(528, 331), (518, 390), (650, 390), restore]
-    else:
-        opener = (694, 170) if kind == "tap" else (681, 110)
-        points = [(528, 331), (605, 405), (78, 268), opener, helper["button"](choices.index(target), len(choices))]
+    opener = (694, 170) if kind == "tap" else (681, 110)
+    points = [(528, 331), (605, 405), (78, 268), opener, helper["button"](choices.index(target), len(choices))]
     api = c.CDLL("libevdev.so.2")
     ptr, num = c.c_void_p, c.c_int
 

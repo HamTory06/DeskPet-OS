@@ -8,6 +8,17 @@ pub(super) struct Navigation {
     completed: SyncSender<bool>,
 }
 
+// The panel acknowledges after presenting its frame. Two 7.4 MP software
+// outputs can take longer than the normal 9 s during ARM emulation. Scale
+// only the upper bound for this reply, never an approval or a copy grant.
+fn presentation_timeout(screen: &Value) -> Duration {
+    let pixels = screen["width"]
+        .as_u64()
+        .unwrap_or(0)
+        .saturating_mul(screen["height"].as_u64().unwrap_or(0));
+    Duration::from_secs(pixels.div_ceil(140_000).clamp(9, 60))
+}
+
 #[derive(Clone, Copy)]
 struct Language(usize);
 impl Language {
@@ -62,8 +73,6 @@ fn details_number(n: &Value, suffix: &str) -> String {
 impl Assistant {
     pub(super) fn features(&self, lang: &str) -> Value {
         let mut rows = deskpet_system::catalog(lang);
-        let fixed_model = self.endpoints.active().provider() == "openai";
-        let external = self.display_state()["kind"] == "hdmi";
         if let Some(rows) = rows.as_array_mut() {
             for entry in rows {
                 let id = entry["id"].as_str().unwrap_or("");
@@ -71,18 +80,15 @@ impl Assistant {
                     matches!(
                         id,
                         "os_control.photo"
-                            | "os_control.displayOutput"
+                            | "os_control.hide_photo"
                             | "os_control.apply_update"
                             | "os_control.rollback"
                             | "os_control.check_update"
                     )
                 } else {
-                    id == "os_control.open.housing"
+                    matches!(id, "os_control.open.housing" | "os_control.copy_source")
                 };
-                if excluded
-                    || (fixed_model && id == "os_control.model")
-                    || (external && matches!(id, "os_control.brightness" | "os_control.rotation"))
-                {
+                if excluded {
                     entry["available"] = json!(false)
                 }
             }
@@ -122,6 +128,7 @@ impl Assistant {
         extras["type"] = json!("navigate");
         extras["nav_id"] = json!(id);
         extras["destination"] = json!(where_to);
+        let timeout = presentation_timeout(&lock(&self.screen));
         self.hub.send(extras);
         let start = Instant::now();
         loop {
@@ -139,7 +146,7 @@ impl Assistant {
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    if self.cancelled() || start.elapsed() > Duration::from_secs(9) {
+                    if self.cancelled() || start.elapsed() >= timeout {
                         break;
                     }
                 }
@@ -290,6 +297,37 @@ impl Assistant {
                 false,
                 json!({"volume":cfg["volume"],"audio":cfg["audio"],"alerts":cfg["alerts"],"device":health["audio"]}),
             ),
+            "appearance" => {
+                let label = lang.text([
+                    "저장된 밝기",
+                    "Saved brightness",
+                    "設定した明るさ",
+                    "保存的亮度",
+                ]);
+                let motion = lang.text([
+                    "동작 줄이기",
+                    "Reduce motion",
+                    "視差効果を減らす",
+                    "减弱动态效果",
+                ]);
+                let transparency = lang.text([
+                    "투명도 줄이기",
+                    "Reduce transparency",
+                    "透明度を下げる",
+                    "降低透明度",
+                ]);
+                receipt(
+                    format!(
+                        "{label} {}% · {} · {motion} {} · {transparency} {}",
+                        cfg["brightness"],
+                        cfg["language"].as_str().unwrap_or("ko"),
+                        on("reduceMotion"),
+                        on("reduceTransparency")
+                    ),
+                    false,
+                    json!({"brightness":cfg["brightness"],"reduceMotion":cfg["reduceMotion"],"reduceTransparency":cfg["reduceTransparency"],"language":cfg["language"]}),
+                )
+            }
             "display" => {
                 let info = self.display_state();
                 let mode = match (info["width"].as_u64(), info["height"].as_u64()) {
@@ -409,9 +447,19 @@ impl Assistant {
                     .filter_map(|v| v["id"].as_i64())
                     .take(20)
                     .collect::<Vec<_>>();
+                let labels = ids
+                    .iter()
+                    .map(|id| format!("#{id}"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let suffix = if ids.is_empty() {
+                    String::new()
+                } else {
+                    format!(" · {labels}")
+                };
                 receipt(
                     format!(
-                        "{} · {count}",
+                        "{} · {count}{suffix}",
                         lang.text([
                             "미확인 알림",
                             "Pending alerts",
@@ -443,66 +491,194 @@ impl Assistant {
         };
         Ok(desc)
     }
-    fn verified_setting(&self, field: &str, v: &Value, lang: Language) -> Result<Value> {
-        let before = self.config();
-        let name = self.feature_name(&format!("os_control.{field}"));
-        let note = self.settings(json!({(field):v}), false)?;
-        let after = self.config();
-        if after[field] != *v || !lock(&self.prefs).readback(field, v) {
-            return Err(lang
+    // A tool can select a numbered result, never supply a URL. Only the
+    // panel receives the URL; it must still match the latest reference list.
+    fn selected_source(&self, value: &Value, lang: Language) -> Result<String> {
+        let index = value.as_u64().and_then(|v| v.checked_sub(1)).ok_or(BAD)? as usize;
+        let link = {
+            let room = lock(&self.room);
+            room.history
+                .iter()
+                .rev()
+                .filter(|row| row["role"] == "assistant")
+                .filter_map(|row| row["sources"].as_array())
+                .find(|rows| !rows.is_empty())
+                .and_then(|rows| rows.get(index))
+                .and_then(|row| row["url"].as_str())
+                .map(str::to_owned)
+        }
+        .ok_or_else(|| lang.unavailable())?;
+        let site = link
+            .strip_prefix("https://")
+            .or_else(|| link.strip_prefix("http://"))
+            .and_then(|tail| tail.split(['/', '?', '#']).next())
+            .ok_or(BAD)?;
+        if link.len() > 4096
+            || site.is_empty()
+            || site.contains(['@', '%', '\\'])
+            || link.chars().any(|c| {
+                c.is_control()
+                    || c.is_whitespace()
+                    || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+            })
+            || self.endpoints.contains_secret(&link)
+        {
+            return Err(BAD.into());
+        }
+        Ok(link)
+    }
+
+    fn show_work(
+        &self,
+        act: &str,
+        val: &Value,
+        label: &str,
+        lang: Language,
+        source: Option<String>,
+    ) -> Result<Value> {
+        let mut extra = if val.is_null() {
+            json!({})
+        } else {
+            json!({"value":val})
+        };
+        match act {
+            "view_entry" => {
+                let item = self.book()?.get(val.as_i64().ok_or(BAD)?)?;
+                extra["rev"] = json!(item["rev"].as_i64().ok_or(BAD)?);
+            }
+            "view_day" => {
+                let today = Utc::now()
+                    .with_timezone(&chrono::FixedOffset::east_opt(9 * 3600).unwrap())
+                    .date_naive();
+                let day = match val.as_str().ok_or(BAD)? {
+                    "today" => today,
+                    "tomorrow" => today.succ_opt().ok_or(BAD)?,
+                    "yesterday" => today.pred_opt().ok_or(BAD)?,
+                    text => chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d").map_err(|_| BAD)?,
+                };
+                extra["value"] = json!(day.to_string());
+            }
+            "show_source" | "copy_source" => {
+                let url = source.ok_or(BAD)?;
+                if self.selected_source(val, lang)? != url {
+                    return Err(lang.unavailable());
+                }
+                extra["url"] = json!(url);
+            }
+            _ => {}
+        }
+        self.navigate(act, extra, lang)?;
+        let detail = if act == "copy_source" {
+            lang.text([
+                "주소를 복사했어요.",
+                "Link copied.",
+                "リンクをコピーしました。",
+                "已复制链接。",
+            ])
+        } else {
+            lang.text([
+                "화면 표시 확인",
+                "Shown on device",
+                "表示を確認しました",
+                "已在设备上显示",
+            ])
+        };
+        Ok(receipt(
+            format!("{label} · {detail}"),
+            true,
+            json!({"destination":act}),
+        ))
+    }
+
+    fn acknowledge(&self, act: &str, val: &Value, l: Language) -> Result<Value> {
+        let rows = self.book()?.due()?;
+        if rows.is_empty() {
+            return Err(l
                 .text([
-                    "설정 저장을 확인하지 못했어요.",
-                    "Could not confirm the saved value.",
-                    "設定の保存を確認できません。",
-                    "无法确认设置已保存。",
+                    "확인할 알림이 없어요.",
+                    "No pending alerts.",
+                    "未確認の通知はありません。",
+                    "没有未读提醒。",
                 ])
                 .into());
         }
-        let display = match field {
-            "brightness" | "volume" => format!("{v}%"),
-            "rotation" => format!(
-                "{v}° · {}",
-                lang.text([
-                    "DSI 방향 설정 저장",
-                    "DSI rotation saved",
-                    "DSIの向きを保存",
-                    "已保存 DSI 方向"
+        if act == "ack_current" && rows.len() != 1 {
+            return Err(l
+                .text([
+                    "여러 알림이 있어요. 확인할 알림 번호를 알려 주세요.",
+                    "Which alert ID should I acknowledge?",
+                    "確認する通知番号を教えてください。",
+                    "请指定要确认的提醒编号。",
                 ])
-            ),
-            "displayMode" | "displayOutput" => {
-                let value = match v.as_str().unwrap_or_default() {
-                    "auto" => lang.text(["자동", "Automatic", "自動", "自动"]).to_owned(),
-                    "hdmi" => "HDMI / DP".to_owned(),
-                    "dsi" => "DSI".to_owned(),
-                    size => size.replace('x', " × "),
-                };
-                format!(
-                    "{value} · {}",
-                    lang.text([
-                        "설정을 저장했어요. 실제 화면 크기는 화면 상태에서 확인하세요.",
-                        "Preference saved. Check Display status for the current size.",
-                        "設定を保存しました。実際のサイズは画面の状態で確認してください。",
-                        "偏好已保存。请在屏幕状态中查看实际尺寸。"
-                    ])
-                )
-            }
-            _ if v.is_boolean() => lang.flag(v == true).to_owned(),
-            _ => v.as_str().unwrap_or("").to_owned(),
-        };
-        let mut message = format!("{name} · {display}");
-        if field == "brightness" && note["message"] != "설정을 저장했어요." {
-            message.push_str(lang.text([
-                " · 설정만 저장했어요. 화면 반영은 확인되지 않았어요.",
-                " · Saved. Hardware change not confirmed.",
-                " · 設定を保存しました。画面の変化は未確認です。",
-                " · 已保存，未能确认屏幕变化。",
-            ]));
+                .into());
         }
-        Ok(receipt(
-            message,
-            before[field] != *v,
-            json!({"setting":field,"value":v}),
-        ))
+        if act == "ack_all" && rows.len() > 20 {
+            return Err(l
+                .text([
+                    "한 번에 20개까지 확인할 수 있어요. 번호로 먼저 확인해 주세요.",
+                    "More than 20 pending. Choose an individual alert ID first.",
+                    "20件を超えています。先に番号を指定してください。",
+                    "未读提醒超过20条，请先指定一条。",
+                ])
+                .into());
+        }
+        let mut ids = Vec::new();
+        let mut titles = Vec::new();
+        for row in rows {
+            let id = row["id"].as_i64().ok_or(BAD)?;
+            if act == "ack" && Some(id) != val.as_i64() {
+                continue;
+            }
+            ids.push(id);
+            let name = row["title"]
+                .as_str()
+                .unwrap_or("")
+                .chars()
+                .take(48)
+                .collect::<String>();
+            titles.push(format!("#{id} · {name}"));
+        }
+        if ids.is_empty() {
+            return Err(l.unavailable());
+        }
+        self.user_choice(act, val, l, &titles.join("\n"))?;
+        if self.cancelled() {
+            return Err(STOPPED.into());
+        }
+        let planner = self.book()?;
+        let ok = if act == "ack" {
+            planner.ack(ids[0])?
+        } else {
+            planner.ack_exact(&ids)?
+        };
+        if !ok
+            || planner
+                .due()?
+                .iter()
+                .any(|row| row["id"].as_i64().is_some_and(|id| ids.contains(&id)))
+        {
+            return Err(l
+                .text([
+                    "알림 목록이 바뀌었어요. 다시 확인해 주세요.",
+                    "Alerts changed. Check again.",
+                    "通知が変わりました。もう一度確認してください。",
+                    "提醒已变更，请重新确认。",
+                ])
+                .into());
+        }
+        self.refresh();
+        let mut msg = l
+            .text([
+                "알림을 확인했어요.",
+                "Alert acknowledged.",
+                "通知を確認しました。",
+                "已确认提醒。",
+            ])
+            .to_owned();
+        if act == "ack_all" {
+            msg.push_str(&format!(" · {}", ids.len()))
+        }
+        Ok(receipt(msg, true, json!({"acknowledged":ids.len()})))
     }
 
     fn user_choice(&self, act: &str, v: &Value, l: Language, extra: &str) -> Result<()> {
@@ -521,14 +697,6 @@ impl Assistant {
         if !extra.is_empty() {
             detail.push('\n');
             detail.push_str(extra)
-        }
-        if matches!(act, "mic" | "camera" | "share") && v == true {
-            detail.push_str(l.text([
-                "\n권한을 켜도 녹음이나 촬영은 별도로 시작해야 해요.",
-                "\nYou still control when capture starts.",
-                "\n録音や撮影の開始は別の操作です。",
-                "\n授权后仍需单独开启录音或拍照。",
-            ]));
         }
         if matches!(act, "reboot" | "poweroff") {
             detail.push_str(if self.hardware.simulator {
@@ -549,14 +717,13 @@ impl Assistant {
         }
         let kind = match act {
             "photo" => "photo",
+            "copy_source" => "copy_source",
             "reboot" | "poweroff" => "power",
             "clear_chat" => "delete",
-            "restore" => "restore",
-            "share" | "camera" | "mic" => "permission",
             "apply_update" | "rollback" => "update",
             _ => "system",
         };
-        if self.approve(
+        if self.review_action(
             l.text([
                 "모모가 이 작업을 실행할까요?",
                 "Let Momo do this?",
@@ -565,6 +732,7 @@ impl Assistant {
             ]),
             &detail,
             kind,
+            (act == "copy_source").then_some(extra),
         ) && !self.cancelled()
         {
             Ok(())
@@ -575,7 +743,13 @@ impl Assistant {
     pub(super) fn dispatch_os(&self, op: &str, raw: &Value) -> Result<Value> {
         let language = self.language();
         let l = Language::new(&language);
-        let args = deskpet_system::validate(op, raw)?;
+        let args = deskpet_system::validate(op, raw).map_err(|reason| {
+            if reason == deskpet_system::MANUAL {
+                deskpet_system::settings_notice(&language)
+            } else {
+                BAD
+            }
+        })?;
         if self.cancelled() {
             return Err(STOPPED.into());
         }
@@ -593,62 +767,23 @@ impl Assistant {
         }
         let mut context = String::new();
         let mut expected = String::new();
-        let mut profile = None;
-        let mut restored = None;
-        if matches!(act, "rotation" | "brightness") && self.display_state()["kind"] == "hdmi" {
-            return Err(l
-                .text([
-                    "이 설정은 내장 DSI 화면 전용이에요. 외부 모니터에서 조절하세요.",
-                    "This setting is for the DSI panel. Use the monitor’s own controls.",
-                    "内蔵DSI画面用の設定です。外部モニター側で調整してください。",
-                    "此设置仅用于内置 DSI 屏幕。请使用显示器的控制面板。",
-                ])
-                .to_owned());
+        if matches!(act, "ack" | "ack_current" | "ack_all") {
+            return self.acknowledge(act, val, l);
         }
-        let mut aspect = None;
-        if matches!(act, "displayOutput" | "displayMode" | "displayAspect") {
-            let input = if act == "displayAspect" {
-                let info = self.display_state();
-                let target = super::display::aspect_mode(&info, text).ok_or_else(|| {
-                    l.text([
-                        "연결된 화면이 지원하는 비율을 선택해 주세요.",
-                        "Choose an aspect ratio supported by this display.",
-                        "接続した画面が対応する縦横比を選んでください。",
-                        "请选择屏幕支持的宽高比。",
-                    ])
-                    .to_owned()
-                })?;
-                let input = json!({"displayMode":target});
-                aspect = Some((info, target));
-                input
-            } else {
-                json!({(act):val})
-            };
-            self.display_request(input)
-                .map_err(|e| service_text(&language, &e).to_owned())?;
-            context =
-                if self.hardware.simulator {
-                    l.text([
-                        "시뮬레이터 창만 변경해요. PC의 화면 설정은 그대로예요.",
-                        "Only the simulator window will resize.",
-                        "シミュレーターのウィンドウだけを変更します。",
-                        "仅调整模拟器窗口大小。",
-                    ])
-                } else {
-                    l.text(["화면이 잠시 꺼질 수 있어요. 연결을 바꾸면 권장 해상도로 시작해요.",
-                    "The display may briefly turn off. New outputs start in their preferred mode.",
-                    "画面が一時的に消える場合があります。接続変更時は推奨解像度で開始します。",
-                    "屏幕可能短暂熄灭，切换输出后使用推荐分辨率。"])
-                }
-                .into();
-            if let Some((_, target)) = &aspect {
-                if target != "auto" {
-                    context = format!("{}\n{context}", target.replace('x', " × "));
-                }
+        let source = if matches!(act, "copy_source" | "show_source") {
+            if act == "copy_source" && !self.hardware.simulator {
+                return Err(l.unavailable());
             }
-        }
-        if act == "provider" {
-            lock(&self.prefs).merge(&json!({"provider":text}), false)?;
+            let url = self.selected_source(val, l)?;
+            if act == "copy_source" {
+                context = url.clone();
+            }
+            Some(url)
+        } else {
+            None
+        };
+        if act == "voice_start" {
+            self.permitted(true)?;
         }
         if act == "photo" {
             if self.hardware.simulator {
@@ -680,104 +815,13 @@ impl Assistant {
                 ])
                 .into()
         }
-        if act == "ack" {
-            let alert = self
-                .book()?
-                .due()?
-                .into_iter()
-                .find(|a| a["id"] == *val)
-                .ok_or_else(|| l.unavailable())?;
-            context = alert["title"].as_str().unwrap_or("").to_owned();
-        }
-        if act == "restore" {
-            restored = Some(self.restore_values(&Value::Null)?);
-        }
-        if act == "wifi_connect" {
-            context = l
-                .text([
-                    "암호는 기기의 Wi-Fi 설정에 직접 입력하세요.",
-                    "Enter the password in the Wi-Fi settings on this device.",
-                    "パスワードは端末のWi-Fi設定で入力してください。",
-                    "请在本机的Wi-Fi设置中输入密码。",
-                ])
-                .into();
-        }
-        if act == "model" {
-            let current = self.endpoints.active();
-            if current.provider() == "openai" {
-                return Err(l
-                    .text([
-                        "OpenAI Realtime은 지정된 모델을 사용해요. 다른 연결을 선택해 주세요.",
-                        "OpenAI Realtime uses a fixed model. Select another connection first.",
-                        "OpenAI Realtimeのモデルは固定です。別の接続先を選んでください。",
-                        "OpenAI Realtime 使用固定模型，请先选择其他连接。",
-                    ])
-                    .into());
-            }
-            if current.model() == text {
-                return Ok(receipt(
-                    format!("{} · {text}", current.name()),
-                    false,
-                    json!({}),
-                ));
-            }
-            if self.hardware.offline.load(Ordering::Relaxed) {
-                return Err(OFFLINE.into());
-            }
-            let next = current.with_model(text)?;
-            next.ensure(true)?;
-            context=format!("{} · {} → {}\n{}\n{}",current.name(),current.model(),text,current.url(),l.text([
-              "이 서버의 모델 목록에서 확인한 뒤, 전송과 마이크를 끄고 AI 문맥을 지워요.",
-              "Check this server’s model list, then turn off sharing and the mic and clear AI context.",
-              "サーバーのモデル一覧で確認し、送信とマイクをオフにして文脈を消去します。",
-              "先查询服务器的模型列表，再关闭发送和麦克风并清除 AI 上下文。"
-            ]));
-            profile = Some(next);
-        }
-        if act == "ai_provider" {
-            let p = self.endpoints.candidate(&json!({"provider":text}))?;
-            if p.ensure(true).is_err() {
-                self.navigate("ai", json!({"provider":text}), l)?;
-                return Ok(receipt(
-                    l.text([
-                        "연결 설정을 열었어요. 기기에서 모델과 인증을 확인하고 적용하세요.",
-                        "Connection settings opened. Check the model and credentials here.",
-                        "接続設定を開きました。モデルと認証を確認してください。",
-                        "已打开连接设置，请确认模型和凭据。",
-                    ]),
-                    false,
-                    json!({}),
-                ));
-            }
-            context = format!(
-                "{} · {}\n{}\n{}",
-                p.name(),
-                p.model(),
-                p.url(),
-                l.text([
-                    "전송 동의와 마이크를 끄고 이전 AI 문맥을 지워요.",
-                    "This clears AI context and turns off sharing and the mic.",
-                    "文脈を消去し、送信とマイクをオフにします。",
-                    "将清除AI上下文并关闭发送权限和麦克风。"
-                ])
-            );
-            profile = Some(p)
-        }
-        if matches!(act, "test_ai" | "models" | "share" | "discover") {
+        if matches!(act, "test_ai" | "models" | "discover") {
             context = if act == "discover" {
                 format!("MCP · {}", cfg["provider"].as_str().unwrap_or(""))
             } else {
                 let p = self.endpoints.active();
                 format!("{} · {}\n{}", p.name(), p.model(), p.url())
             };
-            if act == "share" && val == true {
-                context.push_str(l.text([
-                    "\n대화 내용과 문맥을 전송하며 서비스 요금이 발생할 수 있어요.",
-                    "\nMessages and context may be sent. Provider fees may apply.",
-                    "\n会話内容と文脈を送信します。料金がかかる場合があります。",
-                    "\n将发送消息和上下文，服务商可能收费。",
-                ]))
-            }
         }
         if matches!(act, "apply_update" | "rollback" | "check_update") {
             if self.hardware.simulator {
@@ -850,60 +894,31 @@ impl Assistant {
             return Err(STOPPED.into());
         }
         let title = self.feature_name(&format!("os_control.{act}"));
-        if let Some((offered, target)) = aspect {
-            // A hotplug, manual resize or changed EDID may have invalidated the
-            // exact mode that was displayed in the approval dialog.
-            if self.display_state() != offered {
-                return Err(l
-                    .text([
-                        "화면 연결이나 크기가 바뀌었어요. 다시 선택해 주세요.",
-                        "The display changed. Choose the aspect ratio again.",
-                        "画面が変わりました。縦横比を選び直してください。",
-                        "屏幕已更改，请重新选择宽高比。",
-                    ])
-                    .to_owned());
-            }
-            let mut saved = self.verified_setting("displayMode", &json!(target), l)?;
-            if text != "auto" {
-                saved["message"] = json!(format!(
-                    "{title} · {text}\n{}",
-                    saved["message"].as_str().unwrap_or_default()
-                ));
-            }
-            saved["data"]["requestedAspect"] = val.clone();
-            if lock(&self.room).voice {
-                self.hub.send(json!({"type":"voice","active":false}));
-            }
-            return Ok(saved);
-        }
         match act {
-            "volume" | "brightness" | "audio" | "alerts" | "rotation" | "mic" | "camera"
-            | "displayMode" | "displayOutput" | "share" | "reduceMotion" | "reduceTransparency"
-            | "language" | "provider" => {
-                let v = self.verified_setting(act, val, l)?;
-                if ((matches!(act, "share" | "mic") && val == false)
-                    || matches!(act, "displayMode" | "displayOutput"))
-                    && lock(&self.room).voice
-                {
-                    // End local capture immediately. The agent consumes the receipt,
-                    // does not forward it, and then closes the voice session.
-                    self.hub.send(json!({"type":"voice","active":false}));
-                }
-                Ok(v)
+            "new_entry" | "find_entries" | "view_day" | "view_entry" | "find_capability"
+            | "maximize" | "minimize" | "restore_window" | "close_window" | "scroll_up"
+            | "scroll_down" | "show_source" | "copy_source" | "greet" | "hide_photo" => {
+                self.show_work(act, val, &title, l, source)
             }
-            "open" | "mood" | "sleep" | "wake" | "wifi_connect" | "voice_start" => {
-                let dest = match act {
-                    "open" => text,
-                    "wifi_connect" => "wifi",
-                    _ => act,
-                };
+            "stop" => Ok(receipt(
+                l.text([
+                    "중단할 다른 작업이 없어요.",
+                    "No other operation is active.",
+                    "停止する処理はありません。",
+                    "没有其他正在进行的操作。",
+                ]),
+                false,
+                json!({"active":false}),
+            )),
+            "open" | "mood" | "sleep" | "wake" | "voice_start" => {
+                let dest = if act == "open" { text } else { act };
                 if dest == "housing" && !self.hardware.simulator {
                     return Err(l.unavailable());
                 }
-                let extra = match act {
-                    "mood" => json!({"mood":text}),
-                    "wifi_connect" => json!({"focus":"connect","ssid":text}),
-                    _ => json!({}),
+                let extra = if act == "mood" {
+                    json!({"mood":text})
+                } else {
+                    json!({})
                 };
                 self.navigate(dest, extra, l)?;
                 let label = if act == "open" {
@@ -917,12 +932,6 @@ impl Assistant {
                         "Confirm voice on the device.",
                         "画面で音声開始を確認してください。",
                         "请在设备上确认语音启动。",
-                    ]),
-                    "wifi" if act == "wifi_connect" => l.text([
-                        "Wi-Fi 입력 화면을 열었어요. 연결을 마쳐 주세요.",
-                        "Finish connecting on the device.",
-                        "端末で接続を完了してください。",
-                        "请在设备上完成连接。",
                     ]),
                     _ => l.text([
                         "화면 표시 확인",
@@ -986,47 +995,6 @@ impl Assistant {
                     json!({"local_preview":true}),
                 ))
             }
-            "model" | "ai_provider" => {
-                let mut p = profile.ok_or(BAD)?;
-                if act == "model" {
-                    p = self.endpoints.prepare(p)?;
-                    if !p.models()?.iter().any(|m| m == text) {
-                        return Err(service_text(
-                            &language,
-                            "모델 목록을 확인하고 사용 가능한 모델을 선택해 주세요.",
-                        )
-                        .into());
-                    }
-                    if self.cancelled() {
-                        return Err(STOPPED.into());
-                    }
-                }
-                let provider = p.provider().to_owned();
-                let model = p.model().to_owned();
-                let name = format!("{} · {}", p.name(), p.model());
-                lock(&self.prefs).change(&json!({"mic":false,"share":false}), false, false)?;
-                self.agent.clear();
-                self.hub.send(json!({"type":"voice","active":false}));
-                self.endpoints.store(p)?;
-                let stored = self.endpoints.active();
-                if stored.provider() != provider || stored.model() != model {
-                    return Err(l.unavailable());
-                }
-                self.refresh();
-                Ok(receipt(
-                    format!(
-                        "{} · {name}",
-                        l.text([
-                            "연결 변경 · 전송 꺼짐",
-                            "Connection changed, sharing off",
-                            "接続変更・送信オフ",
-                            "连接已更改，发送已关闭"
-                        ])
-                    ),
-                    true,
-                    json!({}),
-                ))
-            }
             "clear_chat" => {
                 lock(&self.room).history.clear();
                 if let Some(p) = &self.planner {
@@ -1045,64 +1013,11 @@ impl Assistant {
                     json!({}),
                 ))
             }
-            "backup" => {
-                let p = lock(&self.prefs);
-                let _ = p.backup()?;
-                p.load_backup(&Value::Null)?;
-                Ok(receipt(
-                    l.text([
-                        "화면과 소리 설정을 백업하고 다시 확인했어요.",
-                        "Settings were backed up and rechecked.",
-                        "設定をバックアップして再確認しました。",
-                        "已备份并复核设置。",
-                    ]),
-                    true,
-                    json!({}),
-                ))
-            }
-            "restore" => {
-                let data = restored.ok_or(BAD)?;
-                self.hub.send(json!({"type":"voice","active":false}));
-                self.settings(data.clone(), false)?;
-                let cfg = self.config();
-                if !data
-                    .as_object()
-                    .is_some_and(|m| m.iter().all(|(k, v)| cfg[k] == *v))
-                {
-                    return Err(l.unavailable());
-                }
-                Ok(receipt(
-                    l.text([
-                        "설정을 복원하고 마이크·카메라·AI 전송을 껐어요.",
-                        "Restored settings. Mic, camera and sharing are off.",
-                        "設定を復元し、マイク・カメラ・AI送信をオフにしました。",
-                        "已恢复设置并关闭麦克风、摄像头和AI发送。",
-                    ]),
-                    true,
-                    json!({}),
-                ))
-            }
-            "ack" => {
-                let id = val.as_i64().ok_or(BAD)?;
-                if !self.book()?.ack(id)? || self.book()?.due()?.iter().any(|v| v["id"] == *val) {
-                    return Err(l.unavailable());
-                }
-                self.refresh();
-                Ok(receipt(
-                    l.text([
-                        "알림을 확인했어요.",
-                        "Alert acknowledged.",
-                        "通知を確認しました。",
-                        "已确认提醒。",
-                    ]),
-                    true,
-                    json!({}),
-                ))
-            }
             "discover" | "test_ai" | "models" => {
                 if self.hardware.offline.load(Ordering::Relaxed) {
                     return Err(OFFLINE.into());
                 }
+                let mut model_names = Vec::new();
                 let count = if act == "discover" {
                     self.agent
                         .discover(&cfg, &keys)?
@@ -1113,12 +1028,8 @@ impl Assistant {
                     if p.provider() == "openai" {
                         let k = p.openai_key().ok_or(MUTED)?;
                         self.agent.check_api(k)?;
-                        if act == "models" && !self.cancelled() {
-                            self.navigate(
-                                "models",
-                                json!({"focus":"models","provider":"openai"}),
-                                l,
-                            )?;
+                        if act == "models" && deskpet_system::public_model_id(p.model()) {
+                            model_names.push(p.model().to_string());
                         }
                         1
                     } else {
@@ -1137,19 +1048,30 @@ impl Assistant {
                             .into());
                         }
                         if act == "models" {
-                            // Only the local display receives model names. No second
-                            // request, automatic switch or model-generated URLs.
-                            self.navigate(
-                                "models",
-                                json!({"focus":"models","provider":p.provider(),"models":choices}),
-                                l,
-                            )?;
+                            model_names.extend(
+                                choices
+                                    .iter()
+                                    .filter(|id| {
+                                        deskpet_system::public_model_id(id)
+                                            && !self.endpoints.contains_secret(id)
+                                    })
+                                    .take(12)
+                                    .cloned(),
+                            );
                         }
                         choices.len()
                     }
                 };
+                if self.cancelled() {
+                    return Err(STOPPED.into());
+                }
+                let model_summary = if model_names.is_empty() {
+                    String::new()
+                } else {
+                    format!("\n{}", model_names.join(", "))
+                };
                 Ok(receipt(
-                    format!("{title} · {count}"),
+                    format!("{title} · {count}{model_summary}"),
                     false,
                     json!({"count":count}),
                 ))
@@ -1203,5 +1125,23 @@ impl Assistant {
             self.emit(json!({"type":"done","text":done.join("\n"),"sources":[]}))
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_deadline_uses_pixel_count_in_both_orientations_and_is_bounded() {
+        let seconds =
+            |w: u64, h: u64| presentation_timeout(&json!({"width":w, "height":h})).as_secs();
+        assert_eq!(presentation_timeout(&Value::Null).as_secs(), 9);
+        assert_eq!(seconds(800, 480), 9);
+        assert_eq!(seconds(480, 800), 9);
+        assert_eq!(seconds(5120, 1440), 53);
+        assert_eq!(seconds(1440, 5120), 53);
+        assert_eq!(seconds(5120, 1728), 60);
+        assert_eq!(seconds(u64::MAX, u64::MAX), 60);
     }
 }

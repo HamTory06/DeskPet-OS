@@ -139,6 +139,13 @@ fn correlated_all_open_destinations_change_the_display() {
         let Some(destination) = id.strip_prefix("os_control.open.") else {
             continue;
         };
+        if row["permission"] == "local_only" {
+            assert!(!deskpet_system::agent_screen(destination));
+            continue;
+        }
+        if destination == "notifications" {
+            continue;
+        } // Tested with an actual alarm.
         let text = row["example"].as_str().unwrap();
         let planned = deskpet_system::parse(text, "ko").unwrap();
         assert_eq!(
@@ -157,16 +164,16 @@ fn correlated_all_open_destinations_change_the_display() {
         screen.completed(&f, destination, true);
         let page = screen.panel.page();
         let target = match destination {
-            "settings" => "ai",
-            "models" | "language" => "dialog",
-            "oauth" => "ai",
+            "search_chat" => "chat",
+            "book_search" => "keyboard",
+            "today" | "events" | "done" | "timers" | "briefings" => "planner",
             other => other,
         };
         assert_eq!(page, target, "Unexpected page for {id}");
         println!("PASS {id} -> {page} acknowledged");
         count += 1;
     }
-    assert!(count >= 20);
+    assert_eq!(count, 21);
     println!("PASS {count} local screen commands through real Bridge");
 }
 
@@ -180,8 +187,8 @@ fn editing_state_rejects_real_navigation_without_destroying_input() {
     screen.click(706, 40);
     screen.click(457, 102);
     assert_eq!(screen.panel.page(), "keyboard");
-    f.action(json!({"action":"chat","text":"설정 열어줘"}));
-    screen.completed(&f, "settings", false);
+    f.action(json!({"action":"chat","text":"할 일 목록 열어줘"}));
+    screen.completed(&f, "tasks", false);
     assert_eq!(screen.panel.page(), "keyboard");
     assert_eq!(f.app.state()["items"].as_array().unwrap().len(), 0);
 }
@@ -202,79 +209,52 @@ fn control_center_command_is_a_draft_until_the_user_selects_send() {
     assert!(f.app.state()["pending"].is_null());
     assert!(screen.actions.is_empty());
     screen.click(700, 427);
-    screen.completed(&f, "settings", true);
-    assert_eq!(screen.panel.page(), "ai");
+    screen.completed(&f, "notes", true);
+    assert_eq!(screen.panel.page(), "notes");
     assert_eq!(screen.actions, ["chat"]);
 }
 
 #[test]
-fn real_wifi_voice_and_sleep_wait_for_approval_and_never_submit_inputs() {
-    for (prompt, destination, page) in [
-        ("와이파이 “Demo-Test”에 연결해줘", "wifi", "form"),
-        ("음성 대화를 시작해줘", "voice_start", "dialog"),
-        ("잠들어줘", "sleep", "sleep"),
+fn restricted_screens_and_missing_voice_permission_do_not_prompt_for_access() {
+    let f = Fixture::new();
+    f.setup();
+    f.action(json!({"action":"simulate_network","offline":true}));
+    let mut screen = Screen::attach(&f);
+    let before = f.app.config();
+    for q in [
+        "와이파이 “Demo-Test”에 연결해줘",
+        "설정 열어줘",
+        "로그인 화면 열어줘",
+        "카메라 켜줘",
+        "음성 대화를 시작해줘",
+        "AI 제공자를 오픈봇으로 바꿔줘",
+        "AI 제공자를 클로드로 바꿔줘",
+        "AI 제공자를 Gemini로 바꿔줘",
+        "AI 제공자를 LM Studio로 바꿔줘",
+        "AI 제공자를 Ollama로 바꿔줘",
     ] {
-        let f = Fixture::new();
-        f.setup();
-        f.action(json!({"action":"simulate_network","offline":true}));
-        let mut screen = Screen::attach(&f);
-        assert_eq!(deskpet_system::parse(prompt, "ko").unwrap().len(), 1);
-        f.action(json!({"action":"chat","text":prompt}));
-        screen.approve(&f);
-        screen.completed(&f, destination, true);
-        assert_eq!(screen.panel.page(), page);
-        assert_eq!(
-            screen.actions,
-            ["confirm"],
-            "Only the test's approval can be submitted"
-        );
-        if destination == "wifi" {
-            assert_eq!(screen.incoming[0]["ssid"], "Demo-Test");
-            assert_eq!(screen.incoming[0]["focus"], "connect");
-            assert_eq!(f.app.state()["simulatedOffline"], true);
-        }
-        println!("PASS {destination} -> {page}, no credentials, recording or network action");
+        let result = f.chat(q);
+        screen.pump();
+        assert!(result["pending"].is_null(), "{q}");
+        assert_eq!(result["config"], before);
+        assert!(screen.incoming.is_empty() && screen.acknowledgements.is_empty());
+        assert!(screen.actions.is_empty());
     }
 }
-
 #[test]
-fn provider_forms_and_expression_shortcuts_only_change_the_view() {
+fn sleep_waits_for_approval_without_submitting_other_inputs() {
+    let f = Fixture::new();
+    f.setup();
+    let mut screen = Screen::attach(&f);
+    f.action(json!({"action":"chat","text":"잠들어줘"}));
+    screen.approve(&f);
+    screen.completed(&f, "sleep", true);
+    assert_eq!(screen.panel.page(), "sleep");
+    assert_eq!(screen.actions, ["confirm"]);
+}
+#[test]
+fn expression_and_wake_shortcuts_only_change_the_view() {
     for (prompt, destination, field, value, page) in [
-        (
-            "AI 제공자를 오픈봇으로 바꿔줘",
-            "ai",
-            "provider",
-            "openbot",
-            "ai",
-        ),
-        (
-            "AI 제공자를 클로드로 바꿔줘",
-            "ai",
-            "provider",
-            "claude",
-            "ai",
-        ),
-        (
-            "AI 제공자를 Gemini로 바꿔줘",
-            "ai",
-            "provider",
-            "gemini",
-            "ai",
-        ),
-        (
-            "AI 제공자를 LM Studio로 바꿔줘",
-            "ai",
-            "provider",
-            "lmstudio",
-            "ai",
-        ),
-        (
-            "AI 제공자를 Ollama로 바꿔줘",
-            "ai",
-            "provider",
-            "ollama",
-            "ai",
-        ),
         ("행복한 표정 지어줘", "mood", "mood", "happy", "mood"),
         ("잠자기 해제해줘", "wake", "", "", "dock"),
     ] {
@@ -318,8 +298,8 @@ fn secret_field_and_draft_keep_their_focus_on_real_navigation_requests() {
             "chat"
         };
         assert_eq!(screen.panel.page(), editing);
-        f.action(json!({"action":"chat","text":"설정 열어줘"}));
-        screen.completed(&f, "settings", false);
+        f.action(json!({"action":"chat","text":"할 일 목록 열어줘"}));
+        screen.completed(&f, "tasks", false);
         assert_eq!(screen.panel.page(), editing);
         assert!(screen.actions.is_empty());
         assert_eq!(f.app.state()["config"]["brightness"], 80);
@@ -333,7 +313,7 @@ fn stale_or_mismatched_receipts_cannot_finish_a_pending_navigation() {
     f.action(json!({"action":"simulate_network","offline":true}));
     let mut screen = Screen::attach(&f);
     screen.hold_receipts = true;
-    f.action(json!({"action":"chat","text":"설정 열어줘"}));
+    f.action(json!({"action":"chat","text":"할 일 목록 열어줘"}));
     screen.until(|s| !s.acknowledgements.is_empty());
     let receipt = screen.acknowledgements[0].clone();
     let target = Target::Local(f.app.clone());
@@ -344,12 +324,12 @@ fn stale_or_mismatched_receipts_cannot_finish_a_pending_navigation() {
         assert_eq!(f.app.state()["busy"], true);
     }
     screen.bridge.commands.send(receipt.clone()).unwrap();
-    screen.completed(&f, "settings", true);
+    screen.completed(&f, "tasks", true);
     assert!(target.call("navigated", Some(receipt)).is_err());
 }
 
 #[test]
-fn one_approved_loopback_model_lookup_opens_picker_without_applying_or_refetching() {
+fn approved_model_lookup_never_opens_settings_or_changes_the_model() {
     use std::{
         io::{BufRead, BufReader, ErrorKind, Write},
         net::TcpListener,
@@ -397,17 +377,84 @@ fn one_approved_loopback_model_lookup_opens_picker_without_applying_or_refetchin
         json!({"data":[{"id":"fixture-momo"},{"id":"compact:2b"},{"id":"compact:2b"}]}).to_string();
     write!(peer,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
     drop(peer);
-    screen.completed(&f, "models", true);
-    assert_eq!(screen.panel.page(), "dialog");
-    assert_eq!(screen.incoming[0]["provider"], "lmstudio");
-    assert_eq!(
-        screen.incoming[0]["models"],
-        json!(["fixture-momo", "compact:2b"])
-    );
-    assert!(!last(&f.app.state()).contains("compact:2b"));
-    screen.click(530, 246);
-    assert_eq!(screen.panel.page(), "ai");
+    screen.until(|_| f.app.state()["busy"] == false);
+    assert!(screen.incoming.is_empty() && screen.acknowledgements.is_empty());
+    assert_ne!(screen.panel.page(), "ai");
+    assert_ne!(screen.panel.page(), "dialog");
+    assert!(last(&f.app.state()).contains("compact:2b"));
     assert_eq!(screen.actions, ["confirm"]);
     assert_eq!(f.app.state()["config"]["ai"]["model"], "fixture-momo");
     assert_eq!(server.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
+}
+
+#[test]
+fn actual_local_commands_acknowledge_painted_views_and_never_write_the_notebook() {
+    for (text, dest, value) in [
+        ("메모 작성 창 열어줘", "new_entry", json!("note")),
+        ("수첩 1번 편집 창 열어줘", "view_entry", json!(1)),
+        ("수첩에서 우유 찾아줘", "find_entries", json!("우유")),
+        (
+            "달력에서 2027-03-01 열어줘",
+            "view_day",
+            json!("2027-03-01"),
+        ),
+        (
+            "모모 기능에서 타이머 찾아줘",
+            "find_capability",
+            json!("타이머"),
+        ),
+        ("수첩 창 크게 해줘", "maximize", json!("planner")),
+        ("대화 창 복원해줘", "restore_window", json!("chat")),
+        ("모모야 인사해줘", "greet", Value::Null),
+    ] {
+        let f = Fixture::new();
+        f.setup();
+        f.action(json!({"action":"simulate_network","offline":true}));
+        f.action(json!({"action":"planner","name":"desk_add","arguments":{"kind":"note","title":"우유 사기"}}));
+        let before = f.app.state();
+        let mut screen = Screen::attach(&f);
+        f.action(json!({"action":"chat","text":text}));
+        screen.completed(&f, dest, true);
+        let request = &screen.incoming[0];
+        assert_eq!(request["value"], value, "{text}");
+        if dest == "view_entry" {
+            assert_eq!(request["rev"], 1);
+        }
+        if matches!(dest, "view_entry" | "new_entry") {
+            assert_eq!(screen.panel.page(), "editor");
+        }
+        assert_eq!(before["config"], f.app.config());
+        assert_eq!(before["items"], f.app.state()["items"]);
+    }
+}
+
+#[test]
+fn sources_are_bound_to_the_actual_latest_result_and_copy_is_confirmed() {
+    use deskpet_agent::Host;
+    let f = Fixture::new();
+    f.setup();
+    let mut screen = Screen::attach(&f);
+    let url = "https://example.org/current";
+    let source = json!({"url":url,"title":"Fixture source","text":"Example only"});
+    f.app
+        .emit(json!({"type":"done","text":"source result","sources":[source]}));
+    f.action(json!({"action":"chat","text":"검색 출처 1번 열어줘"}));
+    screen.completed(&f, "show_source", true);
+    assert_eq!(screen.incoming[0]["url"], url);
+    assert_eq!(screen.panel.page(), "dialog");
+    screen.panel.back();
+    screen.pump();
+    assert!(f
+        .app
+        .system("os_control", &json!({"action":"copy_source","value":2}))
+        .is_err());
+    f.action(json!({"action":"chat","text":"검색 출처 1번 주소 복사해줘"}));
+    let proposal = f.wait(|s| s["pending"].is_object());
+    let pending = &proposal["pending"];
+    assert_eq!(pending["kind"], "copy_source");
+    assert_eq!(pending["url"], url);
+    assert!(pending["detail"].as_str().unwrap().ends_with(url));
+    f.choose(pending["id"].as_str().unwrap(), false);
+    screen.until(|_| f.app.state()["busy"] == false);
+    assert_eq!(screen.incoming.len(), 1);
 }

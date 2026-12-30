@@ -1,0 +1,44 @@
+{
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "externalInterfaces": 0,
+  "physicalDevice": false,
+  "mandatoryFirstList": true,
+  "successfulFirstLists": 1,
+  "connectedAndRestored": 3,
+  "runs": [
+    {
+      "report": "radio.json",
+      "sha256": "a2a9b82ba6d63cffce2b3977447d5a703d9c29961eaf7e943d2acaed22ec150f",
+      "passed": false,
+      "firstListReady": false,
+      "firstVisibleRequest": 2,
+      "serviceAccountRowsOnMiss": [
+        0
+      ],
+      "sameProfileAfterReconnect": true,
+      "sameProfileAfterRestart": true
+    },
+    {
+      "report": "radio-run-2.json",
+      "sha256": "cf3c6c83a390c9abac954915f342251a8a2cefb63e1520fff3cf4d9db6bf826e",
+      "passed": false,
+      "firstListReady": false,
+      "firstVisibleRequest": 2,
+      "serviceAccountRowsOnMiss": [
+        0
+      ],
+      "sameProfileAfterReconnect": true,
+      "sameProfileAfterRestart": true
+    },
+    {
+      "report": "radio-run-3.json",
+      "sha256": "6dbd4774865e09033177484cc3e460fa67f384fa05a97ef2cb7f8d305fff38a0",
+      "passed": true,
+      "firstListReady": true,
+      "firstVisibleRequest": 1,
+      "serviceAccountRowsOnMiss": [],
+      "sameProfileAfterReconnect": true,
+      "sameProfileAfterRestart": true
+    }
+  ]
+}

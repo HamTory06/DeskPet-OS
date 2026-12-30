@@ -289,9 +289,9 @@ pub fn tools_for(locale: &str) -> Value {
     }
     let say = |en: &'static str, ja: &'static str, zh: &'static str| language.say("", en, ja, zh);
     let docs=[
-        say("Find notebook entries before changing them. Ask which one if there are multiple matches. Avoid unnecessary personal data.",
-            "変更前に手帳で対象を確認します。複数の場合はどれか質問し、不要な個人情報を取得しません。",
-            "修改前先查询记事本。若有多条匹配，请询问用户，避免读取无关隐私。"),
+        say("Find entries before changing them. For a specific ID, send id alone. Ask which one if there are multiple matches. Avoid unnecessary personal data.",
+            "変更前に手帳で対象を確認します。番号を指定する際はidのみ送ります。複数の場合はどれか質問し、不要な個人情報を取得しません。",
+            "修改前先查询记事本。按编号查找时只传id。若有多条匹配，请询问用户，避免读取无关隐私。"),
         say("Add one requested item. Events require a date. Alarms and briefings need a time. Notes and memories have no date. Use timer for countdowns.",
             "明示された項目を1件登録します。予定には日付、アラームとブリーフィングには時刻が必要です。メモと記憶は日付なしで、カウントダウンはtimerを使用します。",
             "只添加用户明确指定的一项。日程需日期，闹钟和简报需时间，笔记和记忆不含日期，倒计时使用timer。"),

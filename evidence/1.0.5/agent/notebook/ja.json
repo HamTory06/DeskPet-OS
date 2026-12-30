@@ -1,0 +1,126 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 147.5,
+  "checks": [
+    {
+      "language": "ja",
+      "turns": [
+        {
+          "action": "add-event",
+          "items": 1,
+          "vote": null,
+          "replySha256": "df7fbde47e9cb60b6931196ad59a14b38b0b5fed1672ce13e2379699ef47f82a"
+        },
+        {
+          "action": "set-lead",
+          "items": 1,
+          "vote": null,
+          "replySha256": "9f6f7e0e263091b6f08c2f8ec02ef9644624d2552a1d3656962eca81a6aec7fa"
+        },
+        {
+          "action": "move",
+          "items": 1,
+          "vote": null,
+          "replySha256": "bfb33e40c16ca13cdd88bbce5844c131ef1fd7564ad2a232f55ebab12d9acbc0"
+        },
+        {
+          "action": "add-task",
+          "items": 2,
+          "vote": null,
+          "replySha256": "2def14c1bcb8064a3d53665216a5d3dbdc644b23bb5890d1c9fd57f75ef9bacf"
+        },
+        {
+          "action": "rename",
+          "items": 2,
+          "vote": null,
+          "replySha256": "7c9fb7002f7aa36dc2b8466e2d7235fc2cdfbfd85df3b58a0762871290c038d1"
+        },
+        {
+          "action": "finish",
+          "items": 2,
+          "vote": null,
+          "replySha256": "d352fc7a6d519ca75363e07a2c46b55963a2fdd9b5ac568a63f56a638f7608c2"
+        },
+        {
+          "action": "reopen",
+          "items": 2,
+          "vote": null,
+          "replySha256": "226cf7fb957ef5f137ce3122cda7d911c43996b83f33721f88d264857f2485d7"
+        },
+        {
+          "action": "decline-delete",
+          "items": 2,
+          "vote": false,
+          "replySha256": "5fde05bba8c7a83fc8ac2ea39703c15ec50bef78a79c47a0dea9c21cf1ca45f2"
+        },
+        {
+          "action": "approve-delete",
+          "items": 1,
+          "vote": true,
+          "replySha256": "fa0e46919bcaac049c43c1eaa933b910122c7fec25fc0fc064ac16c10b1f6d1d"
+        },
+        {
+          "action": "add-note",
+          "items": 2,
+          "vote": null,
+          "replySha256": "b77d3d2b541e0e80e7c17a6e2a94c1e877053436c1df4f386d1e0cb9f782450d"
+        },
+        {
+          "action": "add-memory",
+          "items": 3,
+          "vote": null,
+          "replySha256": "c46bc2ac4435d7bc8dea069e7de27cbc31333b77f21aa12e042988790c34b445"
+        },
+        {
+          "action": "add-alarm",
+          "items": 4,
+          "vote": null,
+          "replySha256": "3bce490627e902f623af7db3d23bfd9566f6dbbd047f3987dedaaa745207d594"
+        },
+        {
+          "action": "add-briefing",
+          "items": 5,
+          "vote": null,
+          "replySha256": "a33762b981eb8d94bf3b357291c4e8aa2273234961dc07eb044323f8ce25db37"
+        },
+        {
+          "action": "add-timer",
+          "items": 6,
+          "vote": null,
+          "replySha256": "aa0ab37017235c4250e1c709e662cd505bff1f67a0d8f53d0a27e3ea82023708"
+        },
+        {
+          "action": "read-note-id",
+          "items": 6,
+          "vote": null,
+          "replySha256": "dc093d8c0668b3d83e8c7130490883fa43a028c192f2d70bc7a35ecda83b7846"
+        }
+      ],
+      "alternate": {
+        "action": "informal-notebook-number",
+        "items": 6,
+        "vote": null,
+        "replySha256": "dc093d8c0668b3d83e8c7130490883fa43a028c192f2d70bc7a35ecda83b7846",
+        "matched": true,
+        "allItemsUnchanged": true
+      },
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "finalKinds": [
+        "alarm",
+        "briefing",
+        "event",
+        "memory",
+        "note",
+        "timer"
+      ],
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "dc1d78d8ce7b5ad06ee988603838220d620824ce0eb6113909372bf5d8175686",
+  "fixtureSha256": "05e782748f0f9248c84ce12f461337794211ca581871ad7fe17f5bad1a25bf77"
+}

@@ -122,12 +122,12 @@ def capture(size, rotation, stage="screen"):
         return
     state = request("state")
     if PATH_TAP == "aspect-agent" and state.get("history"):
-        # At most the first known test prompt and its local, non-secret
-        # display-only consent sheet. Never retain conversation text or IDs.
-        if stage != "ratio approval":
+        # The only capture after a chat is the non-sensitive, synthetic
+        # owner-only refusal; all later history stays in the guest.
+        if stage!="owner only":
             return
-        need(state["history"] == [{"role": "user", "text": RATIO_COMMAND, "sources": []}], "approval fixture")
-        approval(state)
+        manual_only(state, RATIO_COMMAND, "auto")
+        need(len(state["history"])==2, "unexpected history")
     else:
         need(not state.get("history") and not state.get("pending"), "clean history")
     need((not state["setup"] or PATH_TAP) and not any(state.get(k) for k in ("items", "alerts", "voice")),
@@ -323,6 +323,9 @@ def check_session(words, instance, head):
         panel = confirm("return auto", desired, 0, panel, fallback=fallback)
         if not fallback and desired in ("5120x1440", "1440x5120"):
             panel = check_superwide_assistant(panel, desired, modes)
+            hold = next((w.split("=", 1)[1] for w in words if w.startswith("deskpet.hold_minutes=")), "0")
+            if int(hold):
+                hold_display(panel, desired, RATIOS["aspect"](desired), int(hold))
     else:
         panel = confirm("rotation", desired, 270, panel)
         save({"rotation": 90}, panel)
@@ -333,8 +336,60 @@ def check_session(words, instance, head):
     emit("passed", scope="runtime", stable_roles=roles)
 
 
+def hold_display(panel, mode, ratio, minutes):
+    """Keep the same installed kiosk and output while requesting actual daily views."""
+    need(1 <= minutes <= 30, "time outside test range")
+    prefs = Path("/var/lib/deskpet/settings.json")
+    initial = prefs.read_bytes()
+    baseline = request("state")
+    config = baseline["config"]
+    mode_revision = baseline["displayRevision"]
+    need(config["displayMode"] == mode and not WITH_OPENBOT, "expected offline session")
+    views = ("today", "tasks", "capabilities", "notes", "chat", "timers")
+    examples = {row["id"]: row["example"] for row in baseline["capabilities"]}
+    width, height = RATIOS["dimensions"](mode)
+    # A session change starts a fresh Wayland panel. Give its initial paint
+    # time to complete in software emulation before the first navigation.
+    unchanged("before repeated view requests", panel, 16)
+    started = time.monotonic()
+    emit("hold_begin", minutes=minutes, mode=mode)
+    hashes = set()
+    for i in range(minutes + 1):
+        time.sleep(max(0, started + i * 60 - time.monotonic()))
+        name = views[i % len(views)]
+        utterance = examples["os_control.open." + name]
+        sent_at = time.monotonic()
+        sent = request("action", {"action": "chat", "text": utterance})
+        need(sent.get("ok") is True, "daily view request")
+        result = wait_state(lambda s: s.get("pending") or finished(s), "daily view", 70)
+        latency = time.monotonic() - sent_at
+        expected = result["history"][-2]["text"] == utterance
+        answer = result["history"][-1]["text"]
+        confirmed = not result.get("pending") and expected and "화면 표시 확인" in answer
+        reason = ("ok" if confirmed else "pending" if result.get("pending") else "different command"
+                  if not expected else "no panel response" if "화면이 열렸는지" in answer else
+                  "panel busy" if "입력이나 확인을" in answer else "other")
+        emit("view_response", view=name, seconds=round(latency, 3), result=reason, confirmed=confirmed)
+        need(confirmed, "missing view receipt: " + reason)
+        check_chat_status(mode, ratio)
+        verify_blocked(RATIO_COMMAND, mode)
+        current = request("state")
+        need(current["config"] == config and prefs.read_bytes() == initial
+             and current["displayRevision"] == mode_revision, "changed output preferences")
+        need(process("panel") == panel and geometry(inventory()) == mode, "window switched")
+        frame = pixels()
+        need((frame["width"], frame["height"]) == (width, height) and frame["distinct"] >= 4,
+             "unexpected rendered frame")
+        hashes.add(frame["sha256"])
+        emit("hold_observation", elapsed=round(time.monotonic()-started, 3), mode=mode, view=name,
+             frameSha256=frame["sha256"], distinct=frame["distinct"], settingsUnchanged=True)
+    need(len(hashes) >= min(4, minutes + 1), "no visual change")
+    emit("hold_end", seconds=round(time.monotonic()-started, 3), samples=minutes+1,
+         frames=len(hashes), mode=mode, samePanel=True, settingsUnchanged=True)
+
+
 def check_superwide_assistant(panel, native, modes):
-    """Exercise a real local aspect request after switching to another virtual KMS mode."""
+    """A chat request cannot set a mode. Manual selection can, with actual status readback."""
     ratio = RATIOS["aspect"](native)
     need(ratio in ("32:9", "9:32"), "wrong superwide fixture")
     other = next((m for m in ("1920x1080", "1024x768", "800x480") if m in modes), None)
@@ -348,32 +403,29 @@ def check_superwide_assistant(panel, native, modes):
     expected = RATIOS["nearest"](candidates, ratio, other)
     need(expected in modes and expected != other, "unknown display target")
     prompt = "화면 비율을 " + ratio + "로 바꿔줘"
-    previous = None
-    for allow in (False, True):
-        need(request("action", {"action": "chat", "text": prompt}).get("ok") is True, "aspect command")
-        before = wait_state(lambda s: s.get("pending") or not s["busy"], "aspect approval")
-        review = before.get("pending")
-        need(review and review["kind"] == "system" and review["id"] != previous, "missing new confirmation")
-        previous = review["id"]
-        detail = re.sub(r"\s+", "", review["detail"]).replace("×", "x")
-        need("비율" in detail and ratio in detail and expected in detail, "confirmation did not show the target")
-        need(geometry(inventory()) == other and preferences()["displayMode"] == other,
-             "changed before acceptance")
-        need(request("action", {"action": "confirm", "id": previous, "allow": allow}).get("ok") is True,
-             "confirmation response")
-        result = wait_state(finished, "command result")
-        if not allow:
-            unchanged("denied superwide", prior_panel, 3)
-            need(result["displayRevision"] == baseline["displayRevision"] and
-                 preferences()["displayMode"] == geometry(inventory()) == other, "cancellation changed output")
-            emit("superwide_canceled", requested=ratio, retained=other, proposed=expected)
-    need(result["config"]["displayMode"] == expected, "approval not persisted")
+    need(request("action",{"action":"chat","text":prompt}).get("ok") is True,"aspect prompt")
+    blocked=wait_state(lambda s:s.get("pending") or finished(s),"manual-only result")
+    manual_only(blocked,prompt,other)
+    unchanged("manual-only superwide", prior_panel, 3)
+    need(blocked["displayRevision"]==baseline["displayRevision"] and
+         preferences()["displayMode"]==geometry(inventory())==other,"blocked command changed display")
+    emit("superwide_agent_blocked",requested=ratio,retained=other,owner_target=expected)
+    save({"displayMode":expected},prior_panel)
+    result=request("state")
+    need(result["config"]["displayMode"]==expected,"manual target not persisted")
     need(result["displayRevision"] == baseline["displayRevision"] + 1, "unexpected display writes")
     w, h = RATIOS["dimensions"](expected)
     def applied(s):
         info = s.get("displayInfo") or {}
         return (info.get("width"), info.get("height")) == (w, h) and info.get("aspectRatio") == ratio
-    wait_state(applied, "reported active superwide", 65)
+    # The mode can be reported before the replacement panel presents its first frame.
+    def ready(s):
+        if not applied(s) or not request("health").get("display"):
+            return False
+        visible = process("panel")
+        return visible and visible != prior_panel
+
+    wait_state(ready, "reported and presented superwide", 65)
     panel = process("panel")
     need(panel and panel != prior_panel and geometry(inventory()) == expected, "KMS actual mode")
     need(request("health")["display"] and preferences()["displayMode"] == expected, "active display")
@@ -381,7 +433,7 @@ def check_superwide_assistant(panel, native, modes):
     shot = pixels()
     need((shot["width"], shot["height"]) == (w, h) and shot["distinct"] >= 8, "superwide output")
     emit("superwide_confirmed", requested=ratio, actual=expected, advertised=True,
-         panel_replaced=True, permission="system", controller="guest fixture", distinct=shot["distinct"])
+         panel_replaced=True, permission="manual", controller="direct settings fixture", distinct=shot["distinct"])
     return panel
 
 
@@ -411,17 +463,13 @@ def wait_page(tag, test, mode="800x480"):
     raise RuntimeError("missing page: " + tag)
 
 
-def approval(state, reset=False, saved="auto", expected=None):
-    p = state.get("pending")
-    need(isinstance(p, dict) and p.get("kind") == "system" and p.get("id"), "non-display approval")
-    text = re.sub(r"\s+", "", p.get("detail", ""))
-    value = ("자동" in text or "auto" in text.lower()) if reset else "16:9" in text
-    need("비율" in text and value and "://" not in text and not re.search(r"[A-Za-z0-9_-]{24,}", text),
-         "different action presented")
-    if expected is not None:
-        need(expected in text.replace("×", "x"), "consent omitted the proposed resolution")
-    need(state["config"]["displayMode"] == saved and not state.get("voice"), "changed before approval")
-    return p["id"]
+def manual_only(state, prompt, saved):
+    expected = "설정은 기기에서 직접 열고 변경해 주세요. 모모는 상태만 조회할 수 있어요."
+    need(not state.get("pending") and not state.get("busy"), "a model cannot ask permission to change settings")
+    need(state["config"]["displayMode"] == saved, "agent altered display preference")
+    need(state["history"][-2:] == [{"role":"user","text":prompt,"sources":[]},
+                                   {"role":"assistant","text":expected,"sources":[]}],
+         "missing local/manual response")
 
 
 def wait_state(predicate, label, timeout=22):
@@ -445,35 +493,13 @@ def finished(state):
     return not state["busy"] and not state["pending"] and history and history[-1]["role"] == "assistant"
 
 
-def vote(touch, display, allow, previous=None, saved="auto"):
-    reset = saved != "auto"
-    initial = saved if reset else "800x480"
-    prompt = RATIO_RESET if reset else RATIO_COMMAND
+def verify_blocked(prompt, saved):
     chat(prompt)
-    proposed = wait_state(lambda s: s["pending"] or not s["busy"], "display approval")
-    expected = None if reset else RATIOS["nearest"](proposed["displayInfo"]["modes"], "16:9")
-    handle = approval(proposed, reset, saved, expected)
-    need(handle != previous, "reused approval")
-    wait_page("ratio confirmation", lambda _, blue: sum(blue(x, 390) for x in (600, 611, 691, 700)) >= 3, initial)
-    time.sleep(.5)
-    if not allow:
-        capture("800x480", 0, "ratio approval")
-    need(approval(request("state"), reset, saved, expected) == handle, "confirmation changed")
-    need(preferences()["displayMode"] == saved and process("panel") == display, "premature mode switch")
-    need(geometry(inventory()) == initial, "geometry changed before consent")
-    emit("consent_ready", unchanged=True, kind="system", requested="auto" if reset else "16:9", proposed=expected)
-    start = time.monotonic()
-    emit("tap", target="approve" if allow else "cancel", position=touch())
-    time.sleep(max(0, 1.1 - (time.monotonic() - start)))
-    need(Path(f"/proc/{display}").is_dir(), "missing receipt interval")
-    outcome = wait_state(finished, "confirmation response")
-    need(outcome["history"][-2]["text"] == prompt, "unexpected chat response")
-    if not allow:
-        need(outcome["config"]["displayMode"] == "auto", "cancel saved a mode")
-        unchanged("denied", display, 4.5)
-        need(geometry(inventory()) == "800x480" and preferences()["displayMode"] == "auto", "cancel changed display")
-        emit("denied", prior_mode_retained=True)
-    return handle, start
+    result = wait_state(lambda s: s.get("pending") or finished(s), "manual-only response")
+    manual_only(result, prompt, saved)
+    need(preferences()["displayMode"] == saved, "unexpected saved mode")
+    emit("manual_only", retained=saved, no_vote=True)
+    return result
 
 
 def embedded_command(kind, **params):
@@ -509,7 +535,7 @@ def pair_device():
 
 
 def greet_in_mode(mode, display):
-    # The preceding two approved/declined display requests required no model.
+    # Manual changes and status requests require no inference.
     verify_pair(request("state"))
     need(engine_state() == (b"inactive", b"inactive"), "screen controls unexpectedly started inference")
     need(geometry(inventory()) == mode, "mode changed before inference")
@@ -570,28 +596,30 @@ def touch_menu():
         if PATH_TAP == "aspect-agent":
             baseline = request("state")
             need(not baseline["history"] and not baseline["pending"], "empty synthetic history required")
-            need(any(item.get("id") == "os_control.displayAspect" and item.get("permission") == "confirm"
-                     for item in baseline["capabilities"]), "device did not advertise a confirmed aspect command")
+            need(any(item.get("id") == "os_control.displayAspect" and item.get("permission") == "local_only"
+                     and item.get("available") is False for item in baseline["capabilities"]), "aspect must be manual")
             if WITH_OPENBOT:
                 pair_device()
-            refused, _ = vote(touch, display, False)
-            need(request("state")["displayRevision"] == baseline["displayRevision"], "denial changed revision")
-            accepted, start = vote(touch, display, True, refused)
-        else:
-            emit("tap", target="settings", position=touch())
-            wait_page("settings", lambda _, blue: blue(168, 104))
-            emit("tap", target="display", position=touch())
-            wait_page("display", lambda _, blue: blue(168, 267))
-            capture("800x480", 0, "display")
-            picker = "aspect" if PATH_TAP == "aspect" else "resolution"
-            emit("tap", target=picker, position=touch())
-            y = RATIOS["button"](1, len(choices))[1]
-            wait_page(picker + " menu", lambda _, blue: blue(145, y) and blue(351, y))
-            capture("800x480", 0, picker + " menu")
-            start = time.monotonic()
-            emit("tap", target=target, position=touch())
-            time.sleep(max(0, 1.1 - (time.monotonic() - start)))
-            need(Path(f"/proc/{display}").is_dir(), "missing receipt interval")
+            rejected=verify_blocked(RATIO_COMMAND,"auto")
+            need(rejected["displayRevision"]==baseline["displayRevision"],"blocked command changed revision")
+            capture("800x480",0,"owner only")
+            embedded_command("chat",text="독 열어줘")
+            wait_state(finished,"open dock")
+            wait_page("dock after refusal", lambda pixel, _: max(pixel(326, 206)) < 20 and 20 < pixel(235, 431)[0] < 82)
+        emit("tap", target="settings", position=touch())
+        wait_page("settings", lambda _, blue: blue(168, 104))
+        emit("tap", target="display", position=touch())
+        wait_page("display", lambda _, blue: blue(168, 267))
+        capture("800x480", 0, "display")
+        picker = "aspect" if PATH_TAP in ("aspect","aspect-agent") else "resolution"
+        emit("tap", target=picker, position=touch())
+        y = RATIOS["button"](1, len(choices))[1]
+        wait_page(picker + " menu", lambda _, blue: blue(145, y) and blue(351, y))
+        capture("800x480", 0, picker + " menu")
+        start = time.monotonic()
+        emit("tap", target=target, position=touch())
+        time.sleep(max(0, 1.1 - (time.monotonic() - start)))
+        need(Path(f"/proc/{display}").is_dir(), "missing receipt interval")
         saved = wait_state(lambda s: s["config"]["displayMode"] == selected, "selected mode saved")
         need("displayAspect" not in saved["config"], "unexpected second preference")
         need(preferences()["displayMode"] == selected, "unverified saved mode")
@@ -604,20 +632,18 @@ def touch_menu():
             check_chat_status(selected, ratio)
             if WITH_OPENBOT:
                 greet_in_mode(selected, changed)
-            vote(touch, changed, True, accepted, selected)
-            need(preferences()["displayMode"] == "auto", "ratio auto did not reset preference")
-            restored = confirm("ratio auto", "800x480", 0, changed)
-            check_chat_status("800x480", "5:3")
+            blocked=verify_blocked(RATIO_RESET,selected)
+            need(blocked["displayRevision"]==baseline["displayRevision"]+1,"blocked reset changed revision")
+            save({"displayMode":"auto"},changed)
+            restored=confirm("manual return to auto","800x480",0,changed)
+            check_chat_status("800x480","5:3")
             need("9:16" not in choices, "fixture unexpectedly supports portrait")
-            chat(RATIO_UNAVAILABLE)
-            unavailable = wait_state(lambda state: state["pending"] or finished(state), "missing unsupported response")
-            need(not unavailable["pending"] and unavailable["config"]["displayMode"] == "auto",
-                 "offered an unavailable portrait mode")
+            unavailable=verify_blocked(RATIO_UNAVAILABLE,"auto")
             unchanged("unsupported portrait", restored)
             need(unavailable["displayRevision"] == baseline["displayRevision"] + 2, "unexpected setting write")
             emit("unsupported_ratio_rejected", ratio="9:16", settings_writes=2)
     emit("touch_flow", flow=PATH_TAP, mode=selected, ratio=ratio,
-         method="local chat and touch confirmation" if PATH_TAP == "aspect-agent" else "touch menu")
+         method="agent denied, user touch and status readback" if PATH_TAP == "aspect-agent" else "touch menu")
 
 
 def routes():

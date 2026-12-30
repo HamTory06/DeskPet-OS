@@ -47,7 +47,7 @@ def run(work, report):
         if build.sha(image)!=before:
             raise RuntimeError("Reference image changed")
         steps=[json.loads(row.removeprefix("MOMO_LAB ")) for row in log.splitlines() if row.startswith("MOMO_LAB ")]
-        if [v["step"] for v in steps]!=["dormant","pair-denied","paired","chat","volume","volume","active","released"]:
+        if [v["step"] for v in steps]!=["dormant","pair-denied","paired","chat","manual-only","ack-current","ack-current","active","released"]:
             raise ValueError("Missing steps in guest log")
         out={"imageSha256":before,"guest":"ARM64 cortex-a76 QEMU 3584 MiB, no NIC, snapshot",
              "engine":"OpenBot / LangGraph","model":"Qwen3-0.6B-Q8_0","hardware":False,

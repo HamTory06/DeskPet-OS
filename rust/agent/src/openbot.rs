@@ -9,7 +9,7 @@ use unicode_normalization::UnicodeNormalization;
 
 mod compact;
 mod tags;
-pub(crate) use compact::{compact_tools, greeting, small_instruction};
+pub(crate) use compact::{compact_tools, greeting, intent as focused_command, small_instruction};
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 enum Form {

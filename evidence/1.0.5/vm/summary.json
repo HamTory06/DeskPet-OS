@@ -1,0 +1,90 @@
+{
+  "version": "1.0.5",
+  "momoSha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "rawSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "viewerZipSha256": "6eddc3adcecd95c1a200216cead70b95f8c779f1bd0d51af9c99c03ef0d64825",
+  "network": "loopback only",
+  "usesPhysicalDevices": false,
+  "tests": [
+    {
+      "resolution": "5120x1440",
+      "firstFrame_s": 126.52,
+      "elapsed_s": 398.55,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "b73c66eeb4035039818a9f4f8ba95f941d4fb99374378b6762c3bc87b806604e"
+    },
+    {
+      "resolution": "1440x5120",
+      "firstFrame_s": 102.65,
+      "elapsed_s": 334.25,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "71df5268d2fd56efdd423cba21a62dbd115a7a0eeaa07e263dd598604854d1ac"
+    },
+    {
+      "resolution": "1280x720",
+      "firstFrame_s": 121.14,
+      "elapsed_s": 340.73,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "806ae847609c533a5af450ef713009b378630f27d1f504d139cc2efdb881b577"
+    },
+    {
+      "resolution": "800x480",
+      "firstFrame_s": 127.98,
+      "elapsed_s": 339.55,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "f4a1755f9d5cf3a95cb1022830d96d6b3fad58d7f85cb7bd91f6157b6d82b282"
+    },
+    {
+      "resolution": "1024x768",
+      "firstFrame_s": 123.42,
+      "elapsed_s": 317.36,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "b8dfb37b42c022c1c96fae79aa6a5bab95e101e0066de997ee879b25771f1c32"
+    },
+    {
+      "resolution": "720x1280",
+      "firstFrame_s": 148.56,
+      "elapsed_s": 343.67,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "0657f8c59ba8aa5d6761325cf32b7106e531839658b757d74020dcdc4c1f932e"
+    },
+    {
+      "resolution": "2560x1080",
+      "firstFrame_s": 124.75,
+      "elapsed_s": 358.55,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "877d70f0b7246c524ae1d34cdc8ea92c0c56bbaba002ae794df3e9f39af24b41"
+    },
+    {
+      "resolution": "480x800",
+      "firstFrame_s": 96.22,
+      "elapsed_s": 285.6,
+      "clicks": 46,
+      "esc": 4,
+      "frames": 32,
+      "guestReboots": 1,
+      "reportSha256": "41734a22bb9ce20cfb135bdec05f8a09a6f205a01452ada354fef12eff999d5f"
+    }
+  ]
+}

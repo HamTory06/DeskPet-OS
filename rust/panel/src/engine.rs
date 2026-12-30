@@ -30,9 +30,7 @@ impl Engine {
             l: &mut self.layout,
         }
         .paint();
-        if let Some(v) = &mut m.visit {
-            v.mark(m.page)
-        }
+        m.navigation_frame(&self.layout);
         let age = m.now.saturating_sub(m.entry_at);
         if m.page.index().is_some()
             && age < 200
@@ -139,7 +137,11 @@ impl Engine {
         if p.vertical {
             m.sliding = None;
             if let Some((id, initial, max)) = p.scroll {
-                m.scroll.insert(id, (initial - dy).clamp(0, max));
+                let offset = (initial - dy).clamp(0, max);
+                m.scroll.insert(id, offset);
+                if id == "chat" && offset == max {
+                    m.chat_scroll_fixed = false;
+                }
             }
         } else if let Some(Slide(key)) = p.act {
             m.sliding = Some((key, slide(key, p.hit_area, x - p.offset)))
@@ -231,10 +233,11 @@ impl Engine {
             .scroller(x, y)
             .or_else(|| self.layout.scrolls.last())
         {
-            self.model.scroll.insert(
-                area.name,
-                area.offset.saturating_sub(dy).clamp(0, area.maximum),
-            );
+            let offset = area.offset.saturating_sub(dy).clamp(0, area.maximum);
+            self.model.scroll.insert(area.name, offset);
+            if area.name == "chat" && offset == area.maximum {
+                self.model.chat_scroll_fixed = false;
+            }
             self.model.needs_redraw = true;
         }
     }

@@ -11,6 +11,7 @@ use crate::{
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
+mod navigation;
 mod openbot;
 
 struct Rig {
@@ -983,8 +984,8 @@ fn take_ack(m: &mut crate::model::Model) -> Value {
 #[test]
 fn agent_navigation_confirms_only_after_visible_frame_and_refuses_private_edit() {
     let mut s = Rig::new(true, true);
-    s.e.receive(nav("settings", "nav-1"));
-    assert_eq!(s.e.model.page, Page::Settings);
+    s.e.receive(nav("tasks", "nav-1"));
+    assert_eq!(s.e.model.page, Page::Book);
     s.e.ready();
     assert!(!s.e.model.outgoing.iter().any(|v| v["op"] == "navigated"));
     s.step(213);
@@ -992,9 +993,11 @@ fn agent_navigation_confirms_only_after_visible_frame_and_refuses_private_edit()
     s.e.ready();
     assert_eq!(
         take_ack(&mut s.e.model),
-        json!({"op":"navigated","nav_id":"nav-1","ok":true,"destination":"settings"})
+        json!({"op":"navigated","nav_id":"nav-1","ok":true,"destination":"tasks"})
     );
     assert!(!s.e.model.outgoing.iter().any(|v| v["op"] == "navigated"));
+    s.e.model.dispatch(Do("settings"));
+    s.step(230);
     s.fire(Entry(Target::Ai("secret")));
     s.e.model.enter_text("temporary-input-not-a-credential");
     let mut request = nav("chat", "nav-2");
@@ -1013,13 +1016,22 @@ fn agent_navigation_confirms_only_after_visible_frame_and_refuses_private_edit()
     s.e.model.set_visible(false);
     assert_eq!(take_ack(&mut s.e.model)["ok"], false);
     s.e.model.set_visible(true);
+    s.e.receive(nav("voice_start", "not-permitted"));
+    assert_eq!(take_ack(&mut s.e.model)["ok"], false);
+    for key in ["openai", "mic", "share"] {
+        s.e.model.state["config"][key] = json!(true);
+    }
     s.e.receive(nav("voice_start", "nav-5"));
     s.step(300);
     s.e.ready();
     assert_eq!(take_ack(&mut s.e.model)["ok"], true);
     assert!(s.e.model.dialog.is_some());
     s.no_action("voice_start");
-    s.e.model.back();
+    s.e.model.state["config"]["mic"] = json!(false);
+    s.e.model.dispatch(Do("accept"));
+    s.no_action("voice_start");
+    s.no_action("settings");
+    assert!(s.e.model.dialog.is_none());
     s.e.receive(nav("touch_check", "nav-6"));
     s.step(160);
     s.e.ready();
@@ -1028,38 +1040,50 @@ fn agent_navigation_confirms_only_after_visible_frame_and_refuses_private_edit()
     s.e.receive(json!({"type":"navigate","destination":"wifi","focus":"connect","nav_id":"nav-7","ssid":"Test-network"}));
     s.step(310);
     s.e.ready();
-    assert_eq!(take_ack(&mut s.e.model)["ok"], true);
+    assert_eq!(take_ack(&mut s.e.model)["ok"], false);
+    assert!(s.e.model.form.is_none());
+    s.e.model.dispatch(Do("settings"));
+    s.e.model.dispatch(Do("manual-wifi"));
     let form = s.e.model.form.as_ref().unwrap();
-    assert_eq!(form.fields[0].value, "Test-network");
+    assert_eq!(form.fields[0].value, "");
     assert!(form.fields[1].value.is_empty() && form.fields[1].secret);
     s.no_action("wifi");
 }
 
 #[test]
-fn agent_ai_oauth_and_mood_reveal_the_target_without_submitting() {
-    for (name, provider, mood, page) in [
-        ("ai", "claude", "", Page::Settings),
-        ("ai", "gemini", "", Page::Settings),
-        ("ai", "openbot", "", Page::Settings),
-        ("models", "lmstudio", "", Page::Settings),
-        ("oauth", "gateway", "", Page::Settings),
-        ("mood", "", "happy", Page::Preview),
-        ("sleep", "", "", Page::Face),
-        ("wake", "", "", Page::Face),
-        ("voice_stop", "", "", Page::Face),
+fn agent_rejects_provider_navigation_and_shows_diagnostics_without_submitting() {
+    for (name, provider) in [
+        ("ai", "claude"),
+        ("ai", "gemini"),
+        ("ai", "openbot"),
+        ("models", "lmstudio"),
+        ("oauth", "gateway"),
     ] {
         let mut s = Rig::new(true, true);
-        s.e.receive(json!({"type":"navigate","nav_id":"x","destination":name,"provider":provider,"mood":mood}));
+        let profile = s.e.model.ai.profile.clone();
+        s.e.receive(json!({"type":"navigate","nav_id":"x","destination":name,"provider":provider}));
+        assert_eq!(take_ack(&mut s.e.model)["ok"], false, "{name}");
+        assert_eq!(s.e.model.page, Page::Face);
+        assert_eq!(s.e.model.ai.profile, profile);
+        s.no_action("ai_apply");
+        s.no_action("ai_oauth_start")
+    }
+    for (name, page) in [
+        ("mood", Page::Preview),
+        ("sleep", Page::Face),
+        ("wake", Page::Face),
+        ("voice_stop", Page::Face),
+    ] {
+        let mut s = Rig::new(true, true);
+        let mut msg = nav(name, "x");
+        if name == "mood" {
+            msg["mood"] = json!("happy");
+        }
+        s.e.receive(msg);
         s.step(300);
         s.e.ready();
         assert_eq!(take_ack(&mut s.e.model)["ok"], true, "{name}");
         assert_eq!(s.e.model.page, page);
-        if !provider.is_empty() {
-            assert_eq!(s.e.model.ai.profile["provider"], provider)
-        }
-        if name == "oauth" {
-            assert_eq!(s.e.model.ai.profile["auth"], "oauth")
-        }
         if name == "mood" {
             assert_eq!(s.e.model.current_mood(), "happy")
         }
@@ -1085,7 +1109,7 @@ fn agent_ai_oauth_and_mood_reveal_the_target_without_submitting() {
 }
 
 #[test]
-fn agent_models_use_the_approved_list_once_and_leave_selection_unapplied() {
+fn only_a_manual_models_reply_can_open_the_picker_and_selection_is_a_draft() {
     use crate::model::Dialog;
     for provider in ["lmstudio", "ollama", "gateway", "claude", "gemini"] {
         let mut s = Rig::new(true, true);
@@ -1098,8 +1122,20 @@ fn agent_models_use_the_approved_list_once_and_leave_selection_unapplied() {
         s.e.receive(msg.clone());
         s.step(325);
         s.e.ready();
-        assert_eq!(take_ack(&mut s.e.model)["ok"], true);
-        assert_eq!(s.e.model.page, Page::Settings);
+        assert_eq!(take_ack(&mut s.e.model)["ok"], false);
+        assert_eq!(s.e.model.page, Page::Face);
+        assert!(s.e.model.dialog.is_none());
+        s.e.model.dispatch(Do("settings"));
+        s.step(370);
+        s.fire(Do("ai-provider"));
+        s.step(260);
+        s.fire(S("ai-select", provider.into()));
+        s.e.model.ai_reply(
+            "ai_models",
+            s.e.model.ai.changed,
+            &json!({"models":msg["models"]}),
+        );
+        s.step(320);
         let Some(Dialog::Choice {
             items,
             key,
@@ -1212,7 +1248,11 @@ fn catalog_search_and_group_scroll_work_for_all_languages_and_full_live_catalog(
         s.e.model.show(Page::Abilities);
         s.step(240);
         let total = s.e.model.ability_rows().len();
-        assert_eq!(total, 89);
+        assert_eq!(
+            total,
+            s.e.model.state["capabilities"].as_array().unwrap().len()
+        );
+        assert!(total >= 100);
         assert!(s
             .e
             .model
@@ -1253,7 +1293,7 @@ fn catalog_search_and_group_scroll_work_for_all_languages_and_full_live_catalog(
             .as_array()
             .unwrap()
             .iter()
-            .find(|r| r["id"] == "os_control.brightness")
+            .find(|r| r["id"] == "os_control.open.tasks")
             .unwrap()["example"]
             .as_str()
             .unwrap()
@@ -1264,9 +1304,9 @@ fn catalog_search_and_group_scroll_work_for_all_languages_and_full_live_catalog(
             .model
             .ability_rows()
             .iter()
-            .any(|v| v["id"] == "os_control.brightness"));
-        s.fire(S("capability", "os_control.brightness".into()));
-        s.fire(S("cap-draft", "os_control.brightness".into()));
+            .any(|v| v["id"] == "os_control.open.tasks"));
+        s.fire(S("capability", "os_control.open.tasks".into()));
+        s.fire(S("cap-draft", "os_control.open.tasks".into()));
         assert_eq!(s.e.model.chat, exemplar);
         assert_eq!(s.e.model.page, Page::Chat);
         s.no_action("chat");
@@ -1290,7 +1330,7 @@ fn control_center_live_sliders_and_five_language_shortcuts_are_drafts_only() {
     assert_eq!(s.request("settings")["body"]["values"]["volume"], 50);
     s.fire(Do("abilities"));
     s.shot("capabilities");
-    s.fire(N("cap-group", 5));
+    s.fire(N("cap-group", 3));
     s.e.wheel(473, 330, -10000);
     s.shot("protected");
     s.fire(S("capability", "local.mcp_registration".into()));
@@ -1321,20 +1361,20 @@ fn every_voice_destination_has_a_stop_control_and_secret_entry_stops_capture() {
         "keyboard",
         "control_center",
         "capabilities",
-        "settings",
-        "language",
+        "today",
+        "events",
+        "done",
+        "timers",
+        "briefings",
+        "search_chat",
+        "book_search",
         "mood",
         "housing",
         "touch_check",
-        "wifi",
     ] {
         let mut s = Rig::new(true, true);
         s.e.receive(json!({"type":"device_audio","active":true,"capturing":true}));
-        let mut event = nav(destination, "mic-test");
-        if destination == "wifi" {
-            event["focus"] = json!("connect")
-        }
-        s.e.receive(event);
+        s.e.receive(nav(destination, "mic-test"));
         s.step(300);
         s.e.ready();
         assert_eq!(take_ack(&mut s.e.model)["ok"], true, "{destination}");
@@ -1354,6 +1394,8 @@ fn every_voice_destination_has_a_stop_control_and_secret_entry_stops_capture() {
     let mut s = Rig::new(true, true);
     s.e.receive(json!({"type":"device_audio","active":true,"capturing":true}));
     s.e.receive(nav("settings", "mic-secret"));
+    assert_eq!(take_ack(&mut s.e.model)["ok"], false);
+    s.e.model.dispatch(Do("settings"));
     s.step(300);
     s.e.ready();
     s.fire(Entry(Target::Ai("secret")));

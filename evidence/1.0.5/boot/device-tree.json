@@ -1,0 +1,79 @@
+[
+  {
+    "base": "bcm2712-d-rpi-5-b.dtb",
+    "buses": {
+      "csi0": "/axi/pcie@1000120000/rp1/csi@110000",
+      "dsi1": "/axi/pcie@1000120000/rp1/dsi@128000",
+      "i2c_csi_dsi0": "/axi/pcie@1000120000/rp1/i2c@88000",
+      "i2c_csi_dsi1": "/axi/pcie@1000120000/rp1/i2c@80000"
+    },
+    "focus": "dongwoon,dw9817-vcm",
+    "kms": "vc4-kms-v3d-pi5",
+    "panel": "waveshare,4.0inch-panel",
+    "sensor_if_detected": "sony,imx708",
+    "touch": "goodix,gt911",
+    "touch_native_input": [
+      800,
+      480
+    ],
+    "touchscreen_flags": [
+      "touchscreen-size-x",
+      "touchscreen-size-y",
+      "touchscreen-inverted-x",
+      "touchscreen-swapped-x-y"
+    ],
+    "warnings": [
+      "DTOVERLAY[warn]: no matching platform found"
+    ]
+  },
+  {
+    "base": "bcm2712-rpi-5-b.dtb",
+    "buses": {
+      "csi0": "/axi/pcie@1000120000/rp1/csi@110000",
+      "dsi1": "/axi/pcie@1000120000/rp1/dsi@128000",
+      "i2c_csi_dsi0": "/axi/pcie@1000120000/rp1/i2c@88000",
+      "i2c_csi_dsi1": "/axi/pcie@1000120000/rp1/i2c@80000"
+    },
+    "focus": "dongwoon,dw9817-vcm",
+    "kms": "vc4-kms-v3d-pi5",
+    "panel": "waveshare,4.0inch-panel",
+    "sensor_if_detected": "sony,imx708",
+    "touch": "goodix,gt911",
+    "touch_native_input": [
+      800,
+      480
+    ],
+    "touchscreen_flags": [
+      "touchscreen-size-x",
+      "touchscreen-size-y",
+      "touchscreen-inverted-x",
+      "touchscreen-swapped-x-y"
+    ],
+    "warnings": []
+  },
+  {
+    "base": "bcm2712d0-rpi-5-b.dtb",
+    "buses": {
+      "csi0": "/axi/pcie@1000120000/rp1/csi@110000",
+      "dsi1": "/axi/pcie@1000120000/rp1/dsi@128000",
+      "i2c_csi_dsi0": "/axi/pcie@1000120000/rp1/i2c@88000",
+      "i2c_csi_dsi1": "/axi/pcie@1000120000/rp1/i2c@80000"
+    },
+    "focus": "dongwoon,dw9817-vcm",
+    "kms": "vc4-kms-v3d-pi5",
+    "panel": "waveshare,4.0inch-panel",
+    "sensor_if_detected": "sony,imx708",
+    "touch": "goodix,gt911",
+    "touch_native_input": [
+      800,
+      480
+    ],
+    "touchscreen_flags": [
+      "touchscreen-size-x",
+      "touchscreen-size-y",
+      "touchscreen-inverted-x",
+      "touchscreen-swapped-x-y"
+    ],
+    "warnings": []
+  }
+]

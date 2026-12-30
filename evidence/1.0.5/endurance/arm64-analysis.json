@@ -1,0 +1,42 @@
+{
+  "state": "complete",
+  "startUtc": "2026-12-30T10:13:47+00:00",
+  "targetSeconds": 7200,
+  "elapsedSeconds": 7203.6,
+  "cycles": 241,
+  "warmupSeconds": 900,
+  "medianWindowSamples": 12,
+  "metrics": {
+    "service": {
+      "pssMiB": [
+        11.25,
+        18.63
+      ],
+      "peakPssMiB": 18.63,
+      "fdsMinMax": [
+        9,
+        11
+      ],
+      "cpuPercentOfOneVcpu": 2.853,
+      "firstMedianMiB": 18.42,
+      "lastMedianMiB": 18.63,
+      "changeMiB": 0.21
+    },
+    "panel": {
+      "pssMiB": [
+        51.29,
+        60.64
+      ],
+      "peakPssMiB": 60.67,
+      "fdsMinMax": [
+        14,
+        16
+      ],
+      "cpuPercentOfOneVcpu": 24.955,
+      "firstMedianMiB": 56.54,
+      "lastMedianMiB": 60.635,
+      "changeMiB": 4.095
+    }
+  },
+  "restarts": 0
+}

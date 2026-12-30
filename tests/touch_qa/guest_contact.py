@@ -145,7 +145,7 @@ def initialize(angle):
             time.sleep(.5)
     else:
         raise RuntimeError("DeskPet service did not become available")
-    require(status.get("native")=="rust" and status.get("version")=="1.0.4","Rust OS required")
+    require(status.get("native")=="rust" and status.get("version")=="1.0.5","Rust OS required")
     require(status["rotation"]==90,"Expected unconfigured stock image")
     state=request("state")
     require(not state["simulator"] and not state["setup"] and not state["items"] and not state["alerts"],

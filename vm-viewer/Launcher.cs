@@ -12,8 +12,8 @@ using System.Globalization;
 
 [assembly: AssemblyTitle("DeskPet OS 1.0 · 가상 머신")]
 [assembly: AssemblyProduct("DeskPet OS 1.0")]
-[assembly: AssemblyVersion("1.0.4.0")]
-[assembly: AssemblyFileVersion("1.0.4.0")]
+[assembly: AssemblyVersion("1.0.5.0")]
+[assembly: AssemblyFileVersion("1.0.5.0")]
 
 internal sealed class VmLauncher : Form
 {
@@ -168,7 +168,7 @@ internal sealed class VmLauncher : Form
         var fg=Color.FromArgb(19,36,36);
         var hint=Color.FromArgb(69,88,88);
         Copy(Product,94,18,405,35,17,fg,true);
-        Copy("Rust 1.0.4   ·   OpenBot 내장   ·   ARM64 가상 머신",95,51,426,27,9.5f,hint,false);
+        Copy("Rust 1.0.5   ·   OpenBot 내장   ·   ARM64 가상 머신",95,51,426,27,9.5f,hint,false);
         stage=Copy("가상 화면 해상도",24,92,496,34,11,fg,true);
         resolution=new ComboBox();
         resolution.Name="resolution";

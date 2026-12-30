@@ -4,6 +4,22 @@ use std::collections::BTreeSet;
 const LOCALES: [&str; 4] = ["ko", "en-US", "ja_JP.UTF-8", "zh-CN"];
 
 fn check(lang: &str, text: &str, name: &str, args: Value) {
+    if name == "os_control" && !policy::allowed(&args) {
+        // The grammar must still recognize these requests, to explain why they
+        // stay manual. Neither the local route nor a tool may execute them.
+        assert_eq!(
+            recognize_request(text, lang).unwrap(),
+            vec![(name.into(), args.clone())],
+            "{lang} {text}"
+        );
+        assert_eq!(
+            parse(text, lang).unwrap_err(),
+            settings_notice(lang),
+            "{text}"
+        );
+        assert_eq!(validate(name, &args).unwrap_err(), policy::MANUAL);
+        return;
+    }
     let result = parse(text, lang).unwrap_or_else(|_| panic!("unexpected guard for {text}"));
     assert_eq!(
         result,
@@ -31,7 +47,12 @@ fn denied(lang: &str, text: &str) {
     );
 }
 fn value(id: &str, value: Value) -> Result<Value, String> {
-    validate("os_control", &json!({"action":id,"value":value}))
+    let request = json!({"action":id,"value":value});
+    if !policy::allowed(&request) {
+        assert!(validate("os_control", &request).is_err());
+        return validate_shape("os_control", &request);
+    }
+    validate("os_control", &request)
 }
 
 #[test]
@@ -40,7 +61,7 @@ fn all_catalog_examples_resolve_to_their_exact_operation() {
     for locale in LOCALES {
         let list = catalog(locale);
         let items = list.as_array().unwrap();
-        assert_eq!(items.len(), 89);
+        assert_eq!(items.len(), 116);
         let mut ids = BTreeSet::new();
         let mut shown = 0;
         for spec in items {
@@ -95,13 +116,13 @@ fn all_catalog_examples_resolve_to_their_exact_operation() {
                 failures.push(format!("{locale}/{id} {text} became {op} {arg}"));
             }
         }
-        assert_eq!(shown, 66);
+        assert_eq!(shown, 72);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
-fn shortcuts_have_matching_arguments_in_four_languages() {
+fn previous_settings_shortcuts_are_now_recognized_but_blocked_in_all_four_languages() {
     for (lang, inputs) in LOCALES.into_iter().zip([
         [
             "화면 밝기 60%로 바꿔줘",
@@ -155,7 +176,7 @@ fn schemas_and_catalog_use_one_closed_inventory() {
         let capabilities = catalog(lang);
         for (row, (name, key, size)) in rows
             .iter()
-            .zip([("os_status", "section", 14), ("os_control", "action", 37)])
+            .zip([("os_status", "section", 15), ("os_control", "action", 35)])
         {
             assert_eq!(row["type"], "function");
             assert_eq!(row["name"], name);
@@ -202,7 +223,7 @@ fn all_control_values_follow_the_local_contract() {
     use crate::catalog::Arg::*;
     for action in catalog::ACTIONS {
         let name = action.name;
-        let no_value = validate("os_control", &json!({"action":name}));
+        let no_value = validate_shape("os_control", &json!({"action":name}));
         assert_eq!(
             no_value.is_ok(),
             matches!(action.arg, Absent | Network),
@@ -271,6 +292,12 @@ fn all_control_values_follow_the_local_contract() {
                 json!("처음 네트워크"),
                 json!("a".repeat(32)),
             ],
+            AppWindow => vec![json!("chat"), json!("planner")],
+            Scrollable => vec![json!("chat"), json!("planner"), json!("capabilities")],
+            SourceIndex => vec![json!(1), json!(20)],
+            ItemKind => vec![json!("event"), json!("alarm"), json!("briefing")],
+            Filter => vec![json!("한".repeat(80)), json!("blue milk")],
+            Day => vec![json!("tomorrow"), json!("2028-02-29")],
             Absent => Vec::new(),
         };
         for valid in good {
@@ -390,6 +417,22 @@ fn all_control_values_follow_the_local_contract() {
                 json!("/../secret"),
                 json!("wifi; shutdown"),
                 json!("other\u{202e}network"),
+            ],
+            AppWindow | Scrollable => vec![json!("settings"), json!("privacy"), json!(false)],
+            SourceIndex => vec![json!(0), json!(21), json!("1"), json!(false)],
+            ItemKind => vec![json!("all"), json!("settings"), json!("")],
+            Filter => vec![
+                json!("한".repeat(81)),
+                json!(" a"),
+                json!("a;b"),
+                json!("https://invalid.example"),
+                json!(""),
+            ],
+            Day => vec![
+                json!("2027-02-29"),
+                json!("2027-13-00"),
+                json!("23-3-3"),
+                json!("1"),
             ],
             Absent => vec![json!(false), json!(1), json!(""), json!("yes")],
         };
@@ -667,7 +710,7 @@ fn alert_and_network_names_must_be_unambiguous() {
         "Connect to Wi-Fi IoT",
         "Connect to Wi-Fi \"Guest\" with password",
         "Acknowledge reminder 0",
-        "Acknowledge all alerts",
+        "Acknowledge all alerts except one",
         "Acknowledge reminder 12 or 13",
     ] {
         denied("en", text);
@@ -675,7 +718,7 @@ fn alert_and_network_names_must_be_unambiguous() {
 }
 
 #[test]
-fn only_the_five_unprivileged_actions_omit_the_confirmation_dialog() {
+fn only_local_navigation_and_non_destructive_actions_omit_confirmation() {
     let mut actions = catalog::ACTIONS
         .iter()
         .filter(|e| permission(e.name) == "user")
@@ -684,7 +727,28 @@ fn only_the_five_unprivileged_actions_omit_the_confirmation_dialog() {
     actions.sort_unstable();
     assert_eq!(
         actions,
-        vec!["check_update", "mood", "open", "voice_stop", "wake"]
+        vec![
+            "check_update",
+            "close_window",
+            "find_capability",
+            "find_entries",
+            "greet",
+            "hide_photo",
+            "maximize",
+            "minimize",
+            "mood",
+            "new_entry",
+            "open",
+            "restore_window",
+            "scroll_down",
+            "scroll_up",
+            "show_source",
+            "stop",
+            "view_day",
+            "view_entry",
+            "voice_stop",
+            "wake"
+        ]
     );
     assert_eq!(permission("unknown"), "confirm");
     for action in [
@@ -707,7 +771,14 @@ fn only_the_five_unprivileged_actions_omit_the_confirmation_dialog() {
         "provider",
         "ai_provider",
     ] {
-        assert_eq!(permission(action), "confirm");
+        assert_eq!(
+            permission(action),
+            if agent_control(action) {
+                "confirm"
+            } else {
+                "local_only"
+            }
+        );
     }
 }
 
@@ -931,7 +1002,7 @@ fn protected_material_is_rejected_with_no_echo() {
 }
 
 #[test]
-fn keys_and_oauth_are_only_navigational() {
+fn keys_and_oauth_do_not_open_settings_from_an_agent() {
     for (lang, s, target) in [
         ("ko", "API 키 등록해줘", "ai"),
         ("ko", "API 키 바꿔줘", "ai"),
@@ -1123,8 +1194,8 @@ fn exact_ai_model_changes_preserve_case_tags_and_native_language_syntax() {
 }
 
 #[test]
-fn ai_model_is_confirmed_has_no_assumed_model_and_rejects_credentials_and_paths() {
-    assert_eq!(permission("model"), "confirm");
+fn ai_model_is_user_only_and_rejects_credentials_and_paths() {
+    assert_eq!(permission("model"), "local_only");
     for lang in LOCALES {
         let items = catalog(lang);
         let row = items
@@ -1134,23 +1205,22 @@ fn ai_model_is_confirmed_has_no_assumed_model_and_rejects_credentials_and_paths(
             .find(|v| v["id"] == "os_control.model")
             .unwrap();
         assert_eq!(row["example"], "");
-        assert_eq!(row["permission"], "confirm");
+        assert_eq!(row["permission"], "local_only");
         assert!(row["title"].as_str().unwrap().contains("AI"));
-        let schema = tools(lang);
-        let props = &schema[1]["parameters"]["properties"];
-        assert!(props["action"]["enum"]
+        let props = &tools(lang)[1]["parameters"]["properties"];
+        assert!(!props["action"]["enum"]
             .as_array()
             .unwrap()
             .contains(&json!("model")));
-        assert!(props["value"]["description"]
+        assert!(!props["value"]["description"]
             .as_str()
             .unwrap()
-            .contains("128"));
-        assert!(props["value"]["anyOf"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|v| v["type"] == "string" && v["maxLength"] == 128));
+            .contains("ai_provider"));
+        assert!(validate(
+            "os_control",
+            &json!({"action":"model","value":"valid-model"})
+        )
+        .is_err());
     }
     for id in [
         "",
@@ -1270,7 +1340,7 @@ fn display_mode_grammar_is_bounded_but_not_a_preset_list() {
         assert!(value("displayMode", json!(mode)).is_err());
     }
     for field in ["displayMode", "displayAspect", "displayOutput"] {
-        assert_eq!(permission(field), "confirm");
+        assert_eq!(permission(field), "local_only");
         assert!(validate("os_control", &json!({"action":field})).is_err());
         assert!(validate(
             "os_control",
@@ -1317,7 +1387,7 @@ fn four_languages_map_resolution_and_output_to_canonical_ids() {
         let desc = schema[1]["parameters"]["properties"]["value"]["description"]
             .as_str()
             .unwrap();
-        assert!(desc.contains("displayMode") && desc.contains("displayOutput"));
+        assert!(!desc.contains("displayMode") && !desc.contains("displayOutput"));
     }
     for (language, mode, expected) in [
         (
@@ -1564,7 +1634,7 @@ fn localized_aspect_changes_and_status_do_not_confuse_ratios_with_time() {
         check(language, query, "os_status", json!({"section":"display"}));
         setting(language, switch, "displayAspect", json!("16:9"));
         assert!(
-            tools(language)[1]["parameters"]["properties"]["value"]["description"]
+            !tools(language)[1]["parameters"]["properties"]["value"]["description"]
                 .as_str()
                 .unwrap()
                 .contains("displayAspect")
@@ -1649,4 +1719,41 @@ fn superwide_and_rotated_modes_share_the_same_pixel_budget() {
             ("9:32".to_owned(), "1440x5120".to_owned())
         ]
     );
+}
+
+#[test]
+fn public_search_tab_and_explicit_requests_share_the_same_query() {
+    for (tag, text, expected) in [
+        ("ko", "웹에서 내일 성남 날씨 검색해줘", "내일 성남 날씨"),
+        (
+            "en",
+            "Search the web for weather in Seoul",
+            "weather in Seoul",
+        ),
+        ("ja", "ウェブで東京の天気を検索して", "東京の天気"),
+        ("zh-CN", "在网上搜索明天首尔天气", "明天首尔天气"),
+    ] {
+        assert_eq!(public_search(text, tag).as_deref(), Some(expected));
+        assert!(parse(text, tag).unwrap().is_empty());
+    }
+    for lang in LANGUAGES {
+        let list = catalog(lang);
+        let row = list
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == "search.web_search")
+            .unwrap();
+        assert!(public_search(row["example"].as_str().unwrap(), lang).is_some());
+    }
+    for text in [
+        "웹에서 내 수첩 검색해줘",
+        "웹에서 서울 검색하고 설정을 켜고 검색해줘",
+        "웹에서 secret: hidden123 검색해줘",
+        "웹에서 뉴스 찾아줘?",
+        "오늘 일정과 뉴스 브리핑해줘",
+        "설정 열어줘",
+    ] {
+        assert!(public_search(text, "ko").is_none());
+    }
 }

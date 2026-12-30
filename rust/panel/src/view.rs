@@ -273,7 +273,7 @@ impl View<'_> {
     }
     pub fn scroll(&mut self, b: R, name: &'static str, total: i32) -> i32 {
         let maximum = (total - b.h).max(0);
-        let offset = self.m.position(name).clamp(0, maximum);
+        let offset = self.m.viewport_offset(name, maximum, b.h);
         self.l.scrolls.push(Scroll {
             area: b,
             name,

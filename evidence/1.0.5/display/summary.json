@@ -1,0 +1,33 @@
+{
+  "rawSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "virtual": true,
+  "tests": [
+    {
+      "report": "wide20.json",
+      "aspect": "32:9",
+      "manualMode": "5120x1440",
+      "agentReadback": true,
+      "agentChangesAllowed": false,
+      "seconds": 1484.31,
+      "sha256": "ea5fa9d6c3f067ec10c557590de55f5e4673d7e6c59e3b35d0c31e532d7c063a"
+    },
+    {
+      "report": "tall20.json",
+      "aspect": "9:32",
+      "manualMode": "1440x5120",
+      "agentReadback": true,
+      "agentChangesAllowed": false,
+      "seconds": 1489.08,
+      "sha256": "c3e8c24ca7789dfe79df6bcd412bd45348281f7e4266021be33a0d9cfc6e96d4"
+    },
+    {
+      "report": "aspect1.json",
+      "aspect": "16:9",
+      "manualMode": "1360x768",
+      "agentReadback": true,
+      "agentChangesAllowed": false,
+      "seconds": 267.72,
+      "sha256": "a5a6671162336524bf7a1cd81b6ef4f536c4617653851e4bfea0a3e94c49a362"
+    }
+  ]
+}

@@ -171,6 +171,46 @@ def same_files(label, actual, expected):
         require(value and actual.get(name)==value, label+" mismatch: "+name)
 
 
+def check_agent_access(grants, rules, catalog, sources, version, image, momo, windows):
+    """Match model permissions with actual guest receipts and the verified source tree."""
+    require(grants["version"] == version and grants["imageSha256"] == image == rules["imageSha256"]
+            and grants["momoSha256"] == momo and grants["simulatorSha256"] == windows,
+            "Different agent verification build")
+    expected = grants["trackedSources"]
+    require(len([name for name in expected if name.startswith("rust/")]) == 155
+            and {n for n in sources if n.startswith("rust/")} == {n for n in expected if n.startswith("rust/")}
+            and {"evidence/os-catalog.json", "evidence/1.0.5/agent/permissions.json",
+                 "evidence/1.0.5/agent/work/receipt.json", "evidence/1.0.5/agent/alerts/receipt.json",
+                 "tests/agent_qa/owner_cases.json"}.issubset(expected), "Agent proof membership")
+    same_files("Agent policy", sources, expected)
+    controls = grants["system"]
+    owner = set(controls["ownerOnly"])
+    require(len(owner) == 36 and len(controls["actions"]) == 35 and len(controls["views"]) == 22
+            and len(controls["status"]) == 15, "Agent policy counts")
+    require(set(catalog) == {r["language"] for r in rules["checks"]} == {"ko","en","ja","zh-CN"}
+            and len(rules["checks"]) == 4, "Language coverage")
+    for record in rules["checks"]:
+        data = catalog[record["language"]]
+        rows = {entry["id"]:entry for entry in data["catalog"]}
+        private = {k for k,row in rows.items() if row["permission"] == "local_only"}
+        require(len(rows) == len(data["catalog"]) == 116 and owner == private
+                and all(rows[k]["available"] is False and not rows[k]["example"] for k in private),
+                "Agent policy manual-only inventory")
+        require(set(record["refused"]) | set(record["protected"]) == private
+                and record["settingsBefore"] == record["settingsAfter"] and not record["userVotes"]
+                and not record["inference"], "Guest preference check")
+        tools = {t["name"]: t["parameters"]["properties"] for t in data["tools"]}
+        actions = tools["os_control"]["action"]["enum"]
+        require(actions == controls["actions"] and
+                tools["os_status"]["section"]["enum"] == controls["status"] and
+                not owner.intersection("os_control."+name for name in actions) and
+                not owner.intersection("os_control.open."+target for target in controls["views"]),
+                "Agent policy exposes manual action")
+        declared = [line for line in tools["os_control"]["value"]["description"].splitlines()
+                    if line.startswith("open: ")]
+        require(declared == ["open: " + ", ".join(controls["views"])], "Agent screen list")
+
+
 def verify_lineage(root, downloads, entry, source, builder, installer, sim, viewer, agent):
     """Catch mixed builds even in a downloads-only folder without a local manifest."""
     expected_names={N+s for s in ("-source.zip","-install.tar.gz","-builder.zip","-builder-offline.zip",
@@ -180,31 +220,34 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
                            "DeskPet-OpenBot-1.0-linux-arm64.tar.xz","DeskPet-Model-1.0-linux-arm64.tar.gz"))
     expected_names.update(N+suffix for suffix in ("-notices.zip","-sources-debian.zip","-sources-pi-ubuntu.zip"))
     require(set(downloads)==expected_names, "Unexpected release index membership")
-    require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.4 "),
+    require(entry["name"]=="DeskPet OS 1.0" and entry["description"].startswith("Momo 1.0.5 "),
             "Wrong Imager release")
     prefix=N+"-source/"
     with zipfile.ZipFile(root/(N+"-source.zip")) as package:
         def report(path):
             return json.loads(package.read(prefix+path))
+        grants=report("evidence/1.0.5/agent/access.json")
+        rules=report("evidence/1.0.5/agent/permissions.json")
+        catalog=report("evidence/os-catalog.json")
         public_manifest=report("docs/imager.json")
-        public_view=report("evidence/1.0.4/boot/imager-public.json")
-        source_check=report("evidence/1.0.4/rebuild/source-verification.json")
+        public_view=report("evidence/1.0.5/boot/imager-public.json")
+        source_check=report("evidence/1.0.5/rebuild/source-verification.json")
         inventories=report("evidence/distribution/all-assets.json")
-        native=report("evidence/1.0.4/native-rebuild.json")
-        audit=report("evidence/1.0.4/audit-final.json")
-        arm_tests=report("evidence/1.0.4/arm-tests.json")
-        vm=report("evidence/1.0.4/vm/summary.json")
+        native=report("evidence/1.0.5/native-rebuild.json")
+        audit=report("evidence/1.0.5/audit-final.json")
+        arm_tests=report("evidence/1.0.5/arm-tests.json")
+        vm=report("evidence/1.0.5/vm/summary.json")
         launch=report("evidence/vm-host.json")
-        client=report("evidence/1.0.4/openbot/openbot-windows.json")
+        client=report("evidence/1.0.5/openbot/openbot-windows.json")
         upstream=report("openbot/engine/upstream.lock.json")
-    require(native["version"]==vm["version"]==launch["build"]=="1.0.4", "Different app versions")
+    require(native["version"]==vm["version"]==launch["build"]=="1.0.5", "Different app versions")
     require(entry["extract_sha256"]==vm["rawSha256"]==arm_tests["imageSha256"],
             "Boot checks refer to a different image")
     local=json.loads((root/(N+".rpi-imager-manifest")).read_bytes())
-    public_url="https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.4/"+ARM
+    public_url="https://github.com/HamTory06/DeskPet-OS/releases/download/v1.0.5/"+ARM
     require(public_manifest=={**local,"os_list":[{**entry,"url":public_url}]} and
             public_view["manifestSha256"]==source["docs/imager.json"] and
-            public_view["screenshotSha256"]==source["evidence/1.0.4/boot/imager-public.png"] and
+            public_view["screenshotSha256"]==source["evidence/1.0.5/boot/imager-public.png"] and
             public_view["image"]==downloads[ARM] and public_view["raw"]==entry["extract_sha256"],
             "Different public Imager repository")
     require(source_check["validatorSha256"]==source["tests/verify_package_sources.py"],
@@ -227,6 +270,7 @@ def verify_lineage(root, downloads, entry, source, builder, installer, sim, view
                    **{n:source[n] for n in ("NOTICE.md","docs/OTA.md","docs/OPENBOT.md")}})
     exe=builds["dist/DeskPet-Simulator.exe"]["sha256"]
     require(exe==client["simulatorSha256"],"Windows checks refer to a different build")
+    check_agent_access(grants,rules,catalog,source,native["version"],entry["extract_sha256"],vm["momoSha256"],exe)
     same_files("Windows simulator",sim,{"DeskPet-Simulator.exe":exe,
                "README.md":source["docs/SIMULATOR.md"],"OPENBOT.md":source["docs/OPENBOT.md"]})
     same_files("VM launcher",viewer,{"vm-viewer/Start-DeskPet-VM.exe":launch["launcher"]["sha256"]})
@@ -285,7 +329,7 @@ def run(root,strict=False,expand=False,assets_only=False):
         for app in PROGRAMS:
             buf=z.read(prefix+"payload/"+app)[:20]
             require(buf[:6]==b"\x7fELF\x02\x01" and int.from_bytes(buf[18:],"little")==183,"Wrong target "+app)
-        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.4","Bad version")
+        require(z.read(prefix+"payload/VERSION").strip()==b"1.0.5","Bad version")
         lock=json.loads(z.read(prefix+"builder/lock.json"))
         hosts=json.loads(z.read(prefix+"builder/host-noble.json"))
         pinned([lock["image"],*lock["packages"]],offline,"cache/")

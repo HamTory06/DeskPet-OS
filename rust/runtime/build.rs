@@ -32,8 +32,8 @@ fn main() {
         &source,
         r#"1 ICON "momo.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,4,0
-PRODUCTVERSION 1,0,4,0
+FILEVERSION 1,0,5,0
+PRODUCTVERSION 1,0,5,0
 FILEOS 0x40004L
 FILETYPE 0x1L
 BEGIN
@@ -43,8 +43,8 @@ BEGIN
   BEGIN
    VALUE "ProductName", "DeskPet OS 1.0\0"
    VALUE "FileDescription", "Momo - DeskPet Simulator\0"
-   VALUE "FileVersion", "1.0.4\0"
-   VALUE "ProductVersion", "1.0.4\0"
+   VALUE "FileVersion", "1.0.5\0"
+   VALUE "ProductVersion", "1.0.5\0"
   END
  END
  BLOCK "VarFileInfo"

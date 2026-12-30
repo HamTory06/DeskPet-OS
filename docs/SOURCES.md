@@ -39,9 +39,9 @@ The notices ZIP maps each installed component to its version, license texts and 
 
 ## 서명된 목록에서 내려받은 원본까지 대조하기
 
-1.0.4 소스에 포함된 `tests/verify_package_sources.py`는 고지와 소스 ZIP 세 개만 사용합니다. 1.0.3과 1.0.4의 이 세 파일은 같습니다. Linux에 Python 3.11 이상과 `gpgv`가 필요합니다. 신뢰하는 경로에서 확보한 Debian, Raspberry Pi, Ubuntu의 배포판 아카이브 공개키 모음을 각각 지정하세요. 프로그램은 키를 내려받거나 시스템 키 목록에 추가하지 않습니다.
+1.0.5 소스에 포함된 `tests/verify_package_sources.py`는 고지와 소스 ZIP 세 개만 사용합니다. 1.0.5의 설치 패키지 명세는 1.0.3 및 1.0.4와 같습니다. 두 소스 ZIP은 기존과 같고, 고지 ZIP의 대상 버전과 안내 문서를 갱신했습니다. 검증할 태그에서 세 파일을 함께 받으세요. Linux에 Python 3.11 이상과 `gpgv`가 필요합니다. 신뢰하는 경로에서 확보한 Debian, Raspberry Pi, Ubuntu의 배포판 아카이브 공개키 모음을 각각 지정하세요. 프로그램은 키를 내려받거나 시스템 키 목록에 추가하지 않습니다.
 
-아래 예시는 현재 디렉터리가 1.0.4 소스 루트이고, `DOWNLOADS`는 ZIP 폴더, `KEYS`는 공개키 폴더인 경우입니다. 공개키 파일 이름은 준비한 파일에 맞춰 바꾸세요.
+아래 예시는 현재 디렉터리가 1.0.5 소스 루트이고, `DOWNLOADS`는 ZIP 폴더, `KEYS`는 공개키 폴더인 경우입니다. 공개키 파일 이름은 준비한 파일에 맞춰 바꾸세요.
 
 ~~~bash
 python3 -B tests/verify_package_sources.py "$DOWNLOADS" \
@@ -50,4 +50,4 @@ python3 -B tests/verify_package_sources.py "$DOWNLOADS" \
   --ubuntu "$KEYS/ubuntu-archive-keyring.gpg"
 ~~~
 
-검사기는 ZIP과 내부 파일의 크기·해시, 두 버전의 설치 패키지 목록, 서명된 InRelease의 배포판과 소스 색인 해시를 확인합니다. 색인에 등록된 파일과 ZIP의 대응 파일을 대조한 뒤 각 `.dsc`에 적힌 소스 이름·버전과 나머지 파일의 SHA-256도 확인합니다. `rpi-connect-lite` 예외는 결과에 별도로 출력됩니다. 검사 대상은 배포 당시 보관한 목록입니다. 보관한 자료를 현재 시스템의 패키지 업데이트 경로로 사용하지 마세요. 이 절차는 패키지의 라이선스 해석이나 최종 제품의 인증을 대신하지 않습니다.
+검사기는 ZIP과 내부 파일의 크기·해시, 세 버전의 설치 패키지 목록, 서명된 InRelease의 배포판과 소스 색인 해시를 확인합니다. 색인에 등록된 파일과 ZIP의 대응 파일을 대조한 뒤 각 `.dsc`에 적힌 소스 이름·버전과 나머지 파일의 SHA-256도 확인합니다. `rpi-connect-lite` 예외는 결과에 별도로 출력됩니다. 검사 대상은 배포 당시 보관한 목록입니다. 보관한 자료를 현재 시스템의 패키지 업데이트 경로로 사용하지 마세요. 이 절차는 패키지의 라이선스 해석이나 최종 제품의 인증을 대신하지 않습니다.

@@ -1,0 +1,770 @@
+{
+  "captured_utc": "2026-12-30T10:32:24.577816+00:00",
+  "guest": "DeskPet OS 1.0.5, QEMU virt, AArch64, Virtio GPU 1024x768, SDL dummy",
+  "resolution": "1024x768",
+  "frame_width": 1024,
+  "frame_height": 768,
+  "content_bounds": [
+    0,
+    77,
+    1024,
+    614
+  ],
+  "desktop_bounds": [
+    0,
+    0,
+    1024,
+    768
+  ],
+  "keyboard_bounds": [
+    0,
+    0,
+    1024,
+    768
+  ],
+  "bottom_tabs": false,
+  "tablet_positions": [
+    {
+      "logical": [
+        636,
+        85
+      ],
+      "pixel": [
+        814,
+        186
+      ],
+      "axis": [
+        26073,
+        7946
+      ]
+    },
+    {
+      "logical": [
+        539,
+        227
+      ],
+      "pixel": [
+        690,
+        368
+      ],
+      "axis": [
+        22101,
+        15721
+      ]
+    },
+    {
+      "logical": [
+        636,
+        85
+      ],
+      "pixel": [
+        814,
+        186
+      ],
+      "axis": [
+        26073,
+        7946
+      ]
+    },
+    {
+      "logical": [
+        245,
+        291
+      ],
+      "pixel": [
+        314,
+        449
+      ],
+      "axis": [
+        10058,
+        19182
+      ]
+    },
+    {
+      "logical": [
+        636,
+        85
+      ],
+      "pixel": [
+        814,
+        186
+      ],
+      "axis": [
+        26073,
+        7946
+      ]
+    },
+    {
+      "logical": [
+        535,
+        291
+      ],
+      "pixel": [
+        685,
+        449
+      ],
+      "axis": [
+        21941,
+        19182
+      ]
+    },
+    {
+      "logical": [
+        636,
+        85
+      ],
+      "pixel": [
+        814,
+        186
+      ],
+      "axis": [
+        26073,
+        7946
+      ]
+    },
+    {
+      "logical": [
+        245,
+        227
+      ],
+      "pixel": [
+        314,
+        368
+      ],
+      "axis": [
+        10058,
+        15721
+      ]
+    },
+    {
+      "logical": [
+        566,
+        280
+      ],
+      "pixel": [
+        725,
+        435
+      ],
+      "axis": [
+        23222,
+        18584
+      ]
+    },
+    {
+      "logical": [
+        721,
+        57
+      ],
+      "pixel": [
+        923,
+        150
+      ],
+      "axis": [
+        29564,
+        6408
+      ]
+    },
+    {
+      "logical": [
+        700,
+        57
+      ],
+      "pixel": [
+        896,
+        150
+      ],
+      "axis": [
+        28699,
+        6408
+      ]
+    },
+    {
+      "logical": [
+        744,
+        -27
+      ],
+      "pixel": [
+        952,
+        42
+      ],
+      "axis": [
+        30493,
+        1794
+      ]
+    },
+    {
+      "logical": [
+        281,
+        309
+      ],
+      "pixel": [
+        360,
+        472
+      ],
+      "axis": [
+        11531,
+        20164
+      ]
+    },
+    {
+      "logical": [
+        400,
+        72
+      ],
+      "pixel": [
+        512,
+        169
+      ],
+      "axis": [
+        16400,
+        7220
+      ]
+    },
+    {
+      "logical": [
+        710,
+        489
+      ],
+      "pixel": [
+        909,
+        703
+      ],
+      "axis": [
+        29116,
+        30033
+      ]
+    },
+    {
+      "logical": [
+        54,
+        -20
+      ],
+      "pixel": [
+        69,
+        51
+      ],
+      "axis": [
+        2210,
+        2179
+      ]
+    },
+    {
+      "logical": [
+        396,
+        468
+      ],
+      "pixel": [
+        507,
+        676
+      ],
+      "axis": [
+        16239,
+        28879
+      ]
+    },
+    {
+      "logical": [
+        80,
+        268
+      ],
+      "pixel": [
+        103,
+        420
+      ],
+      "axis": [
+        3299,
+        17943
+      ]
+    },
+    {
+      "logical": [
+        154,
+        -20
+      ],
+      "pixel": [
+        197,
+        51
+      ],
+      "axis": [
+        6310,
+        2179
+      ]
+    },
+    {
+      "logical": [
+        144,
+        -30
+      ],
+      "pixel": [
+        184,
+        39
+      ],
+      "axis": [
+        5894,
+        1666
+      ]
+    },
+    {
+      "logical": [
+        104,
+        -20
+      ],
+      "pixel": [
+        133,
+        51
+      ],
+      "axis": [
+        4260,
+        2179
+      ]
+    },
+    {
+      "logical": [
+        396,
+        468
+      ],
+      "pixel": [
+        507,
+        676
+      ],
+      "axis": [
+        16239,
+        28879
+      ]
+    },
+    {
+      "logical": [
+        706,
+        -20
+      ],
+      "pixel": [
+        904,
+        51
+      ],
+      "axis": [
+        28955,
+        2179
+      ]
+    },
+    {
+      "logical": [
+        457,
+        102
+      ],
+      "pixel": [
+        585,
+        208
+      ],
+      "axis": [
+        18738,
+        8886
+      ]
+    },
+    {
+      "logical": [
+        59,
+        314
+      ],
+      "pixel": [
+        76,
+        479
+      ],
+      "axis": [
+        2434,
+        20463
+      ]
+    },
+    {
+      "logical": [
+        485,
+        311
+      ],
+      "pixel": [
+        621,
+        475
+      ],
+      "axis": [
+        19891,
+        20292
+      ]
+    },
+    {
+      "logical": [
+        59,
+        314
+      ],
+      "pixel": [
+        76,
+        479
+      ],
+      "axis": [
+        2434,
+        20463
+      ]
+    },
+    {
+      "logical": [
+        485,
+        311
+      ],
+      "pixel": [
+        621,
+        475
+      ],
+      "axis": [
+        19891,
+        20292
+      ]
+    },
+    {
+      "logical": [
+        731,
+        -7
+      ],
+      "pixel": [
+        936,
+        68
+      ],
+      "axis": [
+        29980,
+        2905
+      ]
+    },
+    {
+      "logical": [
+        699,
+        435
+      ],
+      "pixel": [
+        895,
+        634
+      ],
+      "axis": [
+        28667,
+        27085
+      ]
+    },
+    {
+      "logical": [
+        54,
+        -20
+      ],
+      "pixel": [
+        69,
+        51
+      ],
+      "axis": [
+        2210,
+        2179
+      ]
+    },
+    {
+      "logical": [
+        605,
+        466
+      ],
+      "pixel": [
+        775,
+        673
+      ],
+      "axis": [
+        24823,
+        28751
+      ]
+    },
+    {
+      "logical": [
+        80,
+        235
+      ],
+      "pixel": [
+        103,
+        378
+      ],
+      "axis": [
+        3299,
+        16149
+      ]
+    },
+    {
+      "logical": [
+        694,
+        110
+      ],
+      "pixel": [
+        888,
+        218
+      ],
+      "axis": [
+        28443,
+        9313
+      ]
+    },
+    {
+      "logical": [
+        694,
+        50
+      ],
+      "pixel": [
+        888,
+        141
+      ],
+      "axis": [
+        28443,
+        6024
+      ]
+    },
+    {
+      "logical": [
+        80,
+        424
+      ],
+      "pixel": [
+        103,
+        620
+      ],
+      "axis": [
+        3299,
+        26487
+      ]
+    },
+    {
+      "logical": [
+        629,
+        285
+      ],
+      "pixel": [
+        805,
+        442
+      ],
+      "axis": [
+        25784,
+        18883
+      ]
+    },
+    {
+      "logical": [
+        517,
+        389
+      ],
+      "pixel": [
+        662,
+        575
+      ],
+      "axis": [
+        21204,
+        24565
+      ]
+    },
+    {
+      "logical": [
+        356,
+        285
+      ],
+      "pixel": [
+        456,
+        442
+      ],
+      "axis": [
+        14606,
+        18883
+      ]
+    },
+    {
+      "logical": [
+        652,
+        387
+      ],
+      "pixel": [
+        835,
+        572
+      ],
+      "axis": [
+        26745,
+        24436
+      ]
+    },
+    {
+      "logical": [
+        396,
+        468
+      ],
+      "pixel": [
+        507,
+        676
+      ],
+      "axis": [
+        16239,
+        28879
+      ]
+    },
+    {
+      "logical": [
+        80,
+        268
+      ],
+      "pixel": [
+        103,
+        420
+      ],
+      "axis": [
+        3299,
+        17943
+      ]
+    },
+    {
+      "logical": [
+        605,
+        466
+      ],
+      "pixel": [
+        775,
+        673
+      ],
+      "axis": [
+        24823,
+        28751
+      ]
+    },
+    {
+      "logical": [
+        80,
+        424
+      ],
+      "pixel": [
+        103,
+        620
+      ],
+      "axis": [
+        3299,
+        26487
+      ]
+    },
+    {
+      "logical": [
+        629,
+        285
+      ],
+      "pixel": [
+        805,
+        442
+      ],
+      "axis": [
+        25784,
+        18883
+      ]
+    },
+    {
+      "logical": [
+        652,
+        387
+      ],
+      "pixel": [
+        835,
+        572
+      ],
+      "axis": [
+        26745,
+        24436
+      ]
+    }
+  ],
+  "control_scale": 1.2799999713897705,
+  "wallpaper_samples": [
+    [
+      512,
+      38,
+      "a290cb"
+    ],
+    [
+      512,
+      729,
+      "132c62"
+    ]
+  ],
+  "power_dialogs_verified_before_input": 3,
+  "resolution_picker_opened_and_closed": true,
+  "aspect_picker_opened_and_closed": true,
+  "openbot_profile_and_model_files_both_boots": true,
+  "panel_size_and_mode_list_confirmed_both_boots": true,
+  "output_confirmed_both_boots": true,
+  "guest_kernel": "6.12.122+deb13-arm64",
+  "panel_runtime": "Rust / Wayland",
+  "native_version": "1.0.5",
+  "installed_session": "momo --session / labwc / momo --present / momo --panel",
+  "momo_sha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "panel_transport": "AF_UNIX 0660",
+  "webengine_loaded": false,
+  "languages_selected": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "ko"
+  ],
+  "language_after_reboot": "ko",
+  "catalogue_rows": 116,
+  "control_center": true,
+  "draft_without_submission": true,
+  "sent_readonly_health_request": true,
+  "local_health_response": true,
+  "source_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "raw_sha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "input": "QEMU Virtio Tablet",
+  "click_count": 46,
+  "esc_count": 4,
+  "zoom_restore": true,
+  "minimise_dock_restore": true,
+  "red_close": true,
+  "plymouth_frame_seen": true,
+  "first_frame_ready_s": 123.42,
+  "elapsed_s": 317.36,
+  "guest_poweroff": true,
+  "guest_reboots": 1,
+  "setup_initial": false,
+  "setup_finished": true,
+  "physical_devices": [],
+  "network_interfaces": [
+    "lo"
+  ],
+  "saved_note_title": "모모",
+  "note_readback": true,
+  "note_after_reboot": true,
+  "qmp_png_sha256": {
+    "00-splash": "f4b37544240d5943c969905215479f830befd962eaa662a81e982df312c08c9d",
+    "01-welcome": "d68fbaaa2f68605f415c2fdd9dcb2bd3a4a8d308d7b07352914b1b2a74cd4ff9",
+    "01a-language": "a257ee9abe70d773efc9e08d6bec730060e53ca5606894f15e088e44666f04e4",
+    "01b-en": "8571efab39de95f8ffa5e73422a75a118bcba738d98a5ece36f20c4e5b4a9834",
+    "01c-ja": "14e029d8546b1b03e8c3d873467bf6d82464fd679ff4550912450486f191e6b9",
+    "01d-zh-CN": "861874454c1ed3592a2eb6a71b8cb0ec3ff54f8b42b6fee6a1083ea290be17bd",
+    "01e-ko": "0163d23d0feea9594689a7d90fec80b69622970977011b7382ec861fb6aee36c",
+    "02-wifi": "ee99b58d58423c0514c84316b84049dbd4e6949f398f952796228f62c5c76d08",
+    "03-api": "0288c3c6be792dc22d05f8e1d1ef510e419d52f93f4a7cff50fd4ef714b1b452",
+    "04-face": "968c9e76094c604ecfc70d5ac16f92ebf6ba74ead97c7296638c80a0cc3906c0",
+    "04a-control": "4c514c175fb2a3cf8a52bc48c206056912c885b736198a76e6926f356a6eb731",
+    "04b-capabilities": "493e9b36b5c98e21ae2af196541b1af1c1dd5413c70817ab4d53112851ea5cbd",
+    "04c-draft": "46123c24c812ad91232aeb97ac292b7acf6d21c2e75f9ccc90d6781e9ae4ca36",
+    "04d-local-health": "2ad671c0c07f29cd7b6b98c3cd2fc3bf9fc22d37e733d45d7ad86aa2bbe466b4",
+    "05-book": "253bc919d61cbcda6f7f21daf7cb956fac0917c0a1e2504dfa90bc59ca2c0644",
+    "05a-zoom": "5bc24a2c2580fb2bec5793c2e3923e437e177ef9197c21d6a46ad193cc891f71",
+    "05b-minimised": "7a36d1f780cb8b710cc56f03fff107dedc23af7f1f438b9f5561b37bc6a44dba",
+    "05c-return": "eabc17a1a7bcbbb43b2d121a4afadb194251d83d17ebad9028b410947bec1628",
+    "05d-editor": "09d9efc65ce215970c0923de2efe8148fd68e622d88be90a8c8bee26f785cba8",
+    "06-keyboard": "0110528616d96e6e2a578d0b791b51277436dbcea262ce9eb4b3085a4f045169",
+    "07-note": "841854ec275b50e1971ff81a773ebc8e5fb35ca2ba8f80c8e565a33d16217c13",
+    "08-saved": "d4a7fbcbd8be7575c32341a369121c786ba95eb9c148e082a1fced77fb68286e",
+    "08a-settings": "a394776ae477c737ef6595c1a090653f9739fa9dcae73cff2cd1db1dfc033dcc",
+    "08b-display": "03d93fdc59cee65dbb536c49647b979363fb9efdcbdcc03f6445ec11d90479a8",
+    "08c-modes": "922d4aa16e8a5406c0fd0b59945f0d6428c4d12935c668688d552bd9fd087d0b",
+    "08d-aspect": "2ddd62de1f02cf5f788f630374dfb30902b2251957b6e5668e8a174c67b432c5",
+    "09-power": "7de35ab9c76cb9bee6530b83cc85bd0849d57c341796c1ec2cd3516da3f5e470",
+    "10-confirm": "508c910a9525bfde83f03b302d3fbfb1fb4017dc15f771dae60eaeafde5d481f",
+    "11-restart": "ac5d1527ad84a4cc09be34caf34a9c95da8c500fdd3dd0ccfbc12d748a3bba90",
+    "12-booted": "d8ba53dea9fa369267cb2b56c2e26d6b7863d7be333ca2ba87c252538f02cdb4",
+    "13-restored": "d12eba4d6f9e9bfae4e793f83da40e0741f3a0a29f0230c3e79d270cb008b9bd",
+    "14-shutdown": "508c910a9525bfde83f03b302d3fbfb1fb4017dc15f771dae60eaeafde5d481f"
+  },
+  "overlay_consistent": true,
+  "raw_sha256_unchanged": true,
+  "source_sha256_unchanged": true
+}

@@ -76,3 +76,9 @@ engine.token
 openbot.token
 /fixtures/next-momo
 /rust/candidate-*/
+
+# This scenario stores reviewed VM screenshots and its read-only observations.
+!/evidence/1.0.5/agent/work/
+/evidence/1.0.5/agent/work/*
+!/evidence/1.0.5/agent/work/receipt.json
+!/evidence/1.0.5/agent/work/[0-9][0-9]-*.png

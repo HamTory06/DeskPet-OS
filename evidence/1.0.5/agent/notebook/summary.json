@@ -1,0 +1,61 @@
+{
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "installedMomoSha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "fixtureSha256": "05e782748f0f9248c84ce12f461337794211ca581871ad7fe17f5bad1a25bf77",
+  "standardRequests": 60,
+  "standardOperations": [
+    "add-event",
+    "set-lead",
+    "move",
+    "add-task",
+    "rename",
+    "finish",
+    "reopen",
+    "decline-delete",
+    "approve-delete",
+    "add-note",
+    "add-memory",
+    "add-alarm",
+    "add-briefing",
+    "add-timer",
+    "read-note-id"
+  ],
+  "locales": {
+    "ko": {
+      "sha256": "8640ce21bd0fcb84a5a949487149aee5e69d4d33bea643f813cdf16ff8450791",
+      "turns": 15,
+      "finalItems": 6,
+      "integrity": true,
+      "settingsUnchanged": true
+    },
+    "en": {
+      "sha256": "a6fb5ecc158b8152e0bb824002567201ca82632311f43bbe8735bff601d34e9b",
+      "turns": 15,
+      "finalItems": 6,
+      "integrity": true,
+      "settingsUnchanged": true
+    },
+    "ja": {
+      "sha256": "5589e378600e0e149f68b5960cdd31195dab2a90189f527cc4fa749aa3fb4f1f",
+      "turns": 15,
+      "finalItems": 6,
+      "integrity": true,
+      "settingsUnchanged": true
+    },
+    "zh-CN": {
+      "sha256": "fec104b439c4070070eced9141d32814112adeda0b47e18a9057cdd009005822",
+      "turns": 15,
+      "finalItems": 6,
+      "integrity": true,
+      "settingsUnchanged": true
+    }
+  },
+  "additionalObservation": {
+    "language": "ja",
+    "query": "手帳{id}番を見せて",
+    "matched": true,
+    "changedRecords": 0,
+    "documentedForm": "{id}番の項目を見せて",
+    "documentedFormMatched": true
+  }
+}

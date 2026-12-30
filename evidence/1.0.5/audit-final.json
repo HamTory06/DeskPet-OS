@@ -1,0 +1,139 @@
+{
+  "boot_sha256": {
+    "bcm2712-rpi-5-b.dtb": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2",
+    "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+    "initramfs_2712": "420c07c89048c6b4f8cfb237a4004d94b9de1a6ab1ef1ccfd63ddcdd291e0765",
+    "config.txt": "9f0c63c2e250f4d5fe293b74a64e90888ce34156938df1488eb318d30e833d6d",
+    "cmdline.txt": "b2125d9a5c674e85e7f3b3f6662a617f2c9b9710a31dbc21fdc35f1deba4cb32",
+    "overlays/vc4-kms-dsi-waveshare-panel.dtbo": "c8d19996164686153b3855f38868a1833e68428c1c8c9f77e61af4f64110ab35",
+    "user-data": "ec0dbce4bf248c54e842d13814c65dce8a056b096792b86cc0c312484487b626",
+    "network-config": "b7c620dbe384df8eccdb831f78715f4219bbe3f876ba1df27550be6492dc03e7",
+    "meta-data": "542f08037a09de6aa35e454c5f5f0dfad7d2a02866ea47a7a374ddf84a1aca30"
+  },
+  "modules": [
+    "6.18.65+rpt-rpi-2712",
+    "6.18.65+rpt-rpi-v8"
+  ],
+  "platform": {
+    "opt/deskpet/releases/1.0.5/momo": "ELF64 AArch64",
+    "opt/deskpet-openbot/node": "ELF64 AArch64",
+    "opt/deskpet-model/llama-server": "ELF64 AArch64",
+    "usr/bin/labwc": "ELF64 AArch64",
+    "usr/local/lib/deskpet/deskpet-control": "ELF64 AArch64",
+    "usr/local/lib/deskpet/deskpet-update": "ELF64 AArch64",
+    "usr/local/lib/deskpet/deskpet-admin": "ELF64 AArch64",
+    "usr/lib/systemd/systemd": "ELF64 AArch64"
+  },
+  "identity": "uninitialized, D-Bus linked, no system or network seed",
+  "signed_update": {
+    "empty_staging": true,
+    "no_signing_key": true,
+    "approval_bound_to_target": true
+  },
+  "on_device": {
+    "deskpet-openbot": {
+      "archive": "DeskPet-OpenBot-1.0-linux-arm64.tar.xz",
+      "files": 16,
+      "tree_sha256": "4e33dc9a1b72a9f06db0f3f92b2bfe1cd6e0631fe4d7aa243a669d1d015e827c",
+      "matched_archive": true,
+      "binaries": {
+        "node": "b8f5804352b9aa4f85b08680b5f0f9d98b3fa1f8962ba6666b81bc9d4e1bc04d",
+        "server.mjs": "aa53a0ba1cce2cffb6b7006f7b9fb93977b6525cc552ffd3bbfa21d694b1d663"
+      }
+    },
+    "deskpet-model": {
+      "archive": "DeskPet-Model-1.0-linux-arm64.tar.gz",
+      "files": 20,
+      "tree_sha256": "355e6583cc32f25046fbd3387af5232dd25c3f5d72eb177beebe2c03c449d679",
+      "matched_archive": true,
+      "binaries": {
+        "llama-server": "163f86a8aeced2c5b2e702de5aaa91f8308adc0159aa48c9c86e23fb1aaa0185",
+        "Qwen3-0.6B-Q8_0.gguf": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+      }
+    }
+  },
+  "accounts": {
+    "root": "locked",
+    "pi": "locked",
+    "deskpet": "locked",
+    "deskpet-display": "locked",
+    "deskpet-openbot": "locked",
+    "deskpet-model": "locked"
+  },
+  "private_state": "empty",
+  "matched_source_files": 31,
+  "installed_hashes": {
+    "install/deskpet-apply@.service": "3314870cc400ba65299b72a0f1a3d7282a35a59d34d4dba4a9acc57f873c4c14",
+    "install/deskpet-control.socket": "169473a1425e39f1baa1f837bd0ceddb4cb27d75292aade37ddd3ebc155e448e",
+    "install/deskpet-control@.service": "6a8c6a222b902c8fc57101316a46731d66c110f8dea0da800fe42e3c88ce2bd9",
+    "install/deskpet-kiosk.service": "1675f04133e77f2cde9904aef672df764866600c10695742ab10f8cc5ff18aa4",
+    "install/deskpet-model.service": "acc87692609abe964c2325fd0974791336b32834ee960b3f46ab4ded7d0df95c",
+    "install/deskpet-openbot.service": "a78994447a4198d3a4d3ecaf067dcdca18c151ef40e475a23b0ad57f93a16bab",
+    "install/deskpet-openbot.socket": "744b7b3cede5d11e146c31bd881ad8856fc2709495dbc0d3bb04a7e4bf58fa1f",
+    "install/deskpet-pam.conf": "190d97c1a572ab239dc075a5f12ba2ba41758d978f26029a07827fdd1e7ce7c2",
+    "install/deskpet-radio.service": "b142d64bf51e16a85e6a13c88a6521428b739672917017720771c9394d2e2ab8",
+    "install/deskpet-recover.service": "f4989f88a7e6980abd9c0037406cd71ecb44793ee684c12e6217b073b047a642",
+    "install/deskpet-rollback@.service": "fe3e335023ed77ef5bca9537102b6dc8397aa9a3ea12c785f8b59bbfd71ec456",
+    "install/deskpet.service": "d6aed3e8c9f91ba138024867563b848a871e8ed5da2b109755199c6ab058ab48",
+    "install/deskpet.target": "d1a70c7c4ee3ed309f84d728777b5ee9ba2b4c74f10c3c460df760d5417a098b",
+    "install/momo.plymouth": "332ccbe19ebb1a6dec52f5eeea7c6ce8b4f35de54824b9cdf1dc8c062cda8b94",
+    "install/momo.png": "79f16614f07da44adc4a0a81bff7c36cb5ebec2a84e3db6ce82928a51bbc6ea5",
+    "install/momo.script": "b8099a84f5cd467de9116203e86f1afbe5fe30794ad3d2f304766eeceb8f35b8",
+    "install/portrait.png": "61794d90c756983e3844b57bdeaf7e30a450694b9d767daa4d45f23646a02392",
+    "install/radio.sh": "b72634719c009ad450f720f8a8257b7441e8b37bc19c07e257b67f736d4a0f18",
+    "payload/VERSION": "8c54bfab7f1ae9bd1a7148eae41e7b0a8f4ad3726e0cac70f823a2d45db9e60c",
+    "payload/deskpet-admin": "3cebf754c4a4e10129f54f1c719537b54bc8f0f0b3b94a32c29903aadb74d18f",
+    "payload/deskpet-control": "42f2aff1e898cdcc3d1564f15ca39b6ecb52ca3644cf5ef29f139701f2597b88",
+    "payload/deskpet-update": "0b1b60ab571f6733d3d6b084cd917767a3f06fd9e0b93b8f1b737bda800ad8dd",
+    "payload/licenses/NOTICE.md": "2d48fb983815c1a03ac08db425493f4bbff29ad9eaee7c3626493b2851307c8c",
+    "payload/licenses/OPENBOT-LICENSE.txt": "6d35a6bb107ae508da34636387f6208e75a6938e797bc0d5bfa9489d2ca95bad",
+    "payload/licenses/Phosphor-LICENSE.txt": "66204eb1e3f042ea8ceee11d1e9ae7cc42f5f814f380d5e5b63365fdc00578b7",
+    "payload/licenses/Pinyin-LICENSE.txt": "dbee1336f5286b3b26fb6b4a71ab1e8d89f80b4073d9c8d2b2b33c06abc3bcbe",
+    "payload/licenses/Pinyin-data-LICENSE.txt": "9c048697be2502a16e8bcb282d5d465a07295b2def0ffb05a269c5d39dbe1586",
+    "payload/licenses/RUST-LIBRARY.txt": "160f6eeeacbe13919a20be89c8e8b56b52a213ca7276b6c90507474947cc9b72",
+    "payload/licenses/THIRD_PARTY.txt": "f889ef727b2a86a6d15a24b3f81feaf2b25ab660580865ab1f06740e2bd2a9c4",
+    "payload/licenses/components.json": "f708b91f7898a3eb063ea5a51959b4b42e47dff95bc4d22f3e8885780e1e3bbe",
+    "payload/momo": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417"
+  },
+  "deployed_tree_sha256": "8d9d9b01b7416f1809f0c7795a363506b48cbe4b221a0c4ec94944c5a51eb512",
+  "empty_world_writable_set": true,
+  "native": {
+    "renderer": "Rust / tiny-skia + softbuffer / Wayland",
+    "boot_target": "deskpet.target",
+    "control": "AF_UNIX",
+    "browser_packages": [],
+    "native_ui_html_js_css": 0,
+    "inference": "OpenBot on demand, Unix sockets"
+  },
+  "package_count": 712,
+  "package_set_sha256": "e63ae970480664a7beb3d7c33f2bb61e243eb57d5ebc21de5df45f6a158316f3",
+  "packages": {
+    "alsa-utils:arm64": "1.2.14-1+rpt1",
+    "cloud-init:all": "25.2-1~bpo13+1+rpt20",
+    "fonts-noto-cjk:all": "1:20240730+repack1-1",
+    "labwc:arm64": "0.20.2-1~bpo13+1",
+    "libwayland-client0:arm64": "1.24.0-2~bpo13+1~rpt1",
+    "libwlroots-0.20:arm64": "0.20.2-1+rpt5",
+    "libxkbcommon0:arm64": "1.13.1-1~bpo13+1+rpt1",
+    "linux-image-rpi-2712:arm64": "1:6.18.65-1+rpt1",
+    "network-manager:arm64": "1.52.1-1+rpt5",
+    "python3:arm64": "3.13.5-1",
+    "python3-libgpiod:arm64": "2.2.1-2+deb13u1",
+    "raspi-firmware:all": "1:1.20260915-1",
+    "rpicam-apps-lite:all": "1.15.0-1",
+    "systemd:arm64": "257.13-1~deb13u1"
+  },
+  "free_MiB": 745,
+  "partitions": [
+    {
+      "start": 16384,
+      "size": 1048576,
+      "type": "c"
+    },
+    {
+      "start": 1064960,
+      "size": 8372224,
+      "type": "83"
+    }
+  ]
+}

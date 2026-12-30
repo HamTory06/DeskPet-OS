@@ -1,0 +1,58 @@
+{
+  "platform": "ARM64 snapshot with the installed native panel, no external NICs or physical devices",
+  "rawSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "installedMomoSha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1",
+  "baseReportSha256": "c91643bd0bb6d8cefdc39f227e58749e2f3fc2db6863c8787b0ffb6fd63df18d",
+  "agentViewsConfirmedTogether": [
+    "os_control.open.alarms",
+    "os_control.open.book_search",
+    "os_control.open.briefings",
+    "os_control.open.calendar",
+    "os_control.open.capabilities",
+    "os_control.open.chat",
+    "os_control.open.control_center",
+    "os_control.open.dock",
+    "os_control.open.done",
+    "os_control.open.events",
+    "os_control.open.home",
+    "os_control.open.keyboard",
+    "os_control.open.memory",
+    "os_control.open.notes",
+    "os_control.open.notifications",
+    "os_control.open.planner",
+    "os_control.open.search_chat",
+    "os_control.open.tasks",
+    "os_control.open.timers",
+    "os_control.open.today",
+    "os_control.open.touch_check"
+  ],
+  "simulatorOnlyView": "os_control.open.housing",
+  "additionalChatRequests": 25,
+  "runs": {
+    "keyboard": {
+      "chatRequests": 2,
+      "sha256": "cb4f03b64a8eb0ef47c0b9a420d98098f808d593e07a9f48229ac455f70e90f1"
+    },
+    "book_search": {
+      "chatRequests": 2,
+      "sha256": "09d1a10abe12002a49260ae87913d7618ad4a2e95748b31a1a33d969207de4f0"
+    },
+    "calendar": {
+      "chatRequests": 1,
+      "sha256": "11ab29d35f40f059823c1b05eb517b4132ddb5f4f14c92af1db81a4074fe29b6"
+    },
+    "view_entry": {
+      "chatRequests": 2,
+      "sha256": "a9dbd43aa38afb3a865dd8e0bc4e2726b0be9cece9de68b5e8f5583474b1448f"
+    },
+    "alerts": {
+      "chatRequests": 8,
+      "sha256": "8ec0eb9d2ea37476af3811f682ed6c8d9cf5904ab70b030ff47fac2ae2dd6067"
+    },
+    "privacy": {
+      "chatRequests": 10,
+      "sha256": "7c0d1b4ca025ed9b0cfd81cafc44b4e995a11184a8cfa423cd8227da852653d8"
+    }
+  }
+}

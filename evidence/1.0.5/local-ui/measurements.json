@@ -1,0 +1,582 @@
+{
+  "simulatorSha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+  "verifiedPng": 96,
+  "views": [
+    {
+      "mode": "800x480",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "573f47099118a2177c958b7154deb9a15e361a2d33a31986ae94ac07019afe6b"
+    },
+    {
+      "mode": "800x480",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "f17f3549af7a7ca4da34861cda6a4dae0d3ac5aa9fb2dc6b5599eed5bf5289ff"
+    },
+    {
+      "mode": "800x480",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "3d671d0dc53ecf0792d95566fd71ee5e1f008ab3420d0a9cefd75e114a24248e"
+    },
+    {
+      "mode": "800x480",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "b42c7a4ef07e1be3c8a564a217830c42150b254e826c10265475a1f2a0facef5"
+    },
+    {
+      "mode": "800x480",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "cb4eda2f1bd1802f788e8419b54794fd41ef50c7b0374837ddf53d899f459185"
+    },
+    {
+      "mode": "800x480",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "6c7edf0a5023a2c00738b8efd81b8c046fa1ff5a52f685c8431eb7dcead2c89a"
+    },
+    {
+      "mode": "800x480",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "72743932db54e1094cd05dc02f5ce0a2fb272b0d133f14a3a687dd05a36a73b8"
+    },
+    {
+      "mode": "800x480",
+      "language": "en",
+      "scene": "system",
+      "sha256": "d5ed30147c778dc4f2daa257097b6781276b92be5a361d80a93fc39156605e2b"
+    },
+    {
+      "mode": "800x480",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "a1571a87dc0660a5b2996bc809928deedf5efd82d7fa2be537e10b019ec5c931"
+    },
+    {
+      "mode": "800x480",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "094c9b76aa771e0b1544c8a704efd1cf03e7500b270b762830cf02f15dac3202"
+    },
+    {
+      "mode": "800x480",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "0fa3eb3b9ef047d28b3a7878a90622e1f06e05bf101485ffd2afb81e28dab0c7"
+    },
+    {
+      "mode": "800x480",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "a565dd9aeb66ed7cd24b1ab3584e87db4a16a18a510b272fe46c8ecedd768d8c"
+    },
+    {
+      "mode": "800x480",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "3eb8a77270f6cb467f1758931d3a256e8c485294031b22bccdb1309f05ef48cc"
+    },
+    {
+      "mode": "800x480",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "234a11d949d7219edabee049be1406547febdcf3d6dde9b15deac67099bd857c"
+    },
+    {
+      "mode": "800x480",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "2ae00dafaefd4acc7b59020c1403033734959b7a15f5069f069bb174c72f7655"
+    },
+    {
+      "mode": "800x480",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "2478a0663557d9fe72502086c07e20c4a7f2354673edd3967be917fe9787fc4a"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "3f2ca2645193d68a86ffb4b9f8f46a039e816ca4df6deac73177b34c7d489e67"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "9fc66b9d4d456db2cf310581afb8123539121f100d3d111216dde82e619b1e1e"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "b425d987b3b11b26629ce67849c6e7b8f908ff30aeabf03b6988db253a564c25"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "c1d290fb7e2dc585e40ae4b644a0e17961148d52636744a42984a71ad41a6c80"
+    },
+    {
+      "mode": "1280x720",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "3aac484f0b4d17336dc3737791b52709df429f68f8d3cf885167ae3f1b833e73"
+    },
+    {
+      "mode": "1280x720",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "fac3a99c83c1525c87088ab8e2860f843fd4051b3505ddfbf11007a384b8fc81"
+    },
+    {
+      "mode": "1280x720",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "0dc405df50b2d1b350a650ae38b5205f838ad4e5deaed51c4d1f79b61ca87be9"
+    },
+    {
+      "mode": "1280x720",
+      "language": "en",
+      "scene": "system",
+      "sha256": "e0795ed922a26b69ff7d4cd7322a5569a206d64f1c572d7095db361ba2c1797c"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "67d2ed811d8570f717268d202f8e946d70b57dc1e35bae829b5955083ab9b49b"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "c8cf190aa82e17c75ea27801093bfa6bd6f83d2ea62c9da88c8a9f4eb7164e40"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "400e67a75a27201c3d8d06edb6bc3a762eaee5cb16e4f069b68825eda83037a2"
+    },
+    {
+      "mode": "1280x720",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "a3b6e6801c1e02dc31060d6cdd8b79abcaca0f1cdf8417e6541e631ea74ade49"
+    },
+    {
+      "mode": "1280x720",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "3790abc46c2a241cc328528440c94a261fae2db92d12130964ed86d80e41435d"
+    },
+    {
+      "mode": "1280x720",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "5bfaa491c3cd10d89de37ad495a5047c5cc22ad513ac0fae64e0cd363855282f"
+    },
+    {
+      "mode": "1280x720",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "ee1c4acbda340d67518303d07ec88e0df7f04a9ae8967a1de0d2f37e47c5859c"
+    },
+    {
+      "mode": "1280x720",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "d2970aa266f54d71694d5b6ba4ac1383164c230719ded112f408b695984f6180"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "14bc7fd113c9565ca87f41172daa353db02c26e462e07e572c616b3c09c8464f"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "603e156d891286b4bccd3cba9aea7dfe57147a72a6c182a011bd81fa527e9a07"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "c1ec520e1028d27a094a5e25c0b89e9d9992e5b327ce3d902e9521cd68c38945"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "a1ccc566cc65376589a11125626f32d5f07ee77d2fcbea176f8eebe2aa976776"
+    },
+    {
+      "mode": "720x1280",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "6dcd1d427cfbaf51a7bead60972830326c88ac54387f22863cb33ee020351e2b"
+    },
+    {
+      "mode": "720x1280",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "6bd3cfdf6d39be2bb288aa3b99b6d35c05ad723f3dde22f02c85a39bcf0d9156"
+    },
+    {
+      "mode": "720x1280",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "d80ffe51d95d0763aeb647d464daba3ce98b95df01fb2bb94378fbc866c2faf6"
+    },
+    {
+      "mode": "720x1280",
+      "language": "en",
+      "scene": "system",
+      "sha256": "0ed642885deb18e9b5230e5fb1be0b2f85b81c798cafea637e3249cb00beb988"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "5b77635af2411ff883a885d5bdfb765e5ad103e3d928b08e91f5782dcf0e9cb8"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "6d86b8bb04851860cfffe5eb348c176f4b97ba478415f41dfbc3cef64b79d932"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "06b644e68aa566b9b5dee83a3d1f5df97fb3b49d72a7460d1d87ac6ac2203a5e"
+    },
+    {
+      "mode": "720x1280",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "5ad81dac4606658e3f61ddeb6fef64ef42c125534c840f240f7a137019daeac5"
+    },
+    {
+      "mode": "720x1280",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "f825a4a72c10bcdf100b97a22eae66900b5eef7eaea1da1ccd463299dff9eb81"
+    },
+    {
+      "mode": "720x1280",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "9f9e3edfc2f1e202051945aa3c41c49402b06eeff499994c314cb9d7e4fbab31"
+    },
+    {
+      "mode": "720x1280",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "2d5b0776d4c920ed3ffffaa86bd5f1063a358f9f8ab26523ded21d3f4edbc185"
+    },
+    {
+      "mode": "720x1280",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "5f2978cca205e48bdc171ad3f84f85c57ace948e37fe7b76aa135e1de9d12b02"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "58b3804aff70950c7e7041dfddb26737df4bb812704f19fc99bc0aeb98c7d678"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "a5363e0acd980ded74cdfc97d026a6a1e3f285b7cbecae85da98dd72dcc1290d"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "7018f923c3ba32db5ec322cf9dfe30b9cbf03ae51469b70341e7ba4c5a290370"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "4bd723490974c89b086a1d618df3c807e75de57067d7ed5de036780ae77179dd"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "dd2e70ccff370777e3be5e660fd556cad3a8709e2ed661943a2fd7536875c210"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "c3b5f147ffdb26ea3cb19022f07394b7c51ec9124486f92855eeabc69bb22e91"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "1a88a07d1372359d1ccb67cf34ab89e12e44bbd63747ac453d6867228a025f96"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "en",
+      "scene": "system",
+      "sha256": "72efd559997432a191ca82173a193ebd854a0d80c5f879941adea038221004d7"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "9487326da1f593b408eef1dabc3a1cc893bd89e2c8085971c3e5fca29422468b"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "9476247f37c1e305b025f48bb2b9557addd62b0d30e35ff478267d16425e2e4d"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "d80d55ebc2cd40276bc9d39ad15a10cd7a2a5f118ab04c38577d504a9229aaf1"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "2fc2da27ef87780cc5239d3ecdaf61742b30cfad6609ea64f943d6169abddde8"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "c4bf7e496903c09e372f212e09cc2a288797464253b0706425885aa0397df414"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "650a7be97561f5250e322ae757be66e177c6c536392ca065ae87c186c53f60eb"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "65fed52a501821aea8fd3c6a88d65341dc6480f133e3a9c994b8e9139f060831"
+    },
+    {
+      "mode": "2560x1080",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "4a21bb1930bca636b47642691a102febf92c9777e8efc9a0551ac9211331759e"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "2a36da3fe6dc4335e2039db7e61903a9012f7602413868b100342b4430a4f0f3"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "126a612cfd079854b622940ffba145f546ecb893fec490035f6d940792eecfd9"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "818cd38e8c3c0bfae55ec8f1957a42b6e624d68c2d0a60d987dbff487b98d2bf"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "e02de880e7a468414652a7c014b896affe8701e87fd41957d4aadc1e443cf3a7"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "46fc4937f60a8e836234b954d027381c4745b625c4385c1591a68964c6b8c123"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "4c9761a97826709d96f586ed324117cc56f30e036dd0a5d0283e6e142ba25676"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "85c667f0b458b9ba916260aa680de2b54724566252bf554697fa17e134e217a6"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "en",
+      "scene": "system",
+      "sha256": "42180e5650bad5a58deb370c85898c9724b06af2594fd61730890df01e13e71d"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "0dc1d6d6efdef9dc3cf4ff7237b77322156c4d2a66d6babc5dfc56d89a9299c7"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "998cdf62299db46627465b2134f5a8f59c2951969f966076b6b8fb753f724f14"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "4f3282691734e1ce8600b2e390abde7fb2701d6e2a9759d118ab3af9cad707d3"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "c466a1d2adf8d688226130ebb550d51f4b411f0782c65b643293798cd8834ffa"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "268af4a107582428924d31ad44a22401df2d9b19f027fe5f8d08566decb13493"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "e93314abb13c41711da5cee654f07e92108a7be28e7b49611b73c55c0b558984"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "ce95541409add8782d1e51c4356ae0ba2010257efb0a4b2f78fad14b754a6320"
+    },
+    {
+      "mode": "5120x1440",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "8035e55494735eb937f88e50c4b825c428bc23fee2bcf760cd2b35b066129b89"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ko",
+      "scene": "local-home",
+      "sha256": "4166d2741577d97aeb3ce8fac972600ae3a757cd94681906bedcf80e99686a63"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ko",
+      "scene": "local-chat",
+      "sha256": "3b24dcc4aba6c3df40e66f409f7fc43d0ae88ee192eceac735ba316055dac6da"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ko",
+      "scene": "local-wait",
+      "sha256": "8aacca9fd841cd8153fa1d57aabf3abf3d63ebf8f4be1acfc9e207562c08abab"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ko",
+      "scene": "system",
+      "sha256": "44350c78db056f0364130d00790b9ab58998a83fa665fe6eb4125b9fc1607f73"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "en",
+      "scene": "local-home",
+      "sha256": "370e944deb92612cd9bdad6e1fee0ab1bb4afef44b364dcc256af55ff6e8e0c0"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "en",
+      "scene": "local-chat",
+      "sha256": "4437a01c8aeeeadc6f2746cf13ada3754adf1259f44fc1db22c90867dde695e1"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "en",
+      "scene": "local-wait",
+      "sha256": "52b7d53a718df747739515a0d4dc933b01458c1b0bd7fa0060f67da4fa3f9b1d"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "en",
+      "scene": "system",
+      "sha256": "e443d83619a960c0385dcd6928272b3e996766f4ba36b74e5c00f0330cfdcc69"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ja",
+      "scene": "local-home",
+      "sha256": "d9abe80d24b2e27a2146f08ec858aafecc04d3bc6af324cf68ebb565db5bf10b"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ja",
+      "scene": "local-chat",
+      "sha256": "bb6fbad2b0dd8d2b954aa57903a9c2e96bcf2f6d1156a103cc8c2b62100e2030"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ja",
+      "scene": "local-wait",
+      "sha256": "bb63e1e388fdceb385261d8c6cf6c298e9b30eff773fe3ded1080a5af40cb05a"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "ja",
+      "scene": "system",
+      "sha256": "4867657c6bd71e84a382187f3b1e3110d8700b7d3b4050293fd8d21cee725616"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "zh-CN",
+      "scene": "local-home",
+      "sha256": "bb0fc20001dff664a80f63aaadbfc27f851e941cbdfc20e00a3767c06d2746f1"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "zh-CN",
+      "scene": "local-chat",
+      "sha256": "c598c44d285b434b2ea56e7c1ac055364a8c168fb3716d1b1602527665fedd91"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "zh-CN",
+      "scene": "local-wait",
+      "sha256": "f3d509f2250cc46c3733226fc53051b11ccb9b033a45da423d95563aef4629c2"
+    },
+    {
+      "mode": "1440x5120",
+      "language": "zh-CN",
+      "scene": "system",
+      "sha256": "6146aab7f6a0ebe2d26a87db5cfc17f40998c07f6082f8438bccef97cb038963"
+    }
+  ]
+}

@@ -124,6 +124,9 @@ pub(crate) fn recognize(raw: &str, lang: Language) -> Option<Proposal> {
         return None;
     }
 
+    if let Some(proposal) = workspace(raw, s, lang) {
+        return Some(proposal);
+    }
     for spec in SCREENS {
         if canonical(lang.text(spec.examples), lang) == s {
             return Some(open(spec.name));
@@ -179,7 +182,8 @@ const SECTIONS_WORDS:Choices=&[
     ("health",["기기상태|장치상태|시스템상태|하드웨어상태|기기온도|cpu온도|프로세서온도|메모리사용량|저장공간|남은저장공간|팬속도|온도|램사용량","device status|device health|system status|cpu temperature|memory usage|storage space|free space|fan speed","端末の状態|システムの状態|デバイスの状態|cpu温度|メモリ使用量|空き容量|ファン速度","设备状态|系统状态|cpu温度|内存使用量|剩余空间|风扇转速"]),
     ("clock",["날짜|현재시간|현재시각|오늘날짜|지금몇시야|몇시야","current time|time|today's date|date and time|what time is it","今何時|現在時刻|今日の日付|今の時刻","现在几点|当前时间|今天几号|今天的日期"]),
     ("network",["네트워크상태|wifi연결상태|wifi상태|인터넷연결상태|인터넷상태","network status|wifi status|connection status|internet connection","ネットワーク状態|wifiの状態|接続状態","网络状态|wifi状态|网络连接状态"]),
-    ("display",["밝기|화면밝기|화면상태|화면방향|화면회전상태|해상도|화면해상도|모니터해상도|모니터출력|화면출력|지원해상도|지원하는해상도|지원하는화면해상도|사용가능한해상도|출력상태|모니터상태|화면비|화면비율|화면의비율|모니터비율|디스플레이비율|화면가로세로비|화면가로세로비율|지원화면비율|지원하는화면비율|사용가능한화면비율","brightness|screen brightness|display status|screen orientation|resolution|display resolution|screen resolution|monitor resolution|supported resolutions|available resolutions|display output|monitor status|aspect ratio|screen ratio|screen aspect ratio|display aspect ratio|monitor aspect ratio|supported aspect ratios|available aspect ratios","明るさ|画面の状態|画面の向き|画面の明るさ|解像度|画面の解像度|モニターの解像度|対応解像度|表示出力|画面の比率|画面の縦横比|画面のアスペクト比|アスペクト比|縦横比|モニターのアスペクト比|対応アスペクト比","亮度|屏幕亮度|屏幕方向|屏幕状态|分辨率|屏幕分辨率|显示器分辨率|显示输出|支持的分辨率|屏幕比例|宽高比|屏幕宽高比|屏幕纵横比|屏幕的宽高比|画面比例|显示器宽高比|支持的屏幕比例"]),
+    ("appearance",["밝기|화면밝기|화면밝기와표시환경|현재언어|표시언어|동작줄이기상태|투명도줄이기상태","brightness|screen brightness|display language|appearance settings","画面の明るさ|表示言語|明るさ","屏幕亮度|显示语言|亮度"]),
+    ("display",["화면상태|화면방향|화면회전상태|해상도|화면해상도|모니터해상도|모니터출력|화면출력|지원해상도|지원하는해상도|지원하는화면해상도|사용가능한해상도|출력상태|모니터상태|화면비|화면비율|화면의비율|모니터비율|디스플레이비율|화면가로세로비|화면가로세로비율|지원화면비율|지원하는화면비율|사용가능한화면비율","brightness|screen brightness|display status|screen orientation|resolution|display resolution|screen resolution|monitor resolution|supported resolutions|available resolutions|display output|monitor status|aspect ratio|screen ratio|screen aspect ratio|display aspect ratio|monitor aspect ratio|supported aspect ratios|available aspect ratios","明るさ|画面の状態|画面の向き|画面の明るさ|解像度|画面の解像度|モニターの解像度|対応解像度|表示出力|画面の比率|画面の縦横比|画面のアスペクト比|アスペクト比|縦横比|モニターのアスペクト比|対応アスペクト比","亮度|屏幕亮度|屏幕方向|屏幕状态|分辨率|屏幕分辨率|显示器分辨率|显示输出|支持的分辨率|屏幕比例|宽高比|屏幕宽高比|屏幕纵横比|屏幕的宽高比|画面比例|显示器宽高比|支持的屏幕比例"]),
     ("audio",["볼륨|음량|소리크기|사운드상태|오디오상태|스피커상태","volume|speaker volume|sound level|audio status|speaker status","音量|スピーカーの状態|音声の状態","音量|声音大小|扬声器状态|音频状态"]),
     ("privacy",["개인정보보호상태|마이크상태|카메라상태|권한상태|마이크권한|카메라권한","privacy status|microphone status|camera status|permissions","プライバシーの状態|マイクの状態|カメラの状態|権限","隐私状态|麦克风状态|相机状态|权限状态"]),
     ("ai",["ai연결상태|ai상태|ai제공자|ai연결정보|사용중인모델|현재모델","ai status|ai provider|ai connection status|current model","ai接続状態|aiプロバイダー|現在のモデル","ai连接状态|ai服务商|当前模型"]),
@@ -253,7 +257,7 @@ const SCREEN_WORDS:Choices=&[
     ("touch_check",["터치보정|터치검사|터치위치확인|터치위치검사|터치테스트|터치검사화면","touch check|touch calibration|touch test","タッチ位置確認|タッチ確認画面","触摸校准|触控检测|触摸测试"]),
     ("housing",["외형|외형미리보기|케이스미리보기|하우징미리보기","housing|housing preview|case preview","筐体プレビュー|外観プレビュー","外壳预览|机身预览"]),
     ("language",["언어|언어설정|표시언어|언어선택","language settings|language picker|languages","言語|言語設定|言語選択","语言设置|显示语言|语言选择"]),
-    ("models",["모델목록|모델선택|모델설정|모델선택화면","model picker|model list|model settings|models","モデル選択|モデル一覧","模型列表|模型选择"]),
+    ("models",["모델목록|모델선택|모델설정|모델선택화면|모델선택창|ai모델선택창|ai모델선택화면|ai모델목록|ai모델설정","model picker|model list|model settings|models|ai model picker|ai model settings","モデル選択|モデル一覧|aiモデル選択画面","模型列表|模型选择|ai模型选择页面"]),
     ("oauth",["로그인|인증화면|로그인화면|계정로그인|oauth로그인","sign-in|sign-in screen|login|oauth login","ログイン|ログイン画面|認証画面","登录界面|登录页|登录"]),
     ("keyboard",["자판|화면자판|키보드|화상키보드","keyboard|on-screen keyboard","キーボード|画面キーボード","屏幕键盘|键盘"]),
 ];
@@ -723,4 +727,360 @@ fn acknowledge(s: &str, lang: Language) -> Option<Proposal> {
     }
     .captures(s)?;
     Some(control("ack", Some(m[1].parse::<u64>().ok()?.into())))
+}
+
+// Non-persistent UI commands take typed targets. Text inside filters is data,
+// never another instruction. Only one complete command can match.
+fn workspace(raw: &str, s: &str, lang: Language) -> Option<Proposal> {
+    if let Some(target) = choice(
+        s,
+        lang,
+        &[
+            (
+                "today",
+                [
+                    "오늘수첩열어줘|오늘할일창열어줘|오늘탭열어줘",
+                    "open today's notebook|show today's notebook|open today’s notebook",
+                    "今日の手帳を開いて",
+                    "打开今日记事本",
+                ],
+            ),
+            (
+                "events",
+                [
+                    "일정화면열어줘|일정탭열어줘",
+                    "open events|open events list",
+                    "予定リストを開いて",
+                    "打开日程",
+                ],
+            ),
+            (
+                "tasks",
+                [
+                    "할일목록열어줘|할일탭열어줘|할일창열어줘",
+                    "open task list|open my tasks",
+                    "タスク一覧を開いて",
+                    "打开待办列表",
+                ],
+            ),
+            (
+                "notes",
+                [
+                    "메모목록열어줘|메모탭열어줘|메모창열어줘",
+                    "open notes list|open my notes",
+                    "メモ一覧を開いて",
+                    "打开笔记列表",
+                ],
+            ),
+            (
+                "memory",
+                [
+                    "기억목록열어줘|기억탭열어줘",
+                    "open memory list|open memories",
+                    "記憶一覧を開いて",
+                    "打开记忆列表",
+                ],
+            ),
+            (
+                "done",
+                [
+                    "완료목록열어줘|완료탭열어줘|완료항목열어줘|완료한할일열어줘",
+                    "open completed tasks|open done items",
+                    "完了一覧を開いて",
+                    "打开完成列表",
+                ],
+            ),
+            (
+                "timers",
+                [
+                    "타이머창열어줘|타이머화면열어줘",
+                    "open timer list",
+                    "タイマーを開いて",
+                    "打开计时器",
+                ],
+            ),
+            (
+                "briefings",
+                [
+                    "브리핑창열어줘|브리핑화면열어줘",
+                    "open briefing list",
+                    "ブリーフィングを開いて",
+                    "打开简报",
+                ],
+            ),
+            (
+                "alarms",
+                [
+                    "알람목록열어줘|알림탭열어줘",
+                    "open reminders",
+                    "アラーム一覧を開いて",
+                    "打开闹钟列表",
+                ],
+            ),
+            (
+                "notifications",
+                [
+                    "미확인알림열어줘|알림목록열어줘|안읽은알림열어줘",
+                    "open notifications|show pending alerts",
+                    "通知を開いて",
+                    "打开通知",
+                ],
+            ),
+            (
+                "search_chat",
+                [
+                    "검색창열어줘|인터넷검색창열어줘|검색모드로바꿔줘|웹검색창열어줘",
+                    "open search chat|open web search|switch to search mode",
+                    "検索画面を開いて",
+                    "打开搜索模式",
+                ],
+            ),
+            (
+                "book_search",
+                [
+                    "수첩검색열어줘|비서수첩검색창열어줘",
+                    "open planner search",
+                    "手帳の検索を開いて",
+                    "打开记事本搜索",
+                ],
+            ),
+        ],
+    ) {
+        return Some(open(target));
+    }
+    if let Some(action)=choice(s,lang,&[
+        ("ack_current",["현재알림읽음처리해줘|지금알림확인해줘|알림읽음처리해줘|이알림확인해줘|지금뜬알림확인해줘","mark this alert as read|dismiss this alert|acknowledge current alert","この通知を既読にして","将此提醒标为已读"]),
+        ("ack_all",["알림모두읽음처리해줘|모든알림읽음처리해줘|알림전부확인해줘|모든알림확인해줘|알림모두확인해줘","mark all alerts as read|dismiss all alerts","すべての通知を既読にして","全部提醒标为已读"]),
+        ("stop",["현재작업중지해줘|작업중지해줘|지금작업멈춰줘|응답중지해줘|답변중지해줘","stop current task|stop responding|cancel the current operation","今の処理を止めて","停止当前任务"]),
+        ("greet",["손흔들어줘|인사해줘","say hi|greet me","挨拶して","打个招呼"]),
+        ("hide_photo",["사진닫아줘|사진미리보기꺼줘","hide photo preview|close photo preview","写真を閉じて","关闭照片"]),
+    ]){return Some(control(action,None))}
+    let one = |action: &str, key: &str| Some(control(action, Some(key.into())));
+    if let Some(when) = choice(
+        s,
+        lang,
+        &[
+            (
+                "tomorrow",
+                [
+                    "내일수첩열어줘|내일일정창열어줘|내일달력열어줘",
+                    "open tomorrow’s notebook|open tomorrow's notebook|open tomorrow's calendar",
+                    "明日の手帳を開いて|明日のカレンダーを開いて",
+                    "打开明天的记事本|打开明天的日历",
+                ],
+            ),
+            (
+                "yesterday",
+                [
+                    "어제수첩열어줘|어제일정창열어줘|어제달력열어줘",
+                    "open yesterday’s notebook|open yesterday's notebook|open yesterday's calendar",
+                    "昨日の手帳を開いて",
+                    "打开昨天的记事本",
+                ],
+            ),
+        ],
+    ) {
+        return one("view_day", when);
+    }
+    let date = match lang {
+        Ko => re!(
+            r"^(?:수첩에서|달력에서)?([0-9]{4}-[0-9]{2}-[0-9]{2})(?:날짜|일정|수첩|일정창)?열어줘$"
+        ),
+        En => re!(
+            r"^open (?:the )?(?:calendar|planner|notebook)(?: on| for)? ([0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        ),
+        Ja => re!(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})の(?:手帳|予定|カレンダー)を開いて$"),
+        Zh => re!(r"^打开([0-9]{4}-[0-9]{2}-[0-9]{2})的(?:记事本|日程|日历)$"),
+    };
+    if let Some(c) = date.captures(s) {
+        return one("view_day", &c[1]);
+    }
+    let keywords = match lang {
+        Ko => re!(
+            r"^(?:새|새로운)?(일정|할일|메모|기억|알람|타이머|브리핑|아침브리핑)(?:작성|등록|추가|만들기|생성)(?:창|화면)(?:을)?(?:열어줘|띄워줘)$"
+        ),
+        En => re!(
+            r"^open (?:a |the )?new (event|task|note|memory|alarm|timer|briefing) (?:editor|form)$"
+        ),
+        Ja => {
+            re!(r"^(予定|タスク|メモ|記憶|アラーム|タイマー|ブリーフィング)の新規作成画面を開いて$")
+        }
+        Zh => re!(r"^打开新建(日程|待办|笔记|记忆|闹钟|计时器|简报)窗口$"),
+    };
+    if let Some(c) = keywords.captures(s) {
+        let kind = choice(
+            &c[1],
+            lang,
+            &[
+                ("event", ["일정", "event", "予定", "日程"]),
+                ("task", ["할일", "task", "タスク", "待办"]),
+                ("note", ["메모", "note", "メモ", "笔记"]),
+                ("memory", ["기억", "memory", "記憶", "记忆"]),
+                ("alarm", ["알람", "alarm", "アラーム", "闹钟"]),
+                ("timer", ["타이머", "timer", "タイマー", "计时器"]),
+                (
+                    "briefing",
+                    ["브리핑|아침브리핑", "briefing", "ブリーフィング", "简报"],
+                ),
+            ],
+        )?;
+        return one("new_entry", kind);
+    }
+    let window = match lang {
+        Ko => re!(
+            r"^(대화|채팅|수첩|비서수첩|모모기능|기능목록)(?:창|화면)?(?:을|를)?(크게해줘|키워줘|확대해줘|최대화해줘|최소화해줘|접어줘|복원해줘|다시띄워줘|작게해줘|닫아줘|위로스크롤해줘|아래로스크롤해줘|위로올려줘|아래로내려줘)$"
+        ),
+        En => re!(
+            r"^(maximize|expand|minimize|restore|close|scroll) (?:the )?(chat|notebook|planner|capabilities)(?: window)?( up| down)?$"
+        ),
+        Ja => re!(
+            r"^(チャット|手帳|機能一覧)(?:のウィンドウ)?を(拡大して|最大化して|最小化して|元に戻して|閉じて|上にスクロールして|下にスクロールして)$"
+        ),
+        Zh => re!(r"^(最大化|最小化|恢复|关闭|向上滚动|向下滚动)(对话|记事本|功能列表)(?:窗口)?$"),
+    };
+    if let Some(c) = window.captures(s) {
+        let (key, verb) = if matches!(lang, En | Zh) {
+            (&c[2], &c[1])
+        } else {
+            (&c[1], &c[2])
+        };
+        let target = choice(
+            key,
+            lang,
+            &[
+                ("chat", ["대화|채팅", "chat", "チャット", "对话"]),
+                (
+                    "planner",
+                    ["수첩|비서수첩", "notebook|planner", "手帳", "记事本"],
+                ),
+                (
+                    "capabilities",
+                    ["모모기능|기능목록", "capabilities", "機能一覧", "功能列表"],
+                ),
+            ],
+        )?;
+        let direction = part(&c, 3);
+        if lang == En && (verb == "scroll") == direction.is_empty() {
+            return None;
+        }
+        let action = choice(
+            if verb == "scroll" {
+                direction.trim()
+            } else {
+                verb
+            },
+            lang,
+            &[
+                (
+                    "maximize",
+                    [
+                        "키워줘|크게해줘|확대해줘|최대화해줘",
+                        "maximize|expand",
+                        "拡大して|最大化して",
+                        "最大化",
+                    ],
+                ),
+                (
+                    "minimize",
+                    ["최소화해줘|접어줘", "minimize", "最小化して", "最小化"],
+                ),
+                (
+                    "restore_window",
+                    [
+                        "복원해줘|다시띄워줘|작게해줘",
+                        "restore",
+                        "元に戻して",
+                        "恢复",
+                    ],
+                ),
+                ("close_window", ["닫아줘", "close", "閉じて", "关闭"]),
+                (
+                    "scroll_up",
+                    [
+                        "위로스크롤해줘|위로올려줘",
+                        "up",
+                        "上にスクロールして",
+                        "向上滚动",
+                    ],
+                ),
+                (
+                    "scroll_down",
+                    [
+                        "아래로스크롤해줘|아래로내려줘",
+                        "down",
+                        "下にスクロールして",
+                        "向下滚动",
+                    ],
+                ),
+            ],
+        )?;
+        return one(action, target);
+    }
+    for (action, regex) in [
+        (
+            "view_entry",
+            match lang {
+                Ko => re!(r"^(?:수첩|항목)#?([1-9]\d{0,15})번?(?:항목)?(?:수정|편집)창열어줘$"),
+                En => re!(r"^open (?:the )?editor for item #?([1-9]\d{0,15})$"),
+                Ja => re!(r"^手帳の([1-9]\d{0,15})番の編集画面を開いて$"),
+                Zh => re!(r"^打开记事本第([1-9]\d{0,15})条的编辑窗口$"),
+            },
+        ),
+        (
+            "show_source",
+            match lang {
+                Ko => re!(r"^(?:검색)?출처([1-9]\d?)번(?:열어줘|보여줘)$"),
+                En => re!(r"^(?:show|open) (?:search )?source #?([1-9]\d?)$"),
+                Ja => re!(r"^(?:検索結果の)?出典([1-9]\d?)番を開いて$"),
+                Zh => re!(r"^查看搜索来源([1-9]\d?)$"),
+            },
+        ),
+        (
+            "copy_source",
+            match lang {
+                Ko => re!(r"^(?:검색)?출처([1-9]\d?)번(?:주소|링크)(?:를)?복사해줘$"),
+                En => re!(r"^copy (?:search )?source #?([1-9]\d?) link$"),
+                Ja => re!(r"^(?:検索結果の)?出典([1-9]\d?)番のリンクをコピーして$"),
+                Zh => re!(r"^复制搜索来源([1-9]\d?)的链接$"),
+            },
+        ),
+    ] {
+        if let Some(c) = regex.captures(s) {
+            return Some(control(action, Some(c[1].parse::<u64>().ok()?.into())));
+        }
+    }
+    let trimmed = raw.trim().trim_end_matches(['.', '。', '!']).trim();
+    for (action, regex) in [
+        (
+            "find_entries",
+            match lang {
+                Ko => re!(
+                    r"^(?:모모야[ ,]*)?(?:비서\s*)?수첩에서\s+(.{1,80}?)\s+(?:찾아|검색해)\s*(?:줘|줘요|주세요)$"
+                ),
+                En => re!(
+                    r"(?i)^(?:please )?(?:find|search for) (.{1,80}?) in (?:my |the )?(?:notebook|planner)$"
+                ),
+                Ja => re!(r"^手帳で(.{1,80}?)を探して(?:ください)?$"),
+                Zh => re!(r"^(?:请)?在记事本中查找(.{1,80})$"),
+            },
+        ),
+        (
+            "find_capability",
+            match lang {
+                Ko => re!(
+                    r"^(?:모모야[ ,]*)?(?:모모\s*)?기능(?:\s*목록)?에서\s+(.{1,80}?)\s+(?:찾아|검색해)\s*(?:줘|줘요|주세요)$"
+                ),
+                En => re!(r"(?i)^(?:please )?find (.{1,80}?) in (?:momo[’']s )?capabilities$"),
+                Ja => re!(r"^モモの機能で(.{1,80}?)を探して(?:ください)?$"),
+                Zh => re!(r"^(?:请)?在莫莫的功能中查找(.{1,80})$"),
+            },
+        ),
+    ] {
+        if let Some(c) = regex.captures(trimmed) {
+            let query = c[1].trim();
+            if re!(r"(?i)\b(?:and|then|or|instead)\b|해줘|그리고|그다음|하고|시킨|말아|닫아|してから|そして|然后|并且").is_match(query){return None}
+            return one(action, query);
+        }
+    }
+    None
 }

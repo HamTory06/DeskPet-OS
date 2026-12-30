@@ -1,0 +1,47 @@
+{
+  "started": "2026-12-30T19:02:36.456+09:00",
+  "privateDesktop": true,
+  "mockAudio": true,
+  "executableSha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+  "restored": "2026-12-30T19:02:37.116+09:00",
+  "lastAbsent": "2026-12-30T19:07:00.234+09:00",
+  "firstPresent": "2026-12-30T19:07:00.435+09:00",
+  "rowsRead": 78,
+  "offsetSeconds": 0.435,
+  "due": "2026-12-30T19:07:00+09:00",
+  "dismissAttempts": 1,
+  "acknowledged": "2026-12-30T19:07:05.385+09:00",
+  "savedAfterRestart": {
+    "item": 1,
+    "at": "2026-12-30T19:37",
+    "revision": 2,
+    "lead": 30,
+    "notice": "",
+    "unread": 0
+  },
+  "closed": "2026-12-30T19:07:09.113+09:00",
+  "seed": {
+    "saved": {
+      "item": 1,
+      "at": "2026-12-30T19:37",
+      "revision": 2,
+      "lead": 30,
+      "notice": "2026-12-30T19:07:00",
+      "unread": 0
+    },
+    "first": {
+      "item": 1,
+      "at": "2026-12-30T19:37",
+      "revision": 1,
+      "lead": 0,
+      "notice": "2026-12-30T19:37:00",
+      "unread": 0
+    },
+    "finished": "2026-12-30T19:02:36.455+09:00",
+    "input": "simulator Korean screen keyboard",
+    "touches": 82,
+    "executableSha256": "a59bae1264b9874d5f8154171f312c94ac710ab1cf162d1d6a78fcf0e0a4d176",
+    "due": "2026-12-30T19:07:00+09:00"
+  },
+  "status": "passed"
+}

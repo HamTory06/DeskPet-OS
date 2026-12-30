@@ -1,0 +1,110 @@
+{
+  "guest": "ARM64 snapshot, application service and native panel",
+  "physicalDevices": false,
+  "externalNICs": 0,
+  "elapsedSeconds": 132.65,
+  "checks": [
+    {
+      "scenario": "privacy",
+      "receipts": [
+        {
+          "operation": "photo",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "bd87db2d5d3a1772283a29ee45702207e1724dd78b3da93532cfc84a1a940bac"
+        },
+        {
+          "operation": "voice_start",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "0ee8ae5b5d816b41d521266752fb3a22db7f1b20b8d68d5bb9f353b8a990051c"
+        },
+        {
+          "operation": "check_update",
+          "approval": null,
+          "allow": null,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "fdb985b8c1c927366240f1885c3fb0e9d0093512ebd9b97c98683360b511753b"
+        },
+        {
+          "operation": "test_ai",
+          "approval": "system",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "models",
+          "approval": "system",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "discover",
+          "approval": "system",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "sleep",
+          "approval": "system",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "clear_chat",
+          "approval": "delete",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "reboot",
+          "approval": "power",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        },
+        {
+          "operation": "poweroff",
+          "approval": "power",
+          "allow": false,
+          "targets": 0,
+          "pendingAfter": 0,
+          "displayed": false,
+          "replySha256": "30da8497e06b7df1db7a92316d92f425f7999fa85922013c76da7b0faa49d043"
+        }
+      ],
+      "preferencesUnchanged": true,
+      "integrity": true,
+      "inference": false
+    }
+  ],
+  "originalUnchanged": true,
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "uartSha256": "29722c1e21afc7787d61fb7d7bdacd7c9b82511d6c817d72019d7290c4ca3424",
+  "fixtureSha256": "f52422a23452df13744d48cf20e32954bea74752ae261e7874fc184090b101b1"
+}

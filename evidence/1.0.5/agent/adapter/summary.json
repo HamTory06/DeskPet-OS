@@ -1,0 +1,26 @@
+{
+  "scope": "Installed ARM64 Rust service, three manual test profiles, synthetic model responses on guest loopback only",
+  "imageSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "momoSha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "fixtureSha256": "2ce463ecc565ae711c1b57e7c82eedf2eb9758330a30290e27f3ad487acc5f31",
+  "profiles": {
+    "lmstudio": {
+      "sha256": "260e8ff150b59c2babb48ac0fa7360125d8c540dd289f12b6feba459c3da7d95",
+      "chatTurns": 12,
+      "connections": 7
+    },
+    "ollama": {
+      "sha256": "d1eeaf41989358127cbab47009c5979754273c9d5027d9f02e8fb5e5ceb1eb19",
+      "chatTurns": 12,
+      "connections": 7
+    },
+    "gateway": {
+      "sha256": "cc974d6df95a65e77708562b18fb7914f764610bb01360c31cbe993d36368708",
+      "chatTurns": 12,
+      "connections": 7
+    }
+  },
+  "liveCloudAccounts": 0,
+  "externalRequests": 0,
+  "actualModelInference": false
+}

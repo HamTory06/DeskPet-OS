@@ -1,4 +1,4 @@
-# DeskPet OS 1.0.4 · 앱 업데이트와 복구
+# DeskPet OS 1.0.5 · 앱 업데이트와 복구
 
 모모의 Rust 앱을 새 버전으로 바꿀 때 사용하는 관리 도구입니다. 배포자가 서명한 ZIP을 로컬 관리자가 먼저 장치에 넣습니다. 인터넷에서 파일을 자동으로 내려받지 않습니다. 앱 전환 중에는 진행 중인 대화와 검색이 끊길 수 있습니다. 커널, 펌웨어와 수첩 데이터는 이 절차의 대상에서 제외됩니다.
 
@@ -19,7 +19,7 @@
 | `/etc/deskpet/update-public.pem` | 관리자가 별도 경로로 확인한 Ed25519 공개키 |
 | `/var/lib/deskpet-updates/next.zip` | 기기에서 확인할 후보 패키지 |
 | `/var/lib/deskpet-updates/next.zip.sig` | 후보 ZIP에 대한 64바이트 분리 서명 |
-| `/opt/deskpet/releases/1.0.4/` | 설치된 앱 실행 파일, 버전 명세와 라이선스 |
+| `/opt/deskpet/releases/1.0.5/` | 설치된 앱 실행 파일, 버전 명세와 라이선스 |
 | `/opt/deskpet/current` | 현재 버전을 가리키는 상대 심볼릭 링크 |
 | `/opt/deskpet/.ota/` | 전환 잠금, 비공개 사본과 state.json 저널 |
 | `/var/lib/deskpet/` | 사용자별 수첩과 설정. 앱을 되돌릴 때에도 유지 |

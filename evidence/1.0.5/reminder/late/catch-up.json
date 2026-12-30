@@ -1,0 +1,132 @@
+{
+  "practice": true,
+  "due": "2026-12-30T19:43:00+09:00",
+  "sourceSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "originalUnchanged": true,
+  "boots": [
+    {
+      "phase": "create",
+      "started": "2026-12-30T19:36:55.145738+09:00",
+      "finished": "2026-12-30T19:38:44.653279+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T19:38:40.663+09:00",
+          "phase": "create",
+          "due": "2026-12-30T19:43:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T20:13:00+09:00"
+        },
+        {
+          "step": "saved",
+          "observed": "2026-12-30T19:38:40.760+09:00",
+          "itemId": 1,
+          "revision": 1,
+          "at": "2026-12-30T20:13",
+          "scheduled": "2026-12-30T19:43:00"
+        }
+      ],
+      "frames": {},
+      "logSha256": "2aa54325eb60bf5d4d9ce2a46d9a0736903db28fb85ef73d49ac9916770758e3",
+      "checkedOverlay": true,
+      "guestShutdown": true,
+      "savedOverlaySha256": "efa4a8507e96c8e0563bfaee5535609439e73f51f7ea3f3036630583117bb6e6"
+    },
+    {
+      "phase": "dismiss",
+      "started": "2026-12-30T19:43:08.088115+09:00",
+      "finished": "2026-12-30T19:44:37.985865+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T19:44:28.755+09:00",
+          "phase": "dismiss",
+          "due": "2026-12-30T19:43:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T20:13:00+09:00"
+        },
+        {
+          "step": "unread",
+          "observed": "2026-12-30T19:44:28.776+09:00",
+          "itemId": 1,
+          "alertId": 1000000001,
+          "scheduled": "2026-12-30T19:43:00",
+          "at": "2026-12-30T20:13"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T19:44:29.650+09:00",
+          "label": "reopened",
+          "sheet": true,
+          "lightSamples": 4713,
+          "buttonSamples": 1335,
+          "frameStart": "2026-12-30T19:44:28.778+09:00",
+          "frameEnd": "2026-12-30T19:44:29.627+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T19:44:33.325+09:00",
+          "label": "dismissed",
+          "sheet": false,
+          "lightSamples": 8,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T19:44:32.543+09:00",
+          "frameEnd": "2026-12-30T19:44:33.297+09:00"
+        },
+        {
+          "step": "acknowledged",
+          "observed": "2026-12-30T19:44:34.110+09:00",
+          "itemId": 1,
+          "alertId": 1000000001
+        }
+      ],
+      "frames": {
+        "reopened": "b34f92f987ceb1e08a03a5fc5b9baae1a738ccae7af388120863fc065762a02f",
+        "dismissed": "cf7552a2db7eae46b62dfd5f855f5ed52af45242d598620914ea2ecaafa68b42"
+      },
+      "logSha256": "642835222f8bc381232853c6e8a972fdf7807f3c50b602c33e1f249b7349a37c",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    },
+    {
+      "phase": "check",
+      "started": "2026-12-30T19:44:38.010002+09:00",
+      "finished": "2026-12-30T19:45:57.282074+09:00",
+      "events": [
+        {
+          "step": "boot",
+          "observed": "2026-12-30T19:45:52.005+09:00",
+          "phase": "check",
+          "due": "2026-12-30T19:43:00+09:00",
+          "zone": "+0900",
+          "appointment": "2026-12-30T20:13:00+09:00"
+        },
+        {
+          "step": "frame",
+          "observed": "2026-12-30T19:45:52.828+09:00",
+          "label": "final",
+          "sheet": false,
+          "lightSamples": 12,
+          "buttonSamples": 0,
+          "frameStart": "2026-12-30T19:45:52.027+09:00",
+          "frameEnd": "2026-12-30T19:45:52.808+09:00"
+        },
+        {
+          "step": "complete",
+          "observed": "2026-12-30T19:45:53.597+09:00",
+          "itemId": 1,
+          "remaining": 0
+        }
+      ],
+      "frames": {
+        "final": "2489c58ad613e1905b57b28beb54a26bb4ba1a53d1da2d9692b3605e5bf74048"
+      },
+      "logSha256": "c4ec6f7c52488f6a9468d295a7e6414626f68272afb819a5f8417e97bda52ff3",
+      "checkedOverlay": true,
+      "guestShutdown": true
+    }
+  ],
+  "virtualHardware": true,
+  "network": false,
+  "onTimeFrameConfirmed": false
+}

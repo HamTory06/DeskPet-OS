@@ -53,7 +53,7 @@ fn ending() -> &'static Regex {
     )
 }
 
-fn online_or_unsafe(s: &str) -> bool {
+pub(super) fn online_or_unsafe(s: &str) -> bool {
     rx!(
         r"뉴스|날씨|예보|주가|주식|환율|시세|검색|찾아봐|인터넷|(?i:https?)[:/]|",
         r"확인해서|확인하고|조건|경우|혹시|가정|취소하지|하지\s*마|말고|지\s*말|등록\s*안|등록하지|하지\s*않|",
@@ -67,7 +67,7 @@ fn online_or_unsafe(s: &str) -> bool {
         .any(|m|!matches!(&m[1],"라면"|"컵라면"))
 }
 
-fn dependency(s: &str) -> bool {
+pub(super) fn dependency(s: &str) -> bool {
     rx!(
         r"때(?:에)?만|(?:\b|일|올|할|될|있을|없을|왔을|나쁠)때(?:에는|에|는|도)?(?:\s|[,.]|$)|",
         r"(?:이상|이하|초과|미만|도달|승인|확정|성공|완료|우천|가능|일|올|할|될)\s*시(?:에만|에)?(?:\s|[,.]|$)|",
@@ -83,7 +83,7 @@ fn dependency(s: &str) -> bool {
         .any(|m|&m[1]!="시간"&&!m[1].ends_with(['분','초']))
 }
 
-fn kind(token: &str) -> Option<&'static str> {
+pub(super) fn kind(token: &str) -> Option<&'static str> {
     match token.replace(' ', "").as_str() {
         "일정" => Some("event"),
         "할일" => Some("task"),
@@ -247,6 +247,19 @@ fn weekday(date: Date) -> Date {
     } else {
         date
     }
+}
+
+pub(super) fn query_day(text: &str, today: Date) -> Option<Date> {
+    let m = date_expr().find(text)?;
+    if m.as_str() != text || matches!(text.trim_end_matches('에'), "오늘" | "내일") {
+        return None;
+    }
+    read_day(text, today)
+}
+
+pub(super) fn reschedule(text: &str, now: Stamp, item: &Value) -> Option<String> {
+    let (rest, at, repeat) = schedule(text, now, string(item, "kind"), string(item, "at"))?;
+    (rest.is_empty() && !at.is_empty() && repeat == "none").then_some(at)
 }
 
 fn schedule(

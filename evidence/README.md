@@ -1,8 +1,26 @@
 # 시험 자료 읽기
 
+## 1.0.5
+
+[현재 시험 보고서](../TEST_REPORT.md) · [조작 방법](../docs/AGENT.md) · [언어별 명령표](../docs/COMMANDS.md) · [설치 안내](../README.md)
+
+설치 이미지의 압축 해제 SHA-256은 `18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed`입니다. 소스 루트에서 `python3 -I -B -S tests/agent_qa/check_reports.py`를 실행하면 아래의 설정·수첩·알림·로컬 연결 관측값을 다시 대조할 수 있습니다. [직접 부팅해 시험하는 방법](../tests/agent_qa/README.md)에는 필요한 입력 파일과 실행 조건이 있습니다.
+
+| 확인할 내용 | 1.0.5 자료 |
+|---|---|
+| 설정과 동작 구분 | [등록 목록](os-catalog.json), [실행 범위와 소스 해시](1.0.5/agent/access.json), [4개 언어로 설정 요청 거부와 상태 조회](1.0.5/agent/permissions.json), [독립 반복 검사](1.0.5/agent/permissions-repeat.json) |
+| 실제 앱 화면 | [기기에서 바꾼 음량 읽기](1.0.5/agent/work/06-volume-read.png), [메모 저장과 다시 열기](1.0.5/agent/work/receipt.json), [모모에게 요청](1.0.5/agent/alerts/05-unread.png), [취소와 재요청](1.0.5/agent/alerts/receipt.json) |
+| 수첩과 알림 | [언어별 수첩 60건](1.0.5/agent/notebook/summary.json), [추가 대화와 화면 이동](1.0.5/agent/interaction/summary.json), [승인 중 새 알림](1.0.5/agent/interaction/alerts.json), [권한과 취소](1.0.5/agent/interaction/privacy.json), [세 번 부팅한 수첩](1.0.5/planner/receipt.json), [Windows 선알림](1.0.5/reminder/panel-1907.json), [ARM64 정시 표시](1.0.5/reminder/timed/result.json), [시각 경과 후 복구](1.0.5/reminder/late/catch-up.json) |
+| AI 연결 | [내장 OpenBot](1.0.5/openbot/openbot-arm.json), [Windows 로컬 모델](1.0.5/openbot/agent-qwen.json), [3가지 연결 코드와 모의 서버](1.0.5/agent/adapter/summary.json), [공개 MCP 검색](1.0.5/openbot/public-search.json) |
+| 해상도와 입력 | [처음부터 설치 이미지 사용](1.0.5/setup/receipt.json), [가상 기기 8종](1.0.5/vm/summary.json), [모드 적용과 조회](1.0.5/display/summary.json), [큰 화면 표시 응답 전후](1.0.5/display/response-times.json), [화면별 20분 반복](1.0.5/display/held.json), [다국어 터치](1.0.5/languages/summary.json), [Windows 세로 화면](1.0.5/resize/report.json), [가로 화면](1.0.5/resize/wide.json), [추가 크기 비교 96장](1.0.5/resize/observed-modes.json), [화면 2,076장](1.0.5/screens/render-summary.json), [VM 도구](vm-host.json) |
+| 부팅과 복구 | [카드 구성](1.0.5/audit-final.json), [기기 식별과 재시작](1.0.5/boot/arm64-checks.json), [Pi 5용 커널](1.0.5/boot/pi-kernel.json), [Imager 선택 화면](1.0.5/boot/imager-public.png), [이전 버전에서 전환](1.0.5/boot/app-transition.json), [가상 전원 중단](1.0.5/boot/powercut.json) |
+| 주변장치 시험 | [장치 트리](1.0.5/boot/device-tree.json), [ALSA 루프백 5회](1.0.5/boot/alsa-runs.json), [무선망 모의 장치 3회](1.0.5/boot/radio-runs.json) |
+| 소스와 빌드 | [Windows](1.0.5/test-win/index.json), [ARM64](1.0.5/arm-tests.json), [Clippy](1.0.5/lint.json), [네이티브 재빌드](1.0.5/native-rebuild.json), [오프라인 재빌드](1.0.5/rebuild/offline-kit.json), [두 카드의 차이](1.0.5/rebuild/comparison.json), [소스와 서명](1.0.5/rebuild/source-verification.json) |
+| 연속 실행 | [ARM64 241주기](1.0.5/endurance/arm64-analysis.json), [시계와 실제 경과 시간](1.0.5/endurance/clock.json), [Windows 가로 시작](1.0.5/endurance/windows/analysis.json), [세로 시작](1.0.5/endurance/windows-portrait/analysis.json) |
+
 ## 1.0.4
 
-[현재 시험 보고서](../TEST_REPORT.md) · [설치 및 사용](../README.md) · [패키지별 고지와 원본](../docs/SOURCES.md)
+[1.0.4 시험 보고서](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.4/TEST_REPORT.md) · [1.0.4 설치 안내](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.4/README.md) · [당시 설정 명령 목록](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.4/evidence/os-catalog.json) · [VM 도구](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.4/evidence/vm-host.json) · [고지와 원본](https://github.com/HamTory06/DeskPet-OS/blob/v1.0.4/docs/SOURCES.md)
 
 1.0.4의 원시 이미지 SHA-256은 `69c31c8a0c8d295111fbf4543cf7162739a731b4bb788cc6d89801a7815cbd6e`입니다.
 
@@ -60,13 +78,13 @@
 
 `screens/files.jsonl`은 검사에 쓴 원본 PNG 전체의 측정 기록입니다. 저장소에는 대표 화면만 포함합니다. 정적 렌더로 확인한 배치와 실제 게스트에서 터치하고 전환한 결과는 별도로 읽으세요. 모델 시험의 질문과 보존된 메모·설정은 모두 시험용 데이터입니다.
 
-## 배포 후 확인
+## 1.0.2 배포 후 확인
 
 [장시간 시험 보고서](../docs/ENDURANCE.md)에서 Windows 창 응답과 ARM64 반복 작업, GitHub 배포본을 새로 내려받은 시험의 조건과 수치를 확인하세요. [기본 파일 15개](endurance/release-downloads.json)의 검증값과 다운로드한 파일을 이용한 [가상 재부팅 기록](endurance/vm-1280x720.json)도 보존했습니다.
 
 ## 이전 시험과 공통 자료
 
-- `xz-boot/`와 `touch/`는 앞선 버전의 부팅과 터치 기록입니다. 이번 배포본의 검증은 위 표의 `vm/`과 `display/`를 사용합니다.
+- `xz-boot/`와 `touch/`는 앞선 버전의 부팅과 터치 기록입니다. 현재 배포본은 위 1.0.5 표의 `1.0.5/vm/`과 `1.0.5/display/`를 참조하세요.
 - `arm-compare.json`, `rust-face-benchmark.json`, `rust-public-mcp.json`, `rust-llm-*.json`, `rust-local-llm.json`, `ota-guard-stress.log`는 이전 빌드의 비교 자료입니다. 해당 파일의 소스·실행 파일 검증값을 이번 빌드에 적용하지 마세요.
 - `audio/`의 사전 시험 및 `wake-measurements.json`은 초기 오디오 검토와 합성 호출어 시험입니다. 카메라·센서와 실제 목소리의 동작은 확인하지 않았습니다.
 - `r33.json`은 변경하지 않은 R3.3 설계에 대한 검토입니다. `device-tree.json`은 동일한 기반 시스템에서의 장치 트리 분석입니다. 둘 모두 실물 조립을 대신하지 않습니다.

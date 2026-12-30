@@ -33,6 +33,7 @@ pub(crate) struct Rig {
     pub approvals: Mutex<Vec<Value>>,
     pub accept: AtomicBool,
     pub stop: AtomicBool,
+    pub continue_once: AtomicBool,
     pub output: Mutex<Option<SyncSender<Input>>>,
     pub home: TempDir,
 }
@@ -48,6 +49,7 @@ impl Rig {
             approvals: Mutex::default(),
             accept: AtomicBool::new(true),
             stop: AtomicBool::new(false),
+            continue_once: AtomicBool::new(false),
             output: Mutex::default(),
             home,
         }
@@ -97,7 +99,7 @@ impl Host for Rig {
                 Some("interrupt") => {
                     tx.try_send(Input::Played(82)).unwrap();
                 }
-                Some("done") => {
+                Some("done") if !self.continue_once.swap(false, Ordering::AcqRel) => {
                     let _ = tx.try_send(Input::Stop);
                 }
                 Some("input_hold") if event["active"] == true => {

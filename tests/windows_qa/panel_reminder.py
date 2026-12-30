@@ -81,7 +81,7 @@ def main():
     parser.add_argument("--minutes", type=int, choices=range(4, 31), default=5)
     args = parser.parse_args()
     clock.need(os.name == "nt" and not args.exe.is_symlink() and
-               soak.checksum(args.exe) == clock.PROG, "1.0.4 simulator required")
+               soak.checksum(args.exe) == clock.PROG, "1.0.5 simulator required")
     clock.need(not args.out.is_symlink(), "no links")
     root = args.out.resolve()
     root.mkdir(exist_ok=False, parents=True)

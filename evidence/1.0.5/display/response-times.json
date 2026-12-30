@@ -1,0 +1,70 @@
+{
+  "scope": "QEMU ARM64 software rendering, timings include observation overhead. Guest devices only. Pre-release samples are kept separate.",
+  "initialRawSha256": "c799b1292ac87c4290d0690748a6f46078c9e4bd96edf8cffefc48ef5c16927b",
+  "trialSha256": "fe385b005a1a1b9944b2d1ffdc102f434fec4d917f8607740a00d2ab3f4cbc7d",
+  "releaseRawSha256": "18a869510641b96117d8d0b5ed5039b7284b4e96b912a6720e96691d388e55ed",
+  "releaseMomoSha256": "72614affa7ad9452426d94be2e0724a05820128f99aeae878533ef6feed32417",
+  "previousSecondsLimit": 9,
+  "secondsLimitForTheseModes": 53,
+  "initialPreparationSeconds": 16,
+  "results": [
+    {
+      "mode": "5120x1440",
+      "initialFailure": {
+        "confirmed": false,
+        "event": "view_response",
+        "result": "no panel response",
+        "seconds": 9.069,
+        "view": "today"
+      },
+      "trialFirstReadback": {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 14.042,
+        "view": "today"
+      },
+      "releaseFirstReadback": {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 13.673,
+        "view": "today"
+      },
+      "releaseSamples": 21,
+      "releaseMinSeconds": 1.116,
+      "releaseMaxSeconds": 14.612,
+      "releaseReport": "wide20.json",
+      "releaseReportSha256": "ea5fa9d6c3f067ec10c557590de55f5e4673d7e6c59e3b35d0c31e532d7c063a"
+    },
+    {
+      "mode": "1440x5120",
+      "initialFailure": {
+        "confirmed": false,
+        "event": "view_response",
+        "result": "no panel response",
+        "seconds": 9.123,
+        "view": "today"
+      },
+      "trialFirstReadback": {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 11.284,
+        "view": "today"
+      },
+      "releaseFirstReadback": {
+        "confirmed": true,
+        "event": "view_response",
+        "result": "ok",
+        "seconds": 14.098,
+        "view": "today"
+      },
+      "releaseSamples": 21,
+      "releaseMinSeconds": 0.761,
+      "releaseMaxSeconds": 14.098,
+      "releaseReport": "tall20.json",
+      "releaseReportSha256": "c3e8c24ca7789dfe79df6bcd412bd45348281f7e4266021be33a0d9cfc6e96d4"
+    }
+  ]
+}

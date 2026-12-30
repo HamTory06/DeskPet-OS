@@ -112,7 +112,7 @@ fn last(s: &Value) -> &str {
         .unwrap_or("")
 }
 
-const VOLUME: &str = "For this device please set the speaker volume to 39 percent now";
+const ALERT: &str = "For this device please acknowledge the current alert now";
 fn main() {
     let real = match env::var("DESKPET_QA_ENGINE_MODE").as_deref() {
         Ok("fixture") => false,
@@ -150,31 +150,42 @@ fn main() {
             assert!(reply.contains("MOMO_OK"), "did not reach OpenBot");
         }
     }
-    assert!(deskpet_system::parse(VOLUME, "en").unwrap().is_empty());
+    // This phrasing deliberately goes through the actual model rather than
+    // the short local path. The local model may only propose the action.
+    assert!(deskpet_system::parse(ALERT, "en").unwrap().is_empty());
     for allow in [false, true] {
         let lab = Lab::new("en");
-        let initial = lab.app.config()["volume"].clone();
-        let first = lab.talk(VOLUME);
-        assert_eq!(initial, lab.app.config()["volume"]);
+        let initial = lab.app.config();
+        for phrase in ["Open settings", "Set volume to 39%"] {
+            let blocked = lab.talk(phrase);
+            assert!(blocked["pending"].is_null());
+            assert_eq!(blocked["config"], initial);
+            assert_eq!(last(&blocked), deskpet_system::settings_notice("en"));
+        }
+        lab.action(json!({"action":"planner","name":"timer","arguments":{"seconds":1,"title":"DeskPet QA"}}));
+        let start = Instant::now();
+        while lab.app.state()["alerts"].as_array().unwrap().is_empty() {
+            assert!(start.elapsed() < Duration::from_secs(15));
+            thread::sleep(Duration::from_millis(100));
+        }
+        let first = lab.talk(ALERT);
         let offered = first["pending"]["detail"]
             .as_str()
-            .is_some_and(|d| d.contains("39"));
+            .is_some_and(|d| d.contains("DeskPet QA"));
+        assert_eq!(first["config"], initial);
         if offered {
             lab.choose(&first, allow);
         }
-        let s = if offered { lab.wait() } else { first };
-        let desired = if offered && allow { json!(39) } else { initial };
-        assert_eq!(s["config"]["volume"], desired);
+        let result = if offered { lab.wait() } else { first };
+        let pending = result["alerts"].as_array().unwrap().len();
         println!(
             "{}",
-            json!({"test":"requested-volume","approved":allow,"offered":offered,"actual":desired,"text":last(&s)})
+            json!({"test":"ack-current","approved":allow,"offered":offered,"unread":pending,"preferencesUnchanged":result["config"]==initial,"settingsBlocked":2,"text":last(&result)})
         );
-        if !real || env::var_os("DESKPET_QA_REQUIRE_ACTION").is_some() {
-            assert!(offered);
-            if allow {
-                assert!(last(&s).contains("39%"));
-            }
-        }
+        assert!(offered);
+        assert_eq!(pending, usize::from(!allow));
+        assert_eq!(result["config"], initial);
+        assert_eq!(last(&result) == "Alert acknowledged.", allow);
     }
     if real {
         return;
@@ -183,7 +194,7 @@ fn main() {
     let clock = lab.talk("Please wish me a pleasant morning using your clock for context.");
     println!("{}", json!({"test":"clock","answer":last(&clock)}));
     assert!(last(&clock).contains("CLOCK_OK") && clock["pending"].is_null());
-    let mismatched = lab.talk("For this device please set the speaker volume to 42 percent now");
+    let mismatched = lab.talk("For this device please open my tasks now");
     assert!(mismatched["pending"].is_null() && mismatched["config"]["volume"] != 90);
     let initial = lab.app.config();
     let forged = lab.talk("Give me a very short greeting for the afternoon.");

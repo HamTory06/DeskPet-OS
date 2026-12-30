@@ -1,0 +1,22 @@
+{
+  "scope": "Release Windows Rust panel tests in isolated profiles, mock clipboard and audio.",
+  "panelTestSha256": "938251baba4af8a977a0082275cbd189934aaeef6266ebb23f2af792ed8e6d9d",
+  "passed": 76,
+  "images": {
+    "capabilities.png": "30f8028bd1b1a670ce7d8e53b8e8f9e127718f5444263e1c847782a76a01dbeb",
+    "manual.png": "229979d65ac6547243701f6eefaf039a4276b5d5749fccc7b2390b7c5dbdf88f",
+    "control.png": "18f2713519acf8c31867236eea5f6f3abe314d14d6b6ad9f444a91e82497880f",
+    "manual-detail.png": "5f7cc46a0a8ca38dfc45802646bceb21ecc6f2a9cbd7359a52071cfb275f0bba",
+    "alert-ask.png": "de132a46e5ccb227bd2d7c4d71405b440e030cdd46a28ac08d1c65a1109e27ce",
+    "alert-incoming.png": "0c7fee1aef8010925891e1c405df7e1c63f9c697a52a5749b7404d1cd4383bd7",
+    "new-note.png": "e93f82049e170f8bbe9a296cc7aeaada648ecb2ce76fc38fc284b2b353562f89",
+    "single-ko.png": "de132a46e5ccb227bd2d7c4d71405b440e030cdd46a28ac08d1c65a1109e27ce",
+    "multiple-ko.png": "9b47eb08e03eb562d69b41234d851931d4caf8e229008d9f68783c434ce32786",
+    "single-en.png": "cb33b81eb488074a593d0da8a163110ea21aad8db859dfd8b5693ff362502d3a",
+    "multiple-en.png": "6d2d7d3ba55db8958c612c8aa47739fae395c9cd4c7c682dc153e982bb862bcd",
+    "single-ja.png": "7830f4445e0d5d91479cbfa5e7105d8b4fd27bf50bccce02da6ccbc7f5a05b4a",
+    "multiple-ja.png": "026dfb4e8a7847066341999527308914e0b24e4a22bffa3fa2e5c06ecb0486d6",
+    "single-zh-CN.png": "29ec4c2448877d89e8c4433f4c2e75441da66c25a186a21a9878f5c7973386d0",
+    "multiple-zh-CN.png": "7b8cf8df34725307c152482d2b1d4eb73e1f66f5312b5ac371c155de19fbfe9d"
+  }
+}

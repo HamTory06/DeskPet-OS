@@ -104,7 +104,7 @@ impl Host for Device {
 }
 
 #[test]
-fn openbot_is_a_named_ai_target_and_never_a_substitute_for_other_providers() {
+fn switching_to_openbot_is_manual_but_its_current_status_can_be_read() {
     for (lang, prompt) in [
         ("ko", "AI 제공자를 오픈봇으로 바꿔줘"),
         ("en", "Switch AI provider to OpenBot"),
@@ -122,10 +122,11 @@ fn openbot_is_a_named_ai_target_and_never_a_substitute_for_other_providers() {
         };
         assert!(test.speak("gateway", lang, prompt, &ask("claude")).is_err());
         assert_eq!(test.count(), 0);
-        test.speak("gateway", lang, prompt, &ask("openbot"))
-            .unwrap();
-        assert_eq!(test.count(), 1);
-        assert_eq!(test.inner.kinds(), ["device"]);
+        assert!(test
+            .speak("gateway", lang, prompt, &ask("openbot"))
+            .is_err());
+        assert_eq!(test.count(), 0);
+        assert!(test.inner.kinds().is_empty());
     }
     for (question, action) in [
         ("Test the OpenBot connection", "test_ai"),
@@ -161,17 +162,17 @@ fn openbot_is_a_named_ai_target_and_never_a_substitute_for_other_providers() {
 #[test]
 fn controls_use_only_system_and_confirmed_host_message_across_providers() {
     for (name, lang, prompt) in [
-        ("claude", "ko", "볼륨을 35로 설정해줘"),
-        ("gemini", "en", "Set the volume to 35"),
-        ("gateway", "ja", "音量を35に設定して"),
-        ("openbot", "ko", "음량을 35로 바꿔줘"),
-        ("lmstudio", "zh-CN", "把音量设置为35"),
-        ("ollama", "ko", "음량을 35로 바꿔줘"),
-        ("openai", "en", "Change volume to 35"),
+        ("claude", "ko", "알림 35번 확인해줘"),
+        ("gemini", "en", "Acknowledge alert 35"),
+        ("gateway", "ja", "通知35を確認済みにして"),
+        ("openbot", "ko", "알림 35번 확인해줘"),
+        ("lmstudio", "zh-CN", "确认35号提醒"),
+        ("ollama", "ko", "알림 35번 확인해줘"),
+        ("openai", "en", "Acknowledge reminder 35"),
     ] {
         let d = Device::applied();
         let peer = Peer::new(vec![
-            request("a", "os_control", json!({"action":"volume","value":35})),
+            request("a", "os_control", json!({"action":"ack","value":35})),
             answer("I changed everything, including the camera."),
         ]);
         d.speak(name, lang, prompt, &peer).unwrap();
@@ -388,8 +389,8 @@ fn public_search_and_notebook_results_cannot_invoke_controls() {
         assert_eq!(d.count(), 0);
     }
     let d = Device::applied();
-    let mut turn = Turn::new("볼륨을 20으로 바꿔줘", Audience::default());
-    let args = json!({"action":"volume","value":20});
+    let mut turn = Turn::new("알림 20번 확인해줘", Audience::default());
+    let args = json!({"action":"ack","value":20});
     turn.execute(&d, &search, &json!({}), "os_control", &args, "first")
         .unwrap();
     assert!(turn
@@ -425,14 +426,15 @@ fn fake_device_results_and_mixed_requests_blocked_before_confirmation() {
 }
 
 #[test]
-fn all_fourteen_device_sections_are_routed_through_system_only() {
+fn all_device_sections_are_routed_through_system_only() {
     let examples = [
         ("overview", "모모 상태 요약해줘"),
         ("capabilities", "모모가 할 수 있는 일 알려줘"),
         ("health", "기기 상태 알려줘"),
         ("clock", "지금 몇 시야?"),
         ("network", "인터넷 연결 상태 알려줘"),
-        ("display", "현재 화면 밝기 알려줘"),
+        ("display", "현재 화면 비율 알려줘"),
+        ("appearance", "현재 화면 밝기 알려줘"),
         ("audio", "현재 음량 알려줘"),
         ("privacy", "개인정보 보호 상태 알려줘"),
         ("ai", "AI 연결 상태 알려줘"),
@@ -455,13 +457,13 @@ fn all_fourteen_device_sections_are_routed_through_system_only() {
             .unwrap_or_else(|e| panic!("{section} {e}"));
         assert_eq!(d.count(), i + 1);
     }
-    assert_eq!(d.count(), 14);
-    assert_eq!(d.inner.selected("done").len(), 14);
+    assert_eq!(d.count(), 15);
+    assert_eq!(d.inner.selected("done").len(), 15);
     assert!(d.inner.planner.list().unwrap().is_empty());
 }
 
 #[test]
-fn every_supported_control_has_an_explicit_test_phrase() {
+fn manual_controls_are_recognized_and_denied_even_with_a_permissive_host() {
     let cases = [
         ("volume", json!(54), "음량을 54로 설정해줘"),
         ("brightness", json!(63), "화면 밝기를 63으로 바꿔줘"),
@@ -518,18 +520,24 @@ fn every_supported_control_has_an_explicit_test_phrase() {
         ("ack", json!(172), "알림 172번을 확인 처리해줘"),
     ];
     let d = Device::applied();
-    for (i, (name, value, prompt)) in cases.into_iter().enumerate() {
+    for (name, value, prompt) in cases {
         let mut args = json!({"action":name});
         if !value.is_null() {
             args["value"] = value;
         }
         let p = Peer::new(vec![request("control", "os_control", args.clone())]);
-        d.speak("ollama", "ko", prompt, &p)
-            .unwrap_or_else(|e| panic!("{prompt}: {e}"));
-        assert_eq!(d.calls.lock().unwrap()[i]["args"], args);
+        let before = d.count();
+        let result = d.speak("ollama", "ko", prompt, &p);
+        if !deskpet_system::agent_control(name) || name == "open" {
+            assert!(result.is_err(), "{prompt}");
+            assert_eq!(d.count(), before);
+        } else {
+            result.unwrap_or_else(|e| panic!("{prompt}: {e}"));
+            assert_eq!(d.calls.lock().unwrap()[before]["args"], args);
+        }
     }
-    assert_eq!(d.count(), 37);
-    assert_eq!(d.inner.selected("done").len(), 37);
+    assert_eq!(d.count(), 16);
+    assert_eq!(d.inner.selected("done").len(), 16);
 }
 
 #[test]
@@ -616,7 +624,7 @@ fn every_catalog_example_reaches_the_matching_device_action_in_four_languages() 
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
-    assert_eq!(total, 264);
+    assert_eq!(total, 288);
 }
 
 #[test]
@@ -638,9 +646,12 @@ fn direct_destination_cannot_be_substituted_by_another_screen_or_mutation() {
         ),
     ] {
         let lang = if sentence.is_ascii() { "en" } else { "ko" };
-        assert_eq!(
-            deskpet_system::parse(sentence, lang).unwrap().len(),
-            1,
+        let local = deskpet_system::parse(sentence, lang);
+        assert!(
+            matches!(&local,Ok(ops) if ops.len()==1)
+                || local
+                    .as_ref()
+                    .is_err_and(|e| e == deskpet_system::settings_notice(lang)),
             "{sentence}"
         );
         let d = Device::applied();
@@ -670,12 +681,16 @@ fn json_strings_or_text_alone_cannot_complete_a_recognized_os_request() {
         assert!(dev.speak("lmstudio", lang, question, &api).is_err());
         assert_eq!(dev.count(), 0);
         assert!(dev.inner.selected("done").is_empty());
-        assert_eq!(api.seen()[0]["tools"].as_array().unwrap().len(), 1);
+        if deskpet_system::parse(question, lang).is_err() {
+            assert!(api.seen().is_empty());
+        } else {
+            assert_eq!(api.seen()[0]["tools"].as_array().unwrap().len(), 1);
+        }
     }
 }
 
 #[test]
-fn display_aspect_uses_the_exact_requested_label_and_a_device_receipt() {
+fn display_aspect_does_not_allow_a_setting_change_but_can_report_the_active_ratio() {
     for (lang, prompt, value) in [
         (Lang::Ko, "화면 비율을 16:9로 바꿔줘", "16:9"),
         (Lang::Ko, "화면 비율을 16대9로 설정해줘", "16:9"),
@@ -685,21 +700,11 @@ fn display_aspect_uses_the_exact_requested_label_and_a_device_receipt() {
         (Lang::Zh, "把屏幕比例设置为21比9", "21:9"),
     ] {
         let d = Device::applied();
-        assert_eq!(
-            system_tools::required_tool(prompt, lang),
-            Some("os_control")
-        );
+        assert_eq!(system_tools::required_tool(prompt, lang), None);
         let args = json!({"action":"displayAspect","value":value});
-        let report =
-            system_tools::dispatch(&d, lang, &json!({}), prompt, "os_control", &args).unwrap();
-        assert!(report.local_only && report.close_session);
-        assert_eq!(d.count(), 1);
-        assert_eq!(
-            d.calls.lock().unwrap()[0],
-            json!({"name":"os_control","args":args})
-        );
-        assert_eq!(report.outward["delivered_on_device"], true);
-        assert!(report.outward.get("value").is_none());
+        assert!(system_tools::dispatch(&d, lang, &json!({}), prompt, "os_control", &args).is_err());
+        assert_eq!(d.count(), 0);
+        assert!(d.inner.decisions().is_empty());
     }
     let d = Device::new(
         json!({"ok":true,"message":"현재 화면 비율은 16:9입니다.","changed":false,
@@ -790,6 +795,6 @@ fn display_aspect_cannot_be_replaced_by_an_invented_mode_or_second_action() {
         &requested
     )
     .is_err());
-    assert_eq!(reject.count(), 1);
+    assert_eq!(reject.count(), 0);
     assert!(reject.inner.selected("done").is_empty());
 }

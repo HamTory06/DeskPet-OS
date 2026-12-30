@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod calendar;
+mod commands;
 mod foreign;
 mod language;
 pub use language::tools_for;
@@ -252,6 +253,11 @@ impl Planner {
                     .transpose()?,
                 None => None,
             };
+            match commands::parse(language, text, now, db, target.as_ref())? {
+                commands::Parsed::Proposal(op, args) => return Ok(vec![(op.into(), args)]),
+                commands::Parsed::Reject => return Ok(Vec::new()),
+                commands::Parsed::Other => {}
+            }
             if language != Language::Ko {
                 return Ok(foreign::parse(language, text, now, target)
                     .into_iter()
@@ -286,9 +292,7 @@ impl Planner {
         let mut state = self.lock()?;
         let language = state.language;
         let now = self.now();
-        let due:bool=state.db.as_ref().ok_or(NO_DB)?.query_row(
-            "SELECT EXISTS(SELECT 1 FROM items WHERE next_notice<>'' AND done=0 AND next_notice<=?)",
-            [calendar::instant(now)],|r|r.get(0)).safe()?;
+        let due = alerts::needs_advance(state.db.as_ref().ok_or(NO_DB)?, now)?;
         state
             .access(due, |db| {
                 if due {
@@ -305,6 +309,24 @@ impl Planner {
         }
         self.lock()?
             .access(true, |db| alerts::ack(db, id - ALERT_OFFSET))
+    }
+
+    /// Acknowledge only the exact public IDs the user reviewed. A new due
+    /// occurrence, including one not yet seen by the idle tick, requires a new
+    /// review. No partial batch can commit even with a second database client.
+    pub fn ack_exact(&self, ids: &[i64]) -> Result<bool, String> {
+        if !(1..=RESULT_LIMIT).contains(&ids.len())
+            || ids.iter().any(|&id| id <= ALERT_OFFSET || id > MAX_ID)
+        {
+            return Ok(false);
+        }
+        let mut expected: Vec<_> = ids.iter().map(|id| id - ALERT_OFFSET).collect();
+        expected.sort_unstable();
+        if expected.windows(2).any(|w| w[0] == w[1]) {
+            return Ok(false);
+        }
+        self.lock()?
+            .access(true, |db| alerts::ack_exact(db, self.now(), &expected))
     }
 
     pub fn integrity_check(&self) -> Result<bool, String> {

@@ -5,7 +5,7 @@ use crate::draw::R;
 use crate::input::{Editor, Key, Lang, Target};
 use chrono::{DateTime, FixedOffset, Utc};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use tiny_skia::Pixmap;
 
 pub trait Json {
@@ -217,6 +217,12 @@ pub struct Toast {
     pub until: u64,
     pub error: bool,
 }
+pub(crate) struct CopyApproval {
+    pub id: String,
+    pub url: String,
+    pub until: u64,
+    pub confirmed: bool,
+}
 pub struct Photograph {
     pub value: Pixmap,
     pub until: u64,
@@ -244,6 +250,8 @@ pub struct Model {
     pub dock_at: u64,
     pub dock_closed: Option<u64>,
     pub preview: usize,
+    pub preview_from_settings: bool,
+    pub chat_scroll_fixed: bool,
     pub sleep_at: Option<u64>,
     pub reaction: Option<(&'static str, u64)>,
     pub scroll: HashMap<&'static str, i32>,
@@ -266,6 +274,7 @@ pub struct Model {
     pub pending: Option<Value>,
     pub pending_at: u64,
     pub alert: Option<Value>,
+    pub parked_alerts: HashSet<String>,
     pub alert_at: u64,
     pub decisions: VecDeque<String>,
     pub bell_ids: VecDeque<String>,
@@ -274,6 +283,7 @@ pub struct Model {
     pub voice_requested: bool,
     pub held: bool,
     pub expect_photo: bool,
+    pub(crate) copy_approval: Option<CopyApproval>,
     pub camera: bool,
     pub photo: Option<Photograph>,
     pub touches: Vec<(f32, f32)>,
@@ -314,6 +324,8 @@ impl Model {
             dock_at: 0,
             dock_closed: None,
             preview: 0,
+            preview_from_settings: false,
+            chat_scroll_fixed: false,
             sleep_at: None,
             reaction: None,
             scroll: HashMap::new(),
@@ -336,6 +348,7 @@ impl Model {
             pending: None,
             pending_at: 0,
             alert: None,
+            parked_alerts: HashSet::new(),
             alert_at: 0,
             decisions: VecDeque::new(),
             bell_ids: VecDeque::new(),
@@ -344,6 +357,7 @@ impl Model {
             voice_requested: false,
             held: false,
             expect_photo: false,
+            copy_approval: None,
             camera: false,
             photo: None,
             touches: vec![],
@@ -541,6 +555,8 @@ impl Model {
     }
     pub fn show(&mut self, page: Page) {
         self.ai.reveal_until = 0;
+        self.preview_from_settings = self.page == Page::Settings
+            && matches!(page, Page::Preview | Page::Check | Page::Housing);
         self.page = page;
         self.focus = None;
         self.pointer = None;

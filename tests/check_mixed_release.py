@@ -1,4 +1,4 @@
-"""Check that a mixed 1.0.4 download set is rejected. Change in-memory digests only."""
+"""Check that a mixed 1.0.5 download set is rejected. Change in-memory digests only."""
 import argparse
 import contextlib
 import io
@@ -31,6 +31,17 @@ def check_mixtures(root, original):
         checks.verify_lineage(root, **original)
     # Each test alters a single manifest field or file digest after the successful control.
     swaps = [
+        ("source", "rust/system/src/policy.rs", "Agent policy"),
+        ("source", "rust/system/src/schema.rs", "Agent policy"),
+        ("source", "rust/runtime/src/app/system.rs", "Agent policy"),
+        ("source", "rust/panel/src/navigation.rs", "Agent policy"),
+        ("source", "rust/agent/src/system_tools.rs", "Agent policy"),
+        ("source", "rust/planner/src/commands.rs", "Agent policy"),
+        ("source", "evidence/os-catalog.json", "Agent policy"),
+        ("source", "evidence/1.0.5/agent/permissions.json", "Agent policy"),
+        ("source", "evidence/1.0.5/agent/work/receipt.json", "Agent policy"),
+        ("source", "evidence/1.0.5/agent/alerts/receipt.json", "Agent policy"),
+        ("source", "tests/agent_qa/owner_cases.json", "Agent policy"),
         ("entry", "description", "Wrong Imager release"),
         ("entry", "extract_sha256", "Boot checks"),
         ("source", "docs/imager.json", "Different public Imager repository"),

@@ -64,6 +64,23 @@ impl Entry {
         Self::fetch(db, id)?.ok_or_else(|| "항목을 찾지 못했어요. 새 목록을 확인해 주세요.".into())
     }
 
+    /// A quoted title must identify a unique item, including completed rows.
+    /// Never select whichever member of an ambiguous pair happened to sort first.
+    pub fn named(db: &Connection, kind: &str, title: &str) -> Result<Option<Self>, String> {
+        let mut lookup = db
+            .prepare_cached("SELECT * FROM items WHERE kind=? AND title_key=? LIMIT 2")
+            .safe()?;
+        let mut found = lookup
+            .query_map(params![kind, check::key(title)], Self::from_row)
+            .safe()?;
+        let first = found.next().transpose().safe()?;
+        Ok(if found.next().transpose().safe()?.is_none() {
+            first
+        } else {
+            None
+        })
+    }
+
     pub fn bound(db: &Connection, args: &Args) -> Result<Self, String> {
         let id = number(args.get("id"), 1, MAX_ID, "항목 번호")?;
         let old = Self::get(db, id)?;
@@ -494,7 +511,12 @@ pub(crate) fn rows(db: &Connection, now: Stamp, view: Query<'_>) -> Result<Vec<V
     Ok(rows)
 }
 
-fn summary(items: &[Value], today: Date, language: Language) -> Result<String, String> {
+fn summary(
+    items: &[Value],
+    today: Date,
+    language: Language,
+    show_ids: bool,
+) -> Result<String, String> {
     if items.is_empty() {
         return Ok(language
             .say(
@@ -514,10 +536,15 @@ fn summary(items: &[Value], today: Date, language: Language) -> Result<String, S
         } else {
             title.to_owned()
         };
-        examples.push(if when.is_empty() {
+        let description = if when.is_empty() {
             title
         } else {
             format!("{when} {title}")
+        };
+        examples.push(if show_ids {
+            format!("#{} {description}", item["id"])
+        } else {
+            description
         });
     }
     let mut result = examples.join(" · ");
@@ -558,7 +585,7 @@ pub(crate) fn brief(
     let mut message = language.briefing(scope, events, items.len() - events);
     if !items.is_empty() {
         message.push(' ');
-        message.push_str(&summary(&items, now.date(), language)?);
+        message.push_str(&summary(&items, now.date(), language, false)?);
     }
     Ok((items, message))
 }
@@ -572,6 +599,24 @@ pub(crate) fn query(
 ) -> Result<Value, String> {
     let (mut items, message) = if name == "briefing" {
         brief(db, now, field(args, "scope", "today")?, language)?
+    } else if args.contains_key("id") {
+        if args.len() != 1 {
+            return Err(check::BAD_INPUT.into());
+        }
+        let id = number(args.get("id"), 1, MAX_ID, "항목 번호")?;
+        match Entry::fetch(db, id)? {
+            Some(entry) => {
+                let item = entry.public(now.date(), None)?;
+                let status = if entry.done {
+                    language.say("완료", "Completed", "完了済み", "已完成")
+                } else {
+                    language.say("진행 중", "Open", "未完了", "未完成")
+                };
+                let details = language.describe(&item);
+                (vec![item], format!("#{id} · {status} · {details}"))
+            }
+            None => (vec![], summary(&[], now.date(), language, true)?),
+        }
     } else {
         let items = rows(
             db,
@@ -584,7 +629,7 @@ pub(crate) fn query(
                 briefing: false,
             },
         )?;
-        let message = summary(&items, now.date(), language)?;
+        let message = summary(&items, now.date(), language, true)?;
         (items, message)
     };
     let count = items.len();

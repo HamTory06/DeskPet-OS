@@ -367,7 +367,40 @@ impl Assistant {
             self.refresh()
         }
     }
+    fn review_action(&self, title: &str, description: &str, kind: &str, url: Option<&str>) -> bool {
+        let (tx, rx) = mpsc::sync_channel(1);
+        if self
+            .offer_action(title, description, kind, Decision::Async(tx), url)
+            .is_err()
+        {
+            return false;
+        }
+        loop {
+            match rx.recv_timeout(Duration::from_millis(200)) {
+                Ok(v) => return v && !self.cancelled(),
+                Err(mpsc::RecvTimeoutError::Disconnected) => return false,
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+            }
+            if self.cancelled() {
+                return false;
+            }
+            self.expire()
+        }
+    }
     fn offer(&self, title: &str, detail: &str, kind: &str, decision: Decision) -> Result<Value> {
+        self.offer_action(title, detail, kind, decision, None)
+    }
+    fn offer_action(
+        &self,
+        title: &str,
+        detail: &str,
+        kind: &str,
+        decision: Decision,
+        url: Option<&str>,
+    ) -> Result<Value> {
+        if (kind == "copy_source") != url.is_some() {
+            return Err(BAD.into());
+        }
         let lang = self.language();
         let title = service_text(&lang, title);
         let detail = service_text(&lang, detail);
@@ -378,7 +411,10 @@ impl Assistant {
         if matches!(decision, Decision::Async(_)) && self.cancelled() {
             return Err(STOPPED.into());
         }
-        let meta = json!({"id":nonce()?,"title":title,"detail":detail,"kind":kind,"expires":Utc::now().timestamp()+90});
+        let mut meta = json!({"id":nonce()?,"title":title,"detail":detail,"kind":kind,"expires":Utc::now().timestamp()+90});
+        if let Some(url) = url {
+            meta["url"] = json!(url);
+        }
         room.pending = Some(Pending {
             public: meta.clone(),
             expires: Instant::now() + Duration::from_secs(90),
@@ -629,7 +665,23 @@ impl Assistant {
                 if self.endpoints.contains_secret(&q) {
                     return Err("대화에 인증 정보를 입력하지 마세요.".into());
                 }
-                let planned = deskpet_system::parse(&q, &self.language())?;
+                let language = self.language();
+                let planned = match deskpet_system::parse(&q, &language) {
+                    Ok(steps) => steps,
+                    Err(note) if note == deskpet_system::settings_notice(&language) => {
+                        // A recognized Settings request never leaves the device.
+                        // Login details and other private input were rejected above.
+                        self.remember("user", &q, json!([]));
+                        self.emit(json!({"type":"done","text":note,"sources":[]}));
+                        return Ok(());
+                    }
+                    Err(error) => return Err(error),
+                };
+                if planned.is_empty() {
+                    if let Some(query) = deskpet_system::public_search(&q, &language) {
+                        return self.run(Work::Search(query), rx);
+                    }
+                }
                 self.remember("user", &q, json!([]));
                 self.refresh();
                 if !planned.is_empty() {
@@ -789,6 +841,23 @@ impl Assistant {
                 return Ok(json!({}));
             }
             _ => {}
+        }
+        // A direct stop from the user must remain possible while a job is
+        // active. No other text can bypass the single-job or confirmation gate.
+        if op == "chat" {
+            let running = {
+                let r = lock(&self.room);
+                (r.job.is_some(), r.voice)
+            };
+            if running.0 {
+                let text = str_field(&d, "text")?;
+                let command = deskpet_system::parse(text, &self.language())?;
+                if matches!(command.as_slice(),[(name,a)] if name=="os_control" && (a["action"]=="stop"||(running.1&&a["action"]=="voice_stop")))
+                {
+                    self.stop();
+                    return Ok(json!({"stopRequested":true}));
+                }
+            }
         }
         let _single = lock(&self.commands);
         self.expire();
@@ -1117,24 +1186,7 @@ impl Host for Assistant {
         Ok(v)
     }
     fn approve(&self, title: &str, description: &str, kind: &str) -> bool {
-        let (tx, rx) = mpsc::sync_channel(1);
-        if self
-            .offer(title, description, kind, Decision::Async(tx))
-            .is_err()
-        {
-            return false;
-        }
-        loop {
-            match rx.recv_timeout(Duration::from_millis(200)) {
-                Ok(v) => return v && !self.cancelled(),
-                Err(mpsc::RecvTimeoutError::Disconnected) => return false,
-                Err(mpsc::RecvTimeoutError::Timeout) => {}
-            }
-            if self.cancelled() {
-                return false;
-            }
-            self.expire()
-        }
+        self.review_action(title, description, kind, None)
     }
     fn emit(&self, event: Value) {
         if self.cancelled() {

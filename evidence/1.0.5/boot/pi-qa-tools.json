@@ -1,0 +1,18 @@
+[
+  {
+    "Package": "zstd",
+    "Version": "1.5.5+dfsg2-2ubuntu0.1",
+    "Architecture": "amd64",
+    "SHA256": "b4b2eb8543555897d07fa90c7804fc697d905d6535ffdedfb622266186ab9b84",
+    "Filename": "pool/main/libz/libzstd/zstd_1.5.5+dfsg2-2ubuntu0.1_amd64.deb",
+    "Size": "645328"
+  },
+  {
+    "Package": "cpio",
+    "Version": "2.15+dfsg-1ubuntu2.1",
+    "Architecture": "amd64",
+    "SHA256": "fbac731755302d218d785b4c391530e7773527f553e24946f9580636a47641b2",
+    "Filename": "pool/main/c/cpio/cpio_2.15+dfsg-1ubuntu2.1_amd64.deb",
+    "Size": "83108"
+  }
+]

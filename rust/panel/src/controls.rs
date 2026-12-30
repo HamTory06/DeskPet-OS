@@ -5,14 +5,21 @@ use crate::view::View;
 use serde_json::Value;
 
 const SHORTCUTS: [(&str, &str, &str, Ink); 5] = [
-    ("밝기 60%", "화면 밝기 60%로 바꿔줘", "sun", 0xc07a08),
-    ("음량 30%", "음량 30%로 설정해줘", "speaker-high", 0x7856c9),
-    ("기기 상태", "기기 상태 알려줘", "pulse", 0x13876f),
-    ("설정", "설정 열어줘", "gear", 0x56647b),
-    ("Wi-Fi", "와이파이 설정 열어줘", "wifi-high", 0x0871d8),
+    ("오늘", "os_control.open.today", "calendar-blank", 0xde4455),
+    ("할 일", "os_control.open.tasks", "check-circle", 0x13876f),
+    ("기기 상태", "os_status.health", "pulse", 0x7051c4),
+    ("메모", "os_control.open.notes", "note", 0xc07a08),
+    ("알림", "os_status.alerts", "bell", 0x0871d8),
 ];
 
-const GROUPS: [&str; 6] = ["전체", "상태", "화면", "설정", "수첩·검색", "관리·권한"];
+const GROUPS: [&str; 6] = [
+    "전체",
+    "상태",
+    "화면",
+    "사용자 전용",
+    "수첩·검색",
+    "기기 동작",
+];
 const POSITIONS: [&str; 6] = [
     "apps-all",
     "apps-status",
@@ -22,34 +29,21 @@ const POSITIONS: [&str; 6] = [
     "apps-admin",
 ];
 fn category(row: &Value) -> usize {
-    let id = row.txt("id");
-    if id.starts_with("os_control.open.") {
-        return 2;
+    if local_only(row) {
+        return 3;
     }
+    let id = row.txt("id");
     match row.txt("operation") {
         "os_status" => 1,
         "planner" | "search" => 4,
-        "local_only" => 5,
-        "os_control"
-            if matches!(
-                id.strip_prefix("os_control.").unwrap_or_default(),
-                "photo"
-                    | "restore"
-                    | "backup"
-                    | "poweroff"
-                    | "reboot"
-                    | "check_update"
-                    | "apply_update"
-                    | "rollback"
-                    | "clear_chat"
-                    | "ack"
-                    | "test_ai"
-                    | "discover"
-            ) =>
-        {
-            5
-        }
-        _ => 3,
+        _ if id.starts_with("os_control.open.") => 2,
+        _ => match id.strip_prefix("os_control.").unwrap_or_default() {
+            "new_entry" | "view_entry" | "view_day" | "find_entries" | "copy_source"
+            | "show_source" => 4,
+            "find_capability" | "maximize" | "minimize" | "restore_window" | "close_window"
+            | "scroll_up" | "scroll_down" => 2,
+            _ => 5,
+        },
     }
 }
 fn group(id: &str) -> (&'static str, Ink) {
@@ -62,10 +56,10 @@ fn group(id: &str) -> (&'static str, Ink) {
     let id = which.split(['.', '_', '-']).next().unwrap_or_default();
     match id {
         "network" | "wifi" => ("wifi-high", 0x166cc2),
-        "calendar" | "event" | "planner" | "book" | "tasks" | "notes" => {
-            ("calendar-blank", 0xde4455)
-        }
-        "timer" | "alert" | "alarm" | "alarms" | "alerts" | "reminder" => ("alarm", 0xc96b0a),
+        "calendar" | "event" | "events" | "today" | "planner" | "book" | "tasks" | "notes"
+        | "memory" | "new" | "done" | "view" => ("calendar-blank", 0xde4455),
+        "timer" | "timers" | "briefings" | "alert" | "alarm" | "alarms" | "alerts"
+        | "notifications" | "ack" | "reminder" => ("alarm", 0xc96b0a),
         "privacy" | "camera" | "photo" | "mic" | "oauth" | "api" | "share" => {
             ("shield-check", 0x178367)
         }
@@ -75,7 +69,7 @@ fn group(id: &str) -> (&'static str, Ink) {
         }
         "health" | "status" | "diagnostics" | "overview" => ("pulse", 0x0c8c69),
         "clock" => ("clock", 0x356fb8),
-        "search" | "mcp" => ("magnifying-glass", 0x096dd4),
+        "search" | "mcp" | "find" | "show" | "copy" => ("magnifying-glass", 0x096dd4),
         "power" | "restart" | "reboot" | "poweroff" | "shutdown" | "system" => ("power", 0xcd4245),
         "chat" | "ai" | "capabilities" | "mood" => ("waveform", 0x7051c4),
         _ => ("gear", 0x5d6d86),
@@ -90,11 +84,26 @@ fn sample(row: &Value) -> &str {
     }
 }
 fn local_only(row: &Value) -> bool {
-    row.txt("operation") == "local_only" || row.txt("permission") == "local_only"
+    let id = row.txt("id");
+    row.txt("operation") == "local_only"
+        || row.txt("permission") == "local_only"
+        || id
+            .strip_prefix("os_control.open.")
+            .is_some_and(|s| !deskpet_system::agent_screen(s))
+        || (id.starts_with("os_control.")
+            && !id.starts_with("os_control.open.")
+            && !deskpet_system::agent_control(id.trim_start_matches("os_control.")))
+}
+fn local_tip(row: &Value) -> &'static str {
+    if row.txt("id").starts_with("local.") {
+        "민감한 값은 이 기기에서 직접 입력하세요."
+    } else {
+        "이 설정은 사용자가 직접 변경할 수 있어요."
+    }
 }
 fn permission(row: &Value) -> &str {
     if local_only(row) {
-        return "기기에서 직접 입력";
+        return "사용자 전용";
     }
     if row["available"] == false {
         return "사용할 수 없음";
@@ -117,12 +126,16 @@ fn operation(row: &Value) -> &'static str {
         "local_only" => "기기에서 직접 입력",
         "planner" => "수첩",
         "search" => "검색 도구",
-        _ => "설정·동작 요청",
+        _ => "기기 동작",
     }
 }
 fn local_route(id: &str) -> Option<&str> {
     match id {
-        "local.api_key" | "local.ai_endpoint" => Some("ai"),
+        "local.api_key" | "local.ai_endpoint" | "os_control.ai_provider" | "os_control.model" => {
+            Some("ai")
+        }
+        "os_control.language" => Some("language"),
+        "os_control.provider" => Some("search"),
         "local.wifi_password" => Some("wifi"),
         "local.oauth_signin" => Some("oauth"),
         "local.mcp_registration" => Some("search"),
@@ -139,6 +152,7 @@ fn local_route(id: &str) -> Option<&str> {
         | "os_control.alerts"
         | "os_control.volume"
         | "os_control.brightness"
+        | "os_control.displayAspect"
         | "os_control.displayMode"
         | "os_control.displayOutput"
         | "os_control.rotation"
@@ -154,6 +168,24 @@ fn fold(key: &str) -> String {
         .collect()
 }
 impl Model {
+    pub(crate) fn command_example(&self, id: &str) -> Option<&str> {
+        let row = self
+            .state
+            .list("capabilities")
+            .iter()
+            .find(|v| v.txt("id") == id)?;
+        let phrase = sample(row);
+        (!local_only(row) && row["available"] != false && !phrase.is_empty()).then_some(phrase)
+    }
+
+    pub(crate) fn ability_scroll_name(&self) -> &'static str {
+        if self.capability_query.is_empty() {
+            POSITIONS[self.capability_group]
+        } else {
+            "apps-search"
+        }
+    }
+
     pub fn ability_rows(&self) -> Vec<&Value> {
         let query = fold(&self.capability_query);
         self.state
@@ -223,7 +255,7 @@ impl Model {
             } else {
                 ""
             };
-            if !self.open_destination(destination, focus, profile, "", "", "") {
+            if !self.open_manual_destination(destination, focus, profile) {
                 self.warning("화면을 열기 전에 편집을 마쳐 주세요.");
                 return;
             }
@@ -628,10 +660,13 @@ impl View<'_> {
         }
         let query = if searching { 80 } else { 0 };
         if !searching {
-            for (i, &(label, phrase, icon, tint)) in SHORTCUTS.iter().enumerate() {
+            for (i, &(label, id, icon, tint)) in SHORTCUTS.iter().enumerate() {
+                let Some(phrase) = m.command_example(id) else {
+                    continue;
+                };
                 let step = (stage.w - 80) / 5;
                 let b = r(stage.x + 44 + i as i32 * step, stage.y + 86, step - 8, 74);
-                let act = S("draft", m.tr(phrase).into());
+                let act = S("draft", phrase.into());
                 self.c.tint(b.shift(0, 1), 15, 0x17294e, 23);
                 self.c.tint(b, 15, WHITE, if m.solid() { 255 } else { 226 });
                 if self.pressed(&act) || self.hover(b) {
@@ -685,8 +720,15 @@ impl View<'_> {
             stage.h - 290 + query,
         );
         self.module(b);
+        let tip = if m.capability_group == 3 {
+            "사용자 전용 설정은 이 기기에서 직접 변경하세요."
+        } else if m.capability_group == 0 && !searching {
+            "모모에게 요청할 수 있는 기능과 사용자 전용 설정을 확인하세요."
+        } else {
+            "보내기 전에 대화창에서 확인하세요."
+        };
         self.c.left(
-            "보내기 전에 대화창에서 확인하세요.",
+            tip,
             r(stage.x + 51, stage.bottom() - 59, stage.w - 266, 30),
             14,
             false,
@@ -708,11 +750,7 @@ impl View<'_> {
             self.c.center(blank, b, 16, false, HINT);
             return;
         }
-        let current = if searching {
-            "apps-search"
-        } else {
-            POSITIONS[m.capability_group]
-        };
+        let current = m.ability_scroll_name();
         let viewport = b.inset(4);
         let offset = self.scroll(viewport, current, items.len() as i32 * 61);
         for (i, row) in items.iter().enumerate().skip((offset / 61) as usize) {
@@ -748,7 +786,7 @@ impl View<'_> {
             );
             let example = sample(row);
             let detail = if local_only(row) {
-                "민감한 값은 이 기기에서 직접 입력하세요."
+                local_tip(row)
             } else if example.is_empty() {
                 operation(row)
             } else {
@@ -847,7 +885,7 @@ impl View<'_> {
         let available = row["available"] != false;
         let example = sample(row);
         let tip = if local_only(row) {
-            "민감한 값은 이 기기에서 직접 입력하세요."
+            local_tip(row)
         } else if !available {
             "사용할 수 없음"
         } else if !example.is_empty() {
@@ -869,7 +907,11 @@ impl View<'_> {
         if route {
             self.btn(
                 r(b.x + 19, b.bottom() - 64, 191, 48),
-                "직접 설정하기",
+                if local_only(row) {
+                    "직접 설정하기"
+                } else {
+                    "화면 열기"
+                },
                 "arrow-right",
                 "quiet",
                 S("cap-open", id.into()),

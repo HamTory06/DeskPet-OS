@@ -118,10 +118,10 @@ class Checks(unittest.TestCase):
         probe=(runtime.HERE/"viewer-qa").read_text()
         self.assertIn('DESKPET_VIRTUAL_OUTPUT=1',source)
         self.assertIn('linux,dummy-virt',source)
-        self.assertIn('releases/1.0.4',source)
+        self.assertIn('releases/1.0.5',source)
         self.assertIn('MOMO_VIEWER_RELEASE_MISMATCH',source)
         self.assertNotIn('ExecStart=/opt/deskpet/',source)
-        for label in ('MOMO_QA_NATIVE Rust 1.0.4 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
+        for label in ('MOMO_QA_NATIVE Rust 1.0.5 AF_UNIX','--health','--version','check_momo "$display_uid" panel'):
             self.assertIn(label,probe)
         self.assertFalse(any(line.strip().startswith(('python','/usr/bin/python')) for line in (source+probe).splitlines()))
 
@@ -262,12 +262,12 @@ class Checks(unittest.TestCase):
         def run(states):
             rows=[]
             for setup,n,pending in states:
-                row=dict(simulator=False,version="1.0.4",native="rust",camera=False,mic=False,
+                row=dict(simulator=False,version="1.0.5",native="rust",camera=False,mic=False,
                          openai=False,setup=bool(setup),language="ko",embeddedAssistant=True,
                          provider="openbot",items=[dict(kind="note",title="모모")] if n else [],
                          pending=dict(kind=pending) if pending else None,history=[],
-                         capabilities=[dict(id="os_control.displayAspect")]+
-                                      [dict(id="os_status.test"+chr(97+i//26)+chr(97+i%26)) for i in range(88)])
+                         capabilities=[dict(id="os_control.view_entry")]+
+                                      [dict(id="os_status.test"+chr(97+i//26)+chr(97+i%26)) for i in range(115)])
                 rows.append(json.dumps(row,ensure_ascii=False,separators=(",",":")))
             rows.append('{"invalid":"already closing"}')
             return subprocess.run(["bash","-c",script],input="\n".join(rows)+"\n",
@@ -285,8 +285,8 @@ class Checks(unittest.TestCase):
 
     def test_openbot_probe_reads_fixed_state_without_starting_an_engine(self):
         code=(runtime.HERE/"viewer-qa").read_text(encoding="utf-8")
-        self.assertIn('test "$count" = 89',code)
-        self.assertIn('"id":"os_control.displayAspect"',code)
+        self.assertIn('test "$count" = 116',code)
+        self.assertIn('"id":"os_control.view_entry"',code)
         self.assertIn('"embeddedAssistant":true',code)
         self.assertIn('"provider":"openbot"',code)
         self.assertIn('MOMO_QA_MODEL_FILES',code)

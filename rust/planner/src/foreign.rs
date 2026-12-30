@@ -27,7 +27,7 @@ fn part<'a>(c: &Captures<'a>, i: usize) -> &'a str {
 fn compact(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
-fn blocked(s: &str) -> bool {
+pub(super) fn blocked(s: &str) -> bool {
     r!(
         r"(?i)https?[:/]|www\.|[;\n\r]|(?:\.\s+\S)|",
         r"\b(?:weather|rainy?|forecast|stock|share prices?|stocks?|news|search|look up|web|internet|",
@@ -56,7 +56,7 @@ fn day_scope(token: &str) -> &'static str {
         _ => "all",
     }
 }
-fn categories(label: &str) -> Option<&'static str> {
+pub(super) fn categories(label: &str) -> Option<&'static str> {
     match label.to_ascii_lowercase().as_str() {
         "events" | "appointments" | "meetings" | "schedule" | "calendar" | "agenda" | "予定"
         | "スケジュール" | "日程" | "日程表" | "行程" | "安排" => Some("event"),
@@ -510,6 +510,18 @@ impl Timing {
         }
         Some(cal::minute(time))
     }
+}
+
+pub(super) fn reschedule(lang: Language, text: &str, now: Stamp, item: &Value) -> Option<String> {
+    let (when, rest) = Timing::parse(lang, text, now)?;
+    if !rest.is_empty() || when.repeat.is_some() || (when.day.is_none() && when.time.is_none()) {
+        return None;
+    }
+    let original = string(item, "at");
+    if when.time.is_none() && original.len() == 16 && when.marker.is_none() {
+        return Some(format!("{}{}", when.day?, original.get(10..)?));
+    }
+    when.at(now, string(item, "kind"), Some(original))
 }
 
 fn reminder(lang: Language, text: &str) -> Option<i64> {

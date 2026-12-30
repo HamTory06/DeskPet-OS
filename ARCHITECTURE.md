@@ -34,7 +34,7 @@ Pi 펌웨어 → kernel_2712.img → 원본 initramfs와 Plymouth → systemd
 |---|---|---|
 | 화면 | [panel](rust/panel/src/lib.rs) | 얼굴·효과·창·자판·제어 센터, 입력과 렌더링 |
 | 비서 | [runtime](rust/runtime/src/app.rs) | 상태와 작업 수명, 데이터 저장, 사용자 승인, 취소와 서비스 연결 |
-| 기기 기능 | [system](rust/system/src/lib.rs)과 [실행부](rust/runtime/src/app/system.rs) | 명령 인식, 기능 목록과 인자 검증, 상태 읽기와 설정 변경, 화면 이동과 업데이트 |
+| 기기 기능 | [system](rust/system/src/lib.rs)과 [실행부](rust/runtime/src/app/system.rs) | 명령 인식, 기능 목록과 인자 검증, 상태 읽기와 사용자 전용 설정 분리, 화면 이동과 업데이트 |
 | 개인 비서 | [planner](rust/planner/src/lib.rs) | DPLN 수첩, 변경 번호, 예약, 반복·선알림, 장기 기억과 알림 확인 |
 | AI | [agent](rust/agent/src/lib.rs) | Realtime, 다단계 도구 처리, 검색 근거, 전송 승인과 문맥 |
 | 연결 | [providers](rust/providers/src/lib.rs) | 고정 API와 사용자 게이트웨이, 연결별 인증, 기기 로그인과 모델 선택 |
@@ -43,11 +43,11 @@ Pi 펌웨어 → kernel_2712.img → 원본 initramfs와 Plymouth → systemd
 
 일반 대화의 최근 문맥은 메모리에 둡니다. 장기 기억은 사용자가 저장한 수첩 데이터입니다. 수첩에 기록하는 명령은 입력 검증과 대상을 먼저 확인합니다. 이미 확인한 항목이 다른 창에서 바뀌면 변경 번호가 맞지 않는 요청을 거부합니다. 체크포인트 중단 복구를 위해 SQLite WAL과 전체 동기화를 사용합니다.
 
-기기용 `os_status`는 영역별 허용 필드만 반환하며 `os_control`은 한 번에 한 동작을 제안합니다. 현재 발화와 불일치하는 값, 웹 자료에서 넘어온 제어, 승인 위조, 권한 없는 임의 경로를 거절합니다. 설정은 저장 파일과 다시 대조하고 화면 전환은 요청별 번호와 실제로 표시한 화면 이름이 일치해야 성공합니다. 승인 시점의 작업이 달라졌거나 시간이 초과되면 다시 확인합니다.
+기기용 `os_status`는 영역별 허용 필드만 반환하며 `os_control`은 한 번에 한 동작을 제안합니다. 현재 발화와 불일치하는 값, 웹 자료에서 넘어온 제어, 승인 위조, 권한 없는 임의 경로를 거절합니다. 설정과 인증은 사용자의 직접 입력으로만 처리합니다. 화면 전환은 요청별 번호와 실제로 표시한 화면 이름이 일치해야 성공합니다. 승인 시점의 작업이 달라졌거나 시간이 초과되면 다시 확인합니다.
 
 ## OpenBot과 기기 안의 모델
 
-[공개 에이전트](openbot/engine/README.md)의 LangGraph 실행 그래프와 [개인 비서 역할](rust/agent/OPENBOT.md)을 모모에 맞췄습니다. 수첩, 상태 조회와 확실한 설정 명령은 기기가 먼저 해석합니다. 연결을 허용한 경우에만 해석하지 못한 대화를 선택한 모델로 보냅니다.
+[공개 에이전트](openbot/engine/README.md)의 LangGraph 실행 그래프와 [개인 비서 역할](rust/agent/OPENBOT.md)을 모모에 맞췄습니다. 수첩, 상태 조회와 화면 명령은 기기가 먼저 해석합니다. 설정 요청은 기기에서 사용자 전용으로 안내합니다. 연결을 허용한 경우에만 해석하지 못한 대화를 선택한 모델로 보냅니다.
 
 ~~~text
 momo --service    (deskpet)

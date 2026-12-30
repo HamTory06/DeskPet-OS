@@ -122,6 +122,8 @@ def boot(work, kernel, archive, drive, options):
         flags += " deskpet.inventory=1"
     if options.preview:
         flags += " deskpet.preview=1"
+    if options.hold_minutes:
+        flags += " deskpet.hold_minutes=" + str(options.hold_minutes)
     if options.viewport:
         flags += " deskpet.viewport=" + options.viewport
     if options.check in ("kms", "routes", *TOUCH_CHECKS):
@@ -135,7 +137,8 @@ def boot(work, kernel, archive, drive, options):
     args += ["-append", flags]
     start = time.monotonic()
     try:
-        command(args, cwd=work, capture_output=True, timeout=120 if options.check == "unit" else (950 if options.with_openbot else 560))
+        base_timeout = 120 if options.check == "unit" else (950 if options.with_openbot else 560)
+        command(args, cwd=work, capture_output=True, timeout=base_timeout + 90 * options.hold_minutes)
         success = True
     except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
         success = False
@@ -175,7 +178,14 @@ def boot(work, kernel, archive, drive, options):
     if (options.check == "kms" and options.viewport in ("5120x1440", "1440x5120")
             and not options.inventory_only and options.kms_native in (None, options.viewport)):
         ok = ok and all(any(e.get("event") == label for e in events)
-                        for label in ("superwide_canceled", "superwide_confirmed", "os_status_display"))
+                        for label in ("superwide_agent_blocked", "superwide_confirmed", "os_status_display"))
+    if options.hold_minutes:
+        sample = [e for e in events if e["event"] == "hold_observation"]
+        end = [e for e in events if e["event"] == "hold_end"]
+        ok = ok and len(end) == 1 and end[0]["samePanel"] and end[0]["seconds"] >= options.hold_minutes * 60
+        ok = ok and len(sample) == options.hold_minutes + 1 and all(
+            s["mode"] == options.viewport and s["settingsUnchanged"] and s["elapsed"] >= i * 60
+            for i, s in enumerate(sample))
     if options.check in TOUCH_CHECKS:
         ok = ok and any(e.get("event") == "touch_flow" and e.get("flow") == options.check for e in events)
     if options.with_openbot:
@@ -203,7 +213,13 @@ def main():
     cli.add_argument("--kms-native", help="Optional virtual EDID native size differing from the requested viewport")
     cli.add_argument("--viewport", help="Optional virtual screen size, such as 1280x720")
     cli.add_argument("--with-openbot", action="store_true", help="Pair the installed AI, test on-device chat during a ratio change")
+    cli.add_argument("--hold-minutes", type=int, default=0, help="Repeat superwide KMS checks each minute (1 to 30)")
     options = cli.parse_args()
+    if options.hold_minutes:
+        require(1 <= options.hold_minutes <= 30 and options.check == "kms"
+                and options.viewport in ("5120x1440", "1440x5120")
+                and not any((options.kms_native, options.inventory_only, options.with_openbot)),
+                "Use a superwide KMS profile for the timed checks")
     options.ram_mib = 3584 if options.with_openbot else 2048
     if options.with_openbot:
         require(options.check == "aspect-agent" and not options.preview and not options.capture,

@@ -16,7 +16,7 @@ fn eligible(ai: &Value) -> bool {
             .is_match(model.rsplit('/').next().unwrap_or(""))
 }
 
-fn intent(question: &str, lang: Lang) -> Option<Proposal> {
+pub(crate) fn intent(question: &str, lang: Lang) -> Option<Proposal> {
     if question.chars().count() > 500 || super::capability_question(question) {
         return None;
     }
@@ -55,10 +55,9 @@ fn intent(question: &str, lang: Lang) -> Option<Proposal> {
         return None;
     }
     let one = candidates.remove(0);
-    // Only extend matching for status and numeric controls. All other
-    // actions need an exact match against the unmodified input.
-    (one.0 == "os_status" || matches!(one.1["action"].as_str(), Some("volume" | "brightness")))
-        .then_some(one)
+    // The complete inner sentence must be accepted by the same closed grammar.
+    // Addressing the device can never re-enable a user-only preference.
+    Some(one)
 }
 
 pub(crate) fn compact_tools(config: &Value, question: &str, tools: &[Value]) -> Option<Vec<Value>> {
@@ -89,9 +88,8 @@ pub(crate) fn compact_tools(config: &Value, question: &str, tools: &[Value]) -> 
         _ => return None,
     };
     let selected = args[key].as_str()?;
-    if matches!(selected, "model" | "wifi_connect" | "provider") && args.get("value").is_some() {
-        // Device-specific free text, network names and custom server names
-        // must never be copied into a model-facing schema.
+    if matches!(selected, "find_entries" | "find_capability") && args.get("value").is_some() {
+        // Private free text must not be copied into a model-facing schema.
         return None;
     }
     let mut matching = tools
@@ -139,7 +137,7 @@ mod tests {
         Audience, Host,
     };
 
-    const VOLUME: &str = "For this device please set the speaker volume to 39 percent now";
+    const ACK: &str = "For this device please acknowledge alert 39 now";
     struct Local(Device, &'static str);
     impl Host for Local {
         fn tools(&self) -> Value {
@@ -177,26 +175,26 @@ mod tests {
         (config, all)
     }
     #[test]
-    fn address_words_preserve_one_requested_level_or_status_in_all_four_languages() {
+    fn address_words_preserve_one_requested_alert_or_status_in_all_four_languages() {
         for (lang, level, read) in [
             (
                 "ko",
-                "이 기기에서 스피커 음량을 39%로 맞춰 줘",
+                "이 기기에서 알림 39번을 확인해줘",
                 "이 기기에서 현재 화면 밝기 알려 줘",
             ),
             (
                 "en",
-                VOLUME,
+                ACK,
                 "On this device please show the current screen brightness",
             ),
             (
                 "ja",
-                "この端末で音量を39%に設定して",
+                "この端末で通知39を確認済みにして",
                 "この端末で今の画面の明るさを教えて",
             ),
             (
                 "zh-CN",
-                "请在这台设备上把音量调到39%",
+                "请在这台设备上确认39号提醒",
                 "在这台设备上查看当前屏幕亮度",
             ),
         ] {
@@ -211,7 +209,7 @@ mod tests {
             assert_eq!(p["additionalProperties"], false);
             assert_eq!(
                 p["properties"]["action"],
-                json!({"type":"string","enum":["volume"]})
+                json!({"type":"string","enum":["ack"]})
             );
             assert_eq!(
                 p["properties"]["value"],
@@ -223,7 +221,7 @@ mod tests {
             assert_eq!(status[0]["function"]["name"], "os_status");
             let p = &status[0]["function"]["parameters"];
             assert_eq!(p["required"], json!(["section"]));
-            assert_eq!(p["properties"]["section"]["enum"], json!(["display"]));
+            assert_eq!(p["properties"]["section"]["enum"], json!(["appearance"]));
             let size = |v: &[Value]| serde_json::to_vec(v).unwrap().len();
             assert!(size(&one) < size(&all) / 8);
             assert!(size(&status) < size(&all) / 8);
@@ -238,15 +236,22 @@ mod tests {
     #[test]
     fn schema_narrowing_never_introduces_new_types_or_unavailable_tools() {
         let (cfg, all) = menu("en");
+        for q in [
+            "Set screen brightness to 60%",
+            "Set volume to 0%",
+            "Enable microphone",
+            "Open settings",
+            "Open AI settings",
+            "Connect to Wi-Fi",
+            "For this device please set the speaker volume to 39 percent now",
+        ] {
+            assert!(compact_tools(&cfg, q, &all).is_none(), "{q}");
+        }
         for (q, action, value) in [
-            (
-                "Set screen brightness to 60%",
-                "brightness",
-                Some(json!(60)),
-            ),
-            ("Set volume to 0%", "volume", Some(json!(0))),
-            ("Enable microphone", "mic", Some(json!(true))),
-            ("Open settings", "open", Some(json!("settings"))),
+            ("Open tasks", "open", Some(json!("tasks"))),
+            ("Open a new note editor", "new_entry", Some(json!("note"))),
+            ("Acknowledge alert 84", "ack", Some(json!(84))),
+            ("Expand planner", "maximize", Some(json!("planner"))),
             ("Wake up", "wake", None),
         ] {
             let small =
@@ -275,16 +280,16 @@ mod tests {
                 assert!(p["properties"].get("value").is_none());
             }
         }
-        assert!(compact_tools(&cfg, VOLUME, &[]).is_none());
+        assert!(compact_tools(&cfg, ACK, &[]).is_none());
         let mut restricted = all;
         let control = restricted
             .iter_mut()
             .find(|v| v["function"]["name"] == "os_control")
             .unwrap();
         control["function"]["parameters"]["properties"]["action"]["enum"] = json!(["brightness"]);
-        assert!(compact_tools(&cfg, VOLUME, &restricted).is_none());
+        assert!(compact_tools(&cfg, ACK, &restricted).is_none());
         restricted.retain(|v| v["function"]["name"] != "os_control");
-        assert!(compact_tools(&cfg, VOLUME, &restricted).is_none());
+        assert!(compact_tools(&cfg, ACK, &restricted).is_none());
     }
     #[test]
     fn unrelated_models_and_mixed_ambiguous_or_sensitive_requests_keep_the_menu() {
@@ -316,7 +321,7 @@ mod tests {
             "qwen3:0.6b",
         ] {
             cfg["ai"]["model"] = json!(model);
-            assert!(compact_tools(&cfg, VOLUME, &all).is_some(), "{model}");
+            assert!(compact_tools(&cfg, ACK, &all).is_some(), "{model}");
         }
         for model in [
             "qwen3-0.6bigger",
@@ -327,16 +332,16 @@ mod tests {
             "",
         ] {
             cfg["ai"]["model"] = json!(model);
-            assert!(compact_tools(&cfg, VOLUME, &all).is_none(), "{model}");
+            assert!(compact_tools(&cfg, ACK, &all).is_none(), "{model}");
         }
         cfg["ai"]["model"] = json!("qwen3-momo");
         cfg["ai"]["on_device"] = json!(true);
-        assert!(compact_tools(&cfg, VOLUME, &all).is_some());
+        assert!(compact_tools(&cfg, ACK, &all).is_some());
         for provider in [
             "claude", "gemini", "openai", "lmstudio", "ollama", "gateway",
         ] {
             cfg["ai"]["provider"] = json!(provider);
-            assert!(compact_tools(&cfg, VOLUME, &all).is_none(), "{provider}");
+            assert!(compact_tools(&cfg, ACK, &all).is_none(), "{provider}");
         }
     }
     #[test]
@@ -349,16 +354,16 @@ mod tests {
             let host = Local(Device::applied(), "en");
             host.0.inner.approve_all(allow);
             let peer = Peer::new(vec![request(
-                "volume",
+                "ack",
                 "os_control",
-                json!({"action":"volume","value":value}),
+                json!({"action":"ack","value":value}),
             )]);
             let (config, _) = menu("en");
             let result = host
                 .0
                 .inner
                 .agent
-                .run_chat(&host, &config, &json!({}), VOLUME, &peer);
+                .run_chat(&host, &config, &json!({}), ACK, &peer);
             assert_eq!(result.is_ok(), accepted, "{result:?}");
             assert_eq!(host.0.count(), calls);
             assert_eq!(host.0.inner.decisions().len(), calls);
@@ -405,7 +410,7 @@ pub(crate) fn small_instruction(lang: Lang, only_chat: bool, text: &str) -> &'st
             "只用一句自然的中文回应。不要标题，也不要描述操作。");
     }
     lang.t(
-        "사용자가 요청한 설정과 값이 일치할 때만 제공된 함수 하나를 호출해. 텍스트로 명령을 쓰지 마. 실제 결과를 확인하기 전에는 성공이라고 말하지 마.",
+        "사용자가 요청한 동작과 대상이 일치할 때만 제공된 함수 하나를 호출해. 텍스트로 명령을 쓰지 마. 실제 결과를 확인하기 전에는 성공이라고 말하지 마.",
         "Call the supplied function only for the exact requested target and value. Never write a command as plain text. Only a device receipt can confirm success.",
         "依頼に一致する値と操作に限り、指定の関数を一度呼び出してください。命令を文章で書かず、端末の結果が届くまでは成功と言わないでください。",
         "只有目标和数值与用户要求一致时才调用所给函数。不要以普通文本输出命令，设备确认前不要声称成功。")

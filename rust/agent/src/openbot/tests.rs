@@ -410,9 +410,9 @@ fn device_requests_do_not_promote_or_remember_text_that_looks_like_a_call() {
     ];
     for (language, question, hint) in [
         ("ko", "스피커 소리를 조금 낮춰줘", "다시 요청"),
-        ("en", "Set volume to 35", "ask again"),
-        ("ja", "音量を35に設定して", "もう一度"),
-        ("zh-CN", "把音量设置为35", "重新"),
+        ("en", "Acknowledge alert 35", "ask again"),
+        ("ja", "通知35を確認済みにして", "もう一度"),
+        ("zh-CN", "确认35号提醒", "重新"),
     ] {
         let app = Device::applied();
         for text in &probes {

@@ -88,7 +88,7 @@ impl Model {
                 {
                     self.home(true);
                 }
-                if refresh {
+                if refresh && !self.chat_scroll_fixed {
                     self.scroll.insert("chat", i32::MAX / 2);
                 }
                 let permission = self.config();
@@ -139,7 +139,10 @@ impl Model {
                 self.partial.push_str(msg.txt("text"));
                 self.partial = tail(&self.partial, 3500);
             }
-            "interrupt" => self.partial.clear(),
+            "interrupt" => {
+                self.stop_navigation();
+                self.partial.clear()
+            }
             "done" => {
                 self.partial.clear();
                 if !self.state.yes("voice") {
@@ -195,6 +198,7 @@ impl Model {
                 }
             }
             "error" => {
+                self.stop_navigation();
                 self.camera = false;
                 self.expect_photo = false;
                 if self.mic() {
@@ -211,6 +215,7 @@ impl Model {
             "disconnect" | "disconnected" => {
                 self.stop_navigation();
                 self.connected = false;
+                self.parked_alerts.clear();
                 self.sent_ready = false;
                 self.ai.login = None;
                 self.ai.reveal_until = 0;
@@ -241,6 +246,9 @@ impl Model {
         {
             return;
         }
+        if !id.is_empty() {
+            self.copy_approval = None;
+        }
         self.pending = if id.is_empty() { None } else { Some(request) };
         self.ai.reveal_until = 0;
         self.pending_at = self.now;
@@ -250,11 +258,63 @@ impl Model {
         self.toast = None;
         self.scroll.remove("approval");
     }
+    pub(crate) fn can_ask_about_alert(&self) -> bool {
+        self.can_leave_view()
+            && self.pending.is_none()
+            && self.photo.is_none()
+            && !self.waiting("confirm")
+            && !self.waiting("ack")
+            && self.now.saturating_sub(self.alert_at) >= 350
+    }
+
+    // This is only a temporary view change. Do not acknowledge anything,
+    // fill in any request or send personal reminder contents to a model.
+    pub(crate) fn park_alerts(&mut self, id: &str) {
+        if !self.can_ask_about_alert()
+            || id.is_empty()
+            || self.alert.as_ref().is_none_or(|a| coord_id(&a["id"]) != id)
+        {
+            return;
+        }
+        let ids: std::collections::HashSet<_> = self
+            .state
+            .list("alerts")
+            .iter()
+            .map(|row| coord_id(&row["id"]))
+            .collect();
+        if !ids.contains(id) {
+            return;
+        }
+        self.parked_alerts = ids;
+        self.alert = None;
+        self.search = false;
+        self.chat_scroll_fixed = false;
+        self.scroll.insert("chat", i32::MAX / 2);
+        self.show(Page::Chat);
+    }
+
+    pub(crate) fn reopen_alerts(&mut self) {
+        self.parked_alerts.clear();
+        self.sync_alerts();
+        self.needs_redraw = true;
+    }
+
     fn sync_alerts(&mut self) {
         if self.pending.is_some() || !self.visible || !self.state.yes("setup") {
             return;
         }
-        let next = self.state.list("alerts").first().cloned();
+        let alerts = self.state.list("alerts");
+        let next = if self.parked_alerts.is_empty() {
+            alerts.first()
+        } else {
+            let remaining: std::collections::HashSet<_> =
+                alerts.iter().map(|a| coord_id(&a["id"])).collect();
+            self.parked_alerts.retain(|id| remaining.contains(id));
+            alerts
+                .iter()
+                .find(|a| !self.parked_alerts.contains(&coord_id(&a["id"])))
+        }
+        .cloned();
         if let Some(alert) = next {
             let id = coord_id(&alert["id"]);
             if self
@@ -299,6 +359,21 @@ impl Model {
             return;
         }
         self.expect_photo = allow && p.txt("kind") == "photo";
+        let url = p.txt("url");
+        self.copy_approval = (allow
+            && self.simulator
+            && !self.offscreen
+            && self.visible
+            && p.txt("kind") == "copy_source"
+            && !url.is_empty()
+            && url.len() <= 4096
+            && p.txt("detail").lines().last() == Some(url))
+        .then(|| CopyApproval {
+            id: id.into(),
+            url: url.into(),
+            until: self.now.saturating_add(8500),
+            confirmed: false,
+        });
         let delete_id = if allow && p.txt("kind") == "delete" {
             self.book.draft.as_ref().and_then(|d| d.id.map(|v| v.0))
         } else {
@@ -323,6 +398,7 @@ impl Model {
                 self.voice_requested = false
             }
             if op.action == "confirm" {
+                self.copy_approval = None;
                 self.expect_photo = false;
                 self.camera = false;
                 self.op("state")
@@ -418,7 +494,9 @@ impl Model {
                 if self.chat.trim() == text {
                     self.chat.clear()
                 }
-                self.scroll.insert("chat", i32::MAX / 2);
+                if !self.chat_scroll_fixed {
+                    self.scroll.insert("chat", i32::MAX / 2);
+                }
             }
             Reply::Planner { close_editor } => {
                 if has_pending {
@@ -440,6 +518,9 @@ impl Model {
                 delete_id,
                 allow,
             } => {
+                if let Some(approval) = &mut self.copy_approval {
+                    approval.confirmed = allow && approval.id == id && self.visible && !has_pending;
+                }
                 if self.ai.consent.as_ref().is_some_and(|v| v.0 == id) {
                     let (_, kind, stamp) = self.ai.consent.take().unwrap();
                     if allow {
@@ -521,6 +602,13 @@ impl Model {
 
     pub fn tick(&mut self, now: u64) {
         self.now = now;
+        if self
+            .copy_approval
+            .as_ref()
+            .is_some_and(|grant| now >= grant.until)
+        {
+            self.copy_approval = None;
+        }
         self.resume_navigation();
         self.login_tick();
         if now / 1000 != self.last_tick / 1000 {
